@@ -6592,3 +6592,32 @@
 - 사용자 결정: 빠르게→'느낌만 빠르게', 정밀하게→'디테일 정밀하게', 고른 방식 아래 한 줄 안내(빠르게: 분위기만 빠르게 확인해요. 의상·포즈가 다르게 나올 수 있어요 / 표준: 대부분 원하는 모습에 가깝게 나와요 / 정밀: 의상·얼굴을 가장 꼼꼼하게 맞춰요), 문장 단위 줄바꿈. 기본 선택은 빠르게 유지. 부족 안내 '느낌만 빠르게로 바꾸거나'.
 - 검사: tsc 0, studio-ai-photo 실패 18건은 기존 기준선과 동일. 개발 서버 iPhone SE·13 캡처(글자 넘침 없음) 사용자에게 먼저 전송.
 - 운영: 1차 method-copy-20261120은 devbox 빌드 중 Next.js 작업자 SIGSEGV로 빌드 단계 중단(운영 무변경), 2차 method-copy2-20261120 deploy OK, try·landing 200, 복구본 /Users/ethan/crefans-recovery/20261120/method-copy2-20261120-front 검증 OK.
+
+## 2026-11-24 AI 사진 편집 닫기 확인 디자인
+
+- 2026-11-24 03:41:47 KST 운영 기준 27082f3, feat/ai-photo-close-modal-polish, 시작 clean. AiPhotoDialog.tsx의 닫기 확인에 사진 변경 확인의 공용 스타일을 적용. 제목·본문·버튼 좌측선 통일, 본문 14px, 특수 괄호 및 중복 X 제거, 계속 보기·닫기 두 버튼 동일 폭. 사진 보존/페이지 이탈·새로고침 안내 및 기존 동작 유지. 사진 변경 확인의 기존 버튼 비율 유지. 배포 요청 대기.
+- macOS npm run typecheck, 닫기 및 대상 확인 기존 테스트 2/2, git diff --check 종료 0. Chrome 158.0.8127.36, node .local/close-modal/capture.cjs 종료 0, 320/390px 제목·본문·버튼 좌표 일치, 본문 14px, 버튼 46px·동일 폭·넘침 없음, 계속 보기·닫기·재열기 확인. 초기 스크립트는 숨은 헤더 버튼을 잘못 포함해 실패, 선택자를 고쳐 재검증. 목업 사진 생성 사용. PNG 육안 확인 및 SHA-256 c7f5ebe02ede0c88ecdff1202c14e10cd7da43e3d26711f864a64c5474d63ff0. check:docs 종료 1(기존 문서 참조·생성 계약 불일치), .local/close-modal/ 로그. 실제 생성·배포 미실행.
+
+## 2026-11-24 사진 보관함 파일 선택 버튼
+
+- 2026-11-24 03:44:29 KST 운영 기준 27082f3, feat/ai-photo-close-modal-polish의 기존 닫기 모달 미커밋 작업 보존. AiPhotoLibrary.tsx에서 브라우저 기본 파일 입력 위젯을 숨기고 기존 공용 Action secondary와 plus/refresh 아이콘으로 사진 선택/다른 사진 선택 버튼 표시. 버튼에서 기기 파일 선택기를 열고 기존 형식·제목 자동 입력·미리보기·저장 경로 유지. photo-library.module.css의 구 파일 입력 스타일 제거, 버튼 최소 높이 44px. 제품 배포는 요청 시 진행.
+- macOS npm run typecheck, git diff --check 종료 0. Chrome 158.0.8127.36, node .local/photo-library-picker/capture.cjs 종료 0, 320/390px에서 네이티브 입력 숨김, 44px 선택 버튼 클릭으로 단일 파일 선택기 호출, 파일 선택 및 제목 채우기·사진 교체 시 편집한 제목 유지·새 미리보기 디코딩·목업 저장 확인. 초기 브라우저 검사 선택자 중복 및 새 미리보기 로딩 대기 수정 후 통과. PNG 육안 확인, SHA-256 95baabdb4830ed668908fed66ad45761fff79f6b97b64ed2e45d919d978c3959. check:docs 종료 1(기존 문서 참조 및 계약 불일치), 로컬 .local/photo-library-picker/ 로그. 실서비스 업로드·배포 미실행.
+
+## 2026-11-24 사진 보관함 공용 업로드와 동영상 장면 선택
+
+- 2026-11-24 03:52:48 KST, crefans_front 기준 27082f3, feat/ai-photo-close-modal-polish. 기존 닫기 모달 변경은 미커밋 상태로 보존. AiPhotoLibrary.tsx의 파일 업로드에 게시물 작성과 같은 MediaUpload를 사용하고, 보관함은 사진 한 장씩 저장하는 기존 계약에 맞춰 0/1을 표시. 새 사진 모달의 콘텐츠와 제목 좌측 정렬. AiPhotoVideoFrame.tsx에서 동영상 슬라이더로 고른 장면을 미리 보고 JPEG 한 장으로 저장. 재생 실패 안내와 다른 파일 선택 지원. 브라우저 구현 참고(2026-11-24 확인): https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/seeked_event 및 https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/drawImage
+- macOS 15.2·Node 22.7.0·Chrome 158.0.8127.36, `bash .local/photo-library-picker/run-thumbnail.sh` 종료 0. 320/390px에서 제목·업로드 좌측선 일치, 숨김 입력, 손상 MP4 거부·재선택, 실제 MP4 30.53초 중 30.47초 선택, 프레임과 JPEG의 평균 픽셀 차이 0.27(첫 장면과 선택 장면 차이 4.52), 목업 저장, 일반 PNG 선택 및 제거 확인. 초기 검증에서 읽을 수 없는 영상의 제목이 남는 동작을 발견해, 장면 선택을 완료했을 때만 영상 제목을 자동 입력하도록 수정. 이후 중간 장면 비교의 샘플 구분 기준에 미달해 마지막 장면의 구분 가능한 픽셀로 재검증.
+- 390px 캡처 육안 확인, `.local/photo-library-picker/`의 library-media-upload.png SHA-256 0c84ccd769a28aacee362b2702aa72daffe0d3351b7ae9c24edd0476bc1b1b4e, library-video-thumbnail.png SHA-256 9c5b8ac03eddc8f00959cbbe861cc2576545ed122da9b912a0c3fb2d024afa3f. `npm run typecheck`, `git diff --check`, `node --test --test-name-pattern='close with results|deciding a repeatedly edited photo' tests/studio-ai-photo.test.cjs` 종료 0(테스트 2/2). `npm run check:docs` 종료 1(기존 참조 누락·계약 문서 불일치, 같은 디렉터리 video-docs.log). MOV·WebM 및 실제 운영 업로드·배포 미실행.
+
+## 2026-11-24 보관함에서 원본 동영상도 저장
+- 2026-11-24 04:02:14 KST, macOS 15.2 / Node 22.7.0, 기준 27082f3 및 기존 보관함·닫기 작업 미커밋 상태. AiPhotoLibrary.tsx에서 장면을 확정할 때 원래 File을 보관하고, 최종 저장 클릭 시에만 영상과 장면 이미지가 /media에 각각 올라가도록 연결. 업로드된 ID는 저장 재시도에 재사용하고, 새 파일 선택·추가 시 초기화. 보관 요청의 sourceVideoId는 선택 필드. 영상 열람 안내를 화면에 표시.
+- npm run typecheck 및 git diff --check 종료 0. Chrome 158.0.8127.36, bash .local/photo-library-picker/run-thumbnail.sh 종료 0. 320/390px에서 영상 선택·JPEG 생성까지 업로드 0건, 저장 후 목업 업로드 입력 video_1.mp4 및 video_1-thumbnail.jpg 2건. 손상 영상 거부, 일반 PNG 선택·제거 및 원본 유형 확인. 브라우저 경로는 목업. 이전 단계 check:docs 실패는 기존 참조·계약 문제이며 이 변경에서 생성 계약은 서버 OpenAPI 검증으로 확인. 운영 배포 안 함.
+- 연동은 서버 82978ec와 콘솔 24e07ed 기반 feat/library-source-video 작업 트리. 영상은 기존 업로드의 위치 등 메타데이터 제거 및 MOV→MP4 처리를 사용. 실 MOV·WebM·S3 운영 미확인.
+
+- 2026-11-24 04:03 KST, 기준 27082f3 및 미커밋 보관함 작업. 사용자 지정으로 AiPhotoVideoFrame.tsx 장면 확정 버튼을 “이 장면으로 활용할래요”로 변경. macOS 15.2 / Node 22.7.0에서 Python 라벨 정확히 1건·이전 라벨 0건 확인, git diff --check 및 npm run typecheck 모두 종료 0. 이번 문구의 브라우저 확인과 운영 배포는 미실행.
+
+## 2026-11-24 보관함 파일 추가에서 업로드 방식 먼저 선택
+- 2026-11-24 04:08 KST, 기준 27082f3 및 기존 작업 미커밋. 보관함 추가 버튼은 ‘파일 추가’ 모달을 먼저 엶. 공용 Action·MediaTypeIcon·MediaUpload로 사진 업로드, 동영상 업로드, 동영상에서 사진 추출 3가지 제공. 동영상 단독 업로드는 장면 선택 없이 보관하고 동영상 목록에서 재생. 추출 모드는 기존 ‘이 장면으로 활용할래요’ 확인 후 JPEG·원본 저장. 보관함의 동영상 항목은 사진 합성 선택으로 사용하지 않음.
+- macOS 15.2 / Node 22.7.0 / Chrome 158.0.8127.36. npm run typecheck 및 git diff --check 종료 0. bash .local/photo-library-picker/run-thumbnail.sh 종료 0. 320·390px에서 선택 전 파일 입력 0개, 3가지 선택 표시·넘침 없음, 손상 영상 거부, 추출 JPEG+원본, 일반 PNG 선택·제거, 단독 MP4 1건 업로드 및 보관함 재생 확인. API는 프리뷰 목업. 390px 실구현 캡처 .local/photo-library-picker/library-upload-options.png SHA-256 ec0e1e903ed4345f09822d9c4434edc50997a1dfc0d1ed6441d4320e8eb962f4, 육안 확인. 운영 미배포.
+
+- 2026-11-24 08:28 KST, 최신 origin/dev 기준 통합. 타입 검사 및 보관함·닫기 회귀 테스트 8개 통과. git diff --cached --check 통과.

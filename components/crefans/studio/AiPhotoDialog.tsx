@@ -405,8 +405,15 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
  </Dialog>}
  {noHearts&&<GuestWatermarkOffer open={open&&watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupLink}/>}
  {/* 2026-11-21 user request: closing with made photos says they stay (until the page is left) so nobody closes by mistake or thinks they are gone. */}
- <Dialog open={open&&closeAsk} onClose={()=>setCloseAsk(false)} title="AI 사진 편집을 닫을까요?" persistent>
-  <div className={s.errorMessage}><p>닫아도 괜찮아요. 만든 사진은 그대로 있어요.<br/>다시 <strong>「AI 사진 편집」</strong> 버튼을 누르면 이전 작업 내용을 바로 확인할 수 있어요.<br/><small>이 페이지를 나가거나 새로고침하면 사라져요.</small></p><div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>setCloseAsk(false)}>계속 보기</Action><Action type="button" onClick={()=>{setCloseAsk(false);setResumed(true);if(stage==='results')onTrack?.('ai_result_closed',{mode:cosplayOpen?'cosplay':'general'});onClose();}}>닫기</Action></div></div>
+ <Dialog open={open&&closeAsk} onClose={()=>setCloseAsk(false)} title="AI 사진 편집을 닫을까요?" className={s.compactConfirm} persistent>
+  <div className={s.compactConfirmBody}>
+   <p>다시 <strong>AI 사진 편집</strong>을 열면 만든 사진을 볼 수 있어요.</p>
+   <p>이 페이지를 나가거나 새로고침하면 만든 사진이 사라져요.</p>
+   <div className={s.compactConfirmActions}>
+    <Action type="button" variant="secondary" onClick={()=>setCloseAsk(false)}>계속 보기</Action>
+    <Action type="button" onClick={()=>{setCloseAsk(false);setResumed(true);if(stage==='results')onTrack?.('ai_result_closed',{mode:cosplayOpen?'cosplay':'general'});onClose();}}>닫기</Action>
+   </div>
+  </div>
  </Dialog>
  {/* 2026-11-21 user request: 만들기 first asks whether this is the right photo; 대상 변경 picks another one (or closes the editor to upload one). */}
  <Dialog open={open&&!!sourceConfirm&&!!source} onClose={()=>setSourceConfirm(null)} title={sourceConfirm==='pick'?'바꿀 사진을 골라 주세요':'이 사진으로 만들까요?'}>
@@ -420,11 +427,11 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
   </div>}
  </Dialog>
  {/* Only one photo: another one is uploaded on the post form, so the editor closes (its choices stay for the next open). */}
- <Dialog open={open&&changeUpload} onClose={()=>setChangeUpload(false)} title="다른 사진으로 바꿀까요?" className={s.changeUploadDialog}>
-  <div className={s.changeUploadBody}>
+ <Dialog open={open&&changeUpload} onClose={()=>setChangeUpload(false)} title="다른 사진으로 바꿀까요?" className={s.compactConfirm}>
+  <div className={s.compactConfirmBody}>
    <p>게시물의 <strong>파일 업로드</strong>에서 새 사진을 올린 뒤 AI 사진 편집을 다시 열어 주세요.</p>
    <p>선택한 옷과 포즈는 그대로 유지돼요.</p>
-   <div className={s.changeUploadActions}>
+   <div className={`${s.compactConfirmActions} ${s.changeUploadActions}`}>
     <Action type="button" variant="secondary" onClick={()=>setChangeUpload(false)}>취소</Action>
     <Action type="button" onClick={()=>{setChangeUpload(false);onClose();}}>사진 올리러 가기</Action>
    </div>

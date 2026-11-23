@@ -1,4 +1,4 @@
-.body{padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}.note{font-size:13px;color:var(--cf-color-textMuted);line-height:1.6;margin:0;word-break:keep-all}.pages{display:flex;align-items:center;justify-content:center;gap:20px}.preview{max-height:240px;max-width:100%;object-fit:contain;border-radius:12px}.file{display:flex;flex-direction:column;gap:8px;font-size:14px}.file input{max-width:100%}.remove{min-height:44px;color:var(--cf-color-textMuted);background:transparent;border:0;cursor:pointer}.body button:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:2px}
+.body{padding:20px;display:flex;flex-direction:column;gap:16px;min-width:0}.note{font-size:13px;color:var(--cf-color-textMuted);line-height:1.6;margin:0;word-break:keep-all}.pages{display:flex;align-items:center;justify-content:center;gap:20px}.preview{max-height:240px;max-width:100%;object-fit:contain;border-radius:12px}.remove{min-height:44px;color:var(--cf-color-textMuted);background:transparent;border:0;cursor:pointer}.body button:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:2px}
 
 /* 2026-11-15 내 보관함 B안: 분류별 가로 줄 + 전체보기, 하단 고른 사진 트레이 */
 .toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:40px}
@@ -36,3 +36,13 @@
 .tray button::before{content:"";position:absolute;top:3px;right:3px;width:17px;height:17px;border-radius:50%;background:rgb(0 0 0/.72);z-index:-1}.tray button{isolation:isolate}
 /* 2026-11-22: "편집하기" uses the library photo as the AI edit target */
 .useSource{position:absolute;left:6px;bottom:8px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:rgb(17 24 39/.78);color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:28px;cursor:pointer}.useSource:disabled{opacity:.6;cursor:default}
+
+.uploadBody{padding:0}
+.uploadOptions,.videoList{display:grid;gap:8px}.videoList{margin:0;padding:0;list-style:none}
+.uploadOptions .uploadOption,.videoRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;padding:12px;width:100%;font:inherit}
+.uploadOption strong,.uploadOption small{display:block;line-height:1.45;word-break:keep-all}.uploadOption small{margin-top:2px;color:var(--cf-color-textMuted);font-size:13px;font-weight:400}
+.optionIcon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-accent)}.optionArrow{color:var(--cf-color-textMuted)}
+.backToModes{display:flex;align-items:center;gap:6px;align-self:flex-start;min-height:36px;padding:0;border:0;background:transparent;color:var(--cf-color-textMuted);font:inherit;font-size:13px;cursor:pointer}
+.videoRow{min-height:48px;border:1px solid var(--cf-color-border);border-radius:12px;background:var(--cf-color-surface);color:inherit;cursor:pointer}.videoRow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.savedVideo{width:100%;max-height:280px;border-radius:12px;background:var(--cf-color-surfaceSubtle)}
+.videoFrame{display:grid;gap:8px;min-width:0}.videoFrame video{display:block;width:100%;background:var(--cf-color-surfaceSubtle)}
+.videoTimeline{display:grid;gap:3px;font-size:13px}.videoTimeline input{width:100%;margin:0;min-height:28px;accent-color:var(--cf-color-accent)}.videoTimeline span{color:var(--cf-color-textMuted);text-align:right;font-variant-numeric:tabular-nums}
