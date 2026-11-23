@@ -411,7 +411,7 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
    <p>이 페이지를 나가거나 새로고침하면 만든 사진이 사라져요.</p>
    <div className={s.compactConfirmActions}>
     <Action type="button" variant="secondary" onClick={()=>setCloseAsk(false)}>계속 보기</Action>
-    <Action type="button" onClick={()=>{setCloseAsk(false);setResumed(true);if(stage==='results')onTrack?.('ai_result_closed',{mode:cosplayOpen?'cosplay':'general'});onClose();}}>닫기</Action>
+    <Action type="button" onClick={()=>{setCloseAsk(false);setResumed(true);if(stage==='results')onTrack?.('ai_result_closed',{mode:cosplayOpen?'cosplay':'general'});onClose();}}>네, 닫을래요</Action>
    </div>
   </div>
  </Dialog>

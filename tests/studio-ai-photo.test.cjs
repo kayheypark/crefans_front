@@ -1125,7 +1125,7 @@ test('close with results: asks, says photos stay, reopening shows the resume not
  assert.match(text(ask()[0]),/다시 AI 사진 편집을 열면 만든 사진을 볼 수 있어요/);assert.match(text(ask()[0]),/나가거나 새로고침하면 만든 사진이 사라져요/);
  await click('계속 보기');assert.equal(ask().length,0);assert.equal(closed,1);assert.equal(note().length,0);
  await act(async()=>editor().props.onClose());
- await act(async()=>ask()[0].find(n=>n.type==='button'&&text(n)==='닫기').props.onClick());assert.equal(closed,2);
+ await act(async()=>ask()[0].find(n=>n.type==='button'&&text(n)==='네, 닫을래요').props.onClick());assert.equal(closed,2);
  assert.equal(note().length,1,'results kept and the note shows when reopened');assert.ok(r.root.findAll(n=>n.props?.['aria-label']==='결과 1').length>0);
  await click('설정 수정');await click('만들기');assert.equal(note().length,0,'a new photo clears the note');
 });

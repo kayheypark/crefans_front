@@ -6621,3 +6621,9 @@
 - macOS 15.2 / Node 22.7.0 / Chrome 158.0.8127.36. npm run typecheck 및 git diff --check 종료 0. bash .local/photo-library-picker/run-thumbnail.sh 종료 0. 320·390px에서 선택 전 파일 입력 0개, 3가지 선택 표시·넘침 없음, 손상 영상 거부, 추출 JPEG+원본, 일반 PNG 선택·제거, 단독 MP4 1건 업로드 및 보관함 재생 확인. API는 프리뷰 목업. 390px 실구현 캡처 .local/photo-library-picker/library-upload-options.png SHA-256 ec0e1e903ed4345f09822d9c4434edc50997a1dfc0d1ed6441d4320e8eb962f4, 육안 확인. 운영 미배포.
 
 - 2026-11-24 08:28 KST, 최신 origin/dev 기준 통합. 타입 검사 및 보관함·닫기 회귀 테스트 8개 통과. git diff --cached --check 통과.
+
+- 2026-11-24 08:30 KST 개발 배포 완료. GitLab dev 및 devbox 마지막 성공 SHA 55e334f. devbox deploy-dev.sh all 로그 deploy-logs/20261124-083021.log 실패 0, 개발 서버에서 원격 확인 종료 0. 개발 HTTPS 피드 200. 배포 프리뷰 Chrome 158.0.8127.36 320·390px에서 파일 추가 방식 선택, MP4 단독 저장·재생, JPEG 추출·원본 저장 확인(프리뷰 API 대역). 운영 배포 없음.
+
+- 2026-11-24 08:46:56 KST 개발 HTTPS에서 닫기 확인 디자인 재검증. devbox 프론트 55e334f에 모달 TSX·CSS 포함, 원격 확인 종료 0. Chrome 158.0.8127.36에서 node .local/close-modal/capture-dev.cjs 종료 0. 320·390px 제목·본문·버튼 왼쪽 37px, 본문 14px, 버튼 동일 폭·높이 46px, 넘침 없음. 계속 보기·닫기·재열기 동작 확인. 첫 검사에서 앱이 파일을 읽기 전에 다음 단계로 넘어가 실패해 실제 선택기와 첨부 완료 대기 추가 후 통과. 개발 프리뷰 생성 대역 사용. 캡처 .local/close-modal/close-confirm.png SHA-256 d7244376be89292e4c8f67f63e36433ee3fa02e932c03c457d1337736f02fcb9.
+
+- 2026-11-24 08:48:01 KST, 개발 기준 55e334f. AiPhotoDialog.tsx 닫기 확인 버튼을 “네, 닫을래요”로 변경. macOS 15.2 / Node 22.7.0, git diff --check 및 node --test --test-name-pattern="close with results" tests/studio-ai-photo.test.cjs 1/1, 종료 0.
