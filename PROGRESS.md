@@ -6627,3 +6627,9 @@
 - 2026-11-24 08:46:56 KST 개발 HTTPS에서 닫기 확인 디자인 재검증. devbox 프론트 55e334f에 모달 TSX·CSS 포함, 원격 확인 종료 0. Chrome 158.0.8127.36에서 node .local/close-modal/capture-dev.cjs 종료 0. 320·390px 제목·본문·버튼 왼쪽 37px, 본문 14px, 버튼 동일 폭·높이 46px, 넘침 없음. 계속 보기·닫기·재열기 동작 확인. 첫 검사에서 앱이 파일을 읽기 전에 다음 단계로 넘어가 실패해 실제 선택기와 첨부 완료 대기 추가 후 통과. 개발 프리뷰 생성 대역 사용. 캡처 .local/close-modal/close-confirm.png SHA-256 d7244376be89292e4c8f67f63e36433ee3fa02e932c03c457d1337736f02fcb9.
 
 - 2026-11-24 08:48:01 KST, 개발 기준 55e334f. AiPhotoDialog.tsx 닫기 확인 버튼을 “네, 닫을래요”로 변경. macOS 15.2 / Node 22.7.0, git diff --check 및 node --test --test-name-pattern="close with results" tests/studio-ai-photo.test.cjs 1/1, 종료 0.
+
+- 2026-11-24 08:50:34 KST 개발 프론트 3dd4456 배포 확인. devbox deploy-dev.sh front 종료 0, 점검 실패 0, 로그 deploy-logs/20261124-084809.log. Chrome 158.0.8127.36에서 node .local/close-modal/capture-dev.cjs 종료 0: 개발 HTTPS 320/390px 정확한 “네, 닫을래요” 버튼으로 닫기와 재열기, 버튼 동일 폭·높이 46px·넘침 없음 확인. 프리뷰 생성 대역. 캡처 SHA-256 fd1fe029052c4f22f7a642cb84dc78a7bd69bb2aca71be05a6f2e628b3a83724. 운영 배포 미실행.
+
+## 2026-11-24 동영상 보관하기에서 로컬 영상 썸네일 표시
+- 개발 기준 3dd4456에서 로컬 blob을 공유 MediaUpload에 표시할 때 일시정지 영상 첫 프레임 대신 음소거 인라인 재생 후 JPEG 정지 화면 사용. 원격 미디어와 저장 동작 변경 없음. 준비 중·표시 불가 상태 제공. 재조사 근거: Apple [Audio and Video HTML](https://developer-mdn.apple.com/library/archive/documentation/AudioVideo/Conceptual/Using_HTML5_Audio_Video/AudioandVideoTagBasics/AudioandVideoTagBasics.html), WHATWG [HTML media](https://html.spec.whatwg.org/multipage/media.html), 2026-11-24.
+- macOS 15.2 / Node 22.7.0에서 npm run typecheck, git diff --check, node --test tests/media-video.test.cjs(6/6) 종료 0. bash .local/video-thumbnail/run.sh 종료 0. Chrome 158.0.8127.36 및 WebKit 26.0 320·390px 모두 실제 MP4에서 JPEG 240×135와 94~102개 픽셀 색상 확인, 손상 영상 실패 상태 후 교체 확인. 중간 구현은 영상 로딩 이벤트 시점에 WebKit에서 단색 이미지를 반환해 검증 실패, 재생 진행 후 캡처하도록 수정.

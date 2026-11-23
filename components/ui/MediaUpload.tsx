@@ -1,5 +1,6 @@
 'use client';
 import {MediaVideo} from './MediaVideo';
+import {LocalVideoThumbnail} from './LocalVideoThumbnail';
 import {VideoProcessing} from './VideoProcessing';
 
 import {useId,useLayoutEffect,useRef,useState,type CSSProperties,type DragEvent,type KeyboardEvent,type PointerEvent} from 'react';
@@ -93,7 +94,7 @@ export function MediaUpload({label,items,max,onFilesSelect,onRemove,onReorder,ac
     {hint&&<small id={`${id}-hint`} className={s.hint}>{hint}</small>}
     {items.length>0&&<ul ref={list} className={s.grid} aria-label={`${label} 목록`} data-reorderable={canReorder||undefined}>{items.map((item,index)=><li key={item.id} className={s.tile} data-media-id={item.id} data-dragging={drag?.from===index||undefined} style={tileStyle(index)} data-previewable={previewable(item)||undefined} tabIndex={canReorder||previewable(item)?0:undefined} aria-label={canReorder||previewable(item)?`${index+1}번째 ${item.type==='video'?'동영상':'이미지'}${previewable(item)?', 눌러서 크게 보기':''}${canReorder?', 끌거나 화살표 키로 순서 변경':''}`:undefined} onClick={event=>tileClick(event,index)} onPointerDown={event=>tilePointerDown(event,index)} onPointerMove={pointerMove} onPointerUp={()=>finishDrag(true)} onPointerCancel={()=>finishDrag(false)} onKeyDown={event=>keyReorder(event,index)}>
       <div className={s.preview}>
-      {item.failed?<span className={s.pending} data-failed="true">변환 실패<br/>삭제 후 다시 올려 주세요</span>:item.type==='image'&&item.processing?<span className={s.pending}>워터마크 적용 중</span>:item.type==='video'&&item.processing?<VideoProcessing variant="upload">{item.preview&&<MediaVideo className={s.media} src={item.preview} firstFrame muted playsInline preload="metadata" aria-label={`동영상 ${index+1}`}/>}</VideoProcessing>:item.type==='video'?<MediaVideo className={s.media} src={item.url} firstFrame muted playsInline preload="metadata" aria-label={`동영상 ${index+1}`}/>:<img className={s.media} src={item.url} alt={`이미지 ${index+1}`} draggable={false}/>}
+      {item.failed?<span className={s.pending} data-failed="true">변환 실패<br/>삭제 후 다시 올려 주세요</span>:item.type==='image'&&item.processing?<span className={s.pending}>워터마크 적용 중</span>:item.type==='video'&&item.processing?<VideoProcessing variant="upload">{item.preview&&<MediaVideo className={s.media} src={item.preview} firstFrame muted playsInline preload="metadata" aria-label={`동영상 ${index+1}`}/>}</VideoProcessing>:item.type==='video'?(item.url.startsWith('blob:')?<LocalVideoThumbnail key={item.url} src={item.url} label={`동영상 ${index+1} 미리보기`}/>:<MediaVideo className={s.media} src={item.url} firstFrame muted playsInline preload="metadata" aria-label={`동영상 ${index+1}`}/>):<img className={s.media} src={item.url} alt={`이미지 ${index+1}`} draggable={false}/>}
       {item.aiGenerated&&<span className={s.aiBadge}>AI 생성</span>}
       {!item.processing&&!item.failed&&<span className={s.badge} aria-label={item.type==='video'?'동영상':'이미지'}><MediaTypeIcon type={item.type}/></span>}
       <button type="button" className={s.remove} aria-label={`${index+1}번째 ${item.type==='video'?'동영상':'이미지'} 삭제`} disabled={disabled||uploading} onClick={()=>onRemove(item.id)}>×</button>
