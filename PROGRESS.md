@@ -6633,3 +6633,7 @@
 ## 2026-11-24 동영상 보관하기에서 로컬 영상 썸네일 표시
 - 개발 기준 3dd4456에서 로컬 blob을 공유 MediaUpload에 표시할 때 일시정지 영상 첫 프레임 대신 음소거 인라인 재생 후 JPEG 정지 화면 사용. 원격 미디어와 저장 동작 변경 없음. 준비 중·표시 불가 상태 제공. 재조사 근거: Apple [Audio and Video HTML](https://developer-mdn.apple.com/library/archive/documentation/AudioVideo/Conceptual/Using_HTML5_Audio_Video/AudioandVideoTagBasics/AudioandVideoTagBasics.html), WHATWG [HTML media](https://html.spec.whatwg.org/multipage/media.html), 2026-11-24.
 - macOS 15.2 / Node 22.7.0에서 npm run typecheck, git diff --check, node --test tests/media-video.test.cjs(6/6) 종료 0. bash .local/video-thumbnail/run.sh 종료 0. Chrome 158.0.8127.36 및 WebKit 26.0 320·390px 모두 실제 MP4에서 JPEG 240×135와 94~102개 픽셀 색상 확인, 손상 영상 실패 상태 후 교체 확인. 중간 구현은 영상 로딩 이벤트 시점에 WebKit에서 단색 이미지를 반환해 검증 실패, 재생 진행 후 캡처하도록 수정.
+
+- 2026-11-24 08:56:54 KST 개발 프론트 c14ab6e 배포. devbox deploy-dev.sh front 종료 0, 점검 실패 0(deploy-logs/20261124-085426.log). 개발 HTTPS 브라우저 검사 2개 종료 0: WebKit 26.0 QuickTime MOV(AVFoundation 변환 샘플)와 Chrome 158.0.8127.36 MP4 모두 320·390px에서 업로드 전 비어 있지 않은 썸네일 확인. 프리뷰 API 대역. WebKit 개발 캡처 .local/video-thumbnail/thumbnail-webkit-dev.png SHA-256 9cc6e53c57c217691d78fcd9bc227ab58d7885546e34f0510628c5cfb599d203. 실제 iPhone 및 운영 미실행.
+
+- 2026-11-24 08:57:30 KST, 개발 기준 c14ab6e. AiPhotoLibrary.tsx에서 동영상 정보 화면의 운영자 열람 안내 제거. 보관 전 안내에는 계속 표시. macOS 15.2 git diff --check 종료 0, 변경 조건 확인.
