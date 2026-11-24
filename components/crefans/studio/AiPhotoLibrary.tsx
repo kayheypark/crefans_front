@@ -121,7 +121,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  }
  async function remove(){if(!savedMedia||saving)return;setSaving(true);try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');onChanged?.(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setSaving(false);}}
  const tile=(item:PhotoAsset)=>{const on=isPicked(item);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} ${manage?'정보 보기':'선택'}`} aria-pressed={manage?undefined:on} disabled={loading||blocked(item)} onClick={()=>manage?edit(item):toggle(item)}>
-  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{attachment&&previewButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
+  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><span className={s.assetCaption}>{item.title}</span>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{attachment&&previewButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
  function switchMedia(next:''|'video'){
   if((next==='video')===videoList)return;
   setCategory(next);setQuery('');setSearchOpen(false);setPage(0);
@@ -150,7 +150,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
     const on=isPicked(item),status=item.processing?' · 준비 중':item.failed?' · 변환 실패':'';
     return <li key={item.id} className={`${s.tile} ${s.videoTile}`}><button type="button" className={s.pick} disabled={attachment?loading||blocked(item):undefined} aria-pressed={attachment?on:undefined} aria-label={item.title+status} onClick={()=>attachment?toggle(item):edit(item)}>
      <LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl} showPlay={!attachment}/>
-     <span className={s.videoCaption}>{item.title}{status}</span>
+     <span className={s.assetCaption}>{item.title}{status}</span>
      {attachment&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}
     </button>{attachment&&previewButton(item)}</li>;
    })}</ul>
@@ -160,18 +160,17 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
   <div className={s.footer}>
    {attachment&&<h3 className={s.trayLabel}>가져올 파일</h3>}
    {picked.length>0&&<ul className={s.tray} aria-label={attachment?'가져올 파일':'고른 사진'}>{picked.map(item=><li key={item.id}>
-    {attachment?<><div className={s.trayMedia}>
-     <button type="button" className={s.trayPreview} aria-label={`${item.title} ${previewLabel(item)}`} disabled={!canPreview(item)} onClick={()=>showPreview(item)}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
-      {item.type==='video'?<LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>:<img src={item.url} alt=""/>}
-      <span>{previewLabel(item)}</span>
-     </button>
-     <button type="button" className={s.trayRemove} aria-label={`${item.title} 선택 해제`} onClick={()=>toggle(item)}>×</button>
-    </div><span className={s.trayName}>{item.title}</span></>:<>
+    {attachment?<button type="button" className={s.trayPreview} aria-label={`${item.title} ${previewLabel(item)}`} disabled={!canPreview(item)} onClick={()=>showPreview(item)}>
+     {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
+     {item.type==='video'?<LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>:<img src={item.url} alt=""/>}
+     <span className={s.trayAction}>{previewLabel(item)}</span>
+     <span className={s.assetCaption}>{item.title}</span>
+    </button>:<>
      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
      <img src={item.url} alt=""/>
-     <button type="button" className={s.trayRemove} aria-label={`${item.title} 선택 해제`} onClick={()=>toggle(item)}>×</button>
+     <span className={s.assetCaption}>{item.title}</span>
     </>}
+    <button type="button" className={s.trayRemove} aria-label={`${item.title} 선택 해제`} onClick={()=>toggle(item)}>×</button>
    </li>)}</ul>}
    <Action type="button" onClick={attachment?attachment.onConfirm:onClose} disabled={!!attachment&&!picked.length}>{attachment?`가져오기 (${picked.length}/${attachment.limit})`:picked.length?'선택 완료':'닫기'}</Action></div>
  </div></Dialog>

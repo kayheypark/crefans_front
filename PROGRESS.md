@@ -6691,3 +6691,10 @@
 ## 2026-11-24 가져올 파일 하단 고정과 가져오기 전 미리보기
 - 기준 0450f5e. 게시글 첨부용 AiPhotoLibrary에서 목록만 스크롤하도록 분리, 하단 가져올 파일 라벨·88px 가로 썸네일·이름·제거 및 가져오기 버튼 고정. 모바일 화면 아래 안전 여백 유지, 데스크톱 모달 높이 85dvh 이내. 보관함과 선택 영역 모두 사진 보기·영상 재생 별도 버튼, 미리보기는 선택 상태에 영향 없이 공용 Dialog에서 열림. 영상 controls·inline 재생과 닫을 때 정지, 미리보기 실패 메시지 적용.
 - macOS 15.2 / Node 22.7.0. npm run typecheck 및 git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0 로컬 프리뷰 320×568, 390×844, 1100×844에서 88px 썸네일, 긴 목록 스크롤 동안 하단 버튼 위치, 선택 전·후 사진 표시 및 네이티브 재생 시간 증가, 선택 유지·제거·첨부 확인. 구버전 개발 0450f5e는 가져올 파일 라벨 부재로 종료 1.
+
+- 2026-11-24 10:44:05 KST 개발 프론트 7d82af8 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-104135.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-stage/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320×568/390×844/1100×844 모두 종료 0. 네이티브 영상 시간 증가·닫힘, 사진 디코드, 목록 독립 스크롤과 가져오기까지 프리뷰 대역 확인. 로컬 Chrome 첨부 대조 check-attachment.cjs 320/390px에서 중복·10개 제한 및 임시저장 종료 0. 캡처 .local/library-stage/stage-webkit.png SHA-256 70cf1f90e1ee7a31cf9b4b93fa63843545b104396a6ecdac5b33abff32bf216a. iPhone 실기기 미검증·운영 미배포.
+
+## 2026-11-24 보관함 썸네일 이름 공통 오버레이
+- 기준 7d82af8. 보관함 사진 줄·그리드, 동영상 그리드 및 가져올 파일 썸네일에 기존 저장 이름을 하단 어두운 그라데이션 위 흰 글씨로 표시. 트레이의 보기·재생은 상단으로 이동. 긴 이름은 말줄임 표시하고 전체 이름은 미리보기 제목·접근성 레이블에서 확인 가능.
+- 기존 AiPhotoLibrary의 ID+title 저장과 server-library-upload-dev src/platform/ai-photo-library.ts의 metadata.aiLibrary.title 저장·조회 확인. 저장 계약과 DB 구조 유지.
+- macOS 15.2 / Node 22.7.0, npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0로 로컬 프리뷰 320/390/1100px 사진·영상 목록과 트레이의 흰 글자·그라데이션·하단 좌표, 미리보기·재생·가져오기 확인. 390px에서 기존 사진·영상 이름을 각각 바꿔 저장하고 보관함 재진입 시 다시 표시되는 것 확인. 구버전 개발 7d82af8은 사진 캡션 부재로 종료 1.
