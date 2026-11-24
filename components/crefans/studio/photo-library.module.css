@@ -35,8 +35,8 @@
 .tray{display:flex;gap:8px;margin:0;padding:0;list-style:none;overflow-x:auto}
 .tray li{position:relative;flex:none;width:48px;height:48px;border-radius:10px;overflow:hidden}
 .tray img{display:block;width:100%;height:100%;object-fit:cover}
-.tray button{position:absolute;top:0;right:0;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:transparent;color:#fff;font-size:13px;line-height:1;cursor:pointer}
-.tray button::before{content:"";position:absolute;top:3px;right:3px;width:17px;height:17px;border-radius:50%;background:rgb(0 0 0/.72);z-index:-1}.tray button{isolation:isolate}
+.tray .trayRemove{position:absolute;top:0;right:0;display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;background:transparent;color:#fff;font-size:13px;line-height:1;cursor:pointer}
+.trayRemove::before{content:"";position:absolute;top:3px;right:3px;width:17px;height:17px;border-radius:50%;background:rgb(0 0 0/.72);z-index:-1}.tray .trayRemove{isolation:isolate}
 /* 2026-11-22: "편집하기" uses the library photo as the AI edit target */
 .useSource{position:absolute;left:6px;bottom:8px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:rgb(17 24 39/.78);color:#fff;font:inherit;font-size:12px;font-weight:700;line-height:28px;cursor:pointer}.useSource:disabled{opacity:.6;cursor:default}
 
@@ -62,4 +62,29 @@
  .row{margin-inline:-16px;padding-inline:16px;scroll-padding-inline:16px;-webkit-overflow-scrolling:touch}
  .row>.tile{flex-basis:clamp(136px,38vw,168px)}
  .libraryBody .footer{margin-inline:-16px;padding-inline:16px}
+}
+
+.browse{display:flex;flex-direction:column;gap:16px;min-width:0}
+.attachmentDialog[open]{display:flex;flex-direction:column;overflow:hidden}
+.attachmentDialog>.libraryBody{flex:1;min-height:0}
+.attachmentDialog .browse{flex:1;min-height:0;margin-inline:-20px;padding:0 20px 4px;overflow:auto;overscroll-behavior:contain}
+.attachmentDialog .footer{position:static;flex:none}
+.trayLabel{margin:0;font-size:14px;line-height:1.4}
+.attachmentDialog .tray li{width:88px;height:auto;overflow:visible}
+.trayMedia{position:relative}
+.trayPreview{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-text);cursor:pointer}
+.trayPreview .libraryVideoThumb{width:100%;height:100%;border-radius:0}
+.trayPreview>span:last-child{position:absolute;bottom:5px;left:5px;padding:3px 6px;border-radius:6px;background:rgb(17 24 39/.85);color:#fff;font-size:11px;font-weight:650}
+.trayName{display:block;overflow:hidden;margin-top:4px;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.attachmentDialog .trayRemove{width:28px;height:28px}
+.attachmentDialog .trayRemove::before{inset:3px;width:auto;height:auto}
+.tilePreview{position:absolute;top:4px;left:4px;min-width:38px;min-height:36px;padding:0 7px;border:0;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:650;cursor:pointer;isolation:isolate}
+.tilePreview::before{content:"";position:absolute;inset:5px 1px;z-index:-1;border-radius:999px;background:rgb(17 24 39/.85)}
+.assetPreview{display:grid;place-items:center}
+.assetPreview img,.assetPreview video{display:block;width:100%;max-height:65dvh;border-radius:12px;object-fit:contain}
+@media(max-width:767px){
+ .attachmentDialog .browse{margin-inline:-16px;padding-inline:16px}
+}
+@media(min-width:768px){
+ .attachmentDialog{height:min(720px,85dvh)}
 }
