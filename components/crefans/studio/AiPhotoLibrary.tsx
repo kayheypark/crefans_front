@@ -23,7 +23,19 @@ const uploadOptions=[
 type UploadMode=typeof uploadOptions[number]['mode'];
 // Older API builds return no total; then the count shows what is loaded, with + when more pages exist.
 const countText=(total:number|null,loaded:number,more:boolean)=>total??`${loaded}${more?'+':''}`;
-export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChanged,onClose}:{open:boolean;model:PhotoLibraryModel;selected:PhotoAsset[];onSelect:(item:PhotoAsset)=>void;/** 2026-11-22: use this library photo itself as the AI edit target (no post upload needed). */onEditSource?:(item:PhotoAsset)=>void;onChanged:(id:string)=>void;onClose:()=>void}){
+type AttachmentPicker={selected:LibraryAsset[];excluded:ReadonlySet<string>;limit:number;onToggle:(item:LibraryAsset)=>void;onConfirm:()=>void};
+type Props={open:boolean;model:PhotoLibraryModel;onClose:()=>void}&(
+ {attachment?:never;selected:PhotoAsset[];onSelect:(item:PhotoAsset)=>void;onEditSource?:(item:PhotoAsset)=>void;onChanged:(id:string)=>void}
+ |{attachment:AttachmentPicker;selected?:never;onSelect?:never;onEditSource?:never;onChanged?:never}
+);
+export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChanged,onClose,attachment}:Props){
+ const picked=attachment?.selected??selected??[];
+ const isPicked=(item:LibraryAsset)=>picked.some(value=>value.id===item.id);
+ const blocked=(item:LibraryAsset)=>!!attachment&&(!!item.processing||!!item.failed||attachment.excluded.has(item.id)||(!isPicked(item)&&picked.length>=attachment.limit));
+ function toggle(item:LibraryAsset){
+  if(attachment){if(!blocked(item))attachment.onToggle(item);}
+  else if(item.category!=='video')onSelect?.(item);
+ }
  const latest=useRef(model);latest.current=model;
  const [query,setQuery]=useState(''),[category,setCategory]=useState(''),[page,setPage]=useState(0),[revision,setRevision]=useState(0),[items,setItems]=useState<LibraryAsset[]>([]),[hasMore,setHasMore]=useState(false),[loading,setLoading]=useState(false),[spinner,setSpinner]=useState(false),[error,setError]=useState('');
  const [sections,setSections]=useState<Section[]>([]),[total,setTotal]=useState<number|null>(null),[searchOpen,setSearchOpen]=useState(false);
@@ -69,29 +81,29 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
    const r=await model.save({id:media.id,title:title.trim(),category:videoOnly?'video':assetCategory,...(videoId?{sourceVideoId:videoId}:{})});
    if(!r.success)throw new Error(r.errorMessage||'저장하지 못했어요.');
    if(videoOnly){setCategory('video');setQuery('');}else if(category==='video'){setCategory('');setQuery('');}
-   onChanged(media.id);setEditing(null);setDraftMedia(null);setPage(0);setRevision(v=>v+1);
+   onChanged?.(media.id);setEditing(null);setDraftMedia(null);setPage(0);setRevision(v=>v+1);
   }catch(e){setError(e instanceof Error?e.message:'파일을 저장하지 못했어요.');}finally{setSaving(false);}
  }
- async function remove(){if(!savedMedia||saving)return;setSaving(true);try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');onChanged(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setSaving(false);}}
- const tile=(item:PhotoAsset)=>{const on=selected.some(value=>value.id===item.id);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} 선택`} aria-pressed={on} disabled={loading} onClick={()=>onSelect(item)}>
-  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><span className={s.check} aria-hidden="true">{on?'✓':''}</span></button>{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button></li>;};
+ async function remove(){if(!savedMedia||saving)return;setSaving(true);try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');onChanged?.(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setSaving(false);}}
+ const tile=(item:PhotoAsset)=>{const on=isPicked(item);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} 선택`} aria-pressed={on} disabled={loading||blocked(item)} onClick={()=>toggle(item)}>
+  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><span className={s.check} aria-hidden="true">{on?'✓':''}</span></button>{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
  const videoList=category==='video',choosingMode=editing==='new'&&!mode;
  const closeEditor=()=>{if(!saving){setEditing(null);setDraftMedia(null);}};
  return <><Dialog open={open} title="내 보관함" onClose={()=>{if(!saving)onClose();}} fullscreenOnMobile persistent><div className={s.body}>
   <div className={s.toolbar}>{listMode&&<div className={s.listHead}>{category&&<button type="button" className={s.back} aria-label="분류별 보기로 돌아가기" onClick={()=>{setCategory('');if(videoList)setQuery('');setPage(0);}}><Icon name="chevron" width={18} height={18}/></button>}<h3>{videoList?'동영상':category?photoAssetLabel(category as PhotoAssetCategory):'검색 결과'} <span>{countText(total,page*24+items.length,hasMore)}</span></h3></div>}
    {!category&&<button type="button" className={s.all} onClick={()=>{setCategory('video');setQuery('');setPage(0);}}>동영상</button>}
-   <button type="button" className={s.iconButton} aria-label={videoList?'동영상 검색':'사진 검색'} aria-expanded={searchOpen||!!query} onClick={()=>setSearchOpen(value=>!value)}><Icon name="search" width={18} height={18}/></button><button type="button" className={s.iconButton} data-primary="true" aria-label="파일 추가" onClick={()=>edit('new')}><Icon name="plus" width={18} height={18}/></button></div>
+   <button type="button" className={s.iconButton} aria-label={videoList?'동영상 검색':'사진 검색'} aria-expanded={searchOpen||!!query} onClick={()=>setSearchOpen(value=>!value)}><Icon name="search" width={18} height={18}/></button>{!attachment&&<button type="button" className={s.iconButton} data-primary="true" aria-label="파일 추가" onClick={()=>edit('new')}><Icon name="plus" width={18} height={18}/></button>}</div>
   {(searchOpen||!!query)&&<Field label={videoList?'동영상 검색':'사진 검색'} type="search" placeholder={videoList?'동영상 이름 검색':'사진 이름 검색'} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/>}
   <div className={s.content} aria-busy={loading}>{spinner&&<p role="status">{videoList?'동영상을':'사진을'} 불러오고 있어요…</p>}
   {!listMode&&<>{sections.map(section=>{const label=photoAssetLabel(section.category);return <section key={section.category} className={s.section} aria-label={`${label} 사진`}><div className={s.sectionHead}><h3>{label} <span>{countText(section.total,section.items.length,section.hasMore)}</span></h3><button type="button" className={s.all} onClick={()=>{setCategory(section.category);setPage(0);}}>전체보기<Icon name="chevron" width={14} height={14}/></button></div>
-    <ul className={s.row}>{section.items.map(tile)}<li className={s.tile}><button type="button" className={s.addTile} aria-label={`${label} 사진 추가`} onClick={()=>edit('new',section.category)}>＋<span>추가</span></button></li></ul></section>;})}
-   {!loading&&!sections.length&&<div className={s.empty}><p>아직 보관한 사진이 없어요.</p><Action type="button" onClick={()=>edit('new')}>사진 추가</Action></div>}</>}
+    <ul className={s.row}>{section.items.map(tile)}{!attachment&&<li className={s.tile}><button type="button" className={s.addTile} aria-label={`${label} 사진 추가`} onClick={()=>edit('new',section.category)}>＋<span>추가</span></button></li>}</ul></section>;})}
+   {!loading&&!sections.length&&<div className={s.empty}><p>아직 보관한 사진이 없어요.</p>{!attachment&&<Action type="button" onClick={()=>edit('new')}>사진 추가</Action>}</div>}</>}
   {listMode&&<>{!loading&&!items.length&&<div className={s.empty}><p>{query?(videoList?'조건에 맞는 동영상이 없어요.':'조건에 맞는 사진이 없어요.'):(videoList?'아직 보관한 동영상이 없어요.':'아직 보관한 사진이 없어요.')}</p></div>}
-   <ul className={videoList?s.videoList:s.grid}>{items.map(item=>item.category==='video'?(videoList&&<li key={item.id}><button type="button" className={s.videoRow} onClick={()=>edit(item)}><MediaTypeIcon type="video" size={20}/><span>{item.title}</span><Icon name="chevron" width={16} height={16}/></button></li>):(!videoList&&tile(item)))}</ul>
+   <ul className={videoList?s.videoList:s.grid}>{items.map(item=>item.category==='video'?(videoList&&<li key={item.id}><button type="button" className={s.videoRow} disabled={attachment?loading||blocked(item):undefined} aria-pressed={attachment?isPicked(item):undefined} onClick={()=>attachment?toggle(item):edit(item)}><MediaTypeIcon type="video" size={20}/><span>{item.title}{attachment&&(item.processing?" · 준비 중":item.failed?" · 변환 실패":"")}</span><Icon name={attachment?(isPicked(item)?"check":"plus"):"chevron"} width={16} height={16}/></button></li>):(!videoList&&tile(item)))}</ul>
    {(page>0||hasMore)&&<div className={s.pages}><Action type="button" variant="secondary" disabled={!page||loading} onClick={()=>setPage(v=>v-1)}>이전</Action><span>{page+1}</span><Action type="button" variant="secondary" disabled={!hasMore||loading} onClick={()=>setPage(v=>v+1)}>다음</Action></div>}</>}
   </div>
-  <div className={s.footer}>{selected.length>0&&<ul className={s.tray} aria-label="고른 사진">{selected.map(item=><li key={item.id}>{/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><button type="button" aria-label={`${item.title} 선택 해제`} onClick={()=>onSelect(item)}>×</button></li>)}</ul>}
-   <Action type="button" onClick={onClose}>{selected.length?'선택 완료':'닫기'}</Action></div>
+  <div className={s.footer}>{picked.length>0&&<ul className={s.tray} aria-label={attachment?"고른 파일":"고른 사진"}>{picked.map(item=><li key={item.id}>{/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}{item.type==='video'?<span className={s.trayVideo}><MediaTypeIcon type="video" size={20}/></span>:<img src={item.url} alt=""/>}<button type="button" aria-label={`${item.title} 선택 해제`} onClick={()=>toggle(item)}>×</button></li>)}</ul>}
+   <Action type="button" onClick={attachment?attachment.onConfirm:onClose} disabled={!!attachment&&!picked.length}>{attachment?`가져오기 (${picked.length}/${attachment.limit})`:picked.length?'선택 완료':'닫기'}</Action></div>
  </div></Dialog>
  <Dialog open={open&&!!editing} title={choosingMode?'파일 추가':editing==='new'?(videoOnly?'동영상 보관하기':'사진 보관하기'):(videoOnly?'동영상 정보':'사진 정보')} onClose={closeEditor} persistent><div className={editing==='new'?`${s.body} ${s.uploadBody}`:s.body}>
   {choosingMode?<div className={s.uploadOptions}>{uploadOptions.map(option=><Action key={option.mode} type="button" variant="secondary" className={s.uploadOption} aria-label={option.label} onClick={()=>setMode(option.mode)}>

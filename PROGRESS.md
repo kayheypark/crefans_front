@@ -6637,3 +6637,9 @@
 - 2026-11-24 08:56:54 KST 개발 프론트 c14ab6e 배포. devbox deploy-dev.sh front 종료 0, 점검 실패 0(deploy-logs/20261124-085426.log). 개발 HTTPS 브라우저 검사 2개 종료 0: WebKit 26.0 QuickTime MOV(AVFoundation 변환 샘플)와 Chrome 158.0.8127.36 MP4 모두 320·390px에서 업로드 전 비어 있지 않은 썸네일 확인. 프리뷰 API 대역. WebKit 개발 캡처 .local/video-thumbnail/thumbnail-webkit-dev.png SHA-256 9cc6e53c57c217691d78fcd9bc227ab58d7885546e34f0510628c5cfb599d203. 실제 iPhone 및 운영 미실행.
 
 - 2026-11-24 08:57:30 KST, 개발 기준 c14ab6e. AiPhotoLibrary.tsx에서 동영상 정보 화면의 운영자 열람 안내 제거. 보관 전 안내에는 계속 표시. macOS 15.2 git diff --check 종료 0, 변경 조건 확인.
+
+- 2026-11-24 08:59:52 KST 개발 프론트 abe4c01 적용. devbox deploy-dev.sh front 종료 0·실패 0, 로그 deploy-logs/20261124-085731.log. 개발 HTTPS Chrome 158.0.8127.36, node .local/photo-library-picker/check-live-dev.cjs: 이전 c14ab6e는 문구 1회 노출로 종료 1, abe4c01은 320/390px 저장된 동영상 정보에 문구 0회 및 저장 전 표시·영상 재생 확인, 종료 0. 프리뷰 API 대역. 운영 미배포.
+
+## 2026-11-24 게시물 작성에서 보관함 사진·동영상 가져오기
+- 기준 abe4c01. ManagementPages.tsx와 공용 MediaUpload로 ‘사진·동영상 추가’ 위에 보관함 가져오기 추가. 로그인 작성 화면에서 기존 보관함을 첨부 선택으로 열고, 기존 첨부 ID를 중복 없이 최대 10개까지 저장. 변환 중·실패 영상은 선택 불가. 보관함 자체 수정·재업로드 없이 기존 게시물 저장 경로 사용.
+- macOS 15.2 / Node 22.7.0. npm run typecheck, git diff --check, 기존 AI 보관함 테스트 6/6 종료 0. Chrome 158.0.8127.36 / 320·390px, bash .local/post-library-import/run.sh 종료 0. 버튼 위치·넘침 없음, 사진+동영상 선택, 기존 두 ID 중복 방지, 목업 임시저장 확인. 390px 캡처 육안 확인.
