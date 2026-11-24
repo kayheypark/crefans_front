@@ -6705,3 +6705,5 @@
 - 기준 cd6156c. 사진·영상 가져오기 목록과 선택 영역의 보기·재생 버튼을 관리로 변경하고 기존 사진·동영상 정보 모달로 연결. 프로필 관리에도 동일한 버튼 제공. 정보 모달에는 사진 전체보기와 영상 재생 동작 노출. 상세에서 영상 썸네일만 표시하다 재생을 누르면 재생을 시작하고, 모바일 미디어 뷰어는 전체화면. 기존 이름·분류 저장 및 삭제 사용.
 - 첨부로 선택한 파일의 이름 저장은 선택 항목에 새 데이터를 반영하고 삭제는 해당 항목을 제외. 정보 저장에서 현재 탭 유지. 첨부 썸네일의 본문 클릭·선택 해제와 가져오기 제한 유지.
 - macOS 15.2 / Node 22.7.0. npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0 로컬 프리뷰 320/390/1100px에서 목록과 선택 영역의 관리, 상세에서 사진 디코딩·재생 시간 증가, 뷰어 닫고 상세 복귀, 선택 유지와 가져오기 확인. 390px에서 선택한 동영상 이름 변경 즉시 반영 및 선택 사진 삭제 후 선택 영역 제외 검증. 구버전 개발 cd6156c는 관리 버튼 없음으로 종료 1.
+
+- 2026-11-24 10:54:27 KST 개발 프론트 0b7c2fa 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-105133.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-manage/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320×568/390×844/1100×844 종료 0. 로컬 프로필 상세·업로드 검사와 node --test --test-name-pattern=library tests/studio-ai-photo.test.cjs 6/6 종료 0. 기존 단위 테스트의 총 11회 조회 가정을 탭 개수 조회 2회 포함 검사로 교정. 개발 프리뷰 대역, iPhone 실기기 미검증·운영 미배포. 캡처 .local/library-manage/detail-webkit.png SHA-256 681fbac7d64bc2dfa44163767b72af307db5fe0c8c563515ee2e2a47920c26de.
