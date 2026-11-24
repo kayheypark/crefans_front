@@ -6707,3 +6707,14 @@
 - macOS 15.2 / Node 22.7.0. npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0 로컬 프리뷰 320/390/1100px에서 목록과 선택 영역의 관리, 상세에서 사진 디코딩·재생 시간 증가, 뷰어 닫고 상세 복귀, 선택 유지와 가져오기 확인. 390px에서 선택한 동영상 이름 변경 즉시 반영 및 선택 사진 삭제 후 선택 영역 제외 검증. 구버전 개발 cd6156c는 관리 버튼 없음으로 종료 1.
 
 - 2026-11-24 10:54:27 KST 개발 프론트 0b7c2fa 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-105133.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-manage/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320×568/390×844/1100×844 종료 0. 로컬 프로필 상세·업로드 검사와 node --test --test-name-pattern=library tests/studio-ai-photo.test.cjs 6/6 종료 0. 기존 단위 테스트의 총 11회 조회 가정을 탭 개수 조회 2회 포함 검사로 교정. 개발 프리뷰 대역, iPhone 실기기 미검증·운영 미배포. 캡처 .local/library-manage/detail-webkit.png SHA-256 681fbac7d64bc2dfa44163767b72af307db5fe0c8c563515ee2e2a47920c26de.
+
+- 2026-11-24 10:55:20 KST 보관함 소프트 삭제 재확인. 프론트 67da4b1(배포 0b7c2fa), 서버 소스 bd7689b(기존 PROGRESS 수정만). 프론트 lib/api/photo-library.ts와 서버 src/platform/ai-photo-library.ts에서 사진·동영상이 동일한 remove 경로를 거쳐 metadata.aiLibrary.active=false 및 deleted/deletedAt 갱신하고 조회에서 제외됨을 확인. 개발 프리뷰 Chrome 158.0.8127.38로 LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-manage/check.cjs 및 .local/library-tabs/check.cjs 각각 종료 0. 사진 선택 영역 제외 및 동영상 개수 0·빈 상태 확인. 대역 검사, 실제 DB 변동이나 재배포 없음.
+
+## 2026-11-24 PostHog 보관함·작성·AI 편집 기록 위치 확인
+- 2026-11-24 11:17:31 KST, 프론트 67da4b1(기존 작업 로그만 미커밋), 서버 권한 변경 브랜치의 legal-documents.ts 9조 ④과 프론트 lib/analytics/posthog.ts, components/service/PostHogAnalytics.tsx 대조. 녹화 대상 경로·입력 마스킹 및 DOM 이미지 삽입은 브라우저 SDK 코드, 프로젝트의 리플레이 활성화·샘플링은 PostHog 설정. /service/me는 현재 녹화 목록 밖, 글쓰기 스튜디오 및 그 안의 AI 편집은 목록 안. 새 /library-file 주소는 인라이너의 /file 검사에 미포함. 다른 작성자의 멤버십 전용 미디어 차단 및 민감 입력 마스킹은 현재 코드에 존재.
+- macOS 15.2 / Node 22.7.0, node --test tests/posthog.test.cjs 종료 0(21/21, SDK 대역). 공식 Web SDK 및 Session Replay 문서 확인([SDK masking](https://posthog.com/docs/libraries/js/reference), [자산 URL 제한](https://posthog.com/docs/session-replay/troubleshooting)). 회원 사진·영상을 남기지 않는 처리방침 소스와 코드 주석/기존 예외에 차이가 있어 실제 회원 이미지 수집 범위 확대 보류, 샘플 기반 확인 여부 질의. PostHog 프로젝트 및 실제 업로드 변경 없음.
+
+## 2026-11-24 보관함 PostHog 리플레이 옵션
+- 기준 67da4b1. 프론트 SDK에 NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY=true 빌드 옵션 추가(기본 false). 내 프로필은 보관함 모달을 열 때만 녹화를 시작하며 포털 외부 프로필 DOM은 차단. 기존 글쓰기·AI 편집 녹화 경로 안에서는 인증된 /library-file·/thumbnail 사진과 영상 포스터를 리플레이에 포함할 수 있음. 타인 유료 미디어·민감 입력·요청 인증 내용은 기존 차단, 비회원에게는 신규 경로 인라인 금지. 영상 전체 대신 포스터 표시.
+- macOS 15.2 / Node 22.7.0. npm run typecheck, git diff --check, node --test tests/posthog.test.cjs 23/23 종료 0. Chrome 158.0.8127.38로 .local/posthog-library/browser.cjs 실행 종료 0, 합성 WebP를 실제 캔버스 JPEG로 변환, 프로필 바깥 및 비밀번호 제외, 열기/닫기 SDK 호출 확인. 브라우저 SDK 대역, 실제 PostHog API 미호출. [PostHog Web SDK](https://posthog.com/docs/libraries/js/reference) 확인 2026-11-24.
+- 저장소 개인정보처리방침과 수집 범위가 일치하기 전 신규 회원 미디어 옵션은 꺼 둔다. 운영·PostHog 프로젝트 설정 변경 없음.
