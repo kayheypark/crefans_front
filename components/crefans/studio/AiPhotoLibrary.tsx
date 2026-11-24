@@ -32,10 +32,11 @@ function LibraryVideoThumbnail({src}:{src?:string}){
 }
 type AttachmentPicker={selected:LibraryAsset[];excluded:ReadonlySet<string>;limit:number;onToggle:(item:LibraryAsset)=>void;onConfirm:()=>void};
 type Props={open:boolean;model:PhotoLibraryModel;onClose:()=>void}&(
- {attachment?:never;selected:PhotoAsset[];onSelect:(item:PhotoAsset)=>void;onEditSource?:(item:PhotoAsset)=>void;onChanged:(id:string)=>void}
- |{attachment:AttachmentPicker;selected?:never;onSelect?:never;onEditSource?:never;onChanged?:never}
+ {manage?:never;attachment?:never;selected:PhotoAsset[];onSelect:(item:PhotoAsset)=>void;onEditSource?:(item:PhotoAsset)=>void;onChanged:(id:string)=>void}
+ |{manage?:never;attachment:AttachmentPicker;selected?:never;onSelect?:never;onEditSource?:never;onChanged?:never}
+ |{manage:true;attachment?:never;selected?:never;onSelect?:never;onEditSource?:never;onChanged?:never}
 );
-export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChanged,onClose,attachment}:Props){
+export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChanged,onClose,attachment,manage}:Props){
  const picked=attachment?.selected??selected??[];
  const isPicked=(item:LibraryAsset)=>picked.some(value=>value.id===item.id);
  const blocked=(item:LibraryAsset)=>!!attachment&&(!!item.processing||!!item.failed||attachment.excluded.has(item.id)||(!isPicked(item)&&picked.length>=attachment.limit));
@@ -97,8 +98,8 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
   }catch(e){setError(e instanceof Error?e.message:'파일을 저장하지 못했어요.');}finally{setSaving(false);}
  }
  async function remove(){if(!savedMedia||saving)return;setSaving(true);try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');onChanged?.(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setSaving(false);}}
- const tile=(item:PhotoAsset)=>{const on=isPicked(item);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} 선택`} aria-pressed={on} disabled={loading||blocked(item)} onClick={()=>toggle(item)}>
-  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><span className={s.check} aria-hidden="true">{on?'✓':''}</span></button>{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
+ const tile=(item:PhotoAsset)=>{const on=isPicked(item);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} ${manage?'정보 보기':'선택'}`} aria-pressed={manage?undefined:on} disabled={loading||blocked(item)} onClick={()=>manage?edit(item):toggle(item)}>
+  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
  const videoList=category==='video',choosingMode=editing==='new'&&!mode;
  const closeEditor=()=>{if(!saving){setEditing(null);setDraftMedia(null);}};
  return <><Dialog open={open} title="내 보관함" onClose={()=>{if(!saving)onClose();}} fullscreenOnMobile persistent><div className={s.body}>
