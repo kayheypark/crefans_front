@@ -6659,3 +6659,10 @@
 ## 2026-11-24 내 프로필 커버에서 내 보관함 열기
 - 기준 46d9960. 내 프로필 배경사진 오른쪽 영역에서 글쓰기(크리에이터는 스튜디오) 직전에 내 보관함을 배치. 조회·파일 추가·정보 수정·삭제는 기존 보관함을 관리 모드로 열어 처리. 프로필과 글쓰기의 기존 보관함 API·이미지 최적화 업로드 어댑터 공유. 비로그인 및 타인 프로필에는 표시하지 않음.
 - macOS 15.2 / Node 22.7.0. npm run typecheck, git diff --check, node --test --test-name-pattern='library' tests/studio-ai-photo.test.cjs(6/6) 종료 0. Chrome 158.0.8127.36 320/390/1100px 프리뷰에서 커버 위치, 사진 정보, 동영상 썸네일과 정보, 파일 추가 진입 확인. 초기 프리뷰 확인은 크리에이터 mock에 일반 회원 버튼 이름을 기대하여 실패, 스튜디오 버튼 기준으로 정정 후 성공.
+
+- 2026-11-24 09:35:31 KST 개발 5f0866f 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-093208.log. 개발 HTTPS Chrome 158.0.8127.36 프리뷰 320/390/1100px 종료 0, 실제 개발 일반 회원 320px에서 내 보관함이 글쓰기 바로 왼쪽에 있는 좌표 및 기존 영상 썸네일·파일 추가 확인(종료 0). 첫 실계정 스크립트는 로그인 성공 상태를 200으로 고정해 실패, 2xx 및 성공 응답 검사로 수정. 캡처 .local/profile-library/profile-cover.png SHA-256 b6c27bf383e688325b1337437799a51edfebdfbd13ea38f5752be437b611026f. 운영 미배포.
+
+## 2026-11-24 보관함 운영자 문구 제거 및 모바일 장면 추출
+- 기준 5f0866f. 사용자 표시 소스 app, components, features, lib, types, public에서 운영자/관리자 및 원본/열람/동영상 조합 조사. 운영자 열람 안내 노출 두 곳(AiPhotoLibrary.tsx 저장 전, AiPhotoVideoFrame.tsx 추출) 삭제. 운영 콘솔 접근·보관 API 동작 유지.
+- AiPhotoVideoFrame.tsx에서 영상 메타데이터나 seeked 신호로 미리보기를 활성화하지 않고 음소거 인라인 재생 뒤 실제 프레임을 캔버스에 표시. 슬라이더 위치를 옮기면 새 프레임을 받으며 이전 응답 무시, 현재 프레임 준비 전 확인 잠금, 확인 시 표시된 캔버스를 JPEG로 저장. 자동 재생 제한 시 미리보기 시작 버튼. CSS 프레임 및 로딩 상태. 2026-11-24 확인 [WebKit 비디오 정책](https://webkit.org/blog/6784/new-video-policies-for-ios/), [MDN requestVideoFrameCallback](https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback).
+- macOS 15.2 / Node 22.7.0, npm run typecheck 및 git diff --check 종료 0. bash .local/frame-extraction/run.sh 종료 0. 7초 2장면 시험 MP4(Chrome 158.0.8127.38)·MOV(WebKit 26.0), 320/390px에서 첫 프레임 표시, 중간 및 끝 탐색, 표시 프레임과 추출 JPEG 픽셀 대응, 목업 보관. 320px에서는 자동재생 차단 대역으로 미리보기 시작 버튼 처리 확인. 손상 파일 안내 및 사용자 문구 없음 확인. 구버전 개발 화면은 문구가 남아 검사 종료 1. 초기에 장면 차이가 작은 기존 영상 픽스처로 대조가 불명확해 2장면 시험 영상으로 재검증.

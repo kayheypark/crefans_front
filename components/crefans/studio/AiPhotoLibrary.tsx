@@ -138,7 +138,6 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
   <Field label={videoOnly?'동영상 이름':'사진 이름'} value={title} maxLength={60} disabled={saving} onChange={e=>setTitle(e.target.value)}/>
   {!videoOnly&&<><SelectField label="참고할 부분" value={assetCategory} onChange={v=>setAssetCategory(v as PhotoAssetCategory)} options={photoAssetSaveOptions(editing&&editing!=='new'&&editing.category!=='video'?editing.category:undefined)} disabled={saving}/>
    <p className={s.note}>사진은 공용 프리셋에 공개되지 않아요. 선택한 부분만 합성에 참고해요.</p></>}
-  {editing==='new'&&(videoOnly||sourceVideo)&&<p className={s.note}>운영자는 원본 동영상을 확인할 수 있어요.</p>}
   <Action type="button" onClick={()=>void save()} disabled={saving||!title.trim()||(!file&&!savedMedia)}>{saving?'저장 중…':'보관함에 저장'}</Action>
   {editing!=='new'&&<button type="button" className={s.remove} disabled={saving} onClick={()=>void remove()}>보관함에서 삭제</button>}
   </>}
