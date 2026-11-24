@@ -46,12 +46,14 @@
 .uploadOption strong,.uploadOption small{display:block;line-height:1.45;word-break:keep-all}.uploadOption small{margin-top:2px;color:var(--cf-color-textMuted);font-size:13px;font-weight:400}
 .optionIcon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-accent)}.optionArrow{color:var(--cf-color-textMuted)}
 .backToModes{display:flex;align-items:center;gap:6px;align-self:flex-start;min-height:36px;padding:0;border:0;background:transparent;color:var(--cf-color-textMuted);font:inherit;font-size:13px;cursor:pointer}
-.savedVideo{width:100%;max-height:280px;border-radius:12px;background:var(--cf-color-surfaceSubtle)}
+.detailMedia{display:grid;gap:8px}
+.detailMedia .preview{justify-self:center;object-fit:contain}
+.detailVideo .libraryVideoThumb{width:100%;height:auto;aspect-ratio:16/9}
+.detailVideo .libraryVideoThumb img{object-fit:contain}
 .videoFrame{display:grid;gap:8px;min-width:0}.videoFrame video{display:block;width:100%;background:var(--cf-color-surfaceSubtle)}
 .videoTimeline{display:grid;gap:3px;font-size:13px}.videoTimeline input{width:100%;margin:0;min-height:28px;accent-color:var(--cf-color-accent)}.videoTimeline span{color:var(--cf-color-textMuted);text-align:right;font-variant-numeric:tabular-nums}
 .libraryVideoThumb{display:grid;place-items:center;width:48px;height:48px;border-radius:8px;overflow:hidden;background:var(--cf-color-surfaceSubtle)}.libraryVideoThumb img{width:100%;height:100%;object-fit:cover}
 .videoTile .libraryVideoThumb{width:100%;height:100%;border-radius:0}
-.videoPlay{position:absolute;top:6px;left:6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgb(17 24 39/.74);color:#fff}
 .assetCaption{position:absolute;inset:auto 0 0;padding:12px 6px 5px;overflow:hidden;color:#fff;background:linear-gradient(transparent,rgb(17 24 39/.9));font-size:12px;font-weight:600;line-height:1.35;text-align:left;text-overflow:ellipsis;white-space:nowrap}
 .framePreview{position:relative;display:grid;place-items:center;min-height:110px;overflow:hidden;border-radius:12px;background:var(--cf-color-surfaceSubtle)}
 .videoFrame .frameStill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -71,16 +73,16 @@
 .attachmentDialog .footer{position:static;flex:none}
 .trayLabel{margin:0;font-size:14px;line-height:1.4}
 .attachmentDialog .tray li{width:88px;height:auto;overflow:visible}
-.trayPreview{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-text);cursor:pointer}
-.trayPreview .libraryVideoThumb{width:100%;height:100%;border-radius:0}
+.trayManage{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-text);cursor:pointer}
+.trayManage .libraryVideoThumb{width:100%;height:100%;border-radius:0}
 .trayAction{position:absolute;top:5px;left:5px;padding:3px 6px;border-radius:6px;background:rgb(17 24 39/.85);color:#fff;font-size:11px;font-weight:650}
 .tray .assetCaption{padding:9px 4px 4px;font-size:11px}
 .attachmentDialog .trayRemove{width:28px;height:28px}
 .attachmentDialog .trayRemove::before{inset:3px;width:auto;height:auto}
-.tilePreview{position:absolute;top:4px;left:4px;min-width:38px;min-height:36px;padding:0 7px;border:0;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:650;cursor:pointer;isolation:isolate}
-.tilePreview::before{content:"";position:absolute;inset:5px 1px;z-index:-1;border-radius:999px;background:rgb(17 24 39/.85)}
+.tileManage{position:absolute;top:4px;left:4px;min-width:38px;min-height:36px;padding:0 7px;border:0;background:transparent;color:#fff;font:inherit;font-size:12px;font-weight:650;cursor:pointer;isolation:isolate}
+.tileManage::before{content:"";position:absolute;inset:5px 1px;z-index:-1;border-radius:999px;background:rgb(17 24 39/.85)}
 .assetPreview{display:grid;place-items:center}
-.assetPreview img,.assetPreview video{display:block;width:100%;max-height:65dvh;border-radius:12px;object-fit:contain}
+.assetPreview img,.assetPreview video{display:block;width:100%;max-height:calc(100dvh - 120px);border-radius:12px;object-fit:contain}
 @media(max-width:767px){
  .attachmentDialog .browse{margin-inline:-16px;padding-inline:16px}
 }

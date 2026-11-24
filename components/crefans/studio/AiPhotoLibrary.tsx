@@ -23,16 +23,15 @@ const uploadOptions=[
 type UploadMode=typeof uploadOptions[number]['mode'];
 // Older API builds return no total; then the count shows what is loaded, with + when more pages exist.
 const countText=(total:number|null,loaded:number,more:boolean)=>total??`${loaded}${more?'+':''}`;
-function LibraryVideoThumbnail({src,showPlay=false}:{src?:string;showPlay?:boolean}){
+function LibraryVideoThumbnail({src}:{src?:string}){
  const [failed,setFailed]=useState(false);
  const hasImage=!!src&&!failed;
  return <span className={s.libraryVideoThumb}>
   {/* eslint-disable-next-line @next/next/no-img-element -- authenticated video thumbnail */}
-  {hasImage&&<img src={src} alt="" loading="lazy" onError={()=>setFailed(true)}/>}
-  {(!hasImage||showPlay)&&<span className={hasImage?s.videoPlay:undefined}><MediaTypeIcon type="video" size={20}/></span>}
+  {hasImage?<img src={src} alt="" loading="lazy" onError={()=>setFailed(true)}/>:<MediaTypeIcon type="video" size={20}/>}
  </span>;
 }
-type AttachmentPicker={selected:LibraryAsset[];excluded:ReadonlySet<string>;limit:number;onToggle:(item:LibraryAsset)=>void;onConfirm:()=>void};
+type AttachmentPicker={selected:LibraryAsset[];excluded:ReadonlySet<string>;limit:number;onToggle:(item:LibraryAsset)=>void;onUpdate:(id:string,item?:LibraryAsset)=>void;onConfirm:()=>void};
 type Props={open:boolean;model:PhotoLibraryModel;onClose:()=>void}&(
  {manage?:never;attachment?:never;selected:PhotoAsset[];onSelect:(item:PhotoAsset)=>void;onEditSource?:(item:PhotoAsset)=>void;onChanged:(id:string)=>void}
  |{manage?:never;attachment:AttachmentPicker;selected?:never;onSelect?:never;onEditSource?:never;onChanged?:never}
@@ -59,9 +58,6 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  const previewVideo=useRef<HTMLVideoElement>(null);
  function showPreview(item:LibraryAsset){setPreviewFailed(false);setViewing(item);}
  function closePreview(){previewVideo.current?.pause();setViewing(null);}
- const previewLabel=(item:LibraryAsset)=>item.type==='video'?'재생':'보기';
- const canPreview=(item:LibraryAsset)=>!!item.url&&!item.processing&&!item.failed;
- const previewButton=(item:LibraryAsset)=>canPreview(item)&&<button type="button" className={s.tilePreview} aria-label={`${item.title} ${previewLabel(item)}`} onClick={()=>showPreview(item)}>{previewLabel(item)}</button>;
  useEffect(()=>{
   if(!open)return;
   let live=true;
@@ -115,13 +111,14 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
    if(!media)return;
    const r=await model.save({id:media.id,title:title.trim(),category:videoOnly?'video':assetCategory,...(videoId?{sourceVideoId:videoId}:{})});
    if(!r.success)throw new Error(r.errorMessage||'저장하지 못했어요.');
-   if(videoOnly){setCategory('video');setQuery('');}else if(category==='video'){setCategory('');setQuery('');}
-   onChanged?.(media.id);setEditing(null);setDraftMedia(null);setPage(0);setRevision(v=>v+1);
+   if(editing==='new'){setCategory(videoOnly?'video':category==='video'?'':category);setQuery('');}
+   attachment?.onUpdate(media.id,r.data);onChanged?.(media.id);setEditing(null);setDraftMedia(null);setPage(0);setRevision(v=>v+1);
   }catch(e){setError(e instanceof Error?e.message:'파일을 저장하지 못했어요.');}finally{setSaving(false);}
  }
- async function remove(){if(!savedMedia||saving)return;setSaving(true);try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');onChanged?.(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setSaving(false);}}
+ async function remove(){if(!savedMedia||saving)return;setSaving(true);try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');attachment?.onUpdate(savedMedia.id);onChanged?.(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setSaving(false);}}
+ const manageButton=(item:LibraryAsset)=><button type="button" className={s.tileManage} aria-label={`${item.title} 관리`} onClick={()=>edit(item)}>관리</button>;
  const tile=(item:PhotoAsset)=>{const on=isPicked(item);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} ${manage?'정보 보기':'선택'}`} aria-pressed={manage?undefined:on} disabled={loading||blocked(item)} onClick={()=>manage?edit(item):toggle(item)}>
-  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><span className={s.assetCaption}>{item.title}</span>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{attachment&&previewButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
+  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><span className={s.assetCaption}>{item.title}</span>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{(attachment||manage)&&manageButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
  function switchMedia(next:''|'video'){
   if((next==='video')===videoList)return;
   setCategory(next);setQuery('');setSearchOpen(false);setPage(0);
@@ -149,10 +146,10 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
     if(!videoList)return null;
     const on=isPicked(item),status=item.processing?' · 준비 중':item.failed?' · 변환 실패':'';
     return <li key={item.id} className={`${s.tile} ${s.videoTile}`}><button type="button" className={s.pick} disabled={attachment?loading||blocked(item):undefined} aria-pressed={attachment?on:undefined} aria-label={item.title+status} onClick={()=>attachment?toggle(item):edit(item)}>
-     <LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl} showPlay={!attachment}/>
+     <LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>
      <span className={s.assetCaption}>{item.title}{status}</span>
      {attachment&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}
-    </button>{attachment&&previewButton(item)}</li>;
+    </button>{manageButton(item)}</li>;
    })}</ul>
    {(page>0||hasMore)&&<div className={s.pages}><Action type="button" variant="secondary" disabled={!page||loading} onClick={()=>setPage(v=>v-1)}>이전</Action><span>{page+1}</span><Action type="button" variant="secondary" disabled={!hasMore||loading} onClick={()=>setPage(v=>v+1)}>다음</Action></div>}</>}
   </div>
@@ -160,10 +157,10 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
   <div className={s.footer}>
    {attachment&&<h3 className={s.trayLabel}>가져올 파일</h3>}
    {picked.length>0&&<ul className={s.tray} aria-label={attachment?'가져올 파일':'고른 사진'}>{picked.map(item=><li key={item.id}>
-    {attachment?<button type="button" className={s.trayPreview} aria-label={`${item.title} ${previewLabel(item)}`} disabled={!canPreview(item)} onClick={()=>showPreview(item)}>
+    {attachment?<button type="button" className={s.trayManage} aria-label={`${item.title} 관리`} onClick={()=>edit(item)}>
      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
      {item.type==='video'?<LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>:<img src={item.url} alt=""/>}
-     <span className={s.trayAction}>{previewLabel(item)}</span>
+     <span className={s.trayAction}>관리</span>
      <span className={s.assetCaption}>{item.title}</span>
     </button>:<>
      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
@@ -174,20 +171,19 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
    </li>)}</ul>}
    <Action type="button" onClick={attachment?attachment.onConfirm:onClose} disabled={!!attachment&&!picked.length}>{attachment?`가져오기 (${picked.length}/${attachment.limit})`:picked.length?'선택 완료':'닫기'}</Action></div>
  </div></Dialog>
- <Dialog open={open&&!!viewing} title={viewing?.title??'미리보기'} onClose={closePreview}>
-  {viewing&&<div className={s.assetPreview}>
-   {previewFailed?<p role="alert">미리보기를 불러오지 못했어요.</p>:viewing.type==='video'?
-    <video ref={previewVideo} src={viewing.url} poster={viewing.thumbnailUrl} controls autoPlay playsInline preload="metadata" aria-label={viewing.title} onError={()=>setPreviewFailed(true)}/>:
-    // eslint-disable-next-line @next/next/no-img-element -- authenticated private media
-    <img src={viewing.url} alt={viewing.title} onError={()=>setPreviewFailed(true)}/>}
-  </div>}
- </Dialog>
  <Dialog open={open&&!!editing} title={choosingMode?'파일 추가':editing==='new'?(videoOnly?'동영상 보관하기':'사진 보관하기'):(videoOnly?'동영상 정보':'사진 정보')} onClose={closeEditor} persistent><div className={editing==='new'?`${s.body} ${s.uploadBody}`:s.body}>
   {choosingMode?<div className={s.uploadOptions}>{uploadOptions.map(option=><Action key={option.mode} type="button" variant="secondary" className={s.uploadOption} aria-label={option.label} onClick={()=>setMode(option.mode)}>
    <span className={s.optionIcon}>{option.icon==='scissors'?<Icon name="scissors" width={21} height={21}/>:<MediaTypeIcon type={option.icon} size={21}/>}</span>
    <span><strong>{option.label}</strong><small>{option.description}</small></span><Icon className={s.optionArrow} name="chevron" width={16} height={16}/>
   </Action>)}</div>:<>
-  {savedMedia?.url&&(videoOnly?(savedMedia.processing||savedMedia.failed?<p role="status" className={s.note}>{savedMedia.processing?'동영상을 준비하고 있어요. 잠시 후 다시 열어 주세요.':'동영상을 변환하지 못했어요.'}</p>:<video className={s.savedVideo} src={savedMedia.url} poster={savedMedia.thumbnailUrl} controls playsInline preload="metadata" aria-label="보관한 동영상"/>):<img className={s.preview} src={savedMedia.url} alt="보관할 사진"/>)}
+  {editing&&editing!=='new'&&editing.url&&(editing.processing||editing.failed?
+   <p role="status" className={s.note}>{editing.processing?'동영상을 준비하고 있어요. 잠시 후 다시 열어 주세요.':'동영상을 변환하지 못했어요.'}</p>:
+   <div className={s.detailMedia}>
+    {editing.type==='video'?<div className={s.detailVideo}><LibraryVideoThumbnail key={editing.thumbnailUrl} src={editing.thumbnailUrl}/></div>:
+     // eslint-disable-next-line @next/next/no-img-element -- authenticated private media
+     <img className={s.preview} src={editing.url} alt={editing.title}/>}
+    <Action type="button" variant="secondary" onClick={()=>showPreview(editing)}>{editing.type==='video'?'재생':'전체보기'}</Action>
+   </div>)}
   {editing==='new'&&!savedMedia&&<>
    <button type="button" className={s.backToModes} disabled={saving} onClick={()=>{setMode(null);setDraftMedia(null);setSavedVideoId(null);setUploadError('');setTitle('');}}><Icon name="arrowLeft" width={16} height={16}/> 업로드 방식 선택</button>
    <MediaUpload label="파일 업로드" items={file&&preview?[{id:'library-draft',type:videoOnly?'video':'image',url:preview}]:[]} max={1}
@@ -206,5 +202,13 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
   {editing!=='new'&&<button type="button" className={s.remove} disabled={saving} onClick={()=>void remove()}>보관함에서 삭제</button>}
   </>}
  </div></Dialog>
+ <Dialog open={open&&!!viewing} title={viewing?.title??'미리보기'} onClose={closePreview} wide fullscreenOnMobile>
+  {viewing&&<div className={s.assetPreview}>
+   {previewFailed?<p role="alert">미리보기를 불러오지 못했어요.</p>:viewing.type==='video'?
+    <video ref={previewVideo} src={viewing.url} poster={viewing.thumbnailUrl} controls autoPlay playsInline preload="metadata" aria-label={viewing.title} onError={()=>setPreviewFailed(true)}/>:
+    // eslint-disable-next-line @next/next/no-img-element -- authenticated private media
+    <img src={viewing.url} alt={viewing.title} onError={()=>setPreviewFailed(true)}/>}
+  </div>}
+ </Dialog>
  <Dialog open={open&&!!error} title="사진 보관함 안내" onClose={()=>setError('')} persistent><div className={s.body}><p role="alert">{error}</p><Action type="button" onClick={()=>{setError('');setRevision(v=>v+1);}}>확인</Action></div></Dialog></>;
 }
