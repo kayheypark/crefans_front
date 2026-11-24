@@ -6791,3 +6791,5 @@
 2026-11-25 KG이니시스 통합인증 — 8867fc5 기준. 별도 인증 창과 서버 결과 확인 연결. tsc --noEmit --incremental false 종료 0. 운영 실인증 미실행.
 
 2026-11-25 개발 포트원 카드등록 창, 회원 멤버십·AI 구독 및 개발 본인확인 진입점. 2a8bb4f 기반. 카드등록 회귀 테스트 6개 통과. 실제 카드 발급과 청구는 사용자 인증 후 별도 확인.
+
+2026-11-25 보관함 동영상 대기 안내 (기준 88ae083). 미리보기 준비·장면 탐색·사진 추출과 저장 시 실제 동영상 업로드를 구분해 표시. npm run typecheck 및 git diff --check 통과. node --test tests/library-video-loading.test.cjs tests/media-upload.test.cjs tests/media-video.test.cjs 18/18 통과. 느린 탐색은 모의 비디오 이벤트로 검증. 실기기 및 배포 미검증.
