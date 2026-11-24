@@ -6718,3 +6718,18 @@
 - 기준 67da4b1. 프론트 SDK에 NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY=true 빌드 옵션 추가(기본 false). 내 프로필은 보관함 모달을 열 때만 녹화를 시작하며 포털 외부 프로필 DOM은 차단. 기존 글쓰기·AI 편집 녹화 경로 안에서는 인증된 /library-file·/thumbnail 사진과 영상 포스터를 리플레이에 포함할 수 있음. 타인 유료 미디어·민감 입력·요청 인증 내용은 기존 차단, 비회원에게는 신규 경로 인라인 금지. 영상 전체 대신 포스터 표시.
 - macOS 15.2 / Node 22.7.0. npm run typecheck, git diff --check, node --test tests/posthog.test.cjs 23/23 종료 0. Chrome 158.0.8127.38로 .local/posthog-library/browser.cjs 실행 종료 0, 합성 WebP를 실제 캔버스 JPEG로 변환, 프로필 바깥 및 비밀번호 제외, 열기/닫기 SDK 호출 확인. 브라우저 SDK 대역, 실제 PostHog API 미호출. [PostHog Web SDK](https://posthog.com/docs/libraries/js/reference) 확인 2026-11-24.
 - 저장소 개인정보처리방침과 수집 범위가 일치하기 전 신규 회원 미디어 옵션은 꺼 둔다. 운영·PostHog 프로젝트 설정 변경 없음.
+
+- 2026-11-24 11:47:30 KST 개발 프론트 decaa1e 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-114454.log. PROFILE_LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-manage/check-profile.cjs Chrome 158.0.8127.38 개발 프리뷰 320/390/1100px 진입·사진 정보·영상 썸네일·업로드 종료 0. 신규 회원 녹화 옵션 비활성, 실 PostHog 전송·운영 미실행.
+
+## 2026-11-24 12:03:50 KST 보관함 개발 PC 3회 재확인 및 사용자 문구 점검
+- 배포 프론트 decaa1e·서버 94ad7c7, 프론트 PROGRESS만 미커밋. devbox Rocky 9.9 위 Playwright Docker v1.65.1-noble / Chromium 159.0.8154.6 / Node 26.13.1. 개발 컨테이너로 임시 루프백 HTTP 프록시 연결 후 bash .local/library-devbox/run.sh 실행 종료 0. 320/390/430px 3회, 각 업로드·저장명 재조회, 3열·사진 전체보기·영상 재생·가져오기·선택 사진 삭제, 영상 장면 추출·JPEG 일치·보관, 모두 통과(9/9). devbox 호스트 Chromium은 시스템 라이브러리 누락, 공개 주소는 컨테이너에서 타임아웃, 내부 비보안 호스트는 Web Crypto 지원이 없어 실패한 뒤 루프백으로 통과. 브라우저 프리뷰 대역만 사용. 로그 .local/library-devbox/devbox-verified.log SHA-256 4cd1320e521976cecc74f3b788e1b73dc31a92d58ea974240e10cebaa479b07c.
+- 사용자 앱 app/components/features/lib/public에서 운영자·관리자 열람/원본 문구(한국어 및 영문 조합) 정적 검색. 내 보관함 관련 0건으로 확인. 입금 확인·이용권 알림은 관련 외. 운영 콘솔의 원본 열람과 회원 UI 문구는 별도.
+- PostHog 단위 tests/posthog.test.cjs 23/23 종료 0. 신규 보관함 옵션은 기본 false이지만 기존 회원 녹화 경로가 /file 및 blob 등의 이미지 삽입을 허용해 실제 SDK 활성 프로젝트에서는 회원 미디어를 캡처할 수 있음. 개인정보처리방침 소스 9조 ④와 동작 범위 불일치. PostHog Cloud의 실가입 설정·기존 녹화 내용 미검증. 화면·배포·프로젝트 변경 없음.
+
+## 2026-11-24 12:54:56 KST 보관함 5회 추가 테스트·다각도 재검토
+- 배포 프론트 decaa1e·서버 94ad7c7, 양쪽 변경 PROGRESS만. devbox Rocky 9.9, 기존 Playwright 컨테이너 v1.65.1-noble, Node 26.13.1·Chromium 159.0.8154.6. 컨테이너 내부 루프백으로 개발 컨테이너 /preview 연결. .local/library-devbox/run-five.sh 360/375/393/414/428px 서로 다른 5회, 각 관리·가져오기·삭제, 사진·영상 업로드와 제목, 영상 장면 추출의 3개 체크 모두 통과(15/15, 종료 0). 개발 프리뷰 합성 미디어, 로그 .local/library-devbox/devbox-five.log SHA-256 af311c6ebce73e064b45476d5fe5390eb27f43daaa549b99ff3e1f5defb9dbc5.
+- node --test tests/posthog.test.cjs 23/23 종료 0. app/components/features/lib/public 정적 문구 조사에서 보관함 운영자 원본 열람 안내 0건, 입금 문구는 범위 외. 회원 미디어의 기존 인라인 캡처 코드와 개인정보처리방침 불일치 계속 확인. PostHog Cloud 녹화 데이터·실기기 미검증, 제품 코드 변경 없음.
+
+## 2026-11-24 보관함 동영상 상세 레터박스 및 개발 화면 모음
+- 기준 decaa1e. photo-library.module.css의 동영상 정보 썸네일은 16:9 고정 프레임과 검은 배경, object-fit:contain을 적용. 별도 동영상 재생 화면은 같은 비율과 검은 배경, 화면 높이 제한 유지. 사진 미리보기와 보관함 목록은 기존 스타일.
+- macOS 15.2 / Node 22.7.0. npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0, 390×844과 1200×820에서 합성 180×320 JPEG·WebM의 상세 및 실제 재생을 픽셀 검사해 양옆 검은색과 16:9 틀, 중앙 영상 표시 확인. 구버전 개발은 16:9 검사 종료 1. 로컬 프리뷰 사진·영상 보관, 컷 추출, 가져오기 스크린샷 캡처 통과.
