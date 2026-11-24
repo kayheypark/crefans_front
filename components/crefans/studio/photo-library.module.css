@@ -2,8 +2,11 @@
 
 /* 2026-11-15 내 보관함 B안: 분류별 가로 줄 + 전체보기, 하단 고른 사진 트레이 */
 .toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-height:40px}
+.mediaTabs{display:flex;align-items:center;gap:16px;margin-inline-end:auto}
+.mediaTabs button{min-height:44px;padding:0 0 2px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--cf-color-textMuted);font:inherit;font-size:15px;font-weight:650;white-space:nowrap;cursor:pointer}
+.mediaTabs button[aria-pressed=true]{border-bottom-color:var(--cf-color-accent);color:var(--cf-color-accent)}
 .iconButton{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-text);cursor:pointer}
-.iconButton[data-primary=true]{background:var(--cf-color-accent);color:var(--cf-color-onAccent)}
+.uploadButton{min-height:40px;padding:0 13px;border:0;border-radius:999px;background:var(--cf-color-accent);color:var(--cf-color-onAccent);font:inherit;font-size:14px;font-weight:650;white-space:nowrap;cursor:pointer}
 .iconButton[aria-expanded=true]{background:var(--cf-color-accentSoft);color:var(--cf-color-accent)}
 .listHead{display:flex;align-items:center;gap:4px;margin-right:auto;min-width:0}
 .back{display:grid;place-items:center;width:36px;height:36px;margin-left:-8px;padding:0;border:0;background:transparent;color:var(--cf-color-text);cursor:pointer}.back svg{transform:rotate(180deg)}
