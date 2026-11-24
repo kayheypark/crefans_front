@@ -6647,3 +6647,9 @@
 - 2026-11-24 09:06:38 KST 개발 프론트 c7bf607, API 5832c2c 배포. devbox deploy-dev.sh all 종료 0·실패 0, deploy-logs/20261124-090401.log. 개발 HTTPS Chrome 158.0.8127.36, 320/390px 프리뷰에서 가져오기 위치, 사진·동영상 임시저장 및 중복 차단, 390px에서 10/10 도달 후 두 추가 버튼 비활성 확인. 로컬 최대 수 검사에서 버튼의 최대한도 라벨 변경을 놓친 선택자 수정 후 개발 서버 검사 종료 0. 브라우저는 프리뷰 대역, 실제 운영 게시·배포 안 함. 캡처 SHA-256 05bc9c9bcd2911894589902e50c37b2f708ef41c6574caabbd783c41a6637540.
 
 - 2026-11-24 09:11:50 KST 기준 c7bf607. 게시물 작성 보관함 가져오기 버튼 아이콘을 공용 Icon.tsx의 폴더로 교체. macOS 15.2 / Node 22.7.0, npm run typecheck 및 git diff --check 종료 0.
+
+- 2026-11-24 09:14:40 KST 개발 프론트 c93cfb2 배포 확인. devbox deploy-dev.sh front 종료 0·점검 실패 0, deploy-logs/20261124-091152.log. Chrome 158.0.8127.36 개발 HTTPS에서 IMPORT_ORIGIN=https://www-dev.crefans.com node .local/post-library-import/check.cjs 실행. 이전 책갈피 SVG 대조는 종료 1, c93cfb2의 폴더 SVG와 가져오기·임시저장 흐름은 320/390px 종료 0. 프리뷰 대역. 캡처 SHA-256 45fc5a71a9e5aa07fb58a9ef976435e9fa6241011f136eafb5caab4129823487. 운영 미배포.
+
+## 2026-11-24 가져오기 화면 추가 버튼과 서버 동영상 썸네일
+- 기준 c93cfb2. 보관함 가져오기 중에도 상단 파일 추가로 새 파일을 보관 가능. 서버 JPEG를 동영상 목록·선택 트레이·첨부 및 저장된 동영상 미리보기에 표시. 변환 중인 동영상 목록 자동 재조회. 프리뷰 픽스처 JPEG는 공개 샘플 영상에서 실제 서버 코드로 추출한 360×203 이미지.
+- macOS 15.2 / Node 22.7.0, npm run typecheck와 git diff --check 종료 0. Chrome 158.0.8127.36 320·390px에서 파일이 있는 동영상 목록의 파일 추가, 목록·트레이·첨부의 JPEG 디코딩, 임시저장 및 10개 제한 확인. 프리뷰 API 대역.
