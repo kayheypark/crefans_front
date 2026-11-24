@@ -6797,3 +6797,5 @@
 2026-11-25 보관함 저장 공통 로딩바 (기준 b185253). 사진·영상·추출 사진·정보 수정의 save 요청 동안 네이티브 모달로 로딩바를 표시하고 finally에서 해제. 삭제에는 적용하지 않음. npm run typecheck, git diff --check 통과. 관련 미디어 테스트 18/18. Playwright Chromium/WebKit 390×844에서 컴포넌트 마크업으로 스크롤된 편집 모달 위 중앙 배치·최상단·불확정 진행바·닫은 후 편집 모달 복귀 확인. 서버 업로드 실측과 실기기 검증·배포는 미실행.
 
 2026-11-25 AI 결과 자르기 확대 및 위치 안내 (기준 3e58c09). 스튜디오 .root img 너비 상한과의 우선순위 충돌을 자르기 이미지에 한해 해결. 의상 프리셋 손가락 안내를 공용화해 이동 가능한 자르기 틀에서 첫 터치 또는 애니메이션 종료까지 표시. 모바일 390×844 Playwright WebKit/Chromium에서 기존 CSS와 수정 CSS를 각각 6비율×3배율×3위치로 검사. 각 엔진 빈틈 26/54→0/54. npm run typecheck, git diff --check, 자르기 집중 테스트 3/3 통과. 전체 자산을 포함한 테스트용 체크아웃에서 node --test tests/studio-ai-photo.test.cjs 전후 각각 통과 85·동일 실패 20·제외 3. 실기기 및 배포 미실행.
+
+2026-11-25 내 프로필 내 보관함 위치 (기준 f760302). 기존 열기 동작을 배경사진 우측 하단 버튼 그룹으로 이동. npm run typecheck 및 git diff --check 통과. node --test tests/my-profile-actions.test.cjs tests/profile-media.test.cjs 3/3 통과. 회원·크리에이터 프로필에서 보관함 버튼이 하나이며 배경 사진 변경 바로 앞에 있는지 검사. 배포 전.
