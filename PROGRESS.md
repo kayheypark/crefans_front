@@ -6793,3 +6793,5 @@
 2026-11-25 개발 포트원 카드등록 창, 회원 멤버십·AI 구독 및 개발 본인확인 진입점. 2a8bb4f 기반. 카드등록 회귀 테스트 6개 통과. 실제 카드 발급과 청구는 사용자 인증 후 별도 확인.
 
 2026-11-25 보관함 동영상 대기 안내 (기준 88ae083). 미리보기 준비·장면 탐색·사진 추출과 저장 시 실제 동영상 업로드를 구분해 표시. npm run typecheck 및 git diff --check 통과. node --test tests/library-video-loading.test.cjs tests/media-upload.test.cjs tests/media-video.test.cjs 18/18 통과. 느린 탐색은 모의 비디오 이벤트로 검증. 실기기 및 배포 미검증.
+
+2026-11-25 보관함 저장 공통 로딩바 (기준 b185253). 사진·영상·추출 사진·정보 수정의 save 요청 동안 네이티브 모달로 로딩바를 표시하고 finally에서 해제. 삭제에는 적용하지 않음. npm run typecheck, git diff --check 통과. 관련 미디어 테스트 18/18. Playwright Chromium/WebKit 390×844에서 컴포넌트 마크업으로 스크롤된 편집 모달 위 중앙 배치·최상단·불확정 진행바·닫은 후 편집 모달 복귀 확인. 서버 업로드 실측과 실기기 검증·배포는 미실행.

@@ -61,9 +61,6 @@
 .frameStatus{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgba(22,27,40,.16);pointer-events:none}
 .statusPill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(24,29,42,.92);color:white;font-size:14px;font-weight:600;line-height:20px}
 .statusPill>span{display:flex}
-.saveArea{position:relative;display:grid;border-radius:10px}
-.saveArea:has(.frameStatus)>button{visibility:hidden}
-.saveArea .frameStatus{background:var(--cf-color-surfaceSubtle)}
 
 @media(max-width:767px){
  .libraryBody{padding-inline:0}
