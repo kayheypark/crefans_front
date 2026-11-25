@@ -533,8 +533,6 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 @media(max-width:767px){.editor .methodChoices input:checked+span strong::before{content:none}}
 
 @font-face{font-family:'Prompt Pretendard';font-weight:900;font-display:swap;src:url('/fonts/pretendard/Pretendard-Black.subset.woff2') format('woff2')}
-.promptBrand [data-field]>label{display:inline-flex;align-items:center;align-self:flex-start;color:#24213b;font:900 26px/1.22 'Prompt Pretendard',sans-serif;letter-spacing:-.065em;transform:skewX(-5deg)}
-.promptBrand label::before{content:'';width:30px;height:30px;margin-right:8px;background:url('/brand/crefans-mark.svg') center/contain no-repeat;transform:skewX(5deg)}
-.promptBrand label::after{content:'';width:5px;height:17px;border-radius:2px;margin-left:4px;background:linear-gradient(#f39abd,#9877e7 57%,#6c98f6)}
-.promptBrand [data-field]>span{color:var(--cf-color-textSecondary);font-size:14px;font-weight:400}
+.promptBrand [data-field]>label{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;color:#252635;font:900 16px/22px 'Prompt Pretendard',sans-serif;letter-spacing:-.045em;transform:skewX(-7deg)}
+.promptBrand label::before{content:'';width:16px;height:16px;background:url('/brand/crefans-mark.svg') center/contain no-repeat;transform:skewX(7deg)}
 .promptBrand [data-field]>textarea{border:1px solid #d5d5e2;background:var(--cf-color-surface)}
