@@ -48,7 +48,7 @@ function advanceSignup(tree){
  act(()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
 }
 function signupProfile(tree,password,nickname){
- change(field(tree,'비밀번호'),password);change(field(tree,'비밀번호 확인'),password);change(field(tree,'닉네임'),nickname);
+ change(field(tree,'비밀번호'),password);change(field(tree,'비밀번호 확인'),password);change(field(tree,'닉네임'),nickname);change(field(tree,'이름'),'테스트');
 }
 async function signupEmail(tree,email,code='123456'){
  change(field(tree,'이메일'),email);
@@ -138,13 +138,13 @@ async function signupEmail(tree,email,code='123456'){
   assert.equal(submitButton().props.disabled,true);
   act(()=>button('PASS 본인인증').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,1);
   await act(async()=>button('PASS 앱으로 인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,0);
-  advanceSignup(tree);
+  assert.equal(submitButton().props.disabled,true);change(field(tree,'이름'),' 테스트 ');advanceSignup(tree);
   act(()=>button('이전').props.onClick());assert.equal(field(tree,'닉네임').props.value,'새 이름');advanceSignup(tree);
   assert.equal(tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox').length,4);
   acceptTermsAndPrivacy(tree);
   assert.equal(submitButton().props.disabled,false);
   await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
-  assert.equal(calls.length,1);assert.equal(calls[0].email,'injected@example.test');assert.equal(calls[0].terms,true);assert.equal(calls[0].marketing,false);assert.equal(calls[0].emailVerified,true);assert.equal(calls[0].identityVerified,true);assert.deepEqual(calls[0].policyVersions,data.account.agreements.versions);
+  assert.equal(calls.length,1);assert.equal(calls[0].email,'injected@example.test');assert.equal(calls[0].name,'테스트');assert.equal(calls[0].terms,true);assert.equal(calls[0].marketing,false);assert.equal(calls[0].emailVerified,true);assert.equal(calls[0].identityVerified,true);assert.deepEqual(calls[0].policyVersions,data.account.agreements.versions);
   assert.match(text(tree),/이 이메일로 가입할 수 없습니다/);
   assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='가입 완료').length,0);
   assert.doesNotMatch(text(tree),/가입이 완료/);
