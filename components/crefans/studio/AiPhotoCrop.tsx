@@ -6,8 +6,8 @@ import {Action} from '../ServiceUI';
 import {aiPhotoRatios,photoCrop,type AiPhotoRatio,type PhotoCrop} from '@/lib/crefans/ai-photo-crop';
 import type {StudioMedia} from '@/types/crefans-studio-management';
 import s from './ai-photo.module.css';
-export function AiPhotoRatioPresets({value,onChange,disabled=false}:{value:AiPhotoRatio;onChange:(value:AiPhotoRatio)=>void;disabled?:boolean}){
- return <div className={s.ratioPresets} role="group" aria-label="사진 비율">{aiPhotoRatios.map(r=><button key={r} type="button" aria-pressed={value===r} disabled={disabled} onClick={()=>onChange(r)}><span aria-hidden="true" style={{aspectRatio:r==='original'?'1':r.replace(':',' / '),height:20,maxWidth:36,border:'1.5px solid currentColor',borderRadius:3}}/>{r==='original'?'원본':r}</button>)}</div>;
+export function AiPhotoRatioPresets({value,onChange,originalSrc,disabled=false}:{value:AiPhotoRatio;onChange:(value:AiPhotoRatio)=>void;originalSrc?:string;disabled?:boolean}){
+ return <div className={s.ratioPresets} role="group" aria-label="사진 비율">{aiPhotoRatios.map(r=><button key={r} type="button" aria-pressed={value===r} disabled={disabled} onClick={()=>onChange(r)}><img src={r==='original'?originalSrc||'/brand/ai-photo/ratios/1-1.webp':`/brand/ai-photo/ratios/${r.replace(':','-')}.webp`} alt=""/><span>{r==='original'?'원본':r}</span></button>)}</div>;
 }
 export function AiPhotoCrop({item,onClose,onApply}:{item:StudioMedia;onClose:()=>void;onApply:(crop:PhotoCrop)=>Promise<void>}){
  const [ratio,setRatio]=useState<AiPhotoRatio>('original'),[size,setSize]=useState({width:0,height:0}),[position,setPosition]=useState({x:.5,y:.5}),[zoom,setZoom]=useState(1),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -16,7 +16,7 @@ export function AiPhotoCrop({item,onClose,onApply}:{item:StudioMedia;onClose:()=
  const crop=size.width?photoCrop(size.width,size.height,ratio,position.x,position.y,zoom):null;
  async function apply(){if(!crop||busy)return;setBusy(true);setError('');try{await onApply(crop);}catch(e){setError(e instanceof Error?e.message:'사진을 저장하지 못했어요. 다시 시도해 주세요.');}finally{setBusy(false);}}
  return <Dialog open title="사진 자르기" onClose={()=>{if(!busy)onClose();}} persistent fullscreenOnMobile><div className={s.cropBody}>
-  <AiPhotoRatioPresets value={ratio} onChange={setRatio} disabled={busy}/>
+  <AiPhotoRatioPresets originalSrc={item.url} value={ratio} onChange={setRatio} disabled={busy}/>
   <div ref={frame} className={s.cropFrame} style={{aspectRatio:crop?`${crop.width}/${crop.height}`:'1',width:crop?`min(100%, calc(55dvh * ${crop.width/crop.height}))`:'100%'}} role="group" aria-label="자를 위치 조정" tabIndex={0}
    onKeyDown={e=>{const moves:Record<string,[number,number]>={ArrowLeft:[-.02,0],ArrowRight:[.02,0],ArrowUp:[0,-.02],ArrowDown:[0,.02]};const d=moves[e.key];if(d&&!busy){e.preventDefault();setPosition(p=>({x:Math.max(0,Math.min(1,p.x+d[0])),y:Math.max(0,Math.min(1,p.y+d[1]))}));}}}
    onPointerDown={e=>{if(!crop||busy)return;if(crop.width<size.width||crop.height<size.height)setHintDone(true);e.currentTarget.setPointerCapture(e.pointerId);drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,left:crop.left,top:crop.top,scale:e.currentTarget.clientWidth/crop.width};}}
