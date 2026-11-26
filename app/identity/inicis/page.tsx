@@ -36,14 +36,14 @@ export default function InicisIdentityPage() {
     try {
       const response = await requestIdentityVerification({
         ...request, redirectUrl: location.origin + location.pathname,
-        bypass: {inicisUnified: {flgFixedUser: 'N'}},
+        ...(request.identityVerificationId.startsWith('kcp') ? {} : {bypass: {inicisUnified: {flgFixedUser: 'N'}} as const}),
       });
       if (response) finish(request.identityVerificationId, !response.code && response.identityVerificationId === request.identityVerificationId);
     } catch { finish(request.identityVerificationId, false); }
   }
 
   return <main style={{maxWidth: 420, margin: '10vh auto', padding: 24}}>
-    <h1>KG이니시스 본인확인</h1>
+    <h1>휴대폰 본인확인</h1>
     {devStart && <button type="button" onClick={async()=>{setDevStart(false);try{const result=await verifyIdentity('signup');setMessage(result.success?'본인확인이 완료됐어요.':result.errorMessage);}finally{setDevStart(true);}}}>개발 본인확인 시작하기</button>}
     {request && <button type="button" onClick={start}>본인확인 시작하기</button>}
     <p role="status">{message}</p>
