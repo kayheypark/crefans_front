@@ -1,3 +1,12 @@
+## 2026-11-26 게시물 검색 노출(색인·사이트맵·서버 HTML)
+
+- 사용자 지시 "1~3번 진행": ① 체험·일반회원 공개 게시물도 색인 ② 사이트맵에 게시물 ③ 게시물 본문을 서버 HTML에 그리기.
+- 색인 기준(`lib/seo/service-metadata.ts` `postIndexable`): 익명 열람 가능 + 서버 `searchIndexable`(서버 00596aa) + 사진 1장 이상 + 제목+본문 공백 제외 10자 이상. 10자 기준은 "야호/♡" 같은 빈약한 글이 사이트 품질을 떨어뜨리지 않게 둔 추천값(구글 UGC 가이드: 평판 없는 글은 noindex 권장).
+- 사이트맵(`app/sitemap.ts`): 공개 피드 커서 최대 50쪽에서 같은 기준의 게시물 + 사진(image:loc). 서버 HTML: `PostSeoFallback`이 앱 로딩 전까지 제목·작성자·사진·본문을 그림(ServiceRouter `fallback`).
+- 검증: tsc 0, `tests/seo-metadata.test.cjs` 7/7, 대조(글자 기준 제거·서버 플래그 무시·대체본문 제거 → 각각 실패). 전체 npm test 실패 71건은 수정 전과 이름까지 동일. check:docs는 devbox에서 Mac 경로 의존으로 미실행. dev b79f1b8·개발서버에서 게시물 HTML index/h1/사진 2장, sitemap 게시물 1·사진 2 확인. 브라우저 화면 전환(대체본문→실제 화면) 수동 확인은 미실시.
+- 배포 순서 주의: 서버(searchIndexable)를 먼저 운영 배포해야 함. 프론트만 먼저 나가면 크리에이터 게시물까지 noindex가 됨.
+- 미결(사용자 결정): 체험 게시물 색인은 처리방침 17항("전체 피드와 홈에 계속 공개")·체험 동의 화면에 검색엔진 노출 언급이 없음. 처리방침은 사용자가 수기 개정. 운영 배포 미실시.
+
 ## 2026-11-26 홈 첫 카테고리 코스프레
 
 - 사용자 지시: 홈(/service/feed) 첫 진입 시 선택 카테고리를 전체→코스프레로 변경(`features/service/useServiceModel.ts` feedCategory 초기값). 다른 화면은 기존대로 전체.
