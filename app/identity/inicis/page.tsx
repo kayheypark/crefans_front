@@ -1,5 +1,7 @@
 'use client';
 
+import {Action} from '@/components/crefans/ServiceUI';
+import styles from './identity.module.css';
 import {useEffect, useRef, useState} from 'react';
 import {requestIdentityVerification} from '@portone/browser-sdk/v2';
 import {verifyIdentity, identityRequestKey, identityResultKey, type IdentityRequest} from '@/lib/api/identity';
@@ -42,10 +44,11 @@ export default function InicisIdentityPage() {
     } catch { finish(request.identityVerificationId, false); }
   }
 
-  return <main style={{maxWidth: 420, margin: '10vh auto', padding: 24}}>
+  return <main className={styles.page}>
     <h1>휴대폰 본인확인</h1>
-    {devStart && <button type="button" onClick={async()=>{setDevStart(false);try{const result=await verifyIdentity('signup');setMessage(result.success?'본인확인이 완료됐어요.':result.errorMessage);}finally{setDevStart(true);}}}>개발 본인확인 시작하기</button>}
-    {request && <button type="button" onClick={start}>본인확인 시작하기</button>}
+    {(request || devStart) && <p>이용 중인 통신사를 선택하고 본인확인을 진행해 주세요.</p>}
+    {devStart && <Action type="button" onClick={async()=>{setDevStart(false);try{const result=await verifyIdentity('signup');setMessage(result.success?'본인확인이 완료됐어요.':result.errorMessage);}finally{setDevStart(true);}}}>개발 본인확인 시작하기</Action>}
+    {request && <Action type="button" onClick={start}>본인확인 시작하기</Action>}
     <p role="status">{message}</p>
   </main>;
 }

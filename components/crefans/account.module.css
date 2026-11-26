@@ -54,7 +54,7 @@
 .settings>label{min-height:54px;padding:13px 5px}.settings>label strong{font-weight:400;color:var(--cf-color-textSecondary)}
 /* Reuse the responsive service footer without duplicating the settings group heading spacing. */
 .settingsService footer{max-width:none;margin-top:8px;padding-top:0;border-top:0}
-.agreements>.agreeAll{padding-bottom:10px;margin-bottom:2px;border-bottom:1px solid var(--cf-color-border);color:var(--cf-color-text);font-weight:650}
+.agreements>div{min-height:44px}.agreements>.agreeAll{padding:12px 14px;margin-bottom:4px;background:var(--cf-color-accentSoft,#f2f6ff);border-radius:12px;color:var(--cf-color-text);font-weight:650}
 
 .handleField{display:flex;flex-direction:column;gap:6px;min-width:0}
 .handleCheck{border:1px solid var(--cf-color-accentBorder);border-radius:var(--cf-radius-control);min-height:48px;padding:8px 14px;background:var(--cf-color-accentSoft);color:var(--cf-color-accent);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
