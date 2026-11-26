@@ -3,6 +3,7 @@
 - 운영 배포: API 566c818(06:27Z)·프론트 60ad399(06:30Z), 서버 먼저. 실측: sitemap 게시물 22·사진 28, 체험 '수줍은 코스프레 무드'·일반회원·크리에이터 글 index, '야호/♡' noindex, 서버 HTML 대체본문·사진 확인. 공개 피드 20건 모두 searchIndexable true.
 - 뒷정리 실패 원인(확인됨): 오늘 프론트 배포 3건(replayfix·cosplayhome·postseo)의 --checks 스크립트가 `sudo docker exec -i`를 써서, `bash -s`로 넘긴 원격 배포 스크립트의 나머지 줄(`$B/deployed` 기록·OK 출력)을 표준입력으로 먹음. 교체·검사는 끝났지만 deployed 표시가 없어 post.sh 복구본수거의 `tar ... deployed`가 실패. 운영에 /opt/crefans-backup-front-{replayfix,cosplayhome,postseo}-20261126(.env만)과 이전 front 이미지 2개(cosplayhome, post-title-category)가 남음. 운영 디스크 33%.
 - 교훈: 릴리스 --checks 안에서 stdin을 읽는 명령(docker exec -i, ssh, cat 등) 금지. 재발 방지(원격 스크립트 끝 표시 확인) 미적용.
+- 정리 완료(사용자 승인 "정리 진행", 06:48Z): postseo 백업에 deployed 표시(실제 교체 시각 06:30:23Z)를 쓰고 post.sh 재실행 → 복구본 devbox 보관·이전 이미지(cosplayhome, post-title-category) 삭제·백업 폴더 삭제. cosplayhome·replayfix 백업(.env)은 devbox ~/crefans-recovery/20261126/<tag>-front 에 tar+SHA256 검증(운영 원본과 해시 일치) 후 운영 사본 삭제. 운영 front 이미지는 postseo 1개, 디스크 30%. 이전부터 남은 front-nolanding-20261122·front-xpixel-20261121 등 다른 백업 폴더는 미처리.
 
 ## 2026-11-26 게시물 검색 노출(색인·사이트맵·서버 HTML)
 
