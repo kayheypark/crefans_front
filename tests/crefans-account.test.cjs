@@ -136,7 +136,7 @@ async function signupEmail(tree,email,code='123456'){
   change(field(tree,'닉네임'),'새 이름');
   change(field(tree,'비밀번호 확인'),'test-passwor');assert.match(text(tree),/서로 일치하지 않습니다/);change(field(tree,'비밀번호 확인'),'test-password');
   assert.equal(submitButton().props.disabled,true);
-  act(()=>button('PASS 본인인증').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,1);
+  act(()=>button('휴대폰 본인인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,1);
   await act(async()=>button('PASS 앱으로 인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,0);
   assert.equal(submitButton().props.disabled,true);change(field(tree,'이름'),' 테스트 ');advanceSignup(tree);
   act(()=>button('이전').props.onClick());assert.equal(field(tree,'닉네임').props.value,'새 이름');advanceSignup(tree);
@@ -281,7 +281,7 @@ test('settings categories filter their own items and keep account actions in acc
   data.account.signupRequirements={identityRequired:false};
   const tree=mount(pages.SignupPage,data);
   assert.doesNotMatch(text(tree),/가입 준비 안내|2주 베타 안내|만 19세 이상만 가입할 수 있습니다/,'signup hides beta/preparation notices and the age hint');
-  assert.equal(button(tree,'인증 코드 받기').props.disabled,true);await signupEmail(tree,'new@example.invalid');advanceSignup(tree);signupProfile(tree,'test-password','가입');advanceSignup(tree);assert.equal(button(tree,'PASS 본인인증'),undefined);
+  assert.equal(button(tree,'인증 코드 받기').props.disabled,true);await signupEmail(tree,'new@example.invalid');advanceSignup(tree);signupProfile(tree,'test-password','가입');advanceSignup(tree);assert.equal(button(tree,'휴대폰 본인인증하기'),undefined);
   act(()=>tree.root.findByProps({'aria-label':'이용약관 보기'}).props.onClick());
   assert.match(text(tree),/다음 결제 해지를 예약해도/);assert.doesNotMatch(text(tree),/주입된 약관/);
   act(()=>button(tree,'확인').props.onClick());acceptNextAgreement(tree,'이용약관 동의 (필수)');act(()=>tree.root.findByProps({'aria-label':'개인정보 수집 및 이용 안내 보기'}).props.onClick());

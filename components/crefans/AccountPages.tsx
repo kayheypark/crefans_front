@@ -127,7 +127,9 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
         {emailNotice&&(emailVerified?<VerifiedNote>{emailNotice}</VerifiedNote>:<p className={s.hint} role="status">{emailNotice}</p>)}{emailError&&<p className={s.error} role="alert">{emailError}</p>}
         </>}
         {step===1&&<>
-        {identityRequired&&<div className={s.identityRow}><div><strong>휴대폰 본인인증</strong><span>{identityVerified?'본인 명의의 휴대폰을 확인했어요.':'본인 명의의 휴대폰을 준비해 주세요.'}</span></div>{identityVerified?<span className={s.verified}>인증 완료</span>:<Action type="button" variant="primary" disabled={!policiesReady} onClick={()=>{setPassError('');setPassOpen(true);}}>PASS 본인인증</Action>}</div>}
+        {identityRequired&&(identityVerified
+          ? <div role="status" className={`${s.identityControl} ${s.identityDone}`}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>휴대폰 본인인증 완료</div>
+          : <Action type="button" className={s.identityControl} disabled={!policiesReady} onClick={()=>{setPassError('');setPassOpen(true);}}><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4"/></svg>휴대폰 본인인증하기</Action>)}
         {/* 2026-11-16 user request: the number is typed right in the form; '인증하기' opens the message preview directly. */}
         {phoneRequired&&emailVerified&&<div className={s.verifyRow}><Field label="휴대폰 번호" type="tel" inputMode="numeric" autoComplete="tel" maxLength={13} value={phone} readOnly={phoneVerified} onChange={e=>setPhone(e.target.value)} placeholder="01012345678"/>{phoneVerified?null:<Action type="button" variant="secondary" disabled={!emailVerified||!phoneValid} onClick={()=>setPhoneOpen(true)}>인증하기</Action>}</div>}
         {phoneRequired&&(phoneVerified?<VerifiedNote>휴대폰 번호 인증이 완료되었습니다.</VerifiedNote>:emailVerified&&<p className={s.hint}>번호 하나에 계정 하나만 만들 수 있어요.</p>)}
