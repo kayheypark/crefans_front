@@ -1,3 +1,8 @@
+## 2026-11-26 홈 첫 카테고리 코스프레
+
+- 사용자 지시: 홈(/service/feed) 첫 진입 시 선택 카테고리를 전체→코스프레로 변경(`features/service/useServiceModel.ts` feedCategory 초기값). 다른 화면은 기존대로 전체.
+- 검증: tsc 0, 새 테스트 `tests/home-default-category.test.cjs` 통과(수정 되돌리면 실패). 전체 npm test 실패 71건은 수정 전과 이름까지 동일(window 미정의 등 기존 환경 문제). dev 79393ef·dev 서버 번들 확인, prod dcfeca2 운영 배포 05:12Z OK(번들 useState("코스프레") 확인, 운영 /api/v1/bootstrap categories에 코스프레 존재). 운영 화면 수동 클릭은 미실시.
+
 ## 2026-11-26 게시물 제목 카테고리
 
 - 피드·게시물 상세·미디어 상세 패널에 게시물 자체 카테고리 이름과 아이콘 표시. 미분류는 제목만 표시. 로컬 tsc와 피드·상세 아이콘 및 표시 순서 회귀 검사 통과. 운영 반영 예정.
