@@ -1,3 +1,9 @@
+## 2026-11-26 게시물 검색 노출 운영 배포·뒷정리 실패 원인
+
+- 운영 배포: API 566c818(06:27Z)·프론트 60ad399(06:30Z), 서버 먼저. 실측: sitemap 게시물 22·사진 28, 체험 '수줍은 코스프레 무드'·일반회원·크리에이터 글 index, '야호/♡' noindex, 서버 HTML 대체본문·사진 확인. 공개 피드 20건 모두 searchIndexable true.
+- 뒷정리 실패 원인(확인됨): 오늘 프론트 배포 3건(replayfix·cosplayhome·postseo)의 --checks 스크립트가 `sudo docker exec -i`를 써서, `bash -s`로 넘긴 원격 배포 스크립트의 나머지 줄(`$B/deployed` 기록·OK 출력)을 표준입력으로 먹음. 교체·검사는 끝났지만 deployed 표시가 없어 post.sh 복구본수거의 `tar ... deployed`가 실패. 운영에 /opt/crefans-backup-front-{replayfix,cosplayhome,postseo}-20261126(.env만)과 이전 front 이미지 2개(cosplayhome, post-title-category)가 남음. 운영 디스크 33%.
+- 교훈: 릴리스 --checks 안에서 stdin을 읽는 명령(docker exec -i, ssh, cat 등) 금지. 재발 방지(원격 스크립트 끝 표시 확인) 미적용.
+
 ## 2026-11-26 게시물 검색 노출(색인·사이트맵·서버 HTML)
 
 - 사용자 지시 "1~3번 진행": ① 체험·일반회원 공개 게시물도 색인 ② 사이트맵에 게시물 ③ 게시물 본문을 서버 HTML에 그리기.
