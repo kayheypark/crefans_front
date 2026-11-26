@@ -267,6 +267,9 @@
 .ratioPresets button{position:relative;overflow:hidden;isolation:isolate;width:100%;height:clamp(82px,24vw,110px);padding:0;border:0;border-radius:10px;background:#262428;color:#fff;cursor:pointer}
 .ratioPresets img{display:block;width:100%;height:100%;object-fit:contain}
 .ratioPresets button span{position:absolute;inset:auto 0 0;padding:24px 0 6px;background:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.54) 52%,rgba(0,0,0,.91) 100%);color:white;font-family:inherit;font-size:13px;font-weight:600;line-height:16px;text-align:center}
+.ratioPresets button[data-ratio=original]{display:flex;flex-direction:column;align-items:stretch;box-sizing:border-box;padding:5px 5px 3px;border:1px solid #dddde4;background:#fff}
+.ratioPresets button[data-ratio=original] img{flex:1;min-height:0;height:0;border-radius:5px;background:#f5f4f6}
+.ratioPresets button[data-ratio=original] span{position:static;padding:3px 0 0;background:none;color:#30313b}
 .ratioPresets button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid #2962eb;border-radius:inherit;pointer-events:none}
 .ratioPresets button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
 .ratioPresets button:disabled{cursor:default;opacity:.6}
