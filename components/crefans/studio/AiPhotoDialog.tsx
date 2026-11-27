@@ -156,6 +156,9 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
  const [strokes,setStrokes]=useState<MaskStroke[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
  // 2026-11-17: when the image server refuses the result (try not used up), the notice offers to try again.
  const [retryable,setRetryable]=useState(false),[signupOffer,setSignupOffer]=useState(false);
+ // 2026-11-27 이탈 분석 수정안 3: the same request refused by the image server twice in a row (OUTPUT_MATERIAL_BLOCKED 5연속,
+ // PROVIDER_OUTPUT_BLOCKED 4연속 sessions) stops offering 네(같은 요청 다시) and asks to change the options instead.
+ const outputBlockRun=useRef<{key:string;count:number}|null>(null),[outputBlockedAgain,setOutputBlockedAgain]=useState(false);
  // 2026-11-23 user decision: the image server refused the uploaded photo itself; the notice asks for a different photo.
  // 'returned' = the try was given back (PROVIDER_INPUT_BLOCKED), 'used' = past the daily give-back cap (INPUT_BLOCKED_LIMIT).
  // 2026-11-23 user request: our own safety check (UNSAFE_INPUT, never charged) gets the same polished notice with its own art and words.
@@ -223,6 +226,8 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
   ...(customPrompt.trim()?[{label:'직접 입력',value:customPrompt.trim()}]:[])
  ].filter(item=>item.value):[];
  const source=sources.find(item=>item.id===sourceId),originalSource=sources.find(item=>item.id===(sourceOrigins.current.get(sourceId)||sourceId)),typical=quota.typicalSeconds;
+ // The edit target is an AI result of this session (계속 보정), so 원본으로 has somewhere to go back to.
+ const unsafeFromResult=!!source?.aiGenerated&&!!originalSource&&originalSource.id!==source.id;
  function changeSource(id:string){setSourceId(id);setStrokes([]);setDetailedOutfit(false);setSourcePicker(false);setError('');}
  // 2026-11-23 user decision: like the member's recent-source pick, a newly uploaded trial photo is selected once (not the sample).
  const preferredApplied=useRef('');
@@ -256,6 +261,10 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
    if(requiresMask&&!mask){blocked('mask_build');setError('칠한 영역을 처리하지 못했어요. 다시 칠해 주세요.');setStage('edit');return;}
    const ownBackgroundId=ownBackground&&selectedPresets.some(item=>item.kind==='background'&&item.prompt===AI_PHOTO_OWN_BACKGROUND_PROMPT)?ownBackground.id:undefined;
    const result=await onEdit({generationMethod:method.value,...(ownBackgroundId?{backgroundMediaId:ownBackgroundId}:{}),...(retryImproved?{retryImproved:true}:{}),backgroundId:aiPhotoBackgroundId(selectedPresets.find(item=>item.kind==='background')?.prompt),presetKeys:selectedPresets.filter(item=>item.kind!=='outfit'&&!(item.kind==='background'&&(aiPhotoBackgroundId(item.prompt)||item.prompt===AI_PHOTO_OWN_BACKGROUND_PROMPT))).map(item=>({kind:item.kind,key:aiPhotoPresetTitle(item.kind,item.prompt,targetGender)})).filter(item=>item.key),aspectRatio,...(libraryAssets.length?{libraryIds:libraryAssets.map(item=>item.id)}:{}),...(game?{heartGameId:game.id}:{}),source,mode:cosplayOpen?'cosplay':'general',kind:editKinds.length>1?'combined':requestKind,...(editKinds.length>1?{editKinds}:{}),prompt:prompt.trim(),style,...(costume?{costumeIds:aiPhotoCostumeRequest(selectedPresets).costumeIds}:{}),...(targetGender!=='original'?{targetGender}:{}),...(mask?{mask}:{}),consent:true});
+   const outputBlocked=!result.success&&(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED'),requestKey=JSON.stringify([source.id,prompt.trim(),targetGender]);
+   const blockRun=outputBlocked?(outputBlockRun.current?.key===requestKey?outputBlockRun.current.count+1:1):0;
+   outputBlockRun.current=outputBlocked?{key:requestKey,count:blockRun}:null;
+   if(!result.success&&outputBlocked&&blockRun>=2){setRetryable(false);setInputBlocked('');setOutputBlockedAgain(true);setError(`${(result.errorMessage||'').replace(/\s*다시 시도해 볼까요\?\s*$/,'')} 같은 조합으로 연속해서 막혔어요. 의상이나 요청을 바꿔 보세요.`.trim());setStage(results.length?'results':'edit');return;}
    if(!result.success){if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
    const made=result.data.images.map(item=>({...item,aiGenerated:true}));for(const item of made){sourceOrigins.current.set(item.id,sourceOrigins.current.get(source.id)||source.id);resultPresets.current.set(item.id,selectedPresets);}
    setShopLink(costumeShopLink(selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)));
@@ -482,17 +491,19 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
    </div>
   </div>
  </Dialog>
- <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>
+ <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setOutputBlockedAgain(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>
   {inputBlocked?<div className={s.inputBlockedBody}>
    <div className={s.publishOfferArt}><Image src={inputBlocked==='unsafe'?'/brand/ai-photo/unsafe-input-v1.webp':'/brand/ai-photo/input-blocked-v1.webp'} alt="" width={142} height={142}/></div>
-   {inputBlocked==='unsafe'?<><h3>이 사진으로는<br/>AI 편집을 할 수 없어요</h3><p role="alert">노출이 많거나 안전 기준에 맞지 않는 사진·요청은 만들 수 없어요. 옷을 갖춰 입은 다른 사진으로 다시 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
+   {inputBlocked==='unsafe'&&unsafeFromResult?<><h3>AI로 만든 사진은<br/>다시 편집하지 못했어요</h3><p role="alert">AI로 만든 사진을 다시 보정하면 안전 기준에 걸릴 수 있어요. 처음 올린 원본 사진으로 돌아가 다시 만들어 보세요.</p></>:inputBlocked==='unsafe'?<><h3>이 사진으로는<br/>AI 편집을 할 수 없어요</h3><p role="alert">노출이 많거나 안전 기준에 맞지 않는 사진·요청은 만들 수 없어요. 옷을 갖춰 입은 다른 사진으로 다시 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
    <div className={s.publishOfferActions}>
-    {/* Same path as 대상 변경: pick another uploaded photo, or go upload one. */}
-    <Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');if(sources.length>1){setSourceConfirm('pick');return;}setChangeUpload(true);}}>다른 사진 고르기</Action>
+    {/* 2026-11-27 이탈 분석 수정안 2: UNSAFE_INPUT 5건이 모두 계속 보정(AI 결과가 편집 원본) 직후였다. 그때는 현재 계보의 원본으로 돌아가는 길을 준다(원본으로와 같은 동작, 자동 생성 없음). */}
+    {inputBlocked==='unsafe'&&unsafeFromResult&&originalSource?<Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');editResult(originalSource);}}>원본으로 돌아가기</Action>:
+    /* Same path as 대상 변경: pick another uploaded photo, or go upload one. */
+    <Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');if(sources.length>1){setSourceConfirm('pick');return;}setChangeUpload(true);}}>다른 사진 고르기</Action>}
     <Action type="button" variant="secondary" onClick={()=>{setError('');setInputBlocked('');}}>닫기</Action>
    </div>
    {(inputBlocked==='returned'||inputBlocked==='unsafe')&&<small>이번 시도로 기회는 차감되지 않았어요.</small>}
-  </div>:<div className={s.errorMessage}><p role="alert">{error}</p>{signupOffer?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setSignupOffer(false);}}>닫기</Action><ActionLink href={signupLink}>회원가입</ActionLink></div>:retryable?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setRetryable(false);}}>아니요</Action><Action type="button" onClick={()=>{setError('');setRetryable(false);void generate(true);}}>네</Action></div>:<Action type="button" onClick={()=>setError('')}>확인</Action>}</div>}
+  </div>:<div className={s.errorMessage}><p role="alert">{error}</p>{signupOffer?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setSignupOffer(false);}}>닫기</Action><ActionLink href={signupLink}>회원가입</ActionLink></div>:outputBlockedAgain?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setOutputBlockedAgain(false);}}>닫기</Action><Action type="button" onClick={()=>{setError('');setOutputBlockedAgain(false);setStage('edit');}}>옵션 바꾸기</Action></div>:retryable?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setRetryable(false);}}>아니요</Action><Action type="button" onClick={()=>{setError('');setRetryable(false);void generate(true);}}>네</Action></div>:<Action type="button" onClick={()=>setError('')}>확인</Action>}</div>}
  </Dialog></>;
 }
 
