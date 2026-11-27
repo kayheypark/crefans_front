@@ -7087,3 +7087,6 @@ ca7e53 카드 표시명과 검색명을 신도시 코스튬으로 변경. 일반
 - AiPhotoDialog의 실제 결과는 회원/비회원의 영상 API에 결과 ID와 선택값을 보내고 서명된 작업 ID로 상태를 조회한다. 같은 탭에서 생성 중인 작업은 같은 설정으로 재조회할 수 있다. 예시 랜딩은 로컬 렌더를 유지하며 차이를 화면에서 설명한다.
 - 개발 소스 tsc --noEmit --incremental false 통과. 링크로 연 원본 영상은 공급사의 임시 URL을 사용한다.
 - 영상 프리셋 손 흔들기 기본 선택. 실제 결과 사진은 Seedance로 보내고 샘플에서는 AI 사진 체험으로 안내. tsc --noEmit --incremental false 종료 0.
+
+- 개발 배포 c83cd60 및 a75870a 스모크 실패 0. 실제 개발 페이지 Chrome 390px에서 손 흔들기 aria-pressed=true와 샘플 CTA 확인. BytePlus 실호출 1회 404 InvalidEndpointOrModel.NotFound, 영상 미생성.
+- 2026-11-27 개발 샘플 손 흔들기는 실제 Seedance 2.5 출력 MP4를 표시. 크레팬스 마스코트, API succeeded, 108900 tokens, ffprobe H.264 960×960 5.041667초. 실사풍 공개 샘플은 공급자 인물 정책으로 거절.

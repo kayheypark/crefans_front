@@ -44,15 +44,17 @@ export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;s
   finally{if(!controller.signal.aborted)setProgress(null);job.current=null;}
  }
  const busy=progress!==null;
+ const waveDemo=!sourceId&&motion==='wave';
  return <div className={s.studio}><div className={s.poster}>
-  {clip?<video controls playsInline src={clip.url} aria-label="완성된 프리셋 영상"/>:<img src={source} alt="동영상으로 만들 결과 사진"/>}
-  {!clip&&<span className={s.film}>{busy?'영상 만드는 중':'시작 사진'}</span>}
+  {waveDemo?<video controls playsInline preload="metadata" poster="/brand/ai-photo/pose-mascot/pose-01-v1.webp" src="/illustrations/landing/ai-photo/seedance-wave.mp4" aria-label="Seedance 2.5 마스코트 손 흔들기 예시"/>:clip?<video controls playsInline src={clip.url} aria-label="완성된 프리셋 영상"/>:<img src={source} alt="동영상으로 만들 결과 사진"/>}
+  {!clip&&!waveDemo&&<span className={s.film}>{busy?'영상 만드는 중':'시작 사진'}</span>}
  </div><div className={s.settings}>
  <fieldset disabled={busy}><legend>움직임 프리셋</legend><div className={s.motions}>{motions.map(m=><button type="button" key={m.id} aria-pressed={motion===m.id} onClick={()=>{reset();setMotion(m.id);}}>
  <i aria-hidden="true">{m.mark}</i><strong>{m.name}</strong><small>{m.note}</small></button>)}</div></fieldset>
- <fieldset disabled={busy}><legend>영상 길이</legend><div className={s.row}>{[4,5,8].map(n=><button type="button" key={n} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div></fieldset>
+ {!waveDemo&&<><fieldset disabled={busy}><legend>영상 길이</legend><div className={s.row}>{[4,5,8].map(n=><button type="button" key={n} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div></fieldset>
  <fieldset disabled={busy}><legend>품질</legend><div className={s.row}>{qualities.map(q=><button type="button" key={q.size} aria-pressed={size===q.size} onClick={()=>{reset();setSize(q.size);}}>{q.label} <small>{q.size}p</small></button>)}</div></fieldset>
- <p className={s.note}>{sourceId?'결과 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 AI 사진 결과에서 Seedance 영상을 만들 수 있어요.'}</p>
+ </>}
+ <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':sourceId?'결과 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 AI 사진 결과에서 Seedance 영상을 만들 수 있어요.'}</p>
  {error&&<p role="alert">{error}</p>}
  {busy?<div className={s.status} role="status">{sourceId?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={sourceId?undefined:progress}/></div>:clip?<a className={s.primary} href={clip.url} target={sourceId?'_blank':undefined} rel="noreferrer" download={sourceId?undefined:'crefans-motion.'+clip.ext}>{sourceId?'원본 영상 열기':'영상 저장하기 ↓'}</a>:!sourceId&&motion==='wave'?<a className={s.primary} href="/service/landing-ai-image-generation">AI 사진 만들고 손 흔들기 →</a>:<button type="button" className={s.primary} onClick={start}>{seconds}초 영상 만들기 →</button>}
  </div></div>;
