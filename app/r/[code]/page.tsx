@@ -21,7 +21,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const origin=host==='www-dev.crefans.com'?'https://www-dev.crefans.com':'https://crefans.com';
  const url=origin+'/r/'+code,src=origin+'/api/v1/media/result-shares/'+code+'/preview.jpg';
  return{title:shareTitle,description:shareDescription,robots:{index:false,follow:false},referrer:'no-referrer',alternates:{canonical:url},
- openGraph:{type:'website',locale:'ko_KR',siteName:'크레팬스',title:'나 이거 뭐 해봤어? | 크레펜스',description:shareDescription,url,images:[{url:src,width:1200,height:630,type:'image/jpeg',alt:'공유된 AI 결과 사진'}]},
+ openGraph:{type:'website',locale:'ko_KR',siteName:'크레팬스',title:'내 사진으로 AI 필터 써봤어. 어때? | 크레팬스',description:shareDescription,url,images:[{url:src,width:1200,height:630,type:'image/jpeg',alt:'공유된 AI 결과 사진'}]},
  twitter:{card:'summary_large_image',title:shareTitle,description:shareDescription,images:[src]}};
 }
 export default async function Page({params}:Props){
