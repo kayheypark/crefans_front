@@ -11,6 +11,7 @@ import {Dialog} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import landingStyles from '@/components/service/ai-photo-landing.module.css';
 import s from './shared-result.module.css';
+import editor from '@/components/crefans/studio/ai-photo.module.css';
 
 export default function SharedResult({image,presets,campaign,hasSessionCookie}:{hasSessionCookie:boolean;image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
  const [remaining,setRemaining]=useState<number|null>(null);
@@ -51,7 +52,7 @@ export default function SharedResult({image,presets,campaign,hasSessionCookie}:{
  <div className={s.looks} aria-hidden="true">{['gothic','idol'].map(name=><img key={name} src={'/illustrations/landing/ai-photo/thumb-'+name+'-v1.webp'} alt=""/>)}</div></aside>
  {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><div key={item.image} className={s.presetCard}>
  <button type="button" aria-haspopup="dialog" aria-label={item.title+' 자세히 보기'} data-selected={picked.includes(item.image)} onClick={()=>setDetail(item)}>
- <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>
+ <img src={item.image} alt=""/><span className={editor.presetCaption}><small>{item.label}</small><b>{item.title}</b></span></button>
  <label className={s.checkTarget}><input type="checkbox" aria-label={item.title+' 선택'} checked={picked.includes(item.image)} onChange={()=>togglePreset(item.image)}/></label>
  </div>)}</div></section>}
  <Dialog open={!!detail} onClose={()=>setDetail(null)} title={detail?.title||''}>
