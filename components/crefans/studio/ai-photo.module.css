@@ -81,6 +81,7 @@
 .maskTool:focus-visible,.maskTools .chip:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:1px}
 .aiAction{display:flex;flex-direction:column;align-items:stretch;margin-top:-6px}
 .aiWide{display:flex;width:100%;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:14px 16px;border:0;border-radius:12px;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-text);font:inherit;font-size:max(15px,var(--cf-mobile-font-min,0px));font-weight:600;text-align:left;cursor:pointer;transition:background var(--cf-motion-fast)}
+.aiWide+.aiWide{margin-top:8px}
 .aiWide img,.aiWide>svg{flex:none}
 .aiWide>svg{color:var(--cf-color-textMuted)}
 .aiActionCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;line-height:1.5}
