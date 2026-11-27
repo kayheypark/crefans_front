@@ -18,9 +18,16 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
    await navigator.clipboard.writeText(url);setNotice('링크를 복사했어요.');
   }catch(error){if(!(error instanceof Error&&error.name==='AbortError'))setNotice('공유하지 못했어요. 다시 시도해 주세요.');}
  }
+ const landing='/service/landing-ai-image-generation?'+query;
+ function startTrial(){
+  saveAiPhotoHandoff(presets.filter(item=>picked.includes(item.image)));
+  reportFunnelStep('shared_result_create');
+ }
  return <main className={s.page}><header><img src="/brand/crefans-logo.svg" alt="크레팬스"/></header>
  <img className={s.hero} src={image} alt="공유된 AI 사진 편집 결과"/>
+ <aside className={s.invite}><div><h1>AI 코스프레 의상 무료 생성</h1><p>내 사진이 없어도 샘플 사진으로<br/>바로 시작할 수 있어요.</p><a href={landing} onClick={startTrial}>0원 체험하기 <span lang="en">Try for free</span> ↗</a></div>
+ <div className={s.looks} aria-hidden="true">{['gothic','idol'].map(name=><img key={name} src={'/illustrations/landing/ai-photo/thumb-'+name+'-v1.webp'} alt=""/>)}</div></aside>
  {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><button key={item.image} aria-pressed={picked.includes(item.image)} onClick={()=>setPicked(prev=>prev.includes(item.image)?prev.filter(src=>src!==item.image):[...prev,item.image])}>
  <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>)}</div></section>}
- <footer><a href={'/service/landing-ai-image-generation?'+query} onClick={()=>{saveAiPhotoHandoff(presets.filter(item=>picked.includes(item.image)));reportFunnelStep('shared_result_create');}}>나도 만들어보기</a><button type="button" onClick={reshare}>결과 공유하기</button><small role="status">{notice}</small></footer></main>;
+ <footer><a href={landing} onClick={startTrial}>나도 만들어보기</a><button type="button" onClick={reshare}>결과 공유하기</button><small role="status">{notice}</small></footer></main>;
 }
