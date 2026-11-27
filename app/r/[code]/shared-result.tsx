@@ -30,7 +30,7 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
  }
  return <main className={s.page}><header><img src="/brand/crefans-logo.svg" alt="크레팬스"/></header>
  <img className={s.hero} src={image} alt="공유된 AI 사진 편집 결과"/>
- <aside className={s.invite}><div><h1>AI 코스프레, <em>0원</em>으로 생성</h1><p>내 사진이 없어도 샘플 사진으로<br/>바로 시작할 수 있어요.</p><a className={landingStyles.primary} lang="en" href={landing} onClick={startTrial}>Start free trial</a></div>
+ <aside className={s.invite}><div><h1>AI 코스프레, <em>0원</em>으로 생성</h1><p>내 사진이 없어도 샘플 사진으로<br/>바로 시작할 수 있어요.</p><a className={landingStyles.primary} href={landing} onClick={startTrial}>0원으로 체험하기</a></div>
  <div className={s.looks} aria-hidden="true">{['gothic','idol'].map(name=><img key={name} src={'/illustrations/landing/ai-photo/thumb-'+name+'-v1.webp'} alt=""/>)}</div></aside>
  {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><button key={item.image} type="button" aria-haspopup="dialog" aria-label={item.title+' 자세히 보기'} data-selected={picked.includes(item.image)} onClick={()=>setDetail(item)}>
  <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>)}</div></section>}
