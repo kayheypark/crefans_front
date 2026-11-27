@@ -1,0 +1,13 @@
+.page{min-height:100svh;background:#faf7f6;color:#30252a;padding:0 max(16px,calc((100vw - 900px)/2)) 40px}
+.page header{height:64px;display:flex;align-items:center;border-bottom:1px solid #e4dcdb}
+.page header img{width:104px;height:auto}
+.studio{margin:0 auto}.intro{padding:32px 0 24px}.intro h1{font-size:clamp(28px,4.3vw,46px);letter-spacing:-.065em;line-height:1.15;margin:0}.intro p,.guide{font-size:14px;line-height:1.6;color:#675960;word-break:keep-all}.intro p{margin:10px 0 0}
+.board{display:grid;grid-template-columns:1.12fr 1fr;border-radius:24px;overflow:hidden;background:white;border:1px solid #e5dcdb}
+.portrait{position:relative;aspect-ratio:1;background:radial-gradient(ellipse at center,#fff7ee,#dccbc9);align-self:center}.portrait img,.portrait canvas{position:absolute;inset:0;width:100%;height:100%}.portrait canvas{cursor:crosshair;touch-action:none}
+.page button,.cta{font:inherit;cursor:pointer}.page button:focus-visible,.cta:focus-visible{outline:3px solid #623995;outline-offset:2px}
+.compare{position:absolute;bottom:14px;right:14px;background:#fff;border:1px solid #ded5d4;border-radius:22px;padding:8px 14px;font-size:13px!important;color:#44383e}.page button:disabled{opacity:.5;cursor:default}
+.controls{align-self:center;padding:clamp(18px,3vw,34px)}.tools{display:flex;border-bottom:1px solid #e9e1e2}.tools button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:#705f67;padding:12px 2px;font-weight:650}.tools button[aria-pressed=true]{border-color:#a33e62;color:#923555}.guide{margin:14px 0 24px}
+.colorLabel,.palette,.actions,.cta{display:flex;align-items:center}.colorLabel{justify-content:space-between;font-size:14px}.colorLabel span{color:#675960}.palette{gap:12px;margin:12px 0 22px;padding-left:3px}.palette button{width:44px;height:44px;border-radius:50%;border:1px solid #0001}.palette button[aria-pressed=true]{outline:2px solid #46343e;outline-offset:3px}
+.actions{gap:8px}.actions button{flex:1;min-height:44px;background:white;border:1px solid #e4dadd;border-radius:10px;color:inherit;font-size:14px}
+.cta{justify-content:center;gap:12px;background:#aa3863;color:white;border-radius:12px;min-height:48px;margin-top:12px;text-decoration:none;font-weight:700}
+@media(max-width:650px){.page header{height:48px}.intro{padding:20px 0 16px}.board{grid-template-columns:1fr;border-radius:18px}.portrait{width:min(100%,46svh);justify-self:center}.board{background:linear-gradient(#e8d9d4,#fff 60%)}.controls{background:#fff;padding:14px 16px 18px}.guide{margin:9px 0 15px}.palette{margin-bottom:16px}}
