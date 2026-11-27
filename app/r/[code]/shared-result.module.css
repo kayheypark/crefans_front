@@ -24,3 +24,5 @@
 .shop img{width:54px;height:62px;object-fit:cover;border-radius:8px}
 .shop strong,.shop a span span{display:block}.shop a span span{margin-top:3px;color:#285fee;font-size:13px}
 .shop p{margin:10px 0 0;font-size:12px;line-height:1.5;color:#626577}
+
+.description{width:100%;margin:0;font-size:14px}

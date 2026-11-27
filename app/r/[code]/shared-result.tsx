@@ -37,7 +37,7 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
  <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>)}</div></section>}
  <Dialog open={!!detail} onClose={()=>setDetail(null)} title={detail?.title||''}>
   {detail&&<>
-   <div className={landingStyles.presetDetail}><img src={detail.image} alt="" width={200} height={200} data-illustrated={['expression','pose','camera','lens'].includes(detail.kind)||undefined}/><span>{detail.label}</span><ul><li>{detail.description||detail.prompt}</li></ul></div>
+   <div className={landingStyles.presetDetail}><img src={detail.image} alt="" width={200} height={200} data-illustrated={['expression','pose','camera','lens'].includes(detail.kind)||undefined}/><span>{detail.label}</span><p className={s.description}>{detail.description||detail.prompt}</p></div>
    <DialogActions>
     <button type="button" className={landingStyles.secondary} onClick={()=>{setPicked(prev=>prev.includes(detail.image)?prev.filter(src=>src!==detail.image):[...prev,detail.image]);setDetail(null);}}>{picked.includes(detail.image)?'선택 해제':'프리셋 선택'}</button>
     <a className={landingStyles.primary} href={landing} onClick={startTrial}>이 조합으로 0원 체험</a>
