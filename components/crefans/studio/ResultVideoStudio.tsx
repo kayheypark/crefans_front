@@ -5,7 +5,7 @@ import {motions,qualities,renderClip,type Motion} from './result-video';
 import s from './result-video.module.css';
 
 export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;sourceId?:string;guest?:boolean}){
- const [motion,setMotion]=useState<Motion>('zoom'),[size,setSize]=useState(720),[seconds,setSeconds]=useState(5);
+ const [motion,setMotion]=useState<Motion>('wave'),[size,setSize]=useState(720),[seconds,setSeconds]=useState(5);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
  const job=useRef<AbortController|null>(null);
  useEffect(()=>()=>job.current?.abort(),[]);
@@ -37,6 +37,7 @@ export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;s
     }
     throw Error('아직 영상을 만들고 있어요. 같은 설정으로 다시 눌러 진행 상태를 확인해 주세요.');
    }
+   if(motion==='wave')return;
    const blob=await renderClip(source,motion,size,seconds,controller.signal,setProgress);
    if(!controller.signal.aborted)setClip({url:URL.createObjectURL(blob),ext:blob.type.includes('mp4')?'mp4':'webm'});
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'영상을 만들지 못했어요.');}
@@ -53,6 +54,6 @@ export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;s
  <fieldset disabled={busy}><legend>품질</legend><div className={s.row}>{qualities.map(q=><button type="button" key={q.size} aria-pressed={size===q.size} onClick={()=>{reset();setSize(q.size);}}>{q.label} <small>{q.size}p</small></button>)}</div></fieldset>
  <p className={s.note}>{sourceId?'결과 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 AI 사진 결과에서 Seedance 영상을 만들 수 있어요.'}</p>
  {error&&<p role="alert">{error}</p>}
- {busy?<div className={s.status} role="status">{sourceId?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={sourceId?undefined:progress}/></div>:clip?<a className={s.primary} href={clip.url} target={sourceId?'_blank':undefined} rel="noreferrer" download={sourceId?undefined:'crefans-motion.'+clip.ext}>{sourceId?'원본 영상 열기':'영상 저장하기 ↓'}</a>:<button type="button" className={s.primary} onClick={start}>{seconds}초 영상 만들기 →</button>}
+ {busy?<div className={s.status} role="status">{sourceId?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={sourceId?undefined:progress}/></div>:clip?<a className={s.primary} href={clip.url} target={sourceId?'_blank':undefined} rel="noreferrer" download={sourceId?undefined:'crefans-motion.'+clip.ext}>{sourceId?'원본 영상 열기':'영상 저장하기 ↓'}</a>:!sourceId&&motion==='wave'?<a className={s.primary} href="/service/landing-ai-image-generation">AI 사진 만들고 손 흔들기 →</a>:<button type="button" className={s.primary} onClick={start}>{seconds}초 영상 만들기 →</button>}
  </div></div>;
 }

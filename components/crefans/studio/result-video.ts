@@ -1,4 +1,5 @@
 export const motions=[
+ {id:'wave',name:'손 흔들기',note:'한 손으로 인사',mark:'👋'},
  {id:'zoom',name:'클로즈업',note:'얼굴 가까이 천천히',mark:'↗'},
  {id:'slide',name:'가로 슬라이드',note:'옆으로 부드럽게',mark:'→'},
  {id:'pull',name:'줌 아웃',note:'분위기를 넓게',mark:'↙'},
@@ -9,7 +10,7 @@ export const qualities=[
 ] as const;
 
 // Development prototype: render camera movement locally. No provider request or credit charge.
-export async function renderClip(src:string,motion:Motion,size:number,seconds:number,signal:AbortSignal,onProgress:(n:number)=>void){
+export async function renderClip(src:string,motion:Exclude<Motion,'wave'>,size:number,seconds:number,signal:AbortSignal,onProgress:(n:number)=>void){
  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('이 브라우저는 영상 저장을 지원하지 않아요. 최신 Safari 또는 Chrome에서 열어 주세요.');
  const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
  if(!mime)throw Error('이 브라우저에서 저장할 수 있는 영상 형식이 없어요.');
