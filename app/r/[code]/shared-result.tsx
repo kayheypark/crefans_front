@@ -1,5 +1,6 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useState,type CSSProperties} from 'react';
+import {designVariables} from '@/lib/design/tokens';
 import {saveAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
 import {reportFunnelStep,rememberEntrySource} from '@/lib/api/funnel';
 import type {sharedCatalog} from '@/lib/crefans/shared-result';
@@ -28,7 +29,7 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
   saveAiPhotoHandoff(presets.filter(item=>picked.includes(item.image)));
   reportFunnelStep('shared_result_create');
  }
- return <main className={s.page}><header><img src="/brand/crefans-logo.svg" alt="크레팬스"/></header>
+ return <main className={s.page} style={designVariables as CSSProperties}><header><img src="/brand/crefans-logo.svg" alt="크레팬스"/></header>
  <img className={s.hero} src={image} alt="공유된 AI 사진 편집 결과"/>
  <aside className={s.invite}><div><h1>AI 코스프레, <em>0원</em>으로 생성</h1><p>내 사진이 없어도 샘플 사진으로<br/>바로 시작할 수 있어요.</p><a className={landingStyles.primary} href={landing} onClick={startTrial}>0원으로 체험하기</a></div>
  <div className={s.looks} aria-hidden="true">{['gothic','idol'].map(name=><img key={name} src={'/illustrations/landing/ai-photo/thumb-'+name+'-v1.webp'} alt=""/>)}</div></aside>
