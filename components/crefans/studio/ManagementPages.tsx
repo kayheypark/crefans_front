@@ -247,6 +247,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
   },[]);
   const sampleShown=!!sampleId&&media.some(item=>item.id===sampleId);
   // 2026-11-23 user decision: in the trial, a photo the visitor uploads becomes the AI edit target instead of the sample.
+  const videoUploadRef=useRef<HTMLInputElement>(null);
   const [videoPhotoId,setVideoPhotoId]=useState<string|null>(null);
   const [videoOpen,setVideoOpen]=useState(false);
   useEffect(()=>{if(new URLSearchParams(location.search).get('editor')==='video')setVideoOpen(true);},[]);
@@ -318,10 +319,10 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
   const draft:StudioContent={id:savedId||'',title,body,media:publishableMedia.filter(item=>!item.failed),commercialRestricted:franchise,commentsEnabled,tipsEnabled,accessPlanId:accessPlanId||null,accessLevel,status,scheduledAt:null,updatedAt:model.now};
   return <section className={s.page}><PageTitle back={<BackButton href={guest?guest.backHref:`${basePath}/content`} onLeave={guest?.onBack} label={guest?'피드로 돌아가기':'콘텐츠 목록으로'}/>}>{guest?'AI 사진 체험':savedId?'게시물 수정':'게시물 작성'}</PageTitle>{guest&&<Notice>{guest.notice}</Notice>}
     {videoOpen&&<Dialog open fullscreenOnMobile title="사진을 동영상으로" onClose={()=>setVideoOpen(false)}>
-      <label className={s.videoUpload}>{uploading?'사진 준비 중…':'시작 사진 업로드'}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||mediaRoom<=0} onChange={async event=>{const file=event.target.files?.[0];event.target.value='';if(file){const [added]=await upload([file]);if(added)setVideoPhotoId(added.id);}}}/></label>
+      <label className={s.videoUpload}>{uploading?'사진 준비 중…':'시작 사진 업로드'}<input ref={videoUploadRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||mediaRoom<=0} onChange={async event=>{const file=event.target.files?.[0];event.target.value='';if(file){const [added]=await upload([file]);if(added)setVideoPhotoId(added.id);}}}/></label>
       {mediaError&&<p role="alert">{mediaError}</p>}
       {videoPhotos.length>1&&<label>시작 사진 <select value={videoPhoto?.id} onChange={event=>setVideoPhotoId(event.target.value)}>{videoPhotos.map((photo,index)=><option key={photo.id} value={photo.id}>사진 {index+1}</option>)}</select></label>}
-      {videoPhoto&&<ResultVideoStudio key={videoPhoto.id} source={videoPhoto.url} sourceId={videoPhoto.id} guest={!!guest}/>}
+      {videoPhoto&&<ResultVideoStudio key={videoPhoto.id} source={videoPhoto.url} sourceId={videoPhoto.id} guest={!!guest} onChangePhoto={mediaRoom>0?()=>videoUploadRef.current?.click():undefined}/>}
     </Dialog>}
     <div className={s.editorLayout}><div className={s.editorColumn}>
     {/* A new post has no state until it is saved: show the badge only for saved posts (2026-11-01). */}

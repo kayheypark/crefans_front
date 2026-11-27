@@ -7090,3 +7090,7 @@ ca7e53 카드 표시명과 검색명을 신도시 코스튬으로 변경. 일반
 
 - 개발 배포 c83cd60 및 a75870a 스모크 실패 0. 실제 개발 페이지 Chrome 390px에서 손 흔들기 aria-pressed=true와 샘플 CTA 확인. BytePlus 실호출 1회 404 InvalidEndpointOrModel.NotFound, 영상 미생성.
 - 2026-11-27 개발 샘플 손 흔들기는 실제 Seedance 2.5 출력 MP4를 표시. 크레팬스 마스코트, API succeeded, 108900 tokens, ffprobe H.264 960×960 5.041667초. 실사풍 공개 샘플은 공급자 인물 정책으로 거절.
+- 개발 배포 17:55 KST front d1160a7 / server fad4777, 스모크 실패 0. node /tmp/cf-verify-wave-video.cjs 개발 390px Chrome 재생 확인.
+
+- 2026-11-27 개발 영상 편집기 front 9b859bd / API 08bf6f7. 랜딩 → 체험 동의 → 마스코트 원본 업로드 → 박수치기 선택 → Seedance 영상 재생을 모바일 Chrome에서 확인(960×960, 5.041667초). 의도한 인물 사진도 선택 가능하며 공급사가 거절할 수 있다.
+- 영상 요청 실패 시 선택한 사진·움직임·길이·품질을 유지하고 오류 안내 아래 재시도와 사진 교체 동선을 표시한다. 개발 서버에만 적용.

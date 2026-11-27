@@ -4,7 +4,7 @@ import {platformRequest} from '@/lib/api/platform';
 import {motions,qualities,renderClip,type Motion} from './result-video';
 import s from './result-video.module.css';
 
-export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;sourceId?:string;guest?:boolean}){
+export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{source:string;sourceId?:string;guest?:boolean;onChangePhoto?:()=>void}){
  const [motion,setMotion]=useState<Motion>('wave'),[size,setSize]=useState(720),[seconds,setSeconds]=useState(5);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
  const job=useRef<AbortController|null>(null);
@@ -56,7 +56,7 @@ export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;s
  <fieldset disabled={busy}><legend>품질</legend><div className={s.row}>{qualities.map(q=><button type="button" key={q.size} aria-pressed={size===q.size} onClick={()=>{reset();setSize(q.size);}}>{q.label} <small>{q.size}p</small></button>)}</div></fieldset>
  </>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
- {error&&<p role="alert">{error}</p>}
- {busy?<div className={s.status} role="status">{sourceId?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={sourceId?undefined:progress}/></div>:clip?<a className={s.primary} href={clip.url} target={sourceId?'_blank':undefined} rel="noreferrer" download={sourceId?undefined:'crefans-motion.'+clip.ext}>{sourceId?'원본 영상 열기':'영상 저장하기 ↓'}</a>:!sourceId&&(motion==='wave'||motion==='clap')?<a className={s.primary} href="/service/landing-ai-image-generation">내 사진으로 체험하기</a>:<button type="button" className={s.primary} onClick={start}>{seconds}초 영상 만들기 →</button>}
+ {error&&<div className={s.feedback}><p role="alert">{error}</p>{onChangePhoto&&<button type="button" onClick={onChangePhoto}>다른 사진 선택</button>}</div>}
+ {busy?<div className={s.status} role="status">{sourceId?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={sourceId?undefined:progress}/></div>:clip?<a className={s.primary} href={clip.url} target={sourceId?'_blank':undefined} rel="noreferrer" download={sourceId?undefined:'crefans-motion.'+clip.ext}>{sourceId?'원본 영상 열기':'영상 저장하기 ↓'}</a>:!sourceId&&(motion==='wave'||motion==='clap')?<a className={s.primary} href="/service/landing-ai-image-generation">내 사진으로 체험하기</a>:<button type="button" className={s.primary} onClick={start}>{error?'다시 시도하기':seconds+'초 영상 만들기 →'}</button>}
  </div></div>;
 }
