@@ -321,7 +321,10 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     {videoOpen&&<Dialog open fullscreenOnMobile title="사진을 동영상으로" onClose={()=>setVideoOpen(false)}>
       <label className={s.videoUpload}>{uploading?'사진 준비 중…':'시작 사진 업로드'}<input ref={videoUploadRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||mediaRoom<=0} onChange={async event=>{const file=event.target.files?.[0];event.target.value='';if(file){const [added]=await upload([file]);if(added)setVideoPhotoId(added.id);}}}/></label>
       {mediaError&&<p role="alert">{mediaError}</p>}
-      {videoPhotos.length>1&&<label>시작 사진 <select value={videoPhoto?.id} onChange={event=>setVideoPhotoId(event.target.value)}>{videoPhotos.map((photo,index)=><option key={photo.id} value={photo.id}>사진 {index+1}</option>)}</select></label>}
+      {videoPhotos.length>1&&<details className={s.videoSources}><summary>사진 선택</summary><div className={ai.sources} role="radiogroup" aria-label="시작 사진 선택">{videoPhotos.map((photo,index)=>
+        <button type="button" className={ai.source} key={photo.id} role="radio" aria-checked={photo.id===videoPhoto?.id} aria-label={`${index+1}번 사진`} onClick={()=>setVideoPhotoId(photo.id)}>
+          <img src={photo.preview||photo.url} alt=""/>{photo.aiGenerated&&<span className={ai.ai}>AI</span>}
+        </button>)}</div></details>}
       {videoPhoto&&<ResultVideoStudio key={videoPhoto.id} source={videoPhoto.url} sourceId={videoPhoto.id} guest={!!guest} onChangePhoto={mediaRoom>0?()=>videoUploadRef.current?.click():undefined}/>}
     </Dialog>}
     <div className={s.editorLayout}><div className={s.editorColumn}>
