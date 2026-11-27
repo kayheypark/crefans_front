@@ -3,6 +3,7 @@ import {useEffect,useState} from 'react';
 import {saveAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
 import {reportFunnelStep,rememberEntrySource} from '@/lib/api/funnel';
 import type {sharedCatalog} from '@/lib/crefans/shared-result';
+import {COSTUME_SHOP_NOTICE} from '@/lib/crefans/costume-shop-links';
 import s from './shared-result.module.css';
 
 export default function SharedResult({image,presets,campaign}:{image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
@@ -29,5 +30,12 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
  <div className={s.looks} aria-hidden="true">{['gothic','idol'].map(name=><img key={name} src={'/illustrations/landing/ai-photo/thumb-'+name+'-v1.webp'} alt=""/>)}</div></aside>
  {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><button key={item.image} aria-pressed={picked.includes(item.image)} onClick={()=>setPicked(prev=>prev.includes(item.image)?prev.filter(src=>src!==item.image):[...prev,item.image])}>
  <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>)}</div></section>}
+ {presets.some(item=>item.shopUrl)&&<aside aria-label="쿠팡 파트너스 광고" className={s.shop}>
+  <small>광고 · 쿠팡 파트너스</small>
+  {presets.map(item=>item.shopUrl&&<a key={item.image} href={item.shopUrl} target="_blank" rel="sponsored noopener noreferrer">
+   <img src={item.image} alt=""/><span><strong>{item.title}</strong><span>쿠팡에서 의상 보기 ↗</span></span>
+  </a>)}
+  <p>{COSTUME_SHOP_NOTICE}</p>
+ </aside>}
  <footer><a href={landing} onClick={startTrial}>나도 만들어보기</a><button type="button" onClick={reshare}>결과 공유하기</button><small role="status">{notice}</small></footer></main>;
 }
