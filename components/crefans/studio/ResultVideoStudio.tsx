@@ -32,12 +32,12 @@ export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;s
      if(check.data.status==='done'&&check.data.url){
       setClip({url:check.data.url,ext:'mp4'});sessionStorage.removeItem(storageKey);return;
      }
-     if(check.data.status==='failed'){sessionStorage.removeItem(storageKey);throw Error('영상 생성이 끝나지 않았어요. 다른 결과 사진으로 시도해 주세요.');}
+     if(check.data.status==='failed'){sessionStorage.removeItem(storageKey);throw Error('영상 생성이 끝나지 않았어요. 다른 사진으로 시도해 주세요.');}
      await new Promise(resolve=>setTimeout(resolve,4000));
     }
     throw Error('아직 영상을 만들고 있어요. 같은 설정으로 다시 눌러 진행 상태를 확인해 주세요.');
    }
-   if(motion==='wave')return;
+   if(motion==='wave'||motion==='clap')return;
    const blob=await renderClip(source,motion,size,seconds,controller.signal,setProgress);
    if(!controller.signal.aborted)setClip({url:URL.createObjectURL(blob),ext:blob.type.includes('mp4')?'mp4':'webm'});
   }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'영상을 만들지 못했어요.');}
@@ -49,13 +49,14 @@ export function ResultVideoStudio({source,sourceId,guest=false}:{source:string;s
   {waveDemo?<video controls playsInline preload="metadata" poster="/brand/ai-photo/pose-mascot/pose-01-v1.webp" src="/illustrations/landing/ai-photo/seedance-wave.mp4" aria-label="Seedance 2.5 마스코트 손 흔들기 예시"/>:clip?<video controls playsInline src={clip.url} aria-label="완성된 프리셋 영상"/>:<img src={source} alt="동영상으로 만들 결과 사진"/>}
   {!clip&&!waveDemo&&<span className={s.film}>{busy?'영상 만드는 중':'시작 사진'}</span>}
  </div><div className={s.settings}>
- <fieldset disabled={busy}><legend>움직임 프리셋</legend><div className={s.motions}>{motions.map(m=><button type="button" key={m.id} aria-pressed={motion===m.id} onClick={()=>{reset();setMotion(m.id);}}>
- <i aria-hidden="true">{m.mark}</i><strong>{m.name}</strong><small>{m.note}</small></button>)}</div></fieldset>
+ <fieldset disabled={busy}><legend>움직임 프리셋</legend>{(['인물 동작','카메라'] as const).map(category=><div key={category} className={s.group} role="group" aria-label={category}>
+ <h3>{category}</h3><div className={s.motions}>{motions.filter(m=>m.category===category).map(m=><button type="button" key={m.id} aria-pressed={motion===m.id} onClick={()=>{reset();setMotion(m.id);}}>
+ <img src={'/brand/video-presets/'+m.id+'.webp'} alt=""/><strong>{m.name}</strong>{motion===m.id&&<span aria-hidden="true">✓</span>}</button>)}</div></div>)}</fieldset>
  {!waveDemo&&<><fieldset disabled={busy}><legend>영상 길이</legend><div className={s.row}>{[4,5,8].map(n=><button type="button" key={n} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div></fieldset>
  <fieldset disabled={busy}><legend>품질</legend><div className={s.row}>{qualities.map(q=><button type="button" key={q.size} aria-pressed={size===q.size} onClick={()=>{reset();setSize(q.size);}}>{q.label} <small>{q.size}p</small></button>)}</div></fieldset>
  </>}
- <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':sourceId?'결과 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 AI 사진 결과에서 Seedance 영상을 만들 수 있어요.'}</p>
+ <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
  {error&&<p role="alert">{error}</p>}
- {busy?<div className={s.status} role="status">{sourceId?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={sourceId?undefined:progress}/></div>:clip?<a className={s.primary} href={clip.url} target={sourceId?'_blank':undefined} rel="noreferrer" download={sourceId?undefined:'crefans-motion.'+clip.ext}>{sourceId?'원본 영상 열기':'영상 저장하기 ↓'}</a>:!sourceId&&motion==='wave'?<a className={s.primary} href="/service/landing-ai-image-generation">AI 사진 만들고 손 흔들기 →</a>:<button type="button" className={s.primary} onClick={start}>{seconds}초 영상 만들기 →</button>}
+ {busy?<div className={s.status} role="status">{sourceId?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={sourceId?undefined:progress}/></div>:clip?<a className={s.primary} href={clip.url} target={sourceId?'_blank':undefined} rel="noreferrer" download={sourceId?undefined:'crefans-motion.'+clip.ext}>{sourceId?'원본 영상 열기':'영상 저장하기 ↓'}</a>:!sourceId&&(motion==='wave'||motion==='clap')?<a className={s.primary} href="/service/landing-ai-image-generation">내 사진으로 체험하기</a>:<button type="button" className={s.primary} onClick={start}>{seconds}초 영상 만들기 →</button>}
  </div></div>;
 }

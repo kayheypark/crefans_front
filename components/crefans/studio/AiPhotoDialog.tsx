@@ -324,6 +324,7 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
       <img className={s.preview} src={source.url} alt={source.aiGenerated?'편집할 이미지':'원본 사진'}/><PhotoZoomButton ref={editRef} label="원본 사진 크게 보기" onClick={()=>setSourceViewer(true)}/>
       {outfitSwitch}
      </div>)}
+     {source&&<Action type="button" variant="secondary" disabled={busy} onClick={()=>setVideoSource({id:source.id,url:source.url})}>이 사진으로 동영상 만들기</Action>}
    </div>}
     {stage==='edit'?<div className={s.controls}>
      <div className={s.modePicker}><div role="group" aria-label="편집 모드"><button type="button" className={s.cosplayMode} aria-pressed={cosplayOpen} disabled={busy} onClick={()=>{changeKind('outfit');setCosplayOpen(true);searchPresets('');}}>{cosplayOpen&&<span className={s.modeHearts} aria-hidden="true">{Array.from({length:12},(_,index)=><svg key={index} viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z"/></svg>)}</span>}<span className={s.modeLabel}>코스어 모드</span></button><button type="button" aria-pressed={!cosplayOpen} disabled={busy} onClick={()=>{setCosplayOpen(false);searchPresets('');}}>일반 모드</button></div></div>
