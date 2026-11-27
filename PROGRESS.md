@@ -7082,3 +7082,7 @@ ca7e53 카드 표시명과 검색명을 신도시 코스튬으로 변경. 일반
 - 프론트 0f541d0, 개발 배포 17:15 KST 시작. deploy-dev.sh front 종료 0, 스모크 실패 0. 로컬 tsc --noEmit --incremental false 종료 0.
 - /service/video-studio 샘플 사진, Chrome 390×844 개발 서버에서 클로즈업 5초 720×900, 가로 슬라이드 4초 480×600, 줌 아웃 8초 1080×1350 재생 및 MP4 다운로드 확인. 실기기와 회원 생성 사진은 별도 검증 대상.
 - 공식 모델 참조(2026-11-27): https://docs.byteplus.com/en/docs/modelark/video-generation-tutorial . 기본 제안은 5초 720p. 현재는 브라우저에서 사진의 구도를 이동하는 무음 영상으로 사용자 흐름을 시험하며 Seedance 추론은 호출하지 않는다.
+
+## 2026-11-27 결과 동영상 Seedance 개발 연동
+- AiPhotoDialog의 실제 결과는 회원/비회원의 영상 API에 결과 ID와 선택값을 보내고 서명된 작업 ID로 상태를 조회한다. 같은 탭에서 생성 중인 작업은 같은 설정으로 재조회할 수 있다. 예시 랜딩은 로컬 렌더를 유지하며 차이를 화면에서 설명한다.
+- 개발 소스 tsc --noEmit --incremental false 통과. 링크로 연 원본 영상은 공급사의 임시 URL을 사용한다.
