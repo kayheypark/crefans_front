@@ -4,11 +4,15 @@ import {saveAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
 import {reportFunnelStep,rememberEntrySource} from '@/lib/api/funnel';
 import type {sharedCatalog} from '@/lib/crefans/shared-result';
 import {COSTUME_SHOP_NOTICE} from '@/lib/crefans/costume-shop-links';
+import {Dialog} from '@/components/ui/Primitives';
+import {DialogActions} from '@/components/ui/DialogActions';
+import landingStyles from '@/components/service/ai-photo-landing.module.css';
 import s from './shared-result.module.css';
 
 export default function SharedResult({image,presets,campaign}:{image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
  const [notice,setNotice]=useState('');
  const [picked,setPicked]=useState(()=>presets.map(item=>item.image));
+ const [detail,setDetail]=useState<(typeof presets)[number]|null>(null);
  const source={utmSource:'crefans_share',utmMedium:'share',utmCampaign:campaign,utmContent:'result'};
  const query=new URLSearchParams({utm_source:source.utmSource,utm_medium:source.utmMedium,utm_campaign:campaign,utm_content:source.utmContent});
  useEffect(()=>{rememberEntrySource({...source,landingPath:'/r/result'});reportFunnelStep('shared_result_view');},[campaign]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -28,8 +32,17 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
  <img className={s.hero} src={image} alt="공유된 AI 사진 편집 결과"/>
  <aside className={s.invite}><div><h1>AI 코스프레, <em>0원</em>으로 생성</h1><p>내 사진이 없어도 샘플 사진으로<br/>바로 시작할 수 있어요.</p><a href={landing} onClick={startTrial}>무료 체험하기 <span lang="en">Try for free</span></a></div>
  <div className={s.looks} aria-hidden="true">{['gothic','idol'].map(name=><img key={name} src={'/illustrations/landing/ai-photo/thumb-'+name+'-v1.webp'} alt=""/>)}</div></aside>
- {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><button key={item.image} aria-pressed={picked.includes(item.image)} onClick={()=>setPicked(prev=>prev.includes(item.image)?prev.filter(src=>src!==item.image):[...prev,item.image])}>
+ {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><button key={item.image} type="button" aria-haspopup="dialog" aria-label={item.title+' 자세히 보기'} data-selected={picked.includes(item.image)} onClick={()=>setDetail(item)}>
  <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>)}</div></section>}
+ <Dialog open={!!detail} onClose={()=>setDetail(null)} title={detail?.title||''}>
+  {detail&&<>
+   <div className={landingStyles.presetDetail}><img src={detail.image} alt="" width={200} height={200} data-illustrated={['expression','pose','camera','lens'].includes(detail.kind)||undefined}/><span>{detail.label}</span><ul><li>{detail.description||detail.prompt}</li></ul></div>
+   <DialogActions>
+    <button type="button" className={landingStyles.secondary} onClick={()=>{setPicked(prev=>prev.includes(detail.image)?prev.filter(src=>src!==detail.image):[...prev,detail.image]);setDetail(null);}}>{picked.includes(detail.image)?'선택 해제':'프리셋 선택'}</button>
+    <a className={landingStyles.primary} href={landing} onClick={startTrial}>이 조합으로 0원 체험</a>
+   </DialogActions>
+  </>}
+ </Dialog>
  {presets.some(item=>item.shopUrl)&&<aside aria-label="쿠팡 파트너스 광고" className={s.shop}>
   <small>광고 · 쿠팡 파트너스</small>
   {presets.map(item=>item.shopUrl&&<a key={item.image} href={item.shopUrl} target="_blank" rel="sponsored noopener noreferrer">
