@@ -7,15 +7,15 @@ export const motions=[
 ] as const;
 export type Motion=typeof motions[number]['id'];
 export const qualities=[
- {label:'빠르게',size:480},{label:'표준',size:720},{label:'정밀하게',size:1080}
+ {label:'빠르게',size:480},{label:'표준',size:720}
 ] as const;
 
 // Development prototype: render camera movement locally. No provider request or credit charge.
-export async function renderClip(src:string,motion:Exclude<Motion,'wave'|'clap'>,size:number,seconds:number,signal:AbortSignal,onProgress:(n:number)=>void){
+export async function renderClip(src:string,motion:Exclude<Motion,'wave'|'clap'>,size:number,seconds:number,signal:AbortSignal,onProgress:(n:number)=>void,watermark:boolean){
  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('이 브라우저는 영상 저장을 지원하지 않아요. 최신 Safari 또는 Chrome에서 열어 주세요.');
  const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
  if(!mime)throw Error('이 브라우저에서 저장할 수 있는 영상 형식이 없어요.');
- const img=new Image();img.src=src;await img.decode();signal.throwIfAborted();
+ const img=new Image();img.crossOrigin='anonymous';img.src=src;await img.decode();signal.throwIfAborted();
  const frame=document.createElement('canvas');
  // Preserve aspect ratio while bounding long, panoramic source dimensions.
  const scale=Math.min(size/Math.min(img.naturalWidth,img.naturalHeight),1920/Math.max(img.naturalWidth,img.naturalHeight));
@@ -26,6 +26,13 @@ export async function renderClip(src:string,motion:Exclude<Motion,'wave'|'clap'>
   const w=frame.width*zoom,h=frame.height*zoom;
   ctx!.fillStyle='#171619';ctx!.fillRect(0,0,frame.width,frame.height);
   ctx!.drawImage(img,(frame.width-w)*(motion==='slide'?ease:.5),(frame.height-h)*.5,w,h);
+  if(watermark){
+   const fontSize=Math.max(12,Math.round(Math.min(frame.width,frame.height)*.034));
+   const x=frame.width-fontSize*.7,y=frame.height-fontSize*.7;
+   ctx!.font='600 '+fontSize+'px sans-serif';ctx!.textAlign='right';
+   ctx!.strokeStyle='rgba(0,0,0,.7)';ctx!.lineWidth=fontSize*.13;
+   ctx!.strokeText('crefans.com',x,y);ctx!.fillStyle='white';ctx!.fillText('crefans.com',x,y);
+  }
  }
  draw(0);
  const stream=frame.captureStream(24);
