@@ -144,9 +144,9 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
         {step===2&&<>
         <div className={s.agreements}>
           <div className={s.agreeAll}><Checkbox label="전체 동의" description="선택 항목을 포함해 모두 동의합니다." checked={allAgreed} onChange={agreeAll}/></div>
-          {!identityRequired&&<div><Checkbox label="만 19세 이상입니다 (필수)" checked={ageAcknowledged} onChange={setAgeAcknowledged}/></div>}
           <div><Checkbox label="이용약관 동의 (필수)" checked={terms} onChange={setTerms}/><button type="button" aria-label="이용약관 보기" onClick={()=>setPolicy('terms')}><Chevron/></button></div>
           <div><Checkbox label="개인정보 처리방침 확인 (필수)" checked={privacy} onChange={setPrivacy}/><button type="button" aria-label="개인정보 수집 및 이용 안내 보기" onClick={()=>setPolicy('privacy')}><Chevron/></button></div>
+          {!identityRequired&&<div><Checkbox label="만 19세 이상입니다 (필수)" checked={ageAcknowledged} onChange={setAgeAcknowledged}/></div>}
           {referred&&<div><Checkbox label={REFERRAL_DISCLOSURE_LABEL} description={REFERRAL_DISCLOSURE_NOTICE} checked={referralDisclosure} onChange={setReferralDisclosure}/></div>}
           <div><Checkbox label="광고성 정보 수신 동의 (선택)" description={reward?`동의 시 프로모션 콩 ${reward.beans}개`:undefined} checked={marketing} onChange={setMarketing}/>{account.agreements&&<button type="button" aria-label="광고성 정보 수신 동의 내용 보기" onClick={()=>setPolicy('marketing')}><Chevron/></button>}</div>
           {submitted&&(!terms||!privacy)&&<p className={s.error} role="alert">이용약관에 동의하고 개인정보 처리방침을 확인해주세요.</p>}
