@@ -37,6 +37,9 @@ export default function SharedResult({image,presets,campaign,hasSessionCookie}:{
   }catch(error){if(!(error instanceof Error&&error.name==='AbortError'))setNotice('공유하지 못했어요. 다시 시도해 주세요.');}
  }
  const landing='/service/landing-ai-image-generation?'+query;
+ function togglePreset(image:string){
+  setPicked(previous=>previous.includes(image)?previous.filter(src=>src!==image):[...previous,image]);
+ }
  function startTrial(){
   saveAiPhotoHandoff(presets.filter(item=>picked.includes(item.image)));
   reportFunnelStep('shared_result_create');
@@ -45,13 +48,16 @@ export default function SharedResult({image,presets,campaign,hasSessionCookie}:{
  <img className={s.hero} src={image} alt="공유된 AI 사진 편집 결과"/>
  <aside className={s.invite}><div><h1>AI 코스프레, <em>0원</em>으로 생성</h1><p>내 사진이 없어도 샘플 사진으로<br/>바로 시작할 수 있어요.</p><a className={landingStyles.primary} href={landing} onClick={startTrial}>0원으로 체험하기</a></div>
  <div className={s.looks} aria-hidden="true">{['gothic','idol'].map(name=><img key={name} src={'/illustrations/landing/ai-photo/thumb-'+name+'-v1.webp'} alt=""/>)}</div></aside>
- {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><button key={item.image} type="button" aria-haspopup="dialog" aria-label={item.title+' 자세히 보기'} data-selected={picked.includes(item.image)} onClick={()=>setDetail(item)}>
- <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>)}</div></section>}
+ {!!presets.length&&<section><h2>사용한 프리셋 <small>{picked.length}개 선택</small></h2><div className={s.row}>{presets.map(item=><div key={item.image} className={s.presetCard}>
+ <button type="button" aria-haspopup="dialog" aria-label={item.title+' 자세히 보기'} data-selected={picked.includes(item.image)} onClick={()=>setDetail(item)}>
+ <img src={item.image} alt=""/><small>{item.label}</small><b>{item.title}</b></button>
+ <label className={s.checkTarget}><input type="checkbox" aria-label={item.title+' 선택'} checked={picked.includes(item.image)} onChange={()=>togglePreset(item.image)}/></label>
+ </div>)}</div></section>}
  <Dialog open={!!detail} onClose={()=>setDetail(null)} title={detail?.title||''}>
   {detail&&<>
    <div className={landingStyles.presetDetail}><img src={detail.image} alt="" width={200} height={200} data-illustrated={['expression','pose','camera','lens'].includes(detail.kind)||undefined}/><span>{detail.label}</span><p className={s.description}>{detail.description||detail.prompt}</p></div>
    <DialogActions>
-    <button type="button" className={landingStyles.secondary} onClick={()=>{setPicked(prev=>prev.includes(detail.image)?prev.filter(src=>src!==detail.image):[...prev,detail.image]);setDetail(null);}}>{picked.includes(detail.image)?'선택 해제':'프리셋 선택'}</button>
+    <button type="button" className={landingStyles.secondary} onClick={()=>{togglePreset(detail.image);setDetail(null);}}>{picked.includes(detail.image)?'선택 해제':'프리셋 선택'}</button>
     <a className={landingStyles.primary} href={landing} onClick={startTrial}>이 조합으로 0원 체험</a>
    </DialogActions>
   </>}
