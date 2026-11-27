@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import {headers} from 'next/headers';
+import {cookies,headers} from 'next/headers';
 import {notFound} from 'next/navigation';
 import {cache} from 'react';
 import {sharedCatalog,shareTitle,shareDescription} from '@/lib/crefans/shared-result';
@@ -27,5 +27,6 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
 export default async function Page({params}:Props){
  const {code}=await params,result=await read(code),catalog=sharedCatalog();
  const presets=result.presets.flatMap(src=>{const item=catalog.find(entry=>entry.image===src);return item?[item]:[];});
- return <SharedResult image={image(code)} presets={presets} campaign={result.campaign||'ai_photo'}/>;
+ const jar=await cookies();
+ return <SharedResult hasSessionCookie={jar.has('access_token')||jar.has('refresh_token')} image={image(code)} presets={presets} campaign={result.campaign||'ai_photo'}/>;
 }

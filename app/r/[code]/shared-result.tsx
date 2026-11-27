@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState,type CSSProperties} from 'react';
 import {designVariables} from '@/lib/design/tokens';
+import {platformRequest} from '@/lib/api/platform';
 import {saveAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
 import {reportFunnelStep,rememberEntrySource} from '@/lib/api/funnel';
 import type {sharedCatalog} from '@/lib/crefans/shared-result';
@@ -10,7 +11,18 @@ import {DialogActions} from '@/components/ui/DialogActions';
 import landingStyles from '@/components/service/ai-photo-landing.module.css';
 import s from './shared-result.module.css';
 
-export default function SharedResult({image,presets,campaign}:{image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
+export default function SharedResult({image,presets,campaign,hasSessionCookie}:{hasSessionCookie:boolean;image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
+ const [remaining,setRemaining]=useState<number|null>(null);
+ useEffect(()=>{
+  let active=true;
+  async function load(){
+   let result=await platformRequest<{remaining:number}>(hasSessionCookie?'/studio/ai-photo/quota':'/guest/session');
+   if(hasSessionCookie&&!result.success&&result.errorCode==='UNAUTHORIZED')result=await platformRequest<{remaining:number}>('/guest/session');
+   if(active&&result.success)setRemaining(result.data.remaining);
+  }
+  void load();
+  return ()=>{active=false;};
+ },[hasSessionCookie]);
  const [notice,setNotice]=useState('');
  const [picked,setPicked]=useState(()=>presets.map(item=>item.image));
  const [detail,setDetail]=useState<(typeof presets)[number]|null>(null);
@@ -46,10 +58,11 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
  </Dialog>
  {presets.some(item=>item.shopUrl)&&<aside aria-label="쿠팡 파트너스 광고" className={s.shop}>
   <small>광고 · 쿠팡 파트너스</small>
+  <h2>혹시 진짜로 입어볼 생각도 있어요?</h2>
   {presets.map(item=>item.shopUrl&&<a key={item.image} href={item.shopUrl} target="_blank" rel="sponsored noopener noreferrer">
    <img src={item.image} alt=""/><span><strong>{item.title}</strong><span>쿠팡에서 의상 보기</span></span>
   </a>)}
   <p>{COSTUME_SHOP_NOTICE}</p>
  </aside>}
- <footer><a href={landing} onClick={startTrial}>나도 만들어보기</a><button type="button" onClick={reshare}>결과 공유하기</button><small role="status">{notice}</small></footer></main>;
+ <footer><a href={landing} onClick={startTrial}>0원으로 만들기{remaining!==null&&<span className={s.balance}>남은 이용권 {remaining}장</span>}</a><button type="button" onClick={reshare}>결과 공유하기</button><small role="status">{notice}</small></footer></main>;
 }
