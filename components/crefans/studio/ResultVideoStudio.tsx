@@ -3,7 +3,8 @@ import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {platformRequest} from '@/lib/api/platform';
 import {motions,qualities,renderClip} from './result-video';
 import {Action,ActionLink} from '../ServiceUI';
-import {GuestWatermarkOffer,GuestWatermarkOption} from './GuestWatermark';
+import {Checkbox} from '@/components/ui/Choice';
+import {GuestWatermarkOffer,GuestWatermarkOption,GUEST_WATERMARK_COPY} from './GuestWatermark';
 import {useCurrentSignupHref} from '../useCurrentLoginHref';
 import {AiPhotoCategoryIcon} from './AiPhotoCategoryIcon';
 import {TextAreaField} from '@/components/ui/Primitives';
@@ -18,6 +19,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  const [prompt,setPrompt]=useState('');
  const [size,setSize]=useState(720),[seconds,setSeconds]=useState(5);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
+ const [watermark,setWatermark]=useState(true);
  const [watermarkOffer,setWatermarkOffer]=useState(false);
  const signupHref=useCurrentSignupHref('/service');
  const panelId=useId();
@@ -33,7 +35,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
   try{
    if(sourceId){
     const path=(guest?'/guest':'/studio')+'/ai-photo/video';
-    const settings={sourceId,action,camera,prompt:prompt.trim(),size,seconds};
+    const settings={sourceId,action,camera,prompt:prompt.trim(),size,seconds,watermark:guest||watermark};
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(settings)));
     const storageKey='crefans.video.'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
     let pending=sessionStorage.getItem(storageKey);
@@ -79,7 +81,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  {sourceId&&<div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
  {error&&<div className={s.feedback}><p role="alert">{error}</p>{onChangePhoto&&<button type="button" onClick={onChangePhoto}>다른 사진 선택</button>}</div>}
- {guest&&sourceId&&<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>}
+ {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
  </div><div className={photo.footer+' '+s.footer}>
  {!waveDemo&&<div role="radiogroup" aria-label="생성 방식" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onChange={()=>{reset();setSize(q.size);}}/>
