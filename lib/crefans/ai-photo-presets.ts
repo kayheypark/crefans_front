@@ -28,7 +28,7 @@ export const aiPhotoMakeups:readonly AiPhotoMakeup[]=[
  {prompt:"잡티와 홍조를 자연스럽게 가려 피부 톤을 고르게 정돈해줘.",title:"피부 톤 정돈",gender:'male',image:'makeup-male-02-v1'},
  {prompt:"눈썹을 깔끔하고 또렷하게 다듬어줘.",title:"눈썹 정리",gender:'male',image:'makeup-male-03-v1'},
  {prompt:"입술 색을 건강한 자연 톤으로 정돈하고 촉촉하게 해줘.",title:"입술 정돈",gender:'male',image:'makeup-male-04-v1'},
- {prompt:"원래 얼굴형과 피부 톤은 유지하고, 눈 앞머리와 눈두덩에 실버 펄을 얹어줘. 검은 아이라인은 눈꼬리 밖으로 길게 빼고 속눈썹은 가닥씩 살려줘. 눈 밑에서 광대 위까지 쿨핑크 블러셔를 넓게 펴고 입술은 촉촉한 로즈핑크 글로스로 마무리해줘.",title:"도우인 쿨핑크",gender:'female',image:'makeup-23-v2',isNew:true},
+ {prompt:"원래 얼굴형과 피부 톤은 유지하고, 눈 앞머리와 눈두덩에 실버 펄을 얹어줘. 검은 아이라인은 눈꼬리 밖으로 길게 빼고 속눈썹은 가닥씩 살려줘. 눈 밑에서 광대 위까지 쿨핑크 블러셔를 넓게 펴고 입술은 촉촉한 로즈핑크 글로스로 마무리해줘.",title:"도우인 쿨핑크",gender:'female',image:'makeup-23-v2'},
  {prompt:'눈 앞머리에서 눈 밑 안쪽까지 가늘게 진주빛 펄을 얹고 검은 아이라인을 눈꼬리 바깥으로 길게 빼줘. 아래 속눈썹을 가닥씩 살리고 볼에는 연한 장밋빛, 입술에는 옅은 핑크 글로스를 더해줘. 눈 크기와 얼굴형은 유지해줘.',title:'펄 언더라인',gender:'female',image:'makeup-24-v1',isNew:true}
 ];
 
@@ -129,7 +129,7 @@ export const aiPhotoMultiSelectKinds:readonly AiPhotoKind[]=['makeup'];
 export function aiPhotoMakeupGender(example:string):'female'|'male'|undefined{return aiPhotoMakeups.find(item=>item.prompt===example)?.gender;}
 
 export function aiPhotoPresetIsNew(kind:AiPhotoKind,example:string){
- if(kind==='skin')return aiPhotoPresets.skin.includes(example);
+ if(kind==='contacts')return aiPhotoPresets.contacts.includes(example);
  return kind==='makeup'&&aiPhotoMakeups.some(item=>item.isNew&&item.prompt===example);
 }
 
