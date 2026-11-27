@@ -3,10 +3,8 @@
 .studio{--ai-photo-preset-height:clamp(112px,18dvh,144px);display:grid;min-width:0;gap:12px;color:var(--cf-color-text)}
 .settings{display:grid;gap:12px;min-width:0}
 .film{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:20px;background:#171923b8;color:white;font-size:12px}
-.note,.feedback p{margin:0;font-size:13px;line-height:1.5;color:var(--cf-color-textSecondary)}
+.note{margin:0;font-size:13px;line-height:1.5;color:var(--cf-color-textSecondary)}
 .footer{position:sticky;bottom:0;z-index:4;display:grid;gap:8px;padding-inline:0}
 .status progress{display:block;width:100%;accent-color:var(--cf-color-accent)}
 .status{font-size:14px;color:var(--cf-color-textSecondary)}
-.feedback{padding:12px;border-radius:10px;background:var(--cf-color-surfaceSubtle)}
-.feedback button{margin-top:4px;padding:8px 0;background:none;border:0;font:inherit;color:var(--cf-color-accent);cursor:pointer}
 .page .studio{max-width:640px;margin-inline:auto}

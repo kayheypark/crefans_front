@@ -7,7 +7,8 @@ import {Checkbox} from '@/components/ui/Choice';
 import {GuestWatermarkOffer,GuestWatermarkOption,GUEST_WATERMARK_COPY} from './GuestWatermark';
 import {useCurrentSignupHref} from '../useCurrentLoginHref';
 import {AiPhotoCategoryIcon} from './AiPhotoCategoryIcon';
-import {TextAreaField} from '@/components/ui/Primitives';
+import {DialogActions} from '@/components/ui/DialogActions';
+import {Dialog,TextAreaField} from '@/components/ui/Primitives';
 import {AI_PHOTO_PROMPT_MAX} from '@/lib/crefans/ai-photo';
 import {designVariables} from '@/lib/design/tokens';
 import photo from './ai-photo.module.css';
@@ -19,6 +20,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  const [prompt,setPrompt]=useState('');
  const [size,setSize]=useState(480),[seconds,setSeconds]=useState(4);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
+ const [errorOpen,setErrorOpen]=useState(false);
  const [watermark,setWatermark]=useState(true);
  const [watermarkOffer,setWatermarkOffer]=useState(false);
  const signupHref=useCurrentSignupHref('/service');
@@ -61,7 +63,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
    if(action||!camera||prompt.trim())return;
    const blob=await renderClip(source,camera,size,seconds,controller.signal,setProgress,guest||watermark);
    if(!controller.signal.aborted)setClip({url:URL.createObjectURL(blob),ext:blob.type.includes('mp4')?'mp4':'webm'});
-  }catch(e){if(!controller.signal.aborted)setError(e instanceof Error?e.message:'영상을 만들지 못했어요.');}
+  }catch(e){if(!controller.signal.aborted){setError(e instanceof Error&&e.message?e.message:'영상을 만들지 못했어요.');setErrorOpen(true);}}
   finally{if(!controller.signal.aborted)setProgress(null);job.current=null;}
  }
  const busy=progress!==null;
@@ -81,12 +83,14 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  {!waveDemo&&<div className={photo.posePosture} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
  {sourceId&&<div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
- {error&&<div className={s.feedback}><p role="alert">{error}</p>{onChangePhoto&&<button type="button" onClick={onChangePhoto}>다른 사진 선택</button>}</div>}
  {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
  </div><div className={photo.footer+' '+s.footer}>
  {!waveDemo&&<div role="radiogroup" aria-label="생성 방식" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
  {busy?<div className={s.status} role="status">{!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={!action&&!camera&&!prompt.trim()} onClick={start}>{error?'다시 시도하기':seconds+'초 영상 만들기'}</Action>}
- </div>{guest&&<GuestWatermarkOffer video open={watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupHref}/>}</div>;
+ </div><Dialog open={errorOpen} onClose={()=>setErrorOpen(false)} title="영상 생성 안내">
+  <p>{error}</p>
+  <DialogActions>{onChangePhoto&&<Action type="button" variant="secondary" onClick={()=>{setErrorOpen(false);onChangePhoto();}}>다른 사진 선택</Action>}<Action type="button" onClick={()=>setErrorOpen(false)}>확인</Action></DialogActions>
+ </Dialog>{guest&&<GuestWatermarkOffer video open={watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupHref}/>}</div>;
 }
