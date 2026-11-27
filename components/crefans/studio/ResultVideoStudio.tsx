@@ -20,6 +20,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  const [prompt,setPrompt]=useState('');
  const [size,setSize]=useState(480),[seconds,setSeconds]=useState(4);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
+ const [confirmPhoto,setConfirmPhoto]=useState(false);
  const [errorOpen,setErrorOpen]=useState(false);
  const [watermark,setWatermark]=useState(true);
  const [watermarkOffer,setWatermarkOffer]=useState(false);
@@ -43,7 +44,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
     const storageKey='crefans.video.'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
     let pending=sessionStorage.getItem(storageKey);
     if(!pending){
-     const submitted=await platformRequest<{job:string}>(path,settings);
+     const submitted=await platformRequest<{job:string}>(path,{...settings,selfPhotoConfirmed:true});
      if(!submitted.success)throw Error(submitted.errorMessage||'영상 요청에 실패했어요.');
      pending=submitted.data.job;sessionStorage.setItem(storageKey,pending);
     }
@@ -88,8 +89,11 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  {!waveDemo&&<div role="radiogroup" aria-label="생성 방식" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
- {busy?<div className={s.status} role="status">{!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={!action&&!camera&&!prompt.trim()} onClick={start}>{error?'다시 시도하기':seconds+'초 영상 만들기'}</Action>}
- </div><Dialog open={errorOpen} onClose={()=>setErrorOpen(false)} title="영상 생성 안내">
+ {busy?<div className={s.status} role="status">{!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={!action&&!camera&&!prompt.trim()} onClick={()=>sourceId?setConfirmPhoto(true):void start()}>{error?'다시 시도하기':seconds+'초 영상 만들기'}</Action>}
+ </div><Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?">
+  <p>내가 나온 사진만 동영상으로 만들 수 있어요. 이 사진으로 영상을 만드는 데 동의하시나요?</p>
+  <DialogActions><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>취소</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>네, 제 사진이에요</Action></DialogActions>
+ </Dialog><Dialog open={errorOpen} onClose={()=>setErrorOpen(false)} title="영상 생성 안내">
   <p>{error}</p>
   <DialogActions>{onChangePhoto&&<Action type="button" variant="secondary" onClick={()=>{setErrorOpen(false);onChangePhoto();}}>다른 사진 선택</Action>}<Action type="button" onClick={()=>setErrorOpen(false)}>확인</Action></DialogActions>
  </Dialog>{guest&&<GuestWatermarkOffer video open={watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupHref}/>}</div>;
