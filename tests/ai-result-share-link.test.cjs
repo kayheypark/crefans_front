@@ -53,6 +53,8 @@ test('result link mode shares the selected result URL and never falls back to th
   const share=()=>tree.root.findAllByType('button').find(b=>b.props.children==='결과 링크 공유');
   await act(async()=>share().props.onClick());
   assert.deepEqual(copied,[url]);assert.equal(reports[0].method,'copy');
+  const shared=[];navigator.share=async payload=>shared.push(payload);
+  await act(async()=>share().props.onClick());assert.deepEqual(shared,[{url}]);
   await act(async()=>tree.unmount());
   await act(async()=>{tree=create(React.createElement(AiResultShare,{...props,createLink:async()=>{throw Error('공유할 수 없는 결과예요.');}}));});
   assert.equal(share().props.disabled,true);assert.match(JSON.stringify(tree.toJSON()),/공유할 수 없는 결과/);

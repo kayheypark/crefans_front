@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import {saveAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
 import {reportFunnelStep,rememberEntrySource} from '@/lib/api/funnel';
-import {shareTitle,shareMessage,type sharedCatalog} from '@/lib/crefans/shared-result';
+import type {sharedCatalog} from '@/lib/crefans/shared-result';
 import s from './shared-result.module.css';
 
 export default function SharedResult({image,presets,campaign}:{image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
@@ -14,7 +14,7 @@ export default function SharedResult({image,presets,campaign}:{image:string;pres
  async function reshare(){
   const url=window.location.href;
   try{
-   if(navigator.share){await navigator.share({url,title:shareTitle,text:shareMessage});return;}
+   if(navigator.share){await navigator.share({url});return;}
    await navigator.clipboard.writeText(url);setNotice('링크를 복사했어요.');
   }catch(error){if(!(error instanceof Error&&error.name==='AbortError'))setNotice('공유하지 못했어요. 다시 시도해 주세요.');}
  }

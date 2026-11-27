@@ -28,7 +28,7 @@ export function AiResultShare({item,eligible,createLink,prepare,onReport,onClose
 
  async function send(){
   if((!createLink&&!file)||!link||busy)return;
-  const data=createLink?{title:'나 이런 옷도 잘 어울려? 👀',text:'나 크레팬스에서 이거 해봤어!',url:link}:{files:[file!],title:'크레팬스 AI 사진',text:`AI로 만든 코스프레 사진이에요. 나도 해 보기 → ${link}`};
+  const data=createLink?{url:link}:{files:[file!],title:'크레팬스 AI 사진',text:`AI로 만든 코스프레 사진이에요. 나도 해 보기 → ${link}`};
   const native=typeof navigator.share==='function'&&(createLink?!navigator.canShare||navigator.canShare(data):navigator.canShare?.(data));
   if(createLink&&!native){await copy();return;}
   const method=native?'native':'download';

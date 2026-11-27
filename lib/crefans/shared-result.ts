@@ -4,7 +4,6 @@ import type {AiPhotoKind} from '@/types/crefans-studio-management';
 
 export const shareTitle='나 이런 옷도 잘 어울려? 👀';
 export const shareDescription='사진으로 옷도 바꿔 입고 메이크업도 해볼 수 있는 사이트 찾았어. 너라면 어떤 스타일 고를래?';
-export const shareMessage='나 크레팬스에서 이거 해봤어!';
 export function sharedCatalog(){
  return aiPhotoCatalog().groups.flatMap(group=>group.items.map(item=>({
   kind:(group.key==='costume'?'outfit':group.key) as AiPhotoKind,
