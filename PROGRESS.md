@@ -1,3 +1,9 @@
+## 2026-11-28 프롬프트 국기 이모지→SVG 이미지·개발 전용
+
+- 사용자 요청: 국가 버튼의 이모지를 업계에서 사용하는 이미지로 대체. 공식 단일 업계표준이라고 단정하지 않으며 널리 사용되는 lipis/flag-icons의 공식 v7.3.2 4:3 SVG4개(JP/CN/KR/US)를 채택. MIT LICENSE를 public/flags에 동봉, 공식 https://github.com/lipis/flag-icons 및 해당태그 LICENSE를2026-11-28 확인. 출처/HTTP/SHA는 `.local/flag-images/sources.json`.
+- 외부CDN 의존 없이 자체 제공,20×15px 동일크기,alt빈값/aria-hidden으로 접근성 언어이름 유지. 기존 미국/일본/중국/한국 대응과 한줄 스와이프 유지. 기준 origin/prod8b2e6a9 기능브랜치, 이전 사용자 지시에 따라 dev만 배포하고 운영미변경.
+- 합격 조건: 국기 이모지 제거·4개 SVG 정상로드/국가대응/20×15/동일행·모바일 스와이프·영어변환 보존, 라이선스/출처 기록. 다음: 테스트/통합dev 배포·실제 개발사이트 검증. 증거 `.local/flag-images`.
+
 ## 2026-11-28 신도시 코스튬 쿠팡 검색어 수정
 
 - 사용자 지정 검색어 ‘동탄 미시룩’. ca7e53의 표시명/프롬프트/이미지/순서는 유지하고 파트너스 링크와 링크 미등록시 검색어만 변경. 기준 origin/prod8b2e6a9, fix/newtown-coupang-query.
