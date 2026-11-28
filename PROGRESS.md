@@ -1,3 +1,8 @@
+## 2026-11-28 사진·워터마크 확대 흐림 수정
+
+- 원인확인: lib/analytics/posthog.ts inlineReplayImage가 동의한비회원사진을720px JPEG로 live img.src에도대입. 확대이미지도축소본을선택해워터마크까지흐림. 생성설정만검사했던이전범위부족. ReplaySafePhoto picture/source로 live원본선택, source는ph-no-capture로기록제외·기존img축소본만녹화. 미리보기/마스크/결과/확대/생성전확인에적용. 개발만배포.
+- 합격: 녹화대역src전환후실제currentSrc/자연크기1728×3072유지, 기존img대조720재현, 타입/관련검사·개발소스일치. 근거11/28 MDN picture https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture 및 PostHog blocking https://posthog.com/docs/session-replay/privacy. 실제PostHog수신/재생은미검증. 다음:대조·개발배포.
+
 ## 2026-11-28 사진 편집 운영 선별 배포
 
 - 사용자 운영배포 승인, AI 동영상 편집 배포 금지. origin/prod8b2e6a9 위에 개발 검증된 사진 UI(국기/제목 언어·원본/확인모달, 의상 안내·개수 제거·페이지네이션, 동탄 매핑, 어두운 블러 배경)만 선별. 동영상 신규 파일·진입버튼·API·결제 변경 제외.

@@ -1,4 +1,5 @@
 'use client';
+import {ReplaySafePhoto} from './ReplaySafePhoto';
 import {useEffect,useRef,type Ref} from 'react';
 import type {StudioMedia} from '@/types/crefans-studio-management';
 import {Action} from '../ServiceUI';
@@ -18,7 +19,7 @@ export function AiResultViewer({items,index,selected,onIndex,onToggle,onClose,on
   <div className={s.viewerStage}>
    {index>0&&<button type="button" className={`${s.viewerNav} ${s.viewerPrev}`} aria-label="이전 결과" onClick={()=>go(index-1)}>‹</button>}
    {/* eslint-disable-next-line @next/next/no-img-element -- generated draft image at full size */}
-   <span className={s.viewerFrame}><img src={item.url} alt={original?'원본 사진':`결과 ${index+1} (AI 생성 사진)`} draggable={false}/>{(!original||item.aiGenerated)&&<span className={s.ai}>{/* eslint-disable-next-line @next/next/no-img-element -- existing decorative brand icon */}<img src="/brand/featured-creators-v1.png" alt="" aria-hidden="true" width={14} height={14} style={{width:14,height:14,flexShrink:0}}/>AI 생성</span>}</span>
+   <span className={s.viewerFrame}><ReplaySafePhoto src={item.url} alt={original?'원본 사진':`결과 ${index+1} (AI 생성 사진)`} draggable={false}/>{(!original||item.aiGenerated)&&<span className={s.ai}>{/* eslint-disable-next-line @next/next/no-img-element -- existing decorative brand icon */}<img src="/brand/featured-creators-v1.png" alt="" aria-hidden="true" width={14} height={14} style={{width:14,height:14,flexShrink:0}}/>AI 생성</span>}</span>
    {index<items.length-1&&<button type="button" className={`${s.viewerNav} ${s.viewerNext}`} aria-label="다음 결과" onClick={()=>go(index+1)}>›</button>}
   </div>
   {onToggle&&<div className={s.viewerActions}><Action type="button" variant={picked?'secondary':'primary'} aria-pressed={picked} onClick={()=>onToggle(item.id)}>{picked?'선택됨 ✓':'이 사진 선택'}</Action></div>}

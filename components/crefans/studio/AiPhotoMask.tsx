@@ -1,4 +1,5 @@
 'use client';
+import {ReplaySafePhoto} from './ReplaySafePhoto';
 // 의상 교체용 영역 칠하기. 칠한 곳만 바뀌도록 원본 크기의 마스크 PNG(칠한 곳 투명)를 만든다.
 // 좌표와 붓 크기는 사진 폭 대비 비율로 저장해 화면 크기와 무관하게 같은 마스크가 나온다.
 import {useEffect,useRef,useState,type ReactNode,type PointerEvent} from 'react';
@@ -48,7 +49,7 @@ export function AiPhotoMask({src,alt,strokes,onChange,disabled,overlay}:{overlay
    {/* eslint-disable-next-line @next/next/no-img-element -- decorative copy of the current source */}
    <img className={s.editPhotoBackdrop} src={src} alt="" aria-hidden="true" draggable={false}/><div className={s.maskStage}>
    {/* eslint-disable-next-line @next/next/no-img-element -- creator's own uploaded photo at its natural ratio */}
-   <img src={src} alt={alt} draggable={false}/>
+   <ReplaySafePhoto src={src} alt={alt} draggable={false}/>
    <canvas ref={canvas} aria-label="바꿀 옷 부분 칠하기" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-disabled={disabled||undefined}/>
   </div>{overlay}</div>
   <div className={s.maskTools}>
