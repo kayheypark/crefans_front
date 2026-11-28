@@ -27,6 +27,7 @@ import {rememberEntrySource} from '@/lib/api/funnel';
 import {platformRequest} from '@/lib/api/platform';
 import {AiResultShare} from './AiResultShare';
 import {createPhotoGameGate} from '@/lib/crefans/ai-photo-game-gate';
+import {AiArcadeResults,type AiArcadeSummary} from './AiArcadeResults';
 import {AiPhotoWaiting} from './AiPhotoWaiting';
 import {CoupangFeedBanner} from '../CoupangFeedBanner';
 import {AiPhotoReview,defaultReviewDraft,type AiReviewDraft} from './AiPhotoReview';
@@ -185,12 +186,14 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [watermarkOffer,setWatermarkOffer]=useState(false);
  const shortage=Math.max(0,method.cost-remaining);
  useEffect(()=>{if(typeof navigator!=='undefined'&&typeof navigator.share==='function')for(const item of results)void photoFile(item).catch(()=>{});},[results]);// eslint-disable-line react-hooks/exhaustive-deps
- const [heartGame,setHeartGame]=useState<{id:string;kinds:('heart'|'candy'|'moon')[]}|null>(null),[heartBalance,setHeartBalance]=useState(quota.hearts||0),[rewardNote,setRewardNote]=useState('');
+ const [heartGame,setHeartGame]=useState<{id:string;kinds:('heart'|'candy'|'moon')[]}|null>(null);
  const heartQueue=useRef(Promise.resolve()),gameEvent=useRef(0);
  function recordHeart(piece:number){if(!heartGame||!onHeartGame)return;const id=heartGame.id,eventId=String(++gameEvent.current);heartQueue.current=heartQueue.current.then(async()=>{await onHeartGame({action:'click',id,piece,eventId});}).catch(()=>{});}
- const [heartScore,setHeartScore]=useState(0),[resultHearts,setResultHearts]=useState(0);
+ const [heartScore,setHeartScore]=useState(0);
  const heartScoreRef=useRef(0);
  const gameGate=useRef(createPhotoGameGate());
+ const arcadeDraft=useRef<AiArcadeSummary>({game:null,rounds:[]});
+ const [arcadeSummary,setArcadeSummary]=useState<AiArcadeSummary|null>(null);
  const [photoReady,setPhotoReady]=useState(false);
  useEffect(()=>()=>gameGate.current.cancel(),[]);
  const [doneLayer,setDoneLayer]=useState(0),tapLockUntil=useRef(0);
@@ -216,7 +219,6 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const bodyRef=useRef<HTMLDivElement>(null),resultTitleRef=useRef<HTMLHeadingElement>(null),editRef=useRef<HTMLButtonElement>(null);
  useEffect(()=>{if(genderChosen)bodyRef.current?.querySelector<HTMLButtonElement>('[aria-label="생성 인물 성별"] button[aria-pressed="true"]')?.focus({preventScroll:true});},[genderChosen]);
  useEffect(()=>{setRemaining(quota.remaining);},[quota.remaining]);
- useEffect(()=>{setHeartBalance(quota.hearts||0);},[quota.hearts]);
  const [ticketBusy,setTicketBusy]=useState(false),[ticketNote,setTicketNote]=useState(''),tickets=quota.resetTickets?.count??0;
  // Credits used up (and no publish reward to offer): the refill notice, also 2 seconds after the screen is showing.
  useEffect(()=>{
@@ -271,14 +273,15 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   const problem=aiPhotoProblem({prompt,consent:true,kind:hasOutfit?'outfit':requestKind,requireMask:requiresMask,hasMask:strokes.length>0,remaining});if(problem){blocked(remaining<=0?'credits':hasOutfit&&requiresMask&&!strokes.length?'mask':'invalid');setError(problem);return;}
   // Remembered for the guest trial caption: names of what was chosen plus the visitor's own request text (no prompt internals).
   captionContext.current={labels:aiPhotoSelectionLabels(selectedPresets,libraryAssets,targetGender),prompt:customPrompt.trim()};
-  gameGate.current.cancel();setPhotoReady(false);
+  gameGate.current.cancel();setPhotoReady(false);arcadeDraft.current={game:null,rounds:[]};
   let game:typeof heartGame=null,reviewing=false;
   // 2026-11-21 user request: after a first successful photo, the waiting game becomes a review (server decides who and how often).
   if(onReview){try{const st=await onReview.status();reviewing=!!(st.success&&st.data?.eligible);setReviewDraft(defaultReviewDraft);setReview(reviewing?{reward:st.data?.reward}:null);}catch{setReview(null);}}
   // 2026-11-21: signed-out visitors also play the server-verified game (30 hearts → 0.5 credit, 3 a day).
   if(onHeartGame&&!reviewing){setBusy(true);try{const r=await onHeartGame({action:'start'});if(!r.success||!r.data.id||!r.data.kinds){blocked('heart_game');setError(r.errorMessage||'하트 게임을 시작하지 못했어요.');return;}game={id:r.data.id,kinds:r.data.kinds};setHeartGame(game);heartQueue.current=Promise.resolve();gameEvent.current=0;}catch{blocked('heart_game');setError('하트 게임을 시작하지 못했어요.');return;}finally{setBusy(false);}}
-  setResumed(false);setDoneLayer(0);setRewardNote('');heartScoreRef.current=0;setHeartScore(0);setBusy(true);setError('');setStage('results');
+  setResumed(false);setDoneLayer(0);heartScoreRef.current=0;setHeartScore(0);setBusy(true);setError('');setStage('results');
   let madeOk=false;
+  let arcadeSettlement:AiArcadeSummary['settlement']={status:onHeartGame?'pending':'practice'};
   try{
    const mask=requiresMask?await buildAiMask(source.url,strokes):undefined;
    if(requiresMask&&!mask){blocked('mask_build');setError('칠한 영역을 처리하지 못했어요. 다시 칠해 주세요.');setStage('edit');return;}
@@ -291,9 +294,22 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
    if(!result.success){if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
    const made=result.data.images.map(item=>({...item,aiGenerated:true}));for(const item of made){sourceOrigins.current.set(item.id,sourceOrigins.current.get(source.id)||source.id);resultPresets.current.set(item.id,selectedPresets);}
    setShopLink(costumeShopLink(selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt),targetGender));
-   if(made.length)madeOk=true;setResultHearts(heartScoreRef.current);setResults(made);setSelected(made.slice(0,1).map(item=>item.id));setRemaining(result.data.remaining);
+   if(made.length)madeOk=true;setResults(made);setSelected(made.slice(0,1).map(item=>item.id));setRemaining(result.data.remaining);
   }catch{setError('사진을 만들지 못했어요. 잠시 후 다시 시도해 주세요.');setStage(results.length?'results':'edit');}
-  finally{if(madeOk&&!reviewing){setPhotoReady(true);await gameGate.current.wait();}if(game&&onHeartGame){await heartQueue.current;try{const reward=await onHeartGame({action:'finish',id:game.id});if(reward.success){setResultHearts(reward.data.earned||0);setHeartBalance(reward.data.hearts||0);if(reward.data.remaining!==undefined)setRemaining(reward.data.remaining);if(reward.data.ticket!==undefined){setRewardNote(reward.data.ticket>0?`하트 30개! 체험 이용권 ${reward.data.ticket}장을 받았어요`:reward.data.capped?'오늘 받을 수 있는 하트 보상(3장)을 모두 받았어요':'');}else if(reward.data.converted){setRewardNote(`하트 ${reward.data.converted*10}개를 이용권 ${reward.data.converted}개로 바꿨어요`);}}else setRewardNote('하트 적립 확인이 지연되고 있어요.');}catch{setRewardNote('하트 적립 확인이 지연되고 있어요.');}setHeartGame(null);}if(madeOk)setDoneLayer(Date.now());else setReview(previous=>previous?.done?previous:null);setBusy(false);}
+  finally{
+   if(madeOk&&!reviewing){setPhotoReady(true);await gameGate.current.wait();}
+   if(game&&onHeartGame){
+    await heartQueue.current;
+    try{const reward=await onHeartGame({action:'finish',id:game.id});if(reward.success){
+     arcadeSettlement={status:'confirmed',earned:reward.data.earned||0,balance:reward.data.hearts||0,ticket:reward.data.ticket,converted:reward.data.converted,capped:reward.data.capped};
+     if(reward.data.remaining!==undefined)setRemaining(reward.data.remaining);
+    }}catch{/* Pending settlement remains explicit in the result card. */}
+    setHeartGame(null);
+   }
+   if(madeOk){setArcadeSummary(reviewing?null:{...arcadeDraft.current,rounds:[...arcadeDraft.current.rounds],score:heartScoreRef.current,settlement:arcadeSettlement});setDoneLayer(Date.now());}
+   else setReview(previous=>previous?.done?previous:null);
+   setBusy(false);
+  }
  }
  // 2026-11-21 user report: taps that kept going from the heart game landed on the result and unselected it, so 사진 결정 was
  // disabled. Taps are ignored while the 완료 layer is up and briefly after, and a single result can't be unselected.
@@ -303,7 +319,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   if(!picked.length){setError('게시물에 넣을 사진을 골라 주세요.');return;}
   const replaceSourceIds=Array.from(new Set(picked.map(item=>sourceOrigins.current.get(item.id)).filter((id):id is string=>!!id&&images.some(image=>image.id===id))));
   if(picked.length>room+replaceSourceIds.length){setError(`사진은 ${room+replaceSourceIds.length}장만 넣을 수 있어요.`);return;}
-  setResumed(false);onTrack?.('photo_decided',{mode:cosplayOpen?'cosplay':'general'});onAdd(picked,captionContext.current,replaceSourceIds);sourceOrigins.current.clear();resultPresets.current.clear();setAspectRatio('original');setMethod(AI_PHOTO_DEFAULT_METHOD);setResults([]);setSelected([]);setCustomPrompt('');setSelectedPresets([]);setLibraryAssets([]);setBodySelection({});setKind('outfit');setPosePosture('sitting');setBackgroundCategory('indoor');searchPresets('');setWorkingSources([]);setTargetGender('original');setGenderChosen(false);setStrokes([]);setDetailedOutfit(false);setError('');setStage('edit');setCosplayOpen(true);onClose();
+  setResumed(false);onTrack?.('photo_decided',{mode:cosplayOpen?'cosplay':'general'});onAdd(picked,captionContext.current,replaceSourceIds);sourceOrigins.current.clear();resultPresets.current.clear();setAspectRatio('original');setMethod(AI_PHOTO_DEFAULT_METHOD);setResults([]);setArcadeSummary(null);setSelected([]);setCustomPrompt('');setSelectedPresets([]);setLibraryAssets([]);setBodySelection({});setKind('outfit');setPosePosture('sitting');setBackgroundCategory('indoor');searchPresets('');setWorkingSources([]);setTargetGender('original');setGenderChosen(false);setStrokes([]);setDetailedOutfit(false);setError('');setStage('edit');setCosplayOpen(true);onClose();
  }
  function editResult(item:StudioMedia){setTargetGender('original');setWorkingSources(previous=>previous.some(source=>source.id===item.id)?previous:[...previous,item]);changeSource(item.id);setCustomPrompt('');setSelectedPresets([]);setLibraryAssets([]);setBodySelection({});setKind('pose');setPosePosture('sitting');setBackgroundCategory('indoor');searchPresets('');setStage('edit');}
  const sharedResult=results.find(item=>selected.includes(item.id));
@@ -311,7 +327,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  async function sendReview(input:AiReviewInput){if(!onReview)return '';const r=await onReview.submit(input);if(!r.success){
   if(r.errorCode==='REVIEW_COMMENT_UNCLEAR')return {invalidComment:r.errorMessage||'한마디를 조금 더 구체적으로 한국어로 써 주세요. 별점만 남겨도 돼요.'};
   return r.errorMessage||'리뷰를 저장하지 못했어요.';
- }const d=r.data;if(d.wallet)setHeartBalance(d.wallet.hearts);setReview(v=>v&&{...v,done:d.tickets?`${v.reward?.unit==='tickets'?'체험 ':''}이용권 ${d.tickets}장을 받았어요.`:d.hearts?`하트 ${d.hearts}개를 받았어요.`:'오늘 받을 수 있는 보상은 모두 받았어요.'});return '';}
+ }const d=r.data;setReview(v=>v&&{...v,done:d.tickets?`${v.reward?.unit==='tickets'?'체험 ':''}이용권 ${d.tickets}장을 받았어요.`:d.hearts?`하트 ${d.hearts}개를 받았어요.`:'오늘 받을 수 있는 보상은 모두 받았어요.'});return '';}
  function closeViewer(){setViewer(null);setSourceViewer(false);if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>(editRef.current??resultTitleRef.current)?.focus({preventScroll:true}));}
  // 2026-11-22 user request: a library photo can be the edit target itself, and the one last chosen opens as the target on every entry.
  function pickLibrarySource(item:PhotoAsset){setWorkingSources(previous=>previous.some(value=>value.id===item.id)?previous:[...previous,item]);changeSource(item.id);setLibraryAssets(items=>items.filter(value=>value.id!==item.id));setLibraryOpen(false);setStage('edit');void library?.rememberSource?.(item.id);}
@@ -384,12 +400,12 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
      {resumed&&!waiting&&<p className={s.resumeNote} role="status">닫기 전에 만든 사진이 그대로 있어요. 이 페이지를 나가거나 새로고침하면 사라져요.</p>}
      <div className={waiting?s.waitingHeading:s.resultHeading}><h3 ref={resultTitleRef} tabIndex={-1}>{!waiting&&<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg>}{busy?'사진을 만들고 있어요':waiting?'리뷰를 마저 작성해 주세요':'사진이 완성됐어요'}</h3></div>
      <AiPhotoDone show={waiting?0:doneLayer} onDone={()=>setDoneLayer(0)}/>
-    {waiting?<AiPhotoWaiting onGameActive={active=>gameGate.current.setActive(active)} generating={busy&&!photoReady} elapsed={elapsed} typical={typical} score={heartScore} game={heartGame?{kinds:heartGame.kinds,onHit:recordHeart}:undefined} onCollect={collectHeart} practiceOnly={noHearts&&!heartGame} note={noHearts&&heartGame?GUEST_HEART_NOTE:undefined} showGame={!review} banner={<>{review&&<AiPhotoReview done={review.done} reward={review.reward} draft={reviewDraft} onDraft={setReviewDraft} onSubmit={sendReview}/>}{busy&&review?.done&&<CoupangFeedBanner/>}{noHearts&&<SignupWaitBanner/>}</>}/>:
+    {waiting?<AiPhotoWaiting onGameSelected={game=>{arcadeDraft.current.game=game;}} onTimingResult={record=>{arcadeDraft.current.rounds.push(record);}} onGameActive={active=>gameGate.current.setActive(active)} generating={busy&&!photoReady} elapsed={elapsed} typical={typical} score={heartScore} game={heartGame?{kinds:heartGame.kinds,onHit:recordHeart}:undefined} onCollect={collectHeart} practiceOnly={noHearts&&!heartGame} note={noHearts&&heartGame?GUEST_HEART_NOTE:undefined} showGame={!review} banner={<>{review&&<AiPhotoReview done={review.done} reward={review.reward} draft={reviewDraft} onDraft={setReviewDraft} onSubmit={sendReview}/>}{busy&&review?.done&&<CoupangFeedBanner/>}{noHearts&&<SignupWaitBanner/>}</>}/>:
       <><div className={s.grid}>{results.map((item,index)=><div key={item.id} className={s.resultItem}><div className={s.resultFrame}><button type="button" className={s.result} aria-pressed={selected.includes(item.id)} aria-label={`결과 ${index+1}`} onClick={()=>toggle(item.id)}>
        {/* eslint-disable-next-line @next/next/no-img-element -- generated draft image */}
        <ReplaySafePhoto src={item.url} alt=""/><span className={s.ai}>{/* eslint-disable-next-line @next/next/no-img-element -- existing decorative brand icon */}<img src="/brand/featured-creators-v1.png" alt="" aria-hidden="true" width={14} height={14} style={{width:14,height:14,flexShrink:0}}/>AI 생성</span><span className={s.selection} aria-hidden="true">{selected.includes(item.id)?'✓':''}</span></button>
        <PhotoZoomButton label={`결과 ${index+1} 크게 보기`} onClick={()=>setViewer(index)}/><div className={s.resultTools}>{onCrop&&<button type="button" onClick={()=>setCropItem(item)} aria-label={`결과 ${index+1} 자르기`}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></svg>자르기</button>}</div></div></div>)}</div>
-      {review&&<AiPhotoReview done={review.done} reward={review.reward} draft={reviewDraft} onDraft={setReviewDraft} onSubmit={sendReview}/>}{(!review||(review.done&&!noHearts))&&<div className={s.heartResult}>{noHearts?<><strong>이번 게임에서 하트 {resultHearts}개를 모았어요</strong>{onHeartGame?<p role="status">{rewardNote||GUEST_HEART_NOTE}</p>:<p>체험 게임의 하트는 적립되거나 이용권으로 바뀌지 않아요.</p>}</>:<><strong aria-label={`누적 하트 ${onHeartGame?heartBalance:resultHearts}개 / 100개`}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z"/></svg><span>{onHeartGame?heartBalance:resultHearts}/100</span></strong><p>100개가 모이면 이용권 10개를 받아요</p>{rewardNote&&<p role="status">{rewardNote}</p>}</>}</div>}</>}
+      {review&&<AiPhotoReview done={review.done} reward={review.reward} draft={reviewDraft} onDraft={setReviewDraft} onSubmit={sendReview}/>}{arcadeSummary&&<AiArcadeResults summary={arcadeSummary} guest={noHearts}/>}</>}
     </div>}
     {stage==='results'&&!waiting&&<><div className={s.resultShareArea}>
      {(library||noHearts)&&<div className={s.resultLibraryArea}>

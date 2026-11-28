@@ -10,7 +10,8 @@ export function timingResult(milliseconds:number){
  const hundredths=Math.round(Math.max(0,milliseconds)/10);
  return {seconds:(hundredths/100).toFixed(2),difference:(Math.abs(hundredths-1000)/100).toFixed(2),exact:hundredths===1000};
 }
-export function AiPhotoTimingGame({onActive,canStart=true}:{onActive?:(active:boolean)=>void;canStart?:boolean}){
+export type AiTimingResult=ReturnType<typeof timingResult>;
+export function AiPhotoTimingGame({onActive,onResult,canStart=true}:{onActive?:(active:boolean)=>void;onResult?:(result:AiTimingResult)=>void;canStart?:boolean}){
  const started=useRef<number|null>(null);
  const [running,setRunning]=useState(false),[result,setResult]=useState<ReturnType<typeof timingResult>|null>(null),[interrupted,setInterrupted]=useState(false),[elapsed,setElapsed]=useState(0),[holding,setHolding]=useState(false);
  const notify=useRef(onActive);notify.current=onActive;
@@ -25,7 +26,7 @@ export function AiPhotoTimingGame({onActive,canStart=true}:{onActive?:(active:bo
  function play(){
   if(holding)return;
   if(started.current===null){if(!canStart)return;started.current=performance.now();setElapsed(0);setRunning(true);setResult(null);setInterrupted(false);}
-  else{const duration=performance.now()-started.current;started.current=null;setRunning(false);setResult(timingResult(duration));setElapsed(duration);setHolding(true);}
+  else{const duration=performance.now()-started.current;started.current=null;setRunning(false);const record=timingResult(duration);setResult(record);setElapsed(duration);setHolding(true);onResult?.(record);}
  }
  return <section className={s.timingGame} aria-label="정확히 10초 맞추기">
   <div className={s.timingHeader}><AiArcadeBrand/><h4>정확히 <span>10초</span> 맞추기</h4></div>

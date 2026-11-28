@@ -6,6 +6,7 @@ import {createMockPhotoLibrary} from '@/components/preview/studio/photo-library-
 import {useState} from 'react';
 import {SelectField} from '@/components/ui/SelectField';
 import {Action} from '@/components/crefans/ServiceUI';
+import {AiArcadeResults,type AiArcadeSummary} from '@/components/crefans/studio/AiArcadeResults';
 import {AiPhotoDialog} from '@/components/crefans/studio/AiPhotoDialog';
 import {mockAiPhotoCrop,mockAiPhotoEdit,type MockAiPhotoMode} from '@/components/preview/studio/ai-photo-fixtures';
 import {AI_PHOTO_DAILY_LIMIT} from '@/lib/crefans/ai-photo';
@@ -15,6 +16,8 @@ const photos=[{id:'cover',type:'image' as const,url:'/illustrations/creators/mok
 type State=MockAiPhotoMode|'empty'|'limit'|'ticket'|'waiting'|'guest-waiting'|'library-saving'|'library-error';
 // 스튜디오 AI 사진 편집 창: 같은 AiPhotoDialog 에 대역 응답을 주입한다(실제 생성 없음).
 export function AiPhotoCatalog(){
+ const [arcadeState,setArcadeState]=useState('timing');
+ const arcadeExample:AiArcadeSummary=arcadeState==='timing'||arcadeState==='empty'?{game:'timing',rounds:arcadeState==='empty'?[]:[{seconds:'9.82',difference:'0.18',exact:false},{seconds:'10.00',difference:'0.00',exact:true},{seconds:'10.53',difference:'0.53',exact:false}]}:{game:'heart',rounds:[],score:30,settlement:arcadeState==='pending'?{status:'pending'}:{status:'confirmed',earned:0,balance:0,capped:true}};
  const [consentAgreed,setConsentAgreed]=useState(false),[consentState,setConsentState]=useState('normal');
  const [library]=useState(createMockPhotoLibrary);
  const [promptTools]=useState(createMockPromptTools);
@@ -24,6 +27,10 @@ export function AiPhotoCatalog(){
  const [tickets,setTickets]=useState(2),expiry=new Date(Date.now()+30*86400000).toISOString();
  return <section className={s.section} id="ai-photo-catalog">
   <div className={s.sectionHeading}><h2>AI 사진 편집</h2><p>게시물 작성의 업로드 아래 버튼으로 엽니다. 옷은 바꿀 부분을 칠하고, 메이크업·표정·포즈·배경·구도·캐논 렌즈 촬영 느낌·신체 보정은 사진 프리셋을 고르거나 직접 입력합니다. 편집 항목과 프리셋은 한 번에 하나만 선택하며 커스텀 프롬프트로 추가 요청을 적을 수 있습니다. 선택한 프리셋을 다시 누르면 해제되며 생성 인물의 성별도 바꿀 수 있습니다. 만들기 버튼만 고정하고 원본·예시·입력·안내·횟수는 함께 스크롤합니다. 나를 코스어로 만들기에서 일반·게임·애니메이션 7개 카테고리의 의상 32종과 카드·목록·의상 크게·모아 보기·입력 우선의 보기 형식을 고를 수 있어요. 신체 보정은 가슴·힙·키의 보이는 비율을 조정합니다. 결과의 이미지 편집으로 이어서 수정할 수 있습니다. 별도 체크 없이 만들기 버튼으로 사진 사용 권한을 확인하고 1장을 만들며, 고른 사진만 ‘AI 생성’ 표시와 함께 게시물에 넣습니다.</p></div>
+  <details><summary>크레팬스 아케이드 기록 · 결과 화면</summary>
+   <SelectField label="아케이드 기록 상태" value={arcadeState} onChange={setArcadeState} options={[{value:'timing',label:'초세기 · 여러 시도와 정확히 성공'},{value:'empty',label:'완료한 기록 없음'},{value:'capped',label:'하트 · 보상 한도 도달'},{value:'pending',label:'하트 · 적립 확인 지연'}]}/>
+   <div style={{maxWidth:520,margin:'16px auto'}}><AiArcadeResults summary={arcadeExample} guest={false}/></div>
+  </details>
   <details><summary>비회원 체험 동의 · 핑크</summary>
    <SelectField label="동의 화면 상태" value={consentState} onChange={setConsentState} options={[{value:'normal',label:'기본'},{value:'pending',label:'시작 중'},{value:'error',label:'시작 실패'}]}/>
    <div style={{height:'calc(100dvh - 132px)',minHeight:360,maxWidth:560,margin:'16px auto'}}><GuestTrialConsent agreed={consentAgreed} pending={consentState==='pending'} error={consentState==='error'?'체험을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.':''} onAgree={setConsentAgreed} onStart={()=>setConsentState('pending')}/></div>
