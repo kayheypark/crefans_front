@@ -10,7 +10,7 @@ export function AiTimingSuccessModal({open,onClose,onClaim,ready,busy=false,rece
    <AiArcadeBrand/>
    <div className={s.timingWinArt} aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span>
     {/* eslint-disable-next-line @next/next/no-img-element -- existing service reward ticket illustration */}
-    <img src="/brand/ai-photo/share-ticket-v1.webp" width={120} height={120} alt=""/><b>+5</b>
+    <img src="/brand/ai-photo/share-ticket-v1.webp" width={120} height={120} alt=""/><b>{receipt&&!granted?'기록 저장':'+5'}</b>
    </div>
    <strong className={s.timingWinTime}>10.00<small>SEC</small></strong>
    <h3>{granted?'완벽한 타이밍, 보상도 도착!':'완벽한 타이밍!'}</h3>
