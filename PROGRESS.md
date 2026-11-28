@@ -7307,3 +7307,6 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 ## 2026-11-28 대기 게임 흐름/디자인 수정
 사용자 정정: 10초 실시간 노출, 디자인 폴리싱, 최초5초내 선택/랜덤기본값, 사진 완료 후 한 판 도중 전환 금지. 선택 5초 카운트다운/즉시시작→게임고정. 10초는 RAF로 단조시계 실시간 표시/진행선/멈춤오차/재도전, 하트는30개 완료. 사진이 먼저 오면 준비안내·진행중 라운드만 유지하고 새 요청 없이 종료 후 결과로. 타이밍 미시작/종료/숨김은 라운드 비활성. 리뷰 기존 유지. deferGameSettlement opt-in FormData로 서버도 성공 생성 시 한 판 종료까지 정산 유예, 구클라이언트/실패 즉시정산 보존. 보상금액/상한 미변경.
 합격: 랜덤양쪽·선택카운트다운·선택잠금, 실시간표시/멈춤/재도전/cleanup, 사진준비시 gate 유지/종료해제, 서버 ended검증/settled거부, 타입/빌드/개발UI. 공식확인2026-11-28: https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame 화면갱신·백그라운드중단 기준; https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Input_Validation_Cheat_Sheet.md 클라이언트점수 아닌 기존서버종류/시각/소유검증 유지. 개발만배포, 실공급자/실회원생성 제외.
+
+## 2026-11-28 10초 기본 선택·버튼 위치 고정
+사용자 정정: 랜덤 대신 새10초게임 기본 선택, 디자인 추가 정리, 생성 완료 안내로 플레이 버튼 위치 변경 금지. 원인: generating=false에서 상단waitingDots와 하단waitingTime이 제거되고 photoReady가 추가되어 카드/중앙정렬 모달 높이 변경. 대기 점은 visibility:hidden으로 공간 유지, 하단 상태76px 슬롯 안의 두 안내만 visibility 전환. 같은 게임/버튼 DOM 유지. 타이머 점수판/목표표시·선택카드 강조·모바일간격 정리. 합격: Math.random=0에도 timing 기본/하트 수동선택·5초 유지, 생성전후 슬롯구조/크기·실행중버튼/라운드 보존, 관련테스트/타입·개발배포·실화면 위치비교. 기존 결과링크공유/개발전용동영상 보존, 운영제외. 근거2026-11-28 https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/visibility 의 hidden이 레이아웃 공간을 유지하는 기준 적용.

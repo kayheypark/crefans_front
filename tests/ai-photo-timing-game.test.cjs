@@ -12,9 +12,9 @@ test('live counter, stop, retry, background cancellation and RAF cleanup',async(
  await act(async()=>r.unmount());assert.equal(removed,true);assert.equal(cancelled,2);
  }finally{global.document=old.doc;global.performance=old.perf;global.requestAnimationFrame=old.raf;global.cancelAnimationFrame=old.cancel;}
 });
-test('5 second choice uses random default, permits selection, locks chosen game and reports active heart round',async()=>{
+test('5 second choice defaults to timing even with heart random roll, permits selection, locks chosen game and reports active heart round',async()=>{
  const {AiPhotoWaiting}=loadTypeScript('components/crefans/studio/AiPhotoWaiting.tsx',css);const old={perf:global.performance,interval:global.setInterval,clear:global.clearInterval,random:Math.random,doc:global.document};let now=0,r;const ticks=new Map(),active=[];let id=0;
- global.performance={now:()=>now};global.setInterval=(fn,ms)=>{ticks.set(++id,{fn,ms});return id};global.clearInterval=id=>ticks.delete(id);Math.random=()=>.9;global.document={addEventListener(){},removeEventListener(){}};
+ global.performance={now:()=>now};global.setInterval=(fn,ms)=>{ticks.set(++id,{fn,ms});return id};global.clearInterval=id=>ticks.delete(id);Math.random=()=>0;global.document={addEventListener(){},removeEventListener(){}};
  try{await act(async()=>r=create(React.createElement(AiPhotoWaiting,{elapsed:0,score:0,onCollect(){},onGameActive:v=>active.push(v)})));const buttons=()=>r.root.findAllByType('button');const chosen=()=>buttons().find(b=>b.props['aria-pressed']);assert.ok(chosen().children.includes('10초 맞추기'));assert.equal(active.at(-1),true);
  await act(async()=>buttons().find(b=>b.props['aria-pressed']===false).props.onClick());now=4000;await act(async()=>[...ticks.values()].find(t=>t.ms===100).fn());assert.equal(r.root.findByType('strong').children.join(''),'1초');
  now=5001;await act(async()=>[...ticks.values()].find(t=>t.ms===100).fn());assert.equal(buttons().some(b=>'aria-pressed' in b.props),false);assert.equal(r.root.findAll(n=>n.props.className==='heartPlayfield').length,1);assert.equal(active.at(-1),true);assert.equal([...ticks.values()].some(t=>t.ms===100),false);
@@ -23,4 +23,22 @@ test('5 second choice uses random default, permits selection, locks chosen game 
 });
 test('photo completion waits for active round; idle, stop and cancellation release without another request',async()=>{
  const {createPhotoGameGate}=loadTypeScript('lib/crefans/ai-photo-game-gate.ts');const gate=createPhotoGameGate();await gate.wait();gate.setActive(true);let shown=false;const waiting=gate.wait().then(()=>shown=true);await Promise.resolve();assert.equal(shown,false);gate.setActive(false);await waiting;assert.equal(shown,true);gate.setActive(true);const cancelled=gate.wait();gate.cancel();await cancelled;
+});
+test('photo-ready keeps live button and layout slots mounted without ending the round',async()=>{
+ const {AiPhotoWaiting}=loadTypeScript('components/crefans/studio/AiPhotoWaiting.tsx',css);
+ const old={doc:global.document,set:global.setInterval,clear:global.clearInterval,raf:global.requestAnimationFrame,cancel:global.cancelAnimationFrame};let r;const active=[];
+ global.document={addEventListener(){},removeEventListener(){}};global.setInterval=()=>1;global.clearInterval=()=>{};global.requestAnimationFrame=()=>1;global.cancelAnimationFrame=()=>{};
+ const props={elapsed:25,score:0,onCollect(){},onGameActive:v=>active.push(v)};
+ const topology=node=>!node||typeof node==='string'?null:{type:node.type,className:node.props.className,children:(node.children||[]).filter(n=>typeof n!=='string').map(topology)};
+ try{
+  await act(async()=>r=create(React.createElement(AiPhotoWaiting,{...props,generating:true})));
+  await act(async()=>r.root.findAllByType('button').find(b=>b.children.includes('이 게임 시작하기')).props.onClick());
+  await act(async()=>r.root.findAllByType('button').find(b=>b.children.includes('시작하기')).props.onClick());
+  const button=r.root.findAllByType('button').find(b=>b.children.includes('멈추기')),before=topology(r.toJSON());assert.equal(active.at(-1),true);
+  await act(async()=>r.update(React.createElement(AiPhotoWaiting,{...props,generating:false})));
+  assert.equal(r.root.findAllByType('button').find(b=>b.children.includes('멈추기')),button);assert.equal(button.props.disabled,false);assert.equal(active.at(-1),true);assert.deepEqual(topology(r.toJSON()),before);
+  assert.equal(r.root.findByProps({className:'waitingDots'}).props['data-generating'],false);
+  assert.equal(r.root.findByProps({className:'waitingTime'}).props['data-visible'],false);assert.equal(r.root.findByProps({className:'photoReady'}).props['data-visible'],true);
+  await act(async()=>button.props.onClick());assert.equal(active.at(-1),false);await act(async()=>r.unmount());
+ }finally{global.document=old.doc;global.setInterval=old.set;global.clearInterval=old.clear;global.requestAnimationFrame=old.raf;global.cancelAnimationFrame=old.cancel;}
 });
