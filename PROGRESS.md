@@ -7367,3 +7367,5 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 
 ## 2026-11-29 AI 글 작성 한쪽 빈칸 자동 채우기
 최신origin/prod 기반 fix/ai-caption-missing-field. AI로 내용 작성에서 제목/본문 한쪽만 입력했으면 확인창 없이 입력내용을서버에보내고빈쪽만채움, 기존입력은프론트/서버에서보존. 둘다있으면기존다듬기확인, 둘다비었으면기존새글생성. 공백만있는입력은빈칸, 오류시원문유지. 서버최종반환글대상안전검사/횟수제한유지. 프론트해당회귀2/2·typecheck exit0, 서버11/11·Nest빌드exit0. 프론트넓은검사는샘플/안내문구불일치·window.addEventListener대역오류로실패및잔여타이머종료, 전체통과로간주하지않음. 증거 .local/caption-missing-verification.json 및 caption-missing-*.log. 공급자대역검증이며실AI호출/개발·운영배포미실행. 다음: 사용자배포요청시dev통합/검증후운영선별승격(AI동영상운영제외). 미결정정책없음.
+## 2026-11-29 공유 결과 화면 프리셋·하단 버튼 겹침
+fix/shared-result-footer-overlap 최신origin/prod기반. app/r/[code]/shared-result.module.css의 fixed푸터+100px고정여백이실제푸터높이/프리셋z-index3와충돌. sticky bottom0푸터로문서흐름에서실제높이공간확보, z-index4/box-sizing/width100%로카드보다위에불투명표시. 기존여백제거. 실제CSS구조fixture Chromium320/390/520px×글자1/1.5배6/6 스크롤끝프리셋하단<=푸터상단/푸터화면안/가로넘침없음통과,390스크린샷육안확인. 기존CSS대조는320에서524>512.4겹침으로exit1재현. git diff --check통과. share-report테스트1pass/3fail기존분석이벤트기대불일치로전체통과아님. 증거 .local/shared-overlap/{verification.json,check.cjs,check.log,baseline.log,mobile.png,share-tests.log}. 실제iOS카카오인앱/전체앱E2E미실행, 배포미실행. 다음배포요청시AI글빈칸수정과별도기능브랜치dev통합검증.
