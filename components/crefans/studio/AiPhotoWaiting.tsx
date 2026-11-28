@@ -25,9 +25,9 @@ function HitVignette({flash}:{flash:number}){
 // Preview remains local. Signed-in games use server-issued kinds and report piece IDs; only server-verified points earn rewards.
 export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner,onGameActive}:{/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */banner?:ReactNode;onGameActive?:(active:boolean)=>void;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
  const [selectedGame,setSelectedGame]=useState<'heart'|'timing'>('timing');
- const [choosing,setChoosing]=useState(true),[choiceSeconds,setChoiceSeconds]=useState(5);
+ const [choosing,setChoosing]=useState(true),[choiceSeconds,setChoiceSeconds]=useState(5),[choiceProgress,setChoiceProgress]=useState(0);
  const notify=useRef(onGameActive);notify.current=onGameActive;
- useEffect(()=>{if(!showGame||!choosing)return;notify.current?.(true);const deadline=performance.now()+5000;const timer=setInterval(()=>{const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));setChoiceSeconds(left);if(!left)setChoosing(false);},100);return()=>clearInterval(timer);},[showGame,choosing]);
+ useEffect(()=>{if(!showGame||!choosing)return;notify.current?.(true);const deadline=performance.now()+5000;const timer=setInterval(()=>{const remaining=Math.max(0,deadline-performance.now()),left=Math.ceil(remaining/1000);setChoiceProgress(1-remaining/5000);setChoiceSeconds(left);if(!left)setChoosing(false);},100);return()=>clearInterval(timer);},[showGame,choosing]);
  const [pieces,setPieces]=useState<Piece[]>(()=>(game?.kinds.slice(0,5)||['heart','candy','heart','moon','heart']).map((kind,index)=>newPiece(index+1,kind as Kind,-index*.45)));
  const nextId=useRef(6),collected=useRef(new Set<number>()),caught=useRef(0),liveScore=useRef(score),missId=useRef(0);
  const [flash,setFlash]=useState(0),[misses,setMisses]=useState<{id:number;x:number;y:number}[]>([]);
@@ -49,6 +49,7 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
   {/* 2026-11-21 user request: one phone screen — the subtitle repeated the heading, so it is gone. */}
   <div className={s.waitingDots} data-generating={generating} aria-hidden="true"><i/><i/><i/></div>
   {showGame&&choosing&&<section className={s.gameChoice} aria-label="대기 게임 선택">
+   <svg className={s.choiceCountdownBorder} aria-hidden="true"><rect width="100%" height="100%" rx="22" pathLength="100" strokeDasharray="100" style={{strokeDashoffset:100-choiceProgress*100}}/></svg>
    <span className={s.gameEyebrow}>WAIT & PLAY</span><h4>기다리는 동안 한 게임 어때요?</h4>
    <p><strong>{choiceSeconds}초</strong> 뒤 선택한 게임이 시작돼요. 새로운 10초 맞추기를 먼저 골라 뒀어요.</p>
    <div className={s.waitingGamePicker} role="group" aria-label="게임 고르기">

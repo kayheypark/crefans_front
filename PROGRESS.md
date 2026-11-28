@@ -7324,3 +7324,7 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 
 ## 2026-11-28 타이밍 게임 결과3초 유지
 사용자: 사진이 이미 완성되어도 게임기록을2~5초 확인. 중간값3초 적용. stop 직후 running=false와 holding=true를 함께 설정해 gate 활성 유지; 3000ms 뒤 해제. 사진이 기록표시 중 완료되어도 남은 표시시간 보존, 생성이 계속되면3초후 재도전 허용. holding 중 버튼disabled/기록확인중, 크기/위치유지. unmount 타이머정리. 합격: 기록/오차3초동안 gate유지·종료해제·재도전차단·정리, 기존대기/공유 회귀·타입, 개발배포·사진준비후 정지 실화면 지연확인. 운영/유료생성 제외.
+
+## 2026-11-28 게임선택 테두리 카운트다운
+사용자: 선택창 테두리 점진채움으로 남은시간인지. 기존5초deadline의 남은ms에서 SVG pathLength100/strokeDashoffset 계산,100ms갱신+선형보간. 카드전체테두리둘레시계방향, 숫자와동일기준/선택전환시리셋없음/클릭비간섭/크기불변. reduced-motion은보간없음. 비교시안4종에도같은표현반영. 합격: 시작0%/4초80%와1초남음/5초자동시작·타이머정리, 타입/개발배포/모바일실화면. 보상미정정책/미연결상태는유지, 운영제외.
+근거확인2026-11-28 https://developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute/pathLength: rect의pathLength와dash연산정규화. 숫자와5초deadline단일화로별도CSS타이머드리프트방지. 관련9/9·타입검사종료0.
