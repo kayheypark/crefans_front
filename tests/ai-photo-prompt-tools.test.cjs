@@ -62,3 +62,13 @@ test('closing/reopening the library ignores an earlier list response that arrive
  await act(async()=>requests[1](ok({items:[{id:'new',title:'최신 목록',prompt:'new',updatedAt:'now'}]})));await act(async()=>requests[0](ok({items:[{id:'old',title:'오래된 목록',prompt:'old',updatedAt:'before'}]})));
  assert.match(text(view.r.toJSON()),/최신 목록/);assert.doesNotMatch(text(view.r.toJSON()),/오래된 목록/);await view.close();
 });
+
+test('controls follow original, Japanese, Chinese, English, Korean order and original restores the first pre-translation text',async()=>{
+ let count=0;const view=await mount({value:'처음 쓴 문장',model:{translate:async({language})=>{count++;return ok({prompt:'translated-'+language})}}});
+ const group=view.r.root.findByProps({role:'group'});assert.deepEqual(group.findAllByType('button').map(text),['원본','일본어','중국어','영어','한국어']);assert.equal(button(view.r,'원본').props.disabled,true);
+ await view.click('일본어');await view.click('영어');assert.equal(view.value,'translated-en');await view.click('원본');assert.equal(view.value,'처음 쓴 문장');assert.equal(count,2);await view.close();
+});
+test('restoring original cancels a pending translation so its late result cannot replace the restored text',async()=>{
+ let count=0,release;const view=await mount({value:'보존할 원문',model:{translate:async()=>++count===1?ok({prompt:'first translation'}):new Promise(resolve=>release=resolve)}});
+ await view.click('일본어');await view.click('중국어');await view.click('원본');assert.equal(view.value,'보존할 원문');await act(async()=>release(ok({prompt:'late translation'})));assert.equal(view.value,'보존할 원문');assert.equal(count,2);await view.close();
+});

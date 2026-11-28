@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useRef,useState,type CSSProperties,type ReactNode} from 'react';
 import {designVariables} from '@/lib/design/tokens';
 import {createPortal} from 'react-dom';
 import Image from 'next/image';
@@ -11,10 +11,12 @@ import {GuestWatermarkOffer} from './GuestWatermark';
 import type {PromptLanguage,PromptToolsModel,SavedPrompt} from '@/types/crefans-prompt-tools';
 import s from './prompt-tools.module.css';
 
-const languages:{value:PromptLanguage;label:string;flag:string}[]=[{value:'ja',label:'일본어',flag:'/flags/jp.svg'},{value:'zh',label:'중국어',flag:'/flags/cn.svg'},{value:'ko',label:'한국어',flag:'/flags/kr.svg'},{value:'en',label:'영어',flag:'/flags/us.svg'}];
+const languages:{value:PromptLanguage;label:string;flag:string}[]=[{value:'ja',label:'일본어',flag:'/flags/jp.svg'},{value:'zh',label:'중국어',flag:'/flags/cn.svg'},{value:'en',label:'영어',flag:'/flags/us.svg'},{value:'ko',label:'한국어',flag:'/flags/kr.svg'}];
 type Draft={id?:string;title:string;prompt:string};
-type Props={value:string;onChange:(value:string)=>void;model?:PromptToolsModel;member:boolean;signupHref:string;disabled?:boolean};
-export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disabled=false}:Props){
+type Props={value:string;onChange:(value:string)=>void;model?:PromptToolsModel;member:boolean;signupHref:string;disabled?:boolean;renderPrompt?:(controls:ReactNode)=>ReactNode};
+export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disabled=false,renderPrompt}:Props){
+ const [original,setOriginal]=useState<{source:string;translated:string}|null>(null);
+ useEffect(()=>{if(!value)setOriginal(null);},[value]);
  const [portal,setPortal]=useState<HTMLElement|null>(null);
  const [translating,setTranslating]=useState<PromptLanguage|null>(null),[notice,setNotice]=useState(''),[error,setError]=useState('');
  const [open,setOpen]=useState(false),[offer,setOffer]=useState(false),[items,setItems]=useState<SavedPrompt[]>([]),[loading,setLoading]=useState(false),[query,setQuery]=useState('');
@@ -32,17 +34,18 @@ export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disab
  async function translate(language:PromptLanguage){
   if(translationPending.current||disabled||!value.trim()||!model)return;
   translationPending.current=true;
-  const request=++translation.current,source=value,revision=latest.current.revision;setTranslating(language);setError('');setNotice('');
+  const request=++translation.current,source=value,revision=latest.current.revision,base=original?.translated===source?original.source:source;setTranslating(language);setError('');setNotice('');
   try{
    const result=await model.translate({prompt:source,language});
    if(!alive.current||request!==translation.current)return;
    if(latest.current.revision!==revision||latest.current.value!==source){setNotice('문장을 수정해서 번역 결과를 적용하지 않았어요.');return;}
    if(!result.success){setError(result.errorMessage||'변환하지 못했어요. 원문은 그대로 두었어요.');return;}
    if(!result.data.prompt.trim()||result.data.prompt.length>2000){setError('변환 결과가 너무 길거나 비어 있어 원문을 유지했어요.');return;}
-   onChange(result.data.prompt);setNotice(`${languages.find(item=>item.value===language)!.label}로 변경했어요.`);
+   setOriginal({source:base,translated:result.data.prompt});onChange(result.data.prompt);setNotice(`${languages.find(item=>item.value===language)!.label}로 변경했어요.`);
   }catch{if(alive.current&&request===translation.current)setError('변환하지 못했어요. 원문은 그대로 두었어요.');}
   finally{if(alive.current&&request===translation.current){translationPending.current=false;setTranslating(null);}}
  }
+ function restore(){if(disabled||!original)return;translation.current++;translationPending.current=false;setTranslating(null);onChange(original.source);setOriginal(null);setError('');setNotice('번역 전 문장으로 되돌렸어요.');}
  function showLibrary(){setError('');if(!member){setOffer(true);return;}if(!model?.library){setError('프롬프트 보관함을 불러올 수 없어요.');return;}setQuery('');setOpen(true);}
  function apply(item:SavedPrompt){if(value.trim()&&value!==item.prompt){setConfirm(item);return;}onChange(item.prompt);setOpen(false);setNotice('보관한 프롬프트를 불러왔어요.');}
  async function save(){
@@ -57,8 +60,9 @@ export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disab
   catch{setError('삭제하지 못했어요. 다시 시도해 주세요.');}finally{inFlight.current=false;setSaving(false);}
  }
  const filtered=items.filter(item=>`${item.title}\n${item.prompt}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
- return <div className={s.tools}>
-  <div className={s.languages} role="group" aria-label="프롬프트 언어 변환">{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>void translate(language.value)}><Image src={language.flag} alt="" aria-hidden="true" width={20} height={15} className={s.flag} unoptimized/>{language.label}</button>)}</div>
+ const languageControls=<div className={s.languages} role="group" aria-label="프롬프트 언어 변환"><button type="button" disabled={disabled||!original||value===original.source} onClick={restore}>원본</button>{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>void translate(language.value)}><Image src={language.flag} alt="" aria-hidden="true" width={20} height={15} className={s.flag} unoptimized/>{language.label}</button>)}</div>;
+ return <div className={`${s.tools} ${renderPrompt?s.withPrompt:''}`}>
+  {renderPrompt?renderPrompt(languageControls):languageControls}
   <small className={s.note}>언어를 바꿀 때 문장이 외부 AI에 전달돼요. 개인정보는 넣지 마세요.</small>
   <button type="button" className={s.library} disabled={disabled} onClick={showLibrary}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="M8 12h8M8 16h6"/></svg>자주 쓰는 프롬프트<span aria-hidden="true">›</span></button>
   {!open&&error&&<p role="alert">{error}</p>}{!open&&notice&&<p role="status">{notice}</p>}
