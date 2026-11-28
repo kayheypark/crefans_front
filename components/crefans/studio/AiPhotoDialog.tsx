@@ -188,12 +188,13 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const shortage=Math.max(0,method.cost-remaining);
  useEffect(()=>{if(typeof navigator!=='undefined'&&typeof navigator.share==='function')for(const item of results)void photoFile(item).catch(()=>{});},[results]);// eslint-disable-line react-hooks/exhaustive-deps
  const [heartGame,setHeartGame]=useState<{id:string;kinds:('heart'|'candy'|'moon')[]}|null>(null);
+ const timingClaimReceipt=useRef<AiHeartResult|null>(null);
  const heartQueue=useRef(Promise.resolve()),gameEvent=useRef(0);
  function recordHeart(piece:number){if(!heartGame||!onHeartGame)return;const id=heartGame.id,eventId=String(++gameEvent.current);heartQueue.current=heartQueue.current.then(async()=>{await onHeartGame({action:'click',id,piece,eventId});}).catch(()=>{});}
  const [heartScore,setHeartScore]=useState(0);
  const heartScoreRef=useRef(0);
  function recordTiming(action:'timing-start'|'timing-stop'|'timing-cancel',elapsedMs?:number){if(!heartGame||!onHeartGame)return;const id=heartGame.id;heartQueue.current=heartQueue.current.then(async()=>{const r=await onHeartGame({action,id,...(elapsedMs===undefined?{}:{elapsedMs})});if(!r.success)throw new Error('timing verification failed');}).catch(()=>{});}
- async function claimTiming(){if(!heartGame||!onHeartGame)throw Error('보상 게임을 찾지 못했어요.');await heartQueue.current;const r=await onHeartGame({action:'finish',id:heartGame.id});if(!r.success)throw Error(r.errorMessage||'보상을 확인하지 못했어요. 다시 눌러 주세요.');if(r.data.remaining!==undefined)setRemaining(r.data.remaining);if(!r.data.timing)throw Error('기록을 확인하지 못했어요. 다시 눌러 주세요.');return r.data.timing;}
+ async function claimTiming(){if(timingClaimReceipt.current?.timing)return timingClaimReceipt.current.timing;if(!heartGame||!onHeartGame)throw Error('보상 게임을 찾지 못했어요.');await heartQueue.current;const r=await onHeartGame({action:'finish',id:heartGame.id});if(!r.success)throw Error(r.errorMessage||'보상을 확인하지 못했어요. 다시 눌러 주세요.');if(r.data.remaining!==undefined)setRemaining(r.data.remaining);if(!r.data.timing)throw Error('기록을 확인하지 못했어요. 다시 눌러 주세요.');timingClaimReceipt.current=r.data;return r.data.timing;}
  const gameGate=useRef(createPhotoGameGate());
  const arcadeDraft=useRef<AiArcadeSummary>({game:null,rounds:[]});
  const [arcadeSummary,setArcadeSummary]=useState<AiArcadeSummary|null>(null);
@@ -277,7 +278,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   const problem=aiPhotoProblem({prompt,consent:true,kind:hasOutfit?'outfit':requestKind,requireMask:requiresMask,hasMask:strokes.length>0,remaining});if(problem){blocked(remaining<=0?'credits':hasOutfit&&requiresMask&&!strokes.length?'mask':'invalid');setError(problem);return;}
   // Remembered for the guest trial caption: names of what was chosen plus the visitor's own request text (no prompt internals).
   captionContext.current={labels:aiPhotoSelectionLabels(selectedPresets,libraryAssets,targetGender),prompt:customPrompt.trim()};
-  gameGate.current.cancel();setPhotoReady(false);arcadeDraft.current={game:null,rounds:[]};
+  gameGate.current.cancel();setPhotoReady(false);arcadeDraft.current={game:null,rounds:[]};timingClaimReceipt.current=null;
   let game:typeof heartGame=null,reviewing=false;
   // 2026-11-21 user request: after a first successful photo, the waiting game becomes a review (server decides who and how often).
   if(onReview){try{const st=await onReview.status();reviewing=!!(st.success&&st.data?.eligible);setReviewDraft(defaultReviewDraft);setReview(reviewing?{reward:st.data?.reward}:null);}catch{setReview(null);}}
@@ -304,7 +305,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
    if(madeOk&&!reviewing){setPhotoReady(true);await gameGate.current.wait();}
    if(game&&onHeartGame){
     await heartQueue.current;
-    try{const reward=await onHeartGame({action:'finish',id:game.id});if(reward.success){
+    try{const reward=timingClaimReceipt.current?{success:true as const,data:timingClaimReceipt.current}:await onHeartGame({action:'finish',id:game.id});if(reward.success){
      arcadeSettlement={status:'confirmed',timing:reward.data.timing,earned:reward.data.earned||0,balance:reward.data.hearts||0,ticket:reward.data.ticket,converted:reward.data.converted,capped:reward.data.capped};
      if(reward.data.remaining!==undefined)setRemaining(reward.data.remaining);
     }}catch{/* Pending settlement remains explicit in the result card. */}
