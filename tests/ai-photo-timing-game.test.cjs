@@ -3,11 +3,12 @@ const css={'./ai-photo.module.css':{__esModule:true,default:new Proxy({},{get:(_
 const {AiPhotoTimingGame,timingResult}=loadTypeScript('components/crefans/studio/AiPhotoTimingGame.tsx',css);
 test('hundredth precision exact/early/late boundaries',()=>{assert.equal(timingResult(10000).exact,true);assert.equal(timingResult(9994).exact,false);assert.equal(timingResult(9996).exact,true);assert.deepEqual(timingResult(9230),{seconds:'9.23',difference:'0.77',exact:false});assert.equal(timingResult(11000).difference,'1.00');});
 test('live counter, stop, retry, background cancellation and RAF cleanup',async()=>{
- const old={doc:global.document,perf:global.performance,raf:global.requestAnimationFrame,cancel:global.cancelAnimationFrame};let now=0,frame,listener,r,cancelled=0,removed=false;const active=[];
+ const old={doc:global.document,perf:global.performance,raf:global.requestAnimationFrame,cancel:global.cancelAnimationFrame,setTimeout:global.setTimeout,clearTimeout:global.clearTimeout};let now=0,frame,listener,r,cancelled=0,removed=false,release;const active=[];
+ global.setTimeout=(fn,ms)=>{if(ms===3000){release=fn;return -1;}return old.setTimeout(fn,ms)};global.clearTimeout=id=>{if(id!==-1)old.clearTimeout(id)};
  global.performance={now:()=>now};global.requestAnimationFrame=fn=>{frame=fn;return 1};global.cancelAnimationFrame=()=>cancelled++;global.document={hidden:false,addEventListener:(n,fn)=>listener=fn,removeEventListener:(n,fn)=>removed=fn===listener};
  try{await act(async()=>r=create(React.createElement(AiPhotoTimingGame,{onActive:v=>active.push(v)})));const button=()=>r.root.findByType('button'),text=()=>JSON.stringify(r.toJSON());
  await act(async()=>button().props.onClick());now=4560;await act(async()=>frame());assert.match(text(),/4.56/);assert.equal(active.at(-1),true);
- now=10000;await act(async()=>button().props.onClick());assert.match(text(),/정확히 10.00초/);assert.equal(active.at(-1),false);assert.equal(cancelled,1);
+ now=10000;await act(async()=>button().props.onClick());assert.match(text(),/정확히 10.00초/);assert.equal(active.at(-1),true);assert.equal(button().props.disabled,true);assert.equal(cancelled,1);await act(async()=>release());assert.equal(active.at(-1),false);
  await act(async()=>button().props.onClick());now=11000;await act(async()=>frame());assert.match(text(),/1.00/);global.document.hidden=true;await act(async()=>listener());assert.match(text(),/초기화/);assert.equal(active.at(-1),false);
  await act(async()=>r.unmount());assert.equal(removed,true);assert.equal(cancelled,2);
  }finally{global.document=old.doc;global.performance=old.perf;global.requestAnimationFrame=old.raf;global.cancelAnimationFrame=old.cancel;}
@@ -39,6 +40,18 @@ test('photo-ready keeps live button and layout slots mounted without ending the 
   assert.equal(r.root.findAllByType('button').find(b=>b.children.includes('멈추기')),button);assert.equal(button.props.disabled,false);assert.equal(active.at(-1),true);assert.deepEqual(topology(r.toJSON()),before);
   assert.equal(r.root.findByProps({className:'waitingDots'}).props['data-generating'],false);
   assert.equal(r.root.findByProps({className:'waitingTime'}).props['data-visible'],false);assert.equal(r.root.findByProps({className:'photoReady'}).props['data-visible'],true);
-  await act(async()=>button.props.onClick());assert.equal(active.at(-1),false);await act(async()=>r.unmount());
+  await act(async()=>button.props.onClick());assert.equal(active.at(-1),true);assert.equal(button.props.disabled,true);await act(async()=>r.unmount());assert.equal(active.at(-1),false);
  }finally{global.document=old.doc;global.setInterval=old.set;global.clearInterval=old.clear;global.requestAnimationFrame=old.raf;global.cancelAnimationFrame=old.cancel;}
+});
+test('record stays for 3000ms even when photo arrives during hold, and unmount clears hold timer',async()=>{
+ const old={doc:global.document,perf:global.performance,timeout:global.setTimeout,clear:global.clearTimeout,raf:global.requestAnimationFrame,cancel:global.cancelAnimationFrame};let now=0,r,id=0,cleared=0;const timers=new Map(),active=[];
+ global.document={addEventListener(){},removeEventListener(){}};global.performance={now:()=>now};global.requestAnimationFrame=()=>1;global.cancelAnimationFrame=()=>{};
+ global.setTimeout=(fn,ms)=>{if(ms!==3000)return old.timeout(fn,ms);timers.set(++id,{fn,due:now+ms});return -id};global.clearTimeout=key=>{if(key<0){timers.delete(-key);cleared++;}else old.clear(key)};
+ const props={onActive:v=>active.push(v)};const button=()=>r.root.findByType('button');async function advance(ms){now+=ms;await act(async()=>{for(const [key,t] of timers)if(t.due<=now){timers.delete(key);t.fn();}});}
+ try{
+  await act(async()=>r=create(React.createElement(AiPhotoTimingGame,props)));await act(async()=>button().props.onClick());now=10240;await act(async()=>button().props.onClick());assert.match(JSON.stringify(r.toJSON()),/0.24초 늦었어요/);assert.equal(active.at(-1),true);assert.equal(button().props.disabled,true);
+  await advance(1500);await act(async()=>r.update(React.createElement(AiPhotoTimingGame,{...props,canStart:false})));assert.equal(active.at(-1),true);
+  await advance(1499);assert.equal(active.at(-1),true);assert.match(JSON.stringify(r.toJSON()),/10.24/);await advance(1);assert.equal(active.at(-1),false);
+  await act(async()=>r.update(React.createElement(AiPhotoTimingGame,props)));await act(async()=>button().props.onClick());now+=10000;await act(async()=>button().props.onClick());assert.equal(timers.size,1);await act(async()=>r.unmount());assert.equal(timers.size,0);assert.ok(cleared>=2);
+ }finally{global.document=old.doc;global.performance=old.perf;global.setTimeout=old.timeout;global.clearTimeout=old.clear;global.requestAnimationFrame=old.raf;global.cancelAnimationFrame=old.cancel;}
 });
