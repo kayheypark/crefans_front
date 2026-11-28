@@ -3,7 +3,7 @@ const C=loadTypeScript('lib/crefans/ai-photo-costumes.ts');
 test('Christmas collection binds nine original costumes and preserves existing categories',()=>{
  const releases=loadTypeScript('lib/crefans/ai-photo-releases.ts').aiPhotoPresetReleases;
  const items=C.aiPhotoCostumes.filter(c=>c.category==='christmas');
- assert.deepEqual(items.map(c=>c.name),['핑크 바니 산타','산타 핫걸','산타 핫라버지','산타걸','산타할아버지','루돌프','성냥팔이소녀','장발장','파티복']);
+ assert.deepEqual(items.map(c=>c.name),['산타 비키니','핑크 바니 산타','산타 핫걸','산타 핫라버지','산타걸','산타할아버지','루돌프','성냥팔이소녀','장발장','파티복']);
  assert.deepEqual(C.aiPhotoCostumeCategories.filter(c=>c.value!=='christmas').map(c=>c.value),['general','bluearchive','genshin','nikke','chainsaw-man','overwatch','aot','demon-slayer','jujutsu','diablo']);
  assert.equal(new Set(C.aiPhotoCostumes.map(c=>c.id)).size,C.aiPhotoCostumes.length);
  for(const item of items){
