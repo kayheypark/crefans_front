@@ -558,4 +558,4 @@ dialog.changeUploadDialog{padding:22px 20px 20px;width:min(420px,calc(100vw - 32
 .subCategoryNewBadge{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:5px;background:#bd185e;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:middle;white-space:nowrap}
 
 /* The current photo fills its letterbox; editing remains on the sharp foreground. */
-.editPhotoBackdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(20px);pointer-events:none;user-select:none}
+.editPhotoBackdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(20px) brightness(.45);pointer-events:none;user-select:none}
