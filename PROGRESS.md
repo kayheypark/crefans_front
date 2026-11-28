@@ -7321,3 +7321,6 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 
 ## 2026-11-28 10초 기본 선택·버튼 위치 고정
 사용자 정정: 랜덤 대신 새10초게임 기본 선택, 디자인 추가 정리, 생성 완료 안내로 플레이 버튼 위치 변경 금지. 원인: generating=false에서 상단waitingDots와 하단waitingTime이 제거되고 photoReady가 추가되어 카드/중앙정렬 모달 높이 변경. 대기 점은 visibility:hidden으로 공간 유지, 하단 상태76px 슬롯 안의 두 안내만 visibility 전환. 같은 게임/버튼 DOM 유지. 타이머 점수판/목표표시·선택카드 강조·모바일간격 정리. 합격: Math.random=0에도 timing 기본/하트 수동선택·5초 유지, 생성전후 슬롯구조/크기·실행중버튼/라운드 보존, 관련테스트/타입·개발배포·실화면 위치비교. 기존 결과링크공유/개발전용동영상 보존, 운영제외. 근거2026-11-28 https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/visibility 의 hidden이 레이아웃 공간을 유지하는 기준 적용.
+
+## 2026-11-28 타이밍 게임 결과3초 유지
+사용자: 사진이 이미 완성되어도 게임기록을2~5초 확인. 중간값3초 적용. stop 직후 running=false와 holding=true를 함께 설정해 gate 활성 유지; 3000ms 뒤 해제. 사진이 기록표시 중 완료되어도 남은 표시시간 보존, 생성이 계속되면3초후 재도전 허용. holding 중 버튼disabled/기록확인중, 크기/위치유지. unmount 타이머정리. 합격: 기록/오차3초동안 gate유지·종료해제·재도전차단·정리, 기존대기/공유 회귀·타입, 개발배포·사진준비후 정지 실화면 지연확인. 운영/유료생성 제외.
