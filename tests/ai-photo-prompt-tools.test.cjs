@@ -48,7 +48,7 @@ test('member can store current text, reopen persisted list, search, edit and rem
  await act(async()=>view.r.root.findByProps({'aria-label':'수정 이름 삭제'}).props.onClick());await act(async()=>view.r.root.findByProps({'aria-label':'프롬프트 삭제'}).find(node=>node.type==='button'&&text(node)==='삭제').props.onClick());assert.equal(store.items.length,1);await view.close();
 });
 test('loading a saved prompt asks before replacing existing text and cancellation keeps the draft',async()=>{
- const store=libraryModel(),view=await mount({model:store.model});await view.click('자주 쓰는 프롬프트');const pick=()=>view.r.root.find(node=>node.type==='button'&&text(node).startsWith('기본 자세'));
+ const store=libraryModel(),view=await mount({model:store.model});await view.click('자주 쓰는 프롬프트');const pick=()=>view.r.root.find(node=>node.type==='button'&&node.props['aria-label']==='기본 자세 불러오기');
  await act(async()=>pick().props.onClick());assert.equal(view.value,'원문');await view.click('취소');assert.equal(view.value,'원문');await act(async()=>pick().props.onClick());await view.click('문장 바꾸기');assert.equal(view.value,store.items[0].prompt);await view.close();
 });
 test('save failure preserves entered name/content and reports no completion',async()=>{
