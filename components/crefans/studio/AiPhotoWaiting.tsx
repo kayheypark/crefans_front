@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState,type CSSProperties,type MouseEvent,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import s from './ai-photo.module.css';
+import {AiArcadeBrand} from './AiArcadeBrand';
 import {AiPhotoTimingGame} from './AiPhotoTimingGame';
 
 type Kind='heart'|'candy'|'moon';
@@ -50,7 +51,7 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
   <div className={s.waitingDots} data-generating={generating} aria-hidden="true"><i/><i/><i/></div>
   {showGame&&choosing&&<section className={s.gameChoice} aria-label="대기 게임 선택">
    <svg className={s.choiceCountdownBorder} aria-hidden="true"><rect width="100%" height="100%" rx="22" pathLength="100" strokeDasharray="100" style={{strokeDashoffset:100-choiceProgress*100}}/></svg>
-   <span className={s.gameEyebrow}>WAIT & PLAY</span><h4>기다리는 동안 한 게임 어때요?</h4>
+   <AiArcadeBrand/><h4>기다리는 동안 한 게임 어때요?</h4>
    <p><strong>{choiceSeconds}초</strong> 뒤 선택한 게임이 시작돼요. 새로운 10초 맞추기를 먼저 골라 뒀어요.</p>
    <div className={s.waitingGamePicker} role="group" aria-label="게임 고르기">
     <button type="button" aria-pressed={selectedGame==='timing'} onClick={()=>setSelectedGame('timing')}><span aria-hidden="true">10.00</span>10초 맞추기<small>NEW · 흐르는 초를 보고 도전</small></button>
@@ -60,6 +61,7 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
   </section>}
   {showGame&&!choosing&&selectedGame==='timing'&&<AiPhotoTimingGame canStart={generating} onActive={active=>notify.current?.(active)}/>}
   {showGame&&!choosing&&selectedGame==='heart'&&<section className={s.heartGame} aria-label="기다리는 동안 하트 모으기">
+   <AiArcadeBrand/>
    <div className={s.heartGameHeading}><h4>기다리는 동안 <span>하트 모으기</span></h4><output aria-label="모은 하트" aria-live="polite"><Symbol kind="heart"/>{score}</output></div>
    <div className={s.heartPlayfield} onClick={miss}>
     {/* eslint-disable-next-line @next/next/no-img-element -- existing generated mascot, decorative */}
