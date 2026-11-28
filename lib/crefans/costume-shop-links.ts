@@ -1,6 +1,6 @@
 // 2026-11-21 user decision: every catalog costume (franchise ones included) opens a Coupang Partners link on the result screen.
 // Links were made in the Partners dashboard (간편 링크 만들기) from a Coupang search URL with spaces written as %20.
-import {aiPhotoCostumeCategories,aiPhotoCostumes,isFranchiseCostume,type AiPhotoCostume} from './ai-photo-costumes';
+import {aiPhotoCostumeAppearance,aiPhotoCostumeCategories,aiPhotoCostumes,isFranchiseCostume,type AiPhotoCostume} from './ai-photo-costumes';
 import {aiPhotoPresetText} from './ai-photo';
 
 // Costume id → Partners short link. 80974e (세일러 코스튬) searches '세일러 코스튬'; the rest search '[작품명] 의상명 코스프레 의상'.
@@ -386,19 +386,20 @@ export const COSTUME_SHOP_NOTICE='이 포스팅은 쿠팡 파트너스 활동의
 /** Coupang search URL with spaces as %20 (not +). Used only when a costume has no Partners link yet. */
 export function costumeSearchUrl(query:string){return 'https://www.coupang.com/np/search?q='+query.split(' ').map(encodeURIComponent).join('%20');}
 
-export function costumeShopLink(outfitPrompts:string[]){
+export function costumeShopLink(outfitPrompts:string[],targetGender?:string){
  for(const prompt of outfitPrompts){
   const costume=aiPhotoCostumes.find(item=>aiPhotoPresetText(item.prompt)===prompt);
   if(!costume)continue;
-  return costumeShopOffer(costume);
+  return costumeShopOffer(costume,targetGender);
  }
  return null;
 }
 
-export function costumeShopOffer(costume:AiPhotoCostume){
+export function costumeShopOffer(costume:AiPhotoCostume,targetGender?:string){
+  const appearance=aiPhotoCostumeAppearance(costume,targetGender);
   const shopName=costume.id==='c09d74'?'흰 튜브탑':undefined;
   const affiliateUrl=COSTUME_SHOP_LINKS[costume.id];
   const category=isFranchiseCostume(costume)?aiPhotoCostumeCategories.find(item=>item.value===costume.category)?.label:undefined;
-  const query=costume.id==='ca7e53'?'동탄 미시룩':shopName||[category,costume.name,'코스프레 의상'].filter(Boolean).join(' ');
-  return{name:shopName||costume.name,category:costume.category,image:costume.image,url:affiliateUrl||costumeSearchUrl(query),affiliate:!!affiliateUrl};
+  const query=costume.id==='ca7e53'?'동탄 미시룩':shopName||[category,appearance.name,'코스프레 의상'].filter(Boolean).join(' ');
+  return{name:shopName||appearance.name,category:costume.category,image:appearance.image,url:affiliateUrl||costumeSearchUrl(query),affiliate:!!affiliateUrl};
 }
