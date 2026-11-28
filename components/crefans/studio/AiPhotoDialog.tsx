@@ -236,8 +236,15 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
  // 2026-11-23 user decision: like the member's recent-source pick, a newly uploaded trial photo is selected once (not the sample).
  const preferredApplied=useRef('');
  useEffect(()=>{if(!preferSourceId||preferredApplied.current===preferSourceId||!images.some(item=>item.id===preferSourceId))return;preferredApplied.current=preferSourceId;changeSource(preferSourceId);},[preferSourceId,images]);
+ // 2026-11-28 이탈 분석 수정안 2: busy is state, so it is still false while onReview.status()·heart game start are awaited (and
+ // in the same render for a second tap). A ref marks a run in progress so a second 만들기 can't send a second request.
+ const generating=useRef(false);
  async function generate(retryImproved=false){
-  if(busy)return;
+  if(busy||generating.current)return;
+  generating.current=true;
+  try{await runGenerate(retryImproved);}finally{generating.current=false;}
+ }
+ async function runGenerate(retryImproved:boolean){
   // 2026-11-26 이탈 분석 수정안 A: a 만들기 stopped before any request left no event, so these drop-offs were invisible in the
   // funnel. Each stop reports one fixed reason code (never the prompt or any text).
   const blocked=(reason:AiPhotoBlockReason)=>onTrack?.('ai_generation_blocked',{mode:cosplayOpen?'cosplay':'general',reason});
