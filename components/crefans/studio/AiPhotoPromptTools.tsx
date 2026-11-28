@@ -58,7 +58,7 @@ export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disab
  }
  const filtered=items.filter(item=>`${item.title}\n${item.prompt}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  return <div className={s.tools}>
-  <div className={s.languages} role="group" aria-label="프롬프트 언어 변환">{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>void translate(language.value)}><Image src={language.flag} alt="" aria-hidden="true" width={20} height={15} className={s.flag} unoptimized/>{language.label}로 {translating===language.value?'변경 중…':'변경'}</button>)}</div>
+  <div className={s.languages} role="group" aria-label="프롬프트 언어 변환">{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>void translate(language.value)}><Image src={language.flag} alt="" aria-hidden="true" width={20} height={15} className={s.flag} unoptimized/>{language.label}</button>)}</div>
   <small className={s.note}>언어를 바꿀 때 문장이 외부 AI에 전달돼요. 개인정보는 넣지 마세요.</small>
   <button type="button" className={s.library} disabled={disabled} onClick={showLibrary}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="M8 12h8M8 16h6"/></svg>자주 쓰는 프롬프트<span aria-hidden="true">›</span></button>
   {!open&&error&&<p role="alert">{error}</p>}{!open&&notice&&<p role="status">{notice}</p>}

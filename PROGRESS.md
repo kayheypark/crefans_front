@@ -1,3 +1,8 @@
+## 2026-11-28 언어 버튼 ‘로 변경’ 문구 삭제·개발 전용
+
+- 사용자 요청: 언어 버튼은 국기 이미지+일본어/중국어/한국어/영어만 표시. 완료안내 문구/번역동작은 유지. 진행 중에도 언어이름은 고정하고 기존 aria-busy/disabled로 상태를 표시.
+- 기준 origin/prod8b2e6a9, style/prompt-language-labels. 합격 조건: 네버튼의 접근성/표시이름이 언어만이고 SVG·한줄배치 유지. 기존 테스트의 버튼 선택 이름만 맞춰 회귀 확인. 직전 지시대로 개발에만 배포, 운영미변경. 다음: dev통합/배포·실제텍스트 확인. 증거 `.local/language-labels`.
+
 ## 2026-11-28 프롬프트 국기 이모지→SVG 이미지·개발 전용
 
 - 사용자 요청: 국가 버튼의 이모지를 업계에서 사용하는 이미지로 대체. 공식 단일 업계표준이라고 단정하지 않으며 널리 사용되는 lipis/flag-icons의 공식 v7.3.2 4:3 SVG4개(JP/CN/KR/US)를 채택. MIT LICENSE를 public/flags에 동봉, 공식 https://github.com/lipis/flag-icons 및 해당태그 LICENSE를2026-11-28 확인. 출처/HTTP/SHA는 `.local/flag-images/sources.json`.

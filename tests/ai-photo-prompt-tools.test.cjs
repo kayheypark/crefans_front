@@ -18,24 +18,24 @@ async function mount({value='원문',member=true,model}={}){
 function libraryModel(){let items=[{id:'00000000-0000-0000-0000-000000000001',title:'기본 자세',prompt:'얼굴은 유지하고 자세만 바꿔 줘.',updatedAt:'2026-11-28T00:00:00Z'}],calls=[];return {calls,get items(){return items},model:{owner:'member',translate:async({language})=>ok({prompt:'translated-'+language}),library:{list:async()=>{calls.push('list');return ok({items:[...items]})},save:async input=>{calls.push(input);const item={...input,id:input.id||'00000000-0000-0000-0000-000000000002',updatedAt:new Date().toISOString()};items=[item,...items.filter(old=>old.id!==item.id)];return ok({item})},remove:async id=>{calls.push({remove:id});items=items.filter(item=>item.id!==id);return ok({removed:true})}}}};}
 test('language buttons stay visible, empty input disables them, and guest library opens the watermark-style member offer without API calls',async()=>{
  const store=libraryModel(),view=await mount({value:'',member:false,model:store.model});
- for(const label of ['일본어','중국어','한국어','영어'])assert.equal(button(view.r,label+'로 변경').props.disabled,true);
+ for(const label of ['일본어','중국어','한국어','영어'])assert.equal(button(view.r,label).props.disabled,true);
  await view.click('자주 쓰는 프롬프트');assert.match(text(view.r.toJSON()),/회원만 보관할 수 있어요/);assert.match(text(view.r.toJSON()),/회원가입하고 프롬프트 보관하기/);assert.deepEqual(store.calls,[]);
  await view.click('지금 쓰던 문장으로 계속하기');assert.equal(view.value,'');await view.close();
 });
 test('each language sends only current text and selected language, and applies successful translation',async()=>{
  const calls=[],view=await mount({model:{translate:async input=>{calls.push(input);return ok({prompt:'translated-'+input.language})}}});
- for(const [label,language] of [['일본어','ja'],['중국어','zh'],['한국어','ko'],['영어','en']]){const before=view.value;await view.click(label+'로 변경');assert.deepEqual(calls.at(-1),{prompt:before,language});assert.equal(view.value,'translated-'+language);}
+ for(const [label,language] of [['일본어','ja'],['중국어','zh'],['한국어','ko'],['영어','en']]){const before=view.value;await view.click(label);assert.deepEqual(calls.at(-1),{prompt:before,language});assert.equal(view.value,'translated-'+language);}
  await view.close();
 });
 test('duplicate translate taps make one call and a late response cannot overwrite text edited during translation',async()=>{
  let release,calls=0;const view=await mount({model:{translate:()=>{calls++;return new Promise(resolve=>release=resolve)}}});
- const click=button(view.r,'일본어로 변경').props.onClick;await act(async()=>{click();click()});assert.equal(calls,1);assert.equal(button(view.r,'영어로 변경').props.disabled,true);
- await view.set('새로 작성한 문장');await act(async()=>release(ok({prompt:'old response'})));assert.equal(view.value,'새로 작성한 문장');assert.match(text(view.r.toJSON()),/번역 결과를 적용하지 않았어요/);assert.equal(button(view.r,'영어로 변경').props.disabled,false);await view.close();
+ const click=button(view.r,'일본어').props.onClick;await act(async()=>{click();click()});assert.equal(calls,1);assert.equal(button(view.r,'영어').props.disabled,true);
+ await view.set('새로 작성한 문장');await act(async()=>release(ok({prompt:'old response'})));assert.equal(view.value,'새로 작성한 문장');assert.match(text(view.r.toJSON()),/번역 결과를 적용하지 않았어요/);assert.equal(button(view.r,'영어').props.disabled,false);await view.close();
 });
 test('failed, thrown and oversized translation leave the original intact and allow retry',async()=>{
  let attempt=0;const view=await mount({model:{translate:async()=>{attempt++;if(attempt===1)return{success:false,errorMessage:'변환 실패'};if(attempt===2)throw Error('network');if(attempt===3)return ok({prompt:'x'.repeat(2001)});return ok({prompt:'done'})}}});
- for(let i=0;i<3;i++){await view.click('영어로 변경');assert.equal(view.value,'원문');assert.ok(view.r.root.findByProps({role:'alert'}));}
- await view.click('영어로 변경');assert.equal(view.value,'done');await view.close();
+ for(let i=0;i<3;i++){await view.click('영어');assert.equal(view.value,'원문');assert.ok(view.r.root.findByProps({role:'alert'}));}
+ await view.click('영어');assert.equal(view.value,'done');await view.close();
 });
 test('member can store current text, reopen persisted list, search, edit and remove with confirmation',async()=>{
  const store=libraryModel(),view=await mount({model:store.model});await view.click('자주 쓰는 프롬프트');await view.click('프롬프트 추가');
