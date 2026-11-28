@@ -482,7 +482,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>
   {inputBlocked?<div className={s.inputBlockedBody}>
    <div className={s.publishOfferArt}><Image src={inputBlocked==='unsafe'?'/brand/ai-photo/unsafe-input-v1.webp':'/brand/ai-photo/input-blocked-v1.webp'} alt="" width={142} height={142}/></div>
-   {inputBlocked==='unsafe'?<><h3>이 사진으로는<br/>AI 편집을 할 수 없어요</h3><p role="alert">노출이 많거나 안전 기준에 맞지 않는 사진·요청은 만들 수 없어요. 옷을 갖춰 입은 다른 사진으로 다시 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
+   {inputBlocked==='unsafe'?<><h3>사진 또는 요청 내용이<br/>안전 검사를 통과하지 못했어요</h3><p role="alert">사진과 요청 내용을 함께 검사한 결과예요. 어느 쪽이 원인인지는 확인되지 않았어요. 요청 내용을 바꾸거나 다른 사진으로 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
    <div className={s.publishOfferActions}>
     {/* Same path as 대상 변경: pick another uploaded photo, or go upload one. */}
     <Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');if(sources.length>1){setSourceConfirm('pick');return;}setChangeUpload(true);}}>다른 사진 고르기</Action>
