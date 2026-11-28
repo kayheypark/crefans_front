@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),{loadTypeScript}=require('./load-typescript.cjs');
-const {requestAiPhotoJob}=loadTypeScript('lib/api/ai-photo-job.ts',{'./platform':{platformRequest:()=>{throw Error('unmocked')}}});
+const {requestAiPhotoJob}=loadTypeScript('lib/api/ai-photo-job.ts',{'@/lib/api/platform':{platformRequest:()=>{throw Error('unmocked')}}});
 const ok=data=>({success:true,data,errorCode:null,errorMessage:null}),fail=errorCode=>({success:false,data:null,errorCode,errorMessage:'test'});
 function storage(){const map=new Map();global.sessionStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};return map;}
 function body(){const b=new FormData();b.set('sourceId','source');return b;}
