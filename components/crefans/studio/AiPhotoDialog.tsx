@@ -510,7 +510,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setOutputBlockedAgain(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>
   {inputBlocked?<div className={s.inputBlockedBody}>
    <div className={s.publishOfferArt}><Image src={inputBlocked==='unsafe'?'/brand/ai-photo/unsafe-input-v1.webp':'/brand/ai-photo/input-blocked-v1.webp'} alt="" width={142} height={142}/></div>
-   {inputBlocked==='unsafe'&&unsafeFromResult?<><h3>AI로 만든 사진은<br/>다시 편집하지 못했어요</h3><p role="alert">AI로 만든 사진을 다시 보정하면 안전 기준에 걸릴 수 있어요. 처음 올린 원본 사진으로 돌아가 다시 만들어 보세요.</p></>:inputBlocked==='unsafe'?<><h3>이 사진으로는<br/>AI 편집을 할 수 없어요</h3><p role="alert">노출이 많거나 안전 기준에 맞지 않는 사진·요청은 만들 수 없어요. 옷을 갖춰 입은 다른 사진으로 다시 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
+   {inputBlocked==='unsafe'?<><h3>사진 또는 요청 내용이<br/>안전 검사를 통과하지 못했어요</h3><p role="alert">사진과 요청 내용을 함께 검사한 결과예요. 어느 쪽이 원인인지는 확인되지 않았어요. 요청 내용을 바꾸거나 다른 사진으로 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
    <div className={s.publishOfferActions}>
     {/* 2026-11-27 이탈 분석 수정안 2: UNSAFE_INPUT 5건이 모두 계속 보정(AI 결과가 편집 원본) 직후였다. 그때는 현재 계보의 원본으로 돌아가는 길을 준다(원본으로와 같은 동작, 자동 생성 없음). */}
     {inputBlocked==='unsafe'&&unsafeFromResult&&originalSource?<Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');editResult(originalSource);}}>원본으로 돌아가기</Action>:
