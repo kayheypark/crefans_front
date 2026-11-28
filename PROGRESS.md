@@ -1,3 +1,8 @@
+## 2026-11-28 편집 사진 블러 레터박스
+
+- 현재 사진 미리보기와 마스크 편집 여백에 같은 src의 장식 이미지를 cover/blur20px로 표시. 선명한 전경 contain·비율·좌표 유지, 배경은 접근성/포인터 제외. 기준 origin/prod, 개발만 반영.
+- 합격 조건: 전경과 배경 src 동일, 배경 blur/cover·전경 선명, 편집/확대 버튼 유지, 사진변경 동기화. 완료: feature 1375c1f, dev 4762f9440faaa99b7b3a185e2db5f20a34214406 개발 배포 종료0/스모크 실패0. feature/dev 타입검사·diff 검사 종료0. 배포 소스3개 SHA-256 일치. 실제 개발 브라우저에서 동일src·배경blur20px/cover/pointer-events:none·전경contain/filter:none/로드 완료 확인. 캡처에서 흐린 양옆·선명한 원본 확인 및 확대 보기 정상. 마스크는 현재 숨겨진 옷 세부지정이라 소스 검증만, 실사진 업로드/생성 미실행. check:docs 기존 참조/API설명 누락 등 종료1. 증거 `.local/blur-letterbox/verification.json`, 원격로그 `deploy-logs/20261128-161504.log`. 운영 미배포. 다음: 추가 요청 대기.
+
 ## 2026-11-28 결과 보관 시 편집 유실·소품 제거 시 자세 변경 수정·로컬 검증
 
 - 기준 origin/prod fac3bb2, fix/result-save-prompt-scope. 합격 조건: 실제 ContentEditor 안에서 결과 보관 버튼/Enter 저장 시 게시물 submit·페이지 이동0, 입력/결과 유지, 보관 성공/실패 정확히 표시. 계속 보정의 소스는 직전 결과이며 이전 프리셋 지시가 남지 않을 것.
