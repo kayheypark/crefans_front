@@ -358,7 +358,7 @@ export const COSTUME_SHOP_LINKS:Record<string,string>={
  'dfc752':'https://link.coupang.com/a/iQF83QEpsy',
  'b25a15':'https://link.coupang.com/a/iQF9hWUzHU',
  'a1dd79':'https://link.coupang.com/a/iQF9v2V3Ya',
- 'ca7e53':'https://link.coupang.com/a/i0wiN8Yy28',
+ 'ca7e53':'https://link.coupang.com/a/i2A3OJJ3jE',
  'd6a3c9':'https://link.coupang.com/a/i0wkMsq8Wq',
  '1f03a5':'https://link.coupang.com/a/i0wkTIll6G',
  'f02eb4':'https://link.coupang.com/a/i0wk0MTB4m',
@@ -399,6 +399,6 @@ export function costumeShopOffer(costume:AiPhotoCostume){
   const shopName=costume.id==='c09d74'?'흰 튜브탑':undefined;
   const affiliateUrl=COSTUME_SHOP_LINKS[costume.id];
   const category=isFranchiseCostume(costume)?aiPhotoCostumeCategories.find(item=>item.value===costume.category)?.label:undefined;
-  const query=shopName||[category,costume.name,'코스프레 의상'].filter(Boolean).join(' ');
+  const query=costume.id==='ca7e53'?'동탄 미시룩':shopName||[category,costume.name,'코스프레 의상'].filter(Boolean).join(' ');
   return{name:shopName||costume.name,category:costume.category,image:costume.image,url:affiliateUrl||costumeSearchUrl(query),affiliate:!!affiliateUrl};
 }
