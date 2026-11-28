@@ -57,7 +57,7 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
    </div>
    <button className={s.gameStart} type="button" onClick={()=>setChoosing(false)}>이 게임 시작하기</button>
   </section>}
-  {showGame&&!choosing&&selectedGame==='timing'&&<AiPhotoTimingGame onActive={active=>notify.current?.(active)}/>}
+  {showGame&&!choosing&&selectedGame==='timing'&&<AiPhotoTimingGame canStart={generating} onActive={active=>notify.current?.(active)}/>}
   {showGame&&!choosing&&selectedGame==='heart'&&<section className={s.heartGame} aria-label="기다리는 동안 하트 모으기">
    <div className={s.heartGameHeading}><h4>기다리는 동안 <span>하트 모으기</span></h4><output aria-label="모은 하트" aria-live="polite"><Symbol kind="heart"/>{score}</output></div>
    <div className={s.heartPlayfield} onClick={miss}>
