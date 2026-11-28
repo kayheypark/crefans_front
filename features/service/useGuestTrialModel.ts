@@ -1,4 +1,5 @@
 'use client';
+import {guestPromptTools} from '@/lib/api/prompt-tools';
 import {useCallback,useEffect,useState} from 'react';
 import {platformRequest as api} from '@/lib/api/platform';
 import {imageUploadMaxBytes,imageUploadMaxLabel} from '@/lib/design/image-upload';
@@ -62,5 +63,5 @@ export function useGuestTrialModel(enabled:boolean){
  const heartGame=(input:AiHeartInput)=>api<AiHeartResult>('/guest/ai-photo/hearts',input);
  // 2026-11-21: review instead of the game once a day after a first success (0.5 credit, same daily limit as the game).
  const review={status:()=>api<AiReviewStatus>('/guest/ai-photo/review'),submit:async(input:AiReviewInput)=>{const r=await api<AiReviewResult>('/guest/ai-photo/review',input);if(r.success)await refresh();return r;}};
- return{session,error,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,shareDone,shopClick,heartGame,review};
+ return{promptTools:guestPromptTools,session,error,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,shareDone,shopClick,heartGame,review};
 }

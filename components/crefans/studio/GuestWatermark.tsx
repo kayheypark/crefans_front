@@ -19,6 +19,12 @@ export const GUEST_WATERMARK_COPY={
  note:'가입해도 지금 만든 사진과 쓰던 글은 그대로 이어져요.',
 };
 
+const GUEST_PROMPT_COPY={
+ title:'자주 쓰는 프롬프트',badge:'내 프롬프트',heading:['자주 쓰는 프롬프트는','회원만 보관할 수 있어요'],
+ body:{before:'회원가입하면 자주 쓰는 문장을 보관하고,',middle:'필요할 때 ',highlight:'바로 불러와',after:' 사용할 수 있어요.'},
+ signup:'회원가입하고 프롬프트 보관하기',keep:'지금 쓰던 문장으로 계속하기',note:'안내를 닫아도 입력한 문장은 그대로 유지돼요.',
+};
+
 /** Always checked for guests; an attempt to clear it calls onTryClear instead of changing the value. */
 export function GuestWatermarkOption({onTryClear,disabled}:{onTryClear:()=>void;disabled?:boolean}){
  return <div className={s.watermarkOption}>
@@ -26,8 +32,8 @@ export function GuestWatermarkOption({onTryClear,disabled}:{onTryClear:()=>void;
  </div>;
 }
 
-export function GuestWatermarkOffer({open,onClose,signupHref}:{open:boolean;onClose:()=>void;signupHref:string}){
- const c=GUEST_WATERMARK_COPY;
+export function GuestWatermarkOffer({open,onClose,signupHref,feature='watermark'}:{open:boolean;onClose:()=>void;signupHref:string;feature?:'watermark'|'prompts'}){
+ const c=feature==='prompts'?GUEST_PROMPT_COPY:GUEST_WATERMARK_COPY;
  return <Dialog open={open} onClose={onClose} title={c.title} className={`${s.publishOffer} ${s.watermarkOffer}`}>
   <div className={s.publishOfferBody}>
    <div className={`${s.publishOfferArt} ${s.watermarkOfferArt}`}><Image src="/illustrations/try/guest-ticket-v1.webp" alt="" width={112} height={112}/><span className={s.watermarkOfferBadge}>{c.badge}</span></div>

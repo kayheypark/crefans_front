@@ -316,3 +316,9 @@ bootstrap.data.categories의 서버 정렬 순서를 홈·탐색에 그대로 �
 - `GET /studio/ai-photo/library?q=&category=&page=0` → `{items,hasMore}`. `POST /studio/ai-photo/library` → `{id,title,category}` 저장/수정 또는 `{id,remove:true}` 보관해제. UI/목업은 공통 AiPhotoLibrary 컴포넌트, 실제 모델은 useStudioModel.photoLibrary, 대역은 photo-library-fixtures.
 - 합성은 `libraryIds` JSON 배열 최대4개, 분류별1장. 공용 프리셋과 개인 참조를 같은 분류에서 고르면 마지막 선택으로 교체하고 다른 분류 선택은 보존한다. 사진은 선택한 역할만 참고하고, 원본 인물의 정체성/미요청부분은 유지하도록 지시한다. title은 생성 프롬프트로 보내지 않는다. 전체 원본+가이드+의상+개인참조 최대10장, 개별 안전검사 후 실제 바이트 첨부. 성공 품질/원본 복제를 보장하지 않는다.
 - 조사2026-11-14: [OWASP File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html)의 파일 검증·비공개 저장·권한검사 원칙, [Seedream 5.5](https://docs.byteplus.com/en/docs/modelark/seedream-5-5)의 다중참고 이미지 편집을 적용. 실공급자 품질 검증과 로컬 공급자 대역 검증은 구분한다.
+
+## 커스텀 프롬프트 도구 (2026-11-28, 운영 배포 전)
+
+`lib/api/prompt-tools.ts`의 회원 모델은 `POST /studio/ai-photo/translate`, 비회원 모델은 `POST /guest/ai-photo/translate`에 `{prompt,language}`를 보낸다. ja/zh(간체)/ko/en, 최대2000자, 명시적 클릭만 번역하며 실패하면 기존 문장을 유지한다. 외부 AI 전달 안내가 버튼 아래에 표시된다. 사진 생성 이용권 차감은 없고 기존 글 도우미 호출 한도를 공유한다.
+
+보관함은 `GET /studio/ai-photo/prompts`와 `POST /studio/ai-photo/prompts`의 회원 전용 저장/수정/삭제를 사용한다. 이름60자·본문2000자·최대100개, 목록 안에서 검색·불러오기, 기존 입력 교체 확인. 비회원도 버튼을 보지만 워터마크 안내와 같은 회원 전용 모달만 연다. 계정 식별자 변경 시 캐시를 제거한다. 실제 DB 격리 검증은 서버 `tests/platform-prompt-tools-http.test.cjs`, UI 공급사 대역 검증은 `tests/ai-photo-prompt-tools.test.cjs`와 `tests/studio-ai-photo.test.cjs`.

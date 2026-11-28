@@ -38,6 +38,7 @@ export type StudioSubscriber={id:string;name:string;handle:string;image?:string;
 export type ContentInput=Omit<StudioContent,'id'|'updatedAt'>&{id?:string};
 export type MembershipInput={id?:string;name:string;rank?:number;price:number;benefits:string[];image?:string};
 export type StudioManagementModel={
+  promptTools?:import('./crefans-prompt-tools').PromptToolsModel;
   photoLibrary?:import('./crefans-photo-library').PhotoLibraryModel;
   shop?:ShopModel;
   now:string;
