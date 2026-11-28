@@ -23,15 +23,19 @@ function HitVignette({flash}:{flash:number}){
 }
 
 // Preview remains local. Signed-in games use server-issued kinds and report piece IDs; only server-verified points earn rewards.
-export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner}:{/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */banner?:ReactNode;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
- const [selectedGame,setSelectedGame]=useState<'heart'|'timing'>('heart');
+export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner,onGameActive}:{/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */banner?:ReactNode;onGameActive?:(active:boolean)=>void;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
+ const [selectedGame,setSelectedGame]=useState<'heart'|'timing'>(()=>Math.random()<.5?'heart':'timing');
+ const [choosing,setChoosing]=useState(true),[choiceSeconds,setChoiceSeconds]=useState(5);
+ const notify=useRef(onGameActive);notify.current=onGameActive;
+ useEffect(()=>{if(!showGame||!choosing)return;notify.current?.(true);const deadline=performance.now()+5000;const timer=setInterval(()=>{const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));setChoiceSeconds(left);if(!left)setChoosing(false);},100);return()=>clearInterval(timer);},[showGame,choosing]);
  const [pieces,setPieces]=useState<Piece[]>(()=>(game?.kinds.slice(0,5)||['heart','candy','heart','moon','heart']).map((kind,index)=>newPiece(index+1,kind as Kind,-index*.45)));
  const nextId=useRef(6),collected=useRef(new Set<number>()),caught=useRef(0),liveScore=useRef(score),missId=useRef(0);
  const [flash,setFlash]=useState(0),[misses,setMisses]=useState<{id:number;x:number;y:number}[]>([]);
  useEffect(()=>()=>{missId.current=-1;},[]);
  const [finished,setFinished]=useState(score>=30);
  function changeScore(delta:number){if(liveScore.current>=30)return;const next=Math.max(0,Math.min(30,liveScore.current+delta));onCollect(next-liveScore.current);liveScore.current=next;if(next===30){setFinished(true);setPieces([]);}}
- useEffect(()=>{if(!showGame||selectedGame!=='heart'||finished)return;const timer=setInterval(()=>{const id=nextId.current++,roll=Math.random(),piece=newPiece(id,game?.kinds[id-1]||(roll<.7?'heart':roll<.85?'candy':'moon'),0,Math.floor(caught.current/5));setPieces(previous=>[...previous.filter(item=>item.expires>Date.now()),piece]);},650);return()=>clearInterval(timer);},[finished,showGame,selectedGame]);
+ useEffect(()=>{if(!showGame||(!choosing&&selectedGame!=='heart')||finished)return;const timer=setInterval(()=>{const id=nextId.current++,roll=Math.random(),piece=newPiece(id,game?.kinds[id-1]||(roll<.7?'heart':roll<.85?'candy':'moon'),0,Math.floor(caught.current/5));setPieces(previous=>[...previous.filter(item=>item.expires>Date.now()),piece]);},650);return()=>clearInterval(timer);},[finished,showGame,selectedGame,choosing]);
+ useEffect(()=>{if(showGame&&!choosing&&selectedGame==='heart')notify.current?.(!finished);},[finished,showGame,choosing,selectedGame]);
  function collect(piece:Piece){if(liveScore.current>=30||piece.expires<=Date.now()||piece.burst||collected.current.has(piece.id))return;collected.current.add(piece.id);game?.onHit(piece.id);if(piece.kind==='heart')caught.current++;changeScore(piece.kind==='heart'?1:-1);if(piece.kind!=='heart')setFlash(value=>value+1);setPieces(previous=>previous.map(item=>item.id===piece.id?{...item,burst:true,expires:Date.now()+380}:item));}
 
  // 2026-11-21 user request: tapping empty space also shows a "−1" where the finger landed (it already cost a heart silently).
@@ -44,12 +48,17 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
  return <div className={s.waiting}>
   {/* 2026-11-21 user request: one phone screen — the subtitle repeated the heading, so it is gone. */}
   {generating&&<div className={s.waitingDots} aria-hidden="true"><i/><i/><i/></div>}
-  {showGame&&<div className={s.waitingGamePicker} role="group" aria-label="대기 게임 선택">
-   <button type="button" aria-pressed={selectedGame==='heart'} onClick={()=>setSelectedGame('heart')}>하트 모으기</button>
-   <button type="button" aria-pressed={selectedGame==='timing'} onClick={()=>setSelectedGame('timing')}>10초 맞추기</button>
-  </div>}
-  {showGame&&selectedGame==='timing'&&<AiPhotoTimingGame/>}
-  {showGame&&selectedGame==='heart'&&<section className={s.heartGame} aria-label="기다리는 동안 하트 모으기">
+  {showGame&&choosing&&<section className={s.gameChoice} aria-label="대기 게임 선택">
+   <span className={s.gameEyebrow}>WAIT & PLAY</span><h4>기다리는 동안 한 게임 어때요?</h4>
+   <p><strong>{choiceSeconds}초</strong> 뒤 선택한 게임이 시작돼요. 기본 선택은 랜덤이에요.</p>
+   <div className={s.waitingGamePicker} role="group" aria-label="게임 고르기">
+    <button type="button" aria-pressed={selectedGame==='heart'} onClick={()=>setSelectedGame('heart')}><span aria-hidden="true">♡</span>하트 모으기<small>하트를 톡톡 모아 보세요</small></button>
+    <button type="button" aria-pressed={selectedGame==='timing'} onClick={()=>setSelectedGame('timing')}><span aria-hidden="true">10.00</span>10초 맞추기<small>찰나의 타이밍에 도전</small></button>
+   </div>
+   <button className={s.gameStart} type="button" onClick={()=>setChoosing(false)}>이 게임 시작하기</button>
+  </section>}
+  {showGame&&!choosing&&selectedGame==='timing'&&<AiPhotoTimingGame onActive={active=>notify.current?.(active)}/>}
+  {showGame&&!choosing&&selectedGame==='heart'&&<section className={s.heartGame} aria-label="기다리는 동안 하트 모으기">
    <div className={s.heartGameHeading}><h4>기다리는 동안 <span>하트 모으기</span></h4><output aria-label="모은 하트" aria-live="polite"><Symbol kind="heart"/>{score}</output></div>
    <div className={s.heartPlayfield} onClick={miss}>
     {/* eslint-disable-next-line @next/next/no-img-element -- existing generated mascot, decorative */}
@@ -60,7 +69,8 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
     </button>)}
    </div>
   </section>}
-  {showGame&&selectedGame==='heart'&&<p className={s.waitingNote}>{note?note:practiceOnly?'체험 게임이에요. 하트는 적립되거나 이용권으로 바뀌지 않아요.':'게임은 사진 결과에 영향을 주지 않아요'}</p>}
+  {showGame&&!choosing&&selectedGame==='heart'&&<p className={s.waitingNote}>{note?note:practiceOnly?'체험 게임이에요. 하트는 적립되거나 이용권으로 바뀌지 않아요.':'게임은 사진 결과에 영향을 주지 않아요'}</p>}
+  {!generating&&showGame&&<p className={s.photoReady} role="status">사진이 준비됐어요. 이번 게임을 마치면 보여드릴게요.</p>}
   {banner}
   {generating&&<div className={s.waitingTime}><span aria-hidden="true">{elapsed}초 지남</span><p>{typical?`보통 약 ${typical}초 걸려요.`:'걸리는 시간을 재는 중이에요.'}</p></div>}
   <HitVignette flash={flash}/>
