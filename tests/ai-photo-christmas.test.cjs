@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),{loadTypeScript}=require('./load-typescript.cjs');
 const C=loadTypeScript('lib/crefans/ai-photo-costumes.ts');
-test('Christmas collection binds six original costumes and preserves existing categories',()=>{
+test('Christmas collection binds eight original costumes and preserves existing categories',()=>{
  const releases=loadTypeScript('lib/crefans/ai-photo-releases.ts').aiPhotoPresetReleases;
  const items=C.aiPhotoCostumes.filter(c=>c.category==='christmas');
- assert.deepEqual(items.map(c=>c.name),['산타걸','산타할아버지','루돌프','성냥팔이소녀','장발장','파티복']);
+ assert.deepEqual(items.map(c=>c.name),['산타 핫걸','산타 핫라버지','산타걸','산타할아버지','루돌프','성냥팔이소녀','장발장','파티복']);
  assert.deepEqual(C.aiPhotoCostumeCategories.filter(c=>c.value!=='christmas').map(c=>c.value),['general','bluearchive','genshin','nikke','chainsaw-man','overwatch','aot','demon-slayer','jujutsu','diablo']);
  assert.equal(new Set(C.aiPhotoCostumes.map(c=>c.id)).size,C.aiPhotoCostumes.length);
  for(const item of items){
@@ -19,7 +19,7 @@ test('Christmas collection binds six original costumes and preserves existing ca
 
 test('male appearance switches garments without changing costume IDs or female choices',()=>{
  const items=C.aiPhotoCostumes.filter(c=>c.category==='christmas');
- assert.deepEqual(items.filter(c=>C.aiPhotoCostumeAvailable(c,'male')).map(c=>C.aiPhotoCostumeAppearance(c,'male').name),['산타할아버지','루돌프','성냥팔이소년','장발장','파티 정장']);
+ assert.deepEqual(items.filter(c=>C.aiPhotoCostumeAvailable(c,'male')).map(c=>C.aiPhotoCostumeAppearance(c,'male').name),['산타 핫라버지','산타할아버지','루돌프','성냥팔이소년','장발장','파티 정장']);
  for(const c of items){
   assert.deepEqual(C.aiPhotoCostumeAppearance(c,'female'),{name:c.name,image:c.image});
   assert.deepEqual(C.aiPhotoCostumeAppearance(c,'original'),{name:c.name,image:c.image});
