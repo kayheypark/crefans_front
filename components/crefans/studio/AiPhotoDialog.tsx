@@ -452,7 +452,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   <div className={s.publishOfferBody}>
    <p>첫 게시글을 올리면 이용권 <strong>{publishReward.credits}장</strong>을 바로 받아요. 사진 편집을 이어서 즐겨 보세요.</p>
    <div className={s.publishOfferActions}>
-    <Action type="button" variant="brand" onClick={()=>{setPublishOffer(false);if(stage==='results'&&selected.length)add();else onClose();publishReward.onWrite();}}>게시글 작성하기</Action>
+    <Action type="button" variant="brand" onClick={()=>{setPublishOffer(false);if(stage==='results'&&selected.length)add();else onClose();publishReward.onWrite();}}>게시도 생각이 있어요</Action>
     <Action type="button" variant="secondary" onClick={()=>setPublishOffer(false)}>나중에</Action>
    </div>
   </div>
