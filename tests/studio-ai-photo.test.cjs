@@ -10,7 +10,7 @@ const {mockAiPhotoEdit}=loadTypeScript('components/preview/studio/ai-photo-fixtu
 const dialog=props=>el('section',null,props.children);
 const paintedMask=new Blob(['painted-mask'],{type:'image/png'});
 let maskCalls=[];
-const {AiPhotoDialog}=loadTypeScript('components/crefans/studio/AiPhotoDialog.tsx',{'@/components/crefans/studio/useAiPhotoNewExpiry':{useAiPhotoNewExpiry(){}},'next/link':({href,children,...props})=>el('a',{href,...props},children),'./ShopPage':{ShopPage:()=>el('div',null,'상점')},'./AiPhotoMask':{AiPhotoMask:props=>el('div',{'data-mask-editor':true,...props}),buildAiMask:async(...args)=>{maskCalls.push(args);return paintedMask;}},'./ai-photo.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})},'@/components/ui/Primitives':{Chip:({children,...props})=>el('button',props,children),Dialog:({open,children,title,onClose})=>open?el('section',{role:'dialog','aria-label':title,onClose},children):null,TextAreaField:({label,...props})=>el('textarea',{'aria-label':label,...props}),Field:({label,...props})=>el('input',{'aria-label':label,label,...props})}});
+const {AiPhotoDialog}=loadTypeScript('components/crefans/studio/AiPhotoDialog.tsx',{'react-dom':{createPortal:children=>children},'@/components/crefans/studio/useAiPhotoNewExpiry':{useAiPhotoNewExpiry(){}},'next/link':({href,children,...props})=>el('a',{href,...props},children),'./ShopPage':{ShopPage:()=>el('div',null,'상점')},'./AiPhotoMask':{AiPhotoMask:props=>el('div',{'data-mask-editor':true,...props}),buildAiMask:async(...args)=>{maskCalls.push(args);return paintedMask;}},'./ai-photo.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})},'@/components/ui/Primitives':{Chip:({children,...props})=>el('button',props,children),Dialog:({open,children,title,onClose})=>open?el('section',{role:'dialog','aria-label':title,onClose},children):null,TextAreaField:({label,...props})=>el('textarea',{'aria-label':label,...props}),Field:({label,...props})=>el('input',{'aria-label':label,label,...props})}});
 const text=node=>typeof node==='string'?node:(Array.isArray(node)?node:node?.children||[]).map(text).join('');
 const photo={id:'p1',type:'image',url:'/p1.png'};
 const base={prompt:'벚꽃 아래 앉은 포즈',consent:true,kind:'pose',hasMask:false,remaining:3};
@@ -1318,4 +1318,21 @@ test('guest result offers signup for library storage without claiming a save',as
  const {r,click}=await open({noHearts:true});
  await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'따뜻한 배경'}}));await click('만들기');
  await click('내 보관함에 추가');assert.ok(r.root.findByProps({'aria-label':'내 보관함은 회원 전용이에요'}));assert.doesNotMatch(text(r.toJSON()),/내 보관함에 추가했어요/);await act(async()=>r.unmount());
+});
+
+test('custom prompt language conversion flows into the normal generation request without changing presets',async()=>{
+ const translated='Keep the face and outfit, and use warm studio lighting.',translations=[];
+ const {r,click,calls}=await open({promptTools:{owner:'member-a',translate:async input=>{translations.push(input);return {success:true,data:{prompt:translated}}}}});
+ await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'얼굴과 의상은 유지하고 따뜻한 조명으로'}}));await click('영어로 변경');
+ assert.equal(r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.value,translated);assert.equal(calls.length,0);assert.deepEqual(translations,[{prompt:'얼굴과 의상은 유지하고 따뜻한 조명으로',language:'en'}]);
+ await click('만들기');assert.match(calls[0].prompt,/Keep the face and outfit/);await act(async()=>r.unmount());
+});
+
+test('changing prompt-library account identity unmounts its private cached list',async()=>{
+ const previousDocument=global.document;global.document={body:{}};
+ let release;const first={owner:'member-a',translate:async()=>{},library:{list:async()=>({success:true,data:{items:[{id:'private-a',title:'회원 A 전용',prompt:'private prompt A',updatedAt:'2026-11-28'}]}}),save:async()=>{},remove:async()=>{}}};
+ const {r,click}=await open({promptTools:first});await click('자주 쓰는 프롬프트');assert.match(text(r.toJSON()),/회원 A 전용/);
+ const props=r.root.props,second={...first,owner:'member-b',library:{...first.library,list:()=>new Promise(resolve=>release=resolve)}};
+ await act(async()=>r.update(el(AiPhotoDialog,{...props,promptTools:second})));assert.doesNotMatch(text(r.toJSON()),/회원 A 전용|private prompt A/);await click('자주 쓰는 프롬프트');assert.doesNotMatch(text(r.toJSON()),/회원 A 전용|private prompt A/);
+ await act(async()=>release({success:true,data:{items:[]}}));await act(async()=>r.unmount());if(previousDocument===undefined)delete global.document;else global.document=previousDocument;
 });
