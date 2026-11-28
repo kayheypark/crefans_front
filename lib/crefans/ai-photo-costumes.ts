@@ -6,7 +6,7 @@ export type AiPhotoCostumeCategory=typeof aiPhotoCostumeCategories[number]['valu
 export type AiPhotoCostume={isNew?:boolean;generationDetail?:string;id:string;category:AiPhotoCostumeCategory;name:string;detail:string;prompt:string;image:string;wig:string;headwear:string;accessories:string;footwear:string};
 const catalogCostumes=[
  {"id":"b464fe","category":"christmas","name":"산타걸","detail":"레드 벨벳 · 흰 퍼 원피스","prompt":"의상을 빨간 벨벳 긴소매 미니 원피스, 흰 인조퍼 칼라와 소매 끝 및 치마단, 검정 허리 벨트로 바꿔줘. 원래 헤어 유지, 머리장식은 흰 폼폼이 달린 빨간 산타 모자, 소품은 검정 허리 벨트, 신발은 검정 무릎 아래 부츠로 함께 맞춰줘. 성인 인물의 얼굴과 체형, 나이, 자세, 구도와 배경은 유지하고 원본에서 보이는 범위에만 적용해줘.","image":"/brand/ai-photo/costumes/christmas-santa-girl-v2.webp","wig":"원래 헤어 유지","headwear":"흰 폼폼이 달린 빨간 산타 모자","accessories":"검정 허리 벨트","footwear":"검정 무릎 아래 부츠"},
- {"id":"299249","category":"christmas","name":"산타","detail":"레드 코트 · 선물 자루","prompt":"의상을 빨간 벨벳 산타 재킷과 긴바지, 흰 인조퍼 테두리와 넓은 검정 벨트로 바꿔줘. 원래 헤어 유지, 머리장식은 흰 폼폼이 달린 빨간 산타 모자, 소품은 어깨에 멘 작은 빨간 선물 자루, 얼굴을 가리는 수염은 없음, 신발은 검정 가죽 부츠로 함께 맞춰줘. 성인 인물의 얼굴과 체형, 나이, 자세, 구도와 배경은 유지하고 원본에서 보이는 범위에만 적용해줘.","image":"/brand/ai-photo/costumes/christmas-santa-v2.webp","wig":"원래 헤어 유지","headwear":"흰 폼폼이 달린 빨간 산타 모자","accessories":"어깨에 멘 작은 빨간 선물 자루, 얼굴을 가리는 수염은 없음","footwear":"검정 가죽 부츠"},
+ {"id":"299249","category":"christmas","name":"산타할아버지","detail":"레드 코트 · 선물 자루","prompt":"의상을 빨간 벨벳 산타 재킷과 긴바지, 흰 인조퍼 테두리와 넓은 검정 벨트로 바꿔줘. 원래 헤어 유지, 머리장식은 흰 폼폼이 달린 빨간 산타 모자, 소품은 어깨에 멘 작은 빨간 선물 자루, 얼굴을 가리는 수염은 없음, 신발은 검정 가죽 부츠로 함께 맞춰줘. 성인 인물의 얼굴과 체형, 나이, 자세, 구도와 배경은 유지하고 원본에서 보이는 범위에만 적용해줘.","image":"/brand/ai-photo/costumes/christmas-santa-v2.webp","wig":"원래 헤어 유지","headwear":"흰 폼폼이 달린 빨간 산타 모자","accessories":"어깨에 멘 작은 빨간 선물 자루, 얼굴을 가리는 수염은 없음","footwear":"검정 가죽 부츠"},
  {"id":"c85aca","category":"christmas","name":"루돌프","detail":"브라운 벨벳 · 사슴뿔","prompt":"의상을 갈색 벨벳 긴소매 무릎길이 원피스, 크림색 가슴 패널과 흰 인조퍼 치마단로 바꿔줘. 원래 헤어 유지, 머리장식은 작은 갈색 사슴뿔과 둥근 귀 머리띠, 소품은 빨간 리본과 작은 금색 방울 목장식, 얼굴과 코는 원본 유지, 신발은 갈색 앵클부츠로 함께 맞춰줘. 성인 인물의 얼굴과 체형, 나이, 자세, 구도와 배경은 유지하고 원본에서 보이는 범위에만 적용해줘.","image":"/brand/ai-photo/costumes/christmas-rudolph-v2.webp","wig":"원래 헤어 유지","headwear":"작은 갈색 사슴뿔과 둥근 귀 머리띠","accessories":"빨간 리본과 작은 금색 방울 목장식, 얼굴과 코는 원본 유지","footwear":"갈색 앵클부츠"},
  {"id":"38099f","category":"christmas","name":"성냥팔이소녀","detail":"동화풍 숄 · 성냥 바구니","prompt":"의상을 성인용 19세기 북유럽 동화풍 긴 갈색 원피스, 낡은 베이지 앞치마와 붉은 체크 숄로 바꿔줘. 원래 헤어 유지, 머리장식은 베이지 보닛, 소품은 불붙이지 않은 성냥갑이 든 작은 등나무 바구니, 신발은 갈색 낡은 레이스업 부츠로 함께 맞춰줘. 성인 인물의 얼굴과 체형, 나이, 자세, 구도와 배경은 유지하고 원본에서 보이는 범위에만 적용해줘.","image":"/brand/ai-photo/costumes/christmas-match-girl-v2.webp","wig":"원래 헤어 유지","headwear":"베이지 보닛","accessories":"불붙이지 않은 성냥갑이 든 작은 등나무 바구니","footwear":"갈색 낡은 레이스업 부츠"},
  {"id":"799275","category":"christmas","name":"장발장","detail":"시대극 코트 · 빵 소품","prompt":"의상을 19세기 프랑스 평민풍 낡은 짙은 갈색 울 롱코트, 베이지 셔츠, 회갈색 긴바지로 바꿔줘. 원래 헤어 유지, 머리장식은 짙은 갈색 낡은 헌팅캡, 소품은 작은 천 가방과 둥근 빵 한 개, 신발은 낡은 갈색 가죽 부츠로 함께 맞춰줘. 성인 인물의 얼굴과 체형, 나이, 자세, 구도와 배경은 유지하고 원본에서 보이는 범위에만 적용해줘.","image":"/brand/ai-photo/costumes/christmas-jean-valjean-v2.webp","wig":"원래 헤어 유지","headwear":"짙은 갈색 낡은 헌팅캡","accessories":"작은 천 가방과 둥근 빵 한 개","footwear":"낡은 갈색 가죽 부츠"},
@@ -391,8 +391,7 @@ const catalogCostumes=[
 export const hiddenCostumeIds:ReadonlySet<string>=new Set();
 export const aiPhotoCostumes=catalogCostumes.filter(costume=>!hiddenCostumeIds.has(costume.id)).map(costume=>({...costume,get isNew(){return aiPhotoReleaseIsNew('costume',costume.id);}}));
 const christmasMaleAppearance:Record<string,{name:string;image:string}>={
- 'b464fe':{name:'산타보이',image:'/brand/ai-photo/costumes/christmas-santa-v2.webp'},
- '299249':{name:'산타',image:'/brand/ai-photo/costumes/christmas-santa-v2.webp'},
+ '299249':{name:'산타할아버지',image:'/brand/ai-photo/costumes/christmas-santa-v2.webp'},
  'c85aca':{name:'루돌프',image:'/brand/ai-photo/costumes/christmas-rudolph-male-v2.webp'},
  '38099f':{name:'성냥팔이소년',image:'/brand/ai-photo/costumes/christmas-match-boy-v2.webp'},
  '799275':{name:'장발장',image:'/brand/ai-photo/costumes/christmas-jean-valjean-v2.webp'},
@@ -400,6 +399,9 @@ const christmasMaleAppearance:Record<string,{name:string;image:string}>={
 };
 export function aiPhotoCostumeAppearance(costume:Pick<AiPhotoCostume,'id'|'name'|'image'>,targetGender?:string){
  return targetGender==='male'&&christmasMaleAppearance[costume.id]||{name:costume.name,image:costume.image};
+}
+export function aiPhotoCostumeAvailable(costume:Pick<AiPhotoCostume,'id'>,targetGender?:string){
+ return costume.id!=='b464fe'||targetGender!=='male';
 }
 export const costumePickerOptions=()=>aiPhotoNewOptions('costume',aiPhotoCostumeCategories);
 // 2026-11-18 user decision: costumes from games and anime (excluding general and seasonal originals) may carry copyright, so photos made with
@@ -453,7 +455,7 @@ const costumeGenderIds:Record<AiPhotoCostumeGender,readonly string[]>={
 };
 const costumeGenderById=new Map(Object.entries(costumeGenderIds).flatMap(([gender,ids])=>ids.map(id=>[id,gender as AiPhotoCostumeGender])));
 export function aiPhotoCostumeGender(costume:Pick<AiPhotoCostume,'id'|'category'>):AiPhotoCostumeGender|undefined{
- return costumeGenderByCategory[costume.category]??costumeGenderById.get(costume.id);
+ return costume.id==='b464fe'?'female':costumeGenderByCategory[costume.category]??costumeGenderById.get(costume.id);
 }
 // 2026-11-23 user decision: costumes that Seedream rejects as copyrighted characters (production 11/16-11/23: 0 successes, 3+ blocks each)
 // show a "low success rate" tag but stay selectable. Evidence: Seedream OutputImageSensitiveContentDetected (copyright); rewording the
