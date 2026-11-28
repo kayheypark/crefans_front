@@ -7318,3 +7318,6 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 
 ## 2026-11-28 작성 화면 결과 페이지 공유
 원인: ContentEditorPage AiResultShare에 createLink 미주입으로 사진파일+일반/s 링크 전송. 기존 결과창의 /media/result-shares 서버 소유권/AI결과 검사·공개결과/r/<code> 기능을 작성 화면에도 모델 주입으로 연결. 회원가입/게시 없이 수신자가 결과사진을 보는 기존 페이지 사용. 파일첨부·일반체험URL 없이 url만 네이티브 공유하며 미지원은 같은 결과링크 복사. 공유보상/게시작성 독립 유지. 합격: 실제 모델 요청 mediaId/코드URL·실패처리, 서비스 주입·공유payload URL only/파일 준비없음·복사·취소 보상없음, 타입/개발빌드/배포 확인. 카카오 실제 외부발송 미실행. 개발만 반영.
+
+## 2026-11-28 10초 기본 선택·버튼 위치 고정
+사용자 정정: 랜덤 대신 새10초게임 기본 선택, 디자인 추가 정리, 생성 완료 안내로 플레이 버튼 위치 변경 금지. 원인: generating=false에서 상단waitingDots와 하단waitingTime이 제거되고 photoReady가 추가되어 카드/중앙정렬 모달 높이 변경. 대기 점은 visibility:hidden으로 공간 유지, 하단 상태76px 슬롯 안의 두 안내만 visibility 전환. 같은 게임/버튼 DOM 유지. 타이머 점수판/목표표시·선택카드 강조·모바일간격 정리. 합격: Math.random=0에도 timing 기본/하트 수동선택·5초 유지, 생성전후 슬롯구조/크기·실행중버튼/라운드 보존, 관련테스트/타입·개발배포·실화면 위치비교. 기존 결과링크공유/개발전용동영상 보존, 운영제외. 근거2026-11-28 https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/visibility 의 hidden이 레이아웃 공간을 유지하는 기준 적용.

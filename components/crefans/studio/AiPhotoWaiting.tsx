@@ -24,7 +24,7 @@ function HitVignette({flash}:{flash:number}){
 
 // Preview remains local. Signed-in games use server-issued kinds and report piece IDs; only server-verified points earn rewards.
 export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner,onGameActive}:{/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */banner?:ReactNode;onGameActive?:(active:boolean)=>void;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
- const [selectedGame,setSelectedGame]=useState<'heart'|'timing'>(()=>Math.random()<.5?'heart':'timing');
+ const [selectedGame,setSelectedGame]=useState<'heart'|'timing'>('timing');
  const [choosing,setChoosing]=useState(true),[choiceSeconds,setChoiceSeconds]=useState(5);
  const notify=useRef(onGameActive);notify.current=onGameActive;
  useEffect(()=>{if(!showGame||!choosing)return;notify.current?.(true);const deadline=performance.now()+5000;const timer=setInterval(()=>{const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));setChoiceSeconds(left);if(!left)setChoosing(false);},100);return()=>clearInterval(timer);},[showGame,choosing]);
@@ -47,13 +47,13 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
  }
  return <div className={s.waiting}>
   {/* 2026-11-21 user request: one phone screen — the subtitle repeated the heading, so it is gone. */}
-  {generating&&<div className={s.waitingDots} aria-hidden="true"><i/><i/><i/></div>}
+  <div className={s.waitingDots} data-generating={generating} aria-hidden="true"><i/><i/><i/></div>
   {showGame&&choosing&&<section className={s.gameChoice} aria-label="대기 게임 선택">
    <span className={s.gameEyebrow}>WAIT & PLAY</span><h4>기다리는 동안 한 게임 어때요?</h4>
-   <p><strong>{choiceSeconds}초</strong> 뒤 선택한 게임이 시작돼요. 기본 선택은 랜덤이에요.</p>
+   <p><strong>{choiceSeconds}초</strong> 뒤 선택한 게임이 시작돼요. 새로운 10초 맞추기를 먼저 골라 뒀어요.</p>
    <div className={s.waitingGamePicker} role="group" aria-label="게임 고르기">
+    <button type="button" aria-pressed={selectedGame==='timing'} onClick={()=>setSelectedGame('timing')}><span aria-hidden="true">10.00</span>10초 맞추기<small>NEW · 흐르는 초를 보고 도전</small></button>
     <button type="button" aria-pressed={selectedGame==='heart'} onClick={()=>setSelectedGame('heart')}><span aria-hidden="true">♡</span>하트 모으기<small>하트를 톡톡 모아 보세요</small></button>
-    <button type="button" aria-pressed={selectedGame==='timing'} onClick={()=>setSelectedGame('timing')}><span aria-hidden="true">10.00</span>10초 맞추기<small>찰나의 타이밍에 도전</small></button>
    </div>
    <button className={s.gameStart} type="button" onClick={()=>setChoosing(false)}>이 게임 시작하기</button>
   </section>}
@@ -70,9 +70,11 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
    </div>
   </section>}
   {showGame&&!choosing&&selectedGame==='heart'&&<p className={s.waitingNote}>{note?note:practiceOnly?'체험 게임이에요. 하트는 적립되거나 이용권으로 바뀌지 않아요.':'게임은 사진 결과에 영향을 주지 않아요'}</p>}
-  {!generating&&showGame&&<p className={s.photoReady} role="status">사진이 준비됐어요. 이번 게임을 마치면 보여드릴게요.</p>}
   {banner}
-  {generating&&<div className={s.waitingTime}><span aria-hidden="true">{elapsed}초 지남</span><p>{typical?`보통 약 ${typical}초 걸려요.`:'걸리는 시간을 재는 중이에요.'}</p></div>}
+  <div className={s.waitingStatus} role="status" aria-live="polite">
+   <div className={s.waitingTime} data-visible={generating} aria-hidden={!generating}><span>{elapsed}초 지남</span><p>{typical?`보통 약 ${typical}초 걸려요.`:'사진을 만드는 중이에요.'}</p></div>
+   <p className={s.photoReady} data-visible={!generating&&showGame} aria-hidden={generating||!showGame}><span aria-hidden="true">✓</span> 사진이 준비됐어요.<br/>이번 게임을 마치면 보여드릴게요.</p>
+  </div>
   <HitVignette flash={flash}/>
  </div>;
 }

@@ -23,9 +23,10 @@ export function AiPhotoTimingGame({onActive,canStart=true}:{onActive?:(active:bo
   else{const duration=performance.now()-started.current;started.current=null;setRunning(false);setResult(timingResult(duration));}
  }
  return <section className={s.timingGame} aria-label="정확히 10초 맞추기">
-  <h4>정확히 <span>10초</span> 맞추기</h4>
+  <div className={s.timingHeader}><span className={s.gameEyebrow}>TIMING CHALLENGE</span><h4>정확히 <span>10초</span> 맞추기</h4></div>
   <p>흐르는 시간을 보고 10.00초에 멈춰 보세요.</p>
   <div className={s.timingReadout}>
+   <small className={s.timingTarget}>목표 10.00초</small>
    <strong>{running?timingResult(elapsed).seconds:result?result.seconds:'0.00'}<small>초</small></strong>
    <span role="status" aria-live="polite">{running?'지금이다 싶을 때 멈추세요!':result?result.exact?'정확히 10.00초! 대단해요!':`10초보다 ${result.difference}초 ${Number(result.seconds)<10?'빨랐어요':'늦었어요'}`:interrupted?'화면을 벗어나 도전이 초기화됐어요.':'당신의 시간 감각은?'}</span>
   </div>
