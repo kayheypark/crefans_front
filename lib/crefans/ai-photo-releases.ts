@@ -679,5 +679,11 @@ export const aiPhotoPresetReleases:{kind:string;key:string;category:string;activ
  {"kind":"body","key":"힙 조금 작게","category":"","active":true,"addedAt":"2026-11-13T15:28:02+09:00"},
  {"kind":"body","key":"힙 조금 크게","category":"","active":true,"addedAt":"2026-11-13T15:28:02+09:00"},
  {"kind":"body","key":"키 조금 작게","category":"","active":true,"addedAt":"2026-11-13T15:28:02+09:00"},
- {"kind":"body","key":"키 조금 크게","category":"","active":true,"addedAt":"2026-11-13T15:28:02+09:00"}
+ {"kind":"body","key":"키 조금 크게","category":"","active":true,"addedAt":"2026-11-13T15:28:02+09:00"},
+ {"kind":"costume","key":"b464fe","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"},
+ {"kind":"costume","key":"299249","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"},
+ {"kind":"costume","key":"c85aca","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"},
+ {"kind":"costume","key":"38099f","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"},
+ {"kind":"costume","key":"799275","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"},
+ {"kind":"costume","key":"3324f9","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"}
 ];
