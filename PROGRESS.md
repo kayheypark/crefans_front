@@ -7303,3 +7303,7 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 ## 2026-11-28 생성 대기 10초 맞추기 게임
 요청: 사진 생성 중 기존 하트 게임 외에 정확히 10초 맞추기, 개발만 배포. 합격 조건: 두 게임 선택/복귀, 시작 후 시간 숨김·멈춘 실제 시간과 차이(0.01초)·재도전, 숨김 시 도전 초기화/리스너 정리, 기존 하트 점수/서버 보상 유지, 생성 완료를 지연하지 않음. 타이밍 게임은 별도 하트 보상 없음. 공통 AiPhotoWaiting에서 같은 게임 컴포넌트를 서비스/디자인 시스템 대기 상태에 사용한다.
 공식 근거(2026-11-28): MDN https://developer.mozilla.org/en-US/docs/Web/API/Performance/now 단조 시계로 클릭 간 시간을 측정하고 setInterval 누적을 피함. https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API 백그라운드 타이머 제한을 고려해 숨김 시 도전 초기화. 새 생성 요청/API 호출 없음. 검증 범위: 제어 시계 컴포넌트 테스트·타입 검사·개발 배포 및 브라우저 예시 대기 화면. 실제 회원 생성/공급사 비용 호출 제외.
+
+## 2026-11-28 대기 게임 흐름/디자인 수정
+사용자 정정: 10초 실시간 노출, 디자인 폴리싱, 최초5초내 선택/랜덤기본값, 사진 완료 후 한 판 도중 전환 금지. 선택 5초 카운트다운/즉시시작→게임고정. 10초는 RAF로 단조시계 실시간 표시/진행선/멈춤오차/재도전, 하트는30개 완료. 사진이 먼저 오면 준비안내·진행중 라운드만 유지하고 새 요청 없이 종료 후 결과로. 타이밍 미시작/종료/숨김은 라운드 비활성. 리뷰 기존 유지. deferGameSettlement opt-in FormData로 서버도 성공 생성 시 한 판 종료까지 정산 유예, 구클라이언트/실패 즉시정산 보존. 보상금액/상한 미변경.
+합격: 랜덤양쪽·선택카운트다운·선택잠금, 실시간표시/멈춤/재도전/cleanup, 사진준비시 gate 유지/종료해제, 서버 ended검증/settled거부, 타입/빌드/개발UI. 공식확인2026-11-28: https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame 화면갱신·백그라운드중단 기준; https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Input_Validation_Cheat_Sheet.md 클라이언트점수 아닌 기존서버종류/시각/소유검증 유지. 개발만배포, 실공급자/실회원생성 제외.
