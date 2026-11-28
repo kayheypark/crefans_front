@@ -300,5 +300,19 @@ test('guest caption fields appear only after successful AI writing and remain ed
   await act(async()=>resolve({success:false,errorMessage:'다듬기 실패'}));assert.deepEqual(fields().map(n=>n.props.value),['내 제목','AI 본문']);assert.equal(fields().length,2);assert.match(json(view),/다듬기 실패/);
   await act(async()=>button(view,'AI로 내용 작성').props.onClick());await act(async()=>button(view,'다듬기').props.onClick());await act(async()=>resolve({success:true,data:{title:'다듬은 제목',body:'다듬은 본문',source:'ai'}}));
   assert.deepEqual(fields().map(n=>n.props.value),['다듬은 제목','다듬은 본문']);
+  for(const [title,body] of [['내 제목만',''],['','내 본문만'],['   ','내 본문만']]){
+   await act(async()=>{fields()[0].props.onChange({target:{value:title}});fields()[1].props.onChange({target:{value:body}});});
+   const count=inputs.length;
+   await act(async()=>button(view,'AI로 내용 작성').props.onClick());
+   assert.equal(inputs.length,count+1,'partial text fills immediately without the polish confirmation');
+   assert.deepEqual(inputs.at(-1),{items:[],prompt:'',title,body});
+   await act(async()=>resolve({success:true,data:{title:'생성 제목',body:'생성 본문',source:'ai'}}));
+   assert.deepEqual(fields().map(n=>n.props.value),[title.trim()?title:'생성 제목',body.trim()?body:'생성 본문']);
+  }
+  await act(async()=>fields()[0].props.onChange({target:{value:''}}));
+  await act(async()=>button(view,'AI로 내용 작성').props.onClick());
+  await act(async()=>resolve({success:false,errorMessage:'작성 실패'}));
+  assert.deepEqual(fields().map(n=>n.props.value),['','내 본문만'],'failure preserves both fields');
+
  }finally{close(view);}
 });
