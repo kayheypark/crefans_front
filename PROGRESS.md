@@ -1,3 +1,9 @@
+## 2026-11-28 신도시 코스튬 쿠팡 검색어 수정
+
+- 사용자 지정 검색어 ‘동탄 미시룩’. ca7e53의 표시명/프롬프트/이미지/순서는 유지하고 파트너스 링크와 링크 미등록시 검색어만 변경. 기준 origin/prod8b2e6a9, fix/newtown-coupang-query.
+- 쿠팡 파트너스의 기존 로그인 간편링크 화면에서 검색URL q=동탄%20미시룩 입력→생성 결과 https://link.coupang.com/a/i2A3OJJ3jE 확인. 기존링크 i0wiN8Yy28 대체. 구매/결제/외부메시지 없음.
+- 합격 조건: 카탈로그 표시 신도시 코스튬 유지, 실제 제공 링크 새파트너스URL/affiliate=true, fallback query 정확히 동탄 미시룩. 기존 전체 매핑 검사. 사용자 직전 개발전용 배포 지시를 유지해 dev에만 반영, 운영미변경. 다음: 검증·개발배포. 증거 `.local/newtown-query`.
+
 ## 2026-11-28 결과 보관 시 편집 유실·소품 제거 시 자세 변경 수정·로컬 검증
 
 - 기준 origin/prod fac3bb2, fix/result-save-prompt-scope. 합격 조건: 실제 ContentEditor 안에서 결과 보관 버튼/Enter 저장 시 게시물 submit·페이지 이동0, 입력/결과 유지, 보관 성공/실패 정확히 표시. 계속 보정의 소스는 직전 결과이며 이전 프리셋 지시가 남지 않을 것.
