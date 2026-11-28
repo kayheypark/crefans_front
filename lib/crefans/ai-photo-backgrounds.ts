@@ -1,4 +1,5 @@
 export const aiPhotoBackgrounds=[
+ {id:'11a4b6',category:'indoor',title:'크리스마스 호텔 파티룸',prompt:'배경을 크리스마스 호텔 파티룸 참고 사진의 공간과 조명으로 바꿔줘.'},
  {id:'b7a101',category:'indoor',title:'차분한 침실',prompt:'배경을 차분한 침실 참고 사진의 공간과 조명으로 바꿔줘.'},
  {id:'b7a102',category:'indoor',title:'그레이 전시장',prompt:'배경을 그레이 전시장 참고 사진의 공간과 조명으로 바꿔줘.'},
  {id:'b7a103',category:'indoor',title:'핑크 네온 스튜디오',prompt:'배경을 핑크 네온 스튜디오 참고 사진의 공간과 조명으로 바꿔줘.'},
