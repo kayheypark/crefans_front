@@ -1,6 +1,8 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import s from './ai-photo.module.css';
+import type {AiTimingSettlement} from '@/types/crefans-studio-management';
+import {AiTimingSuccessModal} from './AiTimingSuccessModal';
 import {AiTimingReward} from './AiTimingReward';
 import {AiArcadeBrand} from './AiArcadeBrand';
 
@@ -11,25 +13,29 @@ export function timingResult(milliseconds:number){
  const hundredths=Math.round(Math.max(0,milliseconds)/10);
  return {seconds:(hundredths/100).toFixed(2),difference:(Math.abs(hundredths-1000)/100).toFixed(2),exact:hundredths===1000};
 }
+export type AiTimingClaim=()=>Promise<AiTimingSettlement>;
 export type AiTimingEvent=(action:'timing-start'|'timing-stop'|'timing-cancel',elapsedMs?:number)=>void;
 export type AiTimingResult=ReturnType<typeof timingResult>;
-export function AiPhotoTimingGame({onActive,onResult,onTimingEvent,canStart=true}:{onTimingEvent?:AiTimingEvent;onActive?:(active:boolean)=>void;onResult?:(result:AiTimingResult)=>void;canStart?:boolean}){
- const attempted=useRef(false),rewardRound=useRef(false),events=useRef(onTimingEvent);events.current=onTimingEvent;
+export function AiPhotoTimingGame({onActive,onResult,onTimingEvent,onClaimTiming,canStart=true}:{onClaimTiming?:AiTimingClaim;onTimingEvent?:AiTimingEvent;onActive?:(active:boolean)=>void;onResult?:(result:AiTimingResult)=>void;canStart?:boolean}){
+ const events=useRef(onTimingEvent);events.current=onTimingEvent;
+ const claiming=useRef(false);
+ const [won,setWon]=useState(false),[receipt,setReceipt]=useState<AiTimingSettlement|null>(null),[claimBusy,setClaimBusy]=useState(false),[claimError,setClaimError]=useState('');
+ async function claim(){if(!onClaimTiming||claiming.current)return;claiming.current=true;setClaimBusy(true);setClaimError('');try{setReceipt(await onClaimTiming());}catch(error){setClaimError(error instanceof Error?error.message:'보상을 확인하지 못했어요. 다시 눌러 주세요.');}finally{claiming.current=false;setClaimBusy(false);}}
  const started=useRef<number|null>(null);
  const [running,setRunning]=useState(false),[result,setResult]=useState<ReturnType<typeof timingResult>|null>(null),[interrupted,setInterrupted]=useState(false),[elapsed,setElapsed]=useState(0),[holding,setHolding]=useState(false);
  const notify=useRef(onActive);notify.current=onActive;
- useEffect(()=>{notify.current?.(running||holding);},[running,holding]);
+ useEffect(()=>{notify.current?.(running||holding||won);},[running,holding,won]);
  useEffect(()=>{if(!holding)return;const timer=setTimeout(()=>setHolding(false),TIMING_RESULT_HOLD_MS);return()=>clearTimeout(timer);},[holding]);
  useEffect(()=>{if(!running)return;let frame:number;function update(){if(started.current!==null)setElapsed(performance.now()-started.current);frame=requestAnimationFrame(update);}frame=requestAnimationFrame(update);return()=>cancelAnimationFrame(frame);},[running]);
  useEffect(()=>{
-  function visibility(){if(document.hidden&&started.current!==null){if(rewardRound.current)events.current?.('timing-cancel');started.current=null;setRunning(false);setInterrupted(true);}}
+  function visibility(){if(document.hidden&&started.current!==null){events.current?.('timing-cancel');started.current=null;setRunning(false);setInterrupted(true);}}
   document.addEventListener('visibilitychange',visibility);
   return()=>{started.current=null;notify.current?.(false);document.removeEventListener('visibilitychange',visibility);};
  },[]);
  function play(){
   if(holding)return;
-  if(started.current===null){if(!canStart)return;rewardRound.current=!attempted.current;attempted.current=true;if(rewardRound.current)events.current?.('timing-start');started.current=performance.now();setElapsed(0);setRunning(true);setResult(null);setInterrupted(false);}
-  else{const duration=performance.now()-started.current;if(rewardRound.current)events.current?.('timing-stop',duration);started.current=null;setRunning(false);const record=timingResult(duration);setResult(record);setElapsed(duration);setHolding(true);onResult?.(record);}
+  if(started.current===null){if(!canStart)return;events.current?.('timing-start');started.current=performance.now();setElapsed(0);setRunning(true);setResult(null);setInterrupted(false);}
+  else{const duration=performance.now()-started.current;events.current?.('timing-stop',duration);started.current=null;setRunning(false);const record=timingResult(duration);setResult(record);setElapsed(duration);setHolding(true);if(record.exact){setReceipt(null);setClaimError('');setWon(true);}onResult?.(record);}
  }
  return <section className={s.timingGame} aria-label="정확히 10초 맞추기">
   <div className={s.timingHeader}><AiArcadeBrand/><h4>정확히 <span>10초</span> 맞추기</h4></div>
@@ -46,7 +52,8 @@ export function AiPhotoTimingGame({onActive,onResult,onTimingEvent,canStart=true
   </div>
   </div>
   <button className={s.timingButton} type="button" disabled={holding||(!running&&!canStart)} onClick={play}>{running?'멈추기':holding?'기록 확인 중…':result||interrupted?'다시 도전':'시작하기'}</button>
-  {onTimingEvent&&<AiTimingReward state={attempted.current&&!rewardRound.current?'practice':result?.exact&&rewardRound.current?'checking':'available'}/>}
-  <p className={s.waitingNote}>{onTimingEvent?'생성당 첫 도전만 보상 대상 · 정확히 성공하면 5장 · 하루 1회':'연습 게임이에요. 이용권은 지급되지 않아요.'}{attempted.current&&!running&&!holding&&' · 다시 도전은 연습이에요'}</p>
+  {onTimingEvent&&<AiTimingReward state={receipt?.awarded===5?'granted':result?.exact?'checking':'available'}/>}
+  <p className={s.waitingNote}>{onTimingEvent?'몇 번째 도전이든 정확히 성공하면 5장 · 하루 1회':'연습 게임이에요. 이용권은 지급되지 않아요.'}</p>
+  {won&&<AiTimingSuccessModal open={won} onClose={()=>setWon(false)} onClaim={onClaimTiming?()=>void claim():undefined} ready={!canStart} busy={claimBusy} receipt={receipt} error={claimError}/>}
  </section>;
 }
