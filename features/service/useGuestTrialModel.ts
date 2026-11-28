@@ -59,10 +59,11 @@ export function useGuestTrialModel(enabled:boolean){
  const backClick=()=>captureEvent('guest_editor_back',{actor:'guest'});
  // 2026-11-20 user decision: the share reward is paid when the result is shared (share sheet finished or link copied).
  const shopClick=async()=>{const r=await api<{granted:boolean}>('/guest/ai-photo/shop-click',{});if(r.success)await refresh();return r.success&&r.data.granted;};
+ const createResultLink=async(mediaId:string)=>{const r=await api<{code:string}>('/media/result-shares',{mediaId,campaign:rememberEntrySource().utmCampaign});if(!r.success)throw new Error(r.errorMessage||'공유 링크를 만들지 못했어요.');return new URL('/r/'+r.data.code,window.location.origin).href;};
  const shareDone=async(mediaId:string)=>{const r=await api<{granted:boolean}>('/guest/ai-photo/share-done',{mediaId});if(r.success)await refresh();return r.success&&r.data.granted;};
  // 2026-11-21: the server-verified waiting game for visitors (30 hearts → 0.5 credit, 3 a day per browser and network).
  const heartGame=(input:AiHeartInput)=>api<AiHeartResult>('/guest/ai-photo/hearts',input);
  // 2026-11-21: review instead of the game once a day after a first success (0.5 credit, same daily limit as the game).
  const review={status:()=>api<AiReviewStatus>('/guest/ai-photo/review'),submit:async(input:AiReviewInput)=>{const r=await api<AiReviewResult>('/guest/ai-photo/review',input);if(r.success)await refresh();return r;}};
- return{promptTools:guestPromptTools,session,error,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,shareDone,shopClick,heartGame,review};
+ return{promptTools:guestPromptTools,session,error,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,shareDone,createResultLink,shopClick,heartGame,review};
 }

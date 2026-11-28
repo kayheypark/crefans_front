@@ -7315,3 +7315,6 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 ## 2026-11-28 대기 게임 흐름/디자인 수정
 사용자 정정: 10초 실시간 노출, 디자인 폴리싱, 최초5초내 선택/랜덤기본값, 사진 완료 후 한 판 도중 전환 금지. 선택 5초 카운트다운/즉시시작→게임고정. 10초는 RAF로 단조시계 실시간 표시/진행선/멈춤오차/재도전, 하트는30개 완료. 사진이 먼저 오면 준비안내·진행중 라운드만 유지하고 새 요청 없이 종료 후 결과로. 타이밍 미시작/종료/숨김은 라운드 비활성. 리뷰 기존 유지. deferGameSettlement opt-in FormData로 서버도 성공 생성 시 한 판 종료까지 정산 유예, 구클라이언트/실패 즉시정산 보존. 보상금액/상한 미변경.
 합격: 랜덤양쪽·선택카운트다운·선택잠금, 실시간표시/멈춤/재도전/cleanup, 사진준비시 gate 유지/종료해제, 서버 ended검증/settled거부, 타입/빌드/개발UI. 공식확인2026-11-28: https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame 화면갱신·백그라운드중단 기준; https://github.com/OWASP/CheatSheetSeries/blob/master/cheatsheets/Input_Validation_Cheat_Sheet.md 클라이언트점수 아닌 기존서버종류/시각/소유검증 유지. 개발만배포, 실공급자/실회원생성 제외.
+
+## 2026-11-28 작성 화면 결과 페이지 공유
+원인: ContentEditorPage AiResultShare에 createLink 미주입으로 사진파일+일반/s 링크 전송. 기존 결과창의 /media/result-shares 서버 소유권/AI결과 검사·공개결과/r/<code> 기능을 작성 화면에도 모델 주입으로 연결. 회원가입/게시 없이 수신자가 결과사진을 보는 기존 페이지 사용. 파일첨부·일반체험URL 없이 url만 네이티브 공유하며 미지원은 같은 결과링크 복사. 공유보상/게시작성 독립 유지. 합격: 실제 모델 요청 mediaId/코드URL·실패처리, 서비스 주입·공유payload URL only/파일 준비없음·복사·취소 보상없음, 타입/개발빌드/배포 확인. 카카오 실제 외부발송 미실행. 개발만 반영.
