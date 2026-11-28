@@ -1,4 +1,4 @@
-import {platformRequest} from './platform';
+import {platformRequest} from '@/lib/api/platform';
 import type {ApiResult} from '@/types/crefans';
 import type {AiPhotoEditResult} from '@/types/crefans-studio-management';
 type Job={job:string;status:'pending'|'done'|'failed';result?:AiPhotoEditResult;error?:{code:string;message:string}};
