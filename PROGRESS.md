@@ -1,3 +1,9 @@
+## 2026-11-28 프롬프트 국기 이모지→SVG 이미지·개발 전용
+
+- 사용자 요청: 국가 버튼의 이모지를 업계에서 사용하는 이미지로 대체. 공식 단일 업계표준이라고 단정하지 않으며 널리 사용되는 lipis/flag-icons의 공식 v7.3.2 4:3 SVG4개(JP/CN/KR/US)를 채택. MIT LICENSE를 public/flags에 동봉, 공식 https://github.com/lipis/flag-icons 및 해당태그 LICENSE를2026-11-28 확인. 출처/HTTP/SHA는 `.local/flag-images/sources.json`.
+- 외부CDN 의존 없이 자체 제공,20×15px 동일크기,alt빈값/aria-hidden으로 접근성 언어이름 유지. 기존 미국/일본/중국/한국 대응과 한줄 스와이프 유지. 기준 origin/prod8b2e6a9 기능브랜치, 이전 사용자 지시에 따라 dev만 배포하고 운영미변경.
+- 합격 조건: 국기 이모지 제거·4개 SVG 정상로드/국가대응/20×15/동일행·모바일 스와이프·영어변환 보존, 라이선스/출처 기록. 다음: 테스트/통합dev 배포·실제 개발사이트 검증. 증거 `.local/flag-images`.
+
 ## 2026-11-28 결과 보관 시 편집 유실·소품 제거 시 자세 변경 수정·로컬 검증
 
 - 기준 origin/prod fac3bb2, fix/result-save-prompt-scope. 합격 조건: 실제 ContentEditor 안에서 결과 보관 버튼/Enter 저장 시 게시물 submit·페이지 이동0, 입력/결과 유지, 보관 성공/실패 정확히 표시. 계속 보정의 소스는 직전 결과이며 이전 프리셋 지시가 남지 않을 것.
