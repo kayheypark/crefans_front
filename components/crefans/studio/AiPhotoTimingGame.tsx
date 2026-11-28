@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import s from './ai-photo.module.css';
+import {AiArcadeBrand} from './AiArcadeBrand';
 
 export const TIMING_RESULT_HOLD_MS=3000;
 
@@ -27,7 +28,7 @@ export function AiPhotoTimingGame({onActive,canStart=true}:{onActive?:(active:bo
   else{const duration=performance.now()-started.current;started.current=null;setRunning(false);setResult(timingResult(duration));setElapsed(duration);setHolding(true);}
  }
  return <section className={s.timingGame} aria-label="정확히 10초 맞추기">
-  <div className={s.timingHeader}><span className={s.gameEyebrow}>TIMING CHALLENGE</span><h4>정확히 <span>10초</span> 맞추기</h4></div>
+  <div className={s.timingHeader}><AiArcadeBrand/><h4>정확히 <span>10초</span> 맞추기</h4></div>
   <p>흐르는 시간을 보고 10.00초에 멈춰 보세요.</p>
   <div className={s.timingDial}>
    <svg className={s.timingDialSvg} viewBox="0 0 240 240" aria-hidden="true">
