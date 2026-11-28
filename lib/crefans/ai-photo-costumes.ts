@@ -390,6 +390,17 @@ const catalogCostumes=[
 ] as const satisfies readonly AiPhotoCostume[];
 export const hiddenCostumeIds:ReadonlySet<string>=new Set();
 export const aiPhotoCostumes=catalogCostumes.filter(costume=>!hiddenCostumeIds.has(costume.id)).map(costume=>({...costume,get isNew(){return aiPhotoReleaseIsNew('costume',costume.id);}}));
+const christmasMaleAppearance:Record<string,{name:string;image:string}>={
+ 'b464fe':{name:'산타보이',image:'/brand/ai-photo/costumes/christmas-santa-v2.webp'},
+ '299249':{name:'산타',image:'/brand/ai-photo/costumes/christmas-santa-v2.webp'},
+ 'c85aca':{name:'루돌프',image:'/brand/ai-photo/costumes/christmas-rudolph-male-v2.webp'},
+ '38099f':{name:'성냥팔이소년',image:'/brand/ai-photo/costumes/christmas-match-boy-v2.webp'},
+ '799275':{name:'장발장',image:'/brand/ai-photo/costumes/christmas-jean-valjean-v2.webp'},
+ '3324f9':{name:'파티 정장',image:'/brand/ai-photo/costumes/christmas-party-male-v2.webp'},
+};
+export function aiPhotoCostumeAppearance(costume:Pick<AiPhotoCostume,'id'|'name'|'image'>,targetGender?:string){
+ return targetGender==='male'&&christmasMaleAppearance[costume.id]||{name:costume.name,image:costume.image};
+}
 export const costumePickerOptions=()=>aiPhotoNewOptions('costume',aiPhotoCostumeCategories);
 // 2026-11-18 user decision: costumes from games and anime (excluding general and seasonal originals) may carry copyright, so photos made with
 // them cannot be used commercially. The server records this on the result and enforces it; this only drives the notice.

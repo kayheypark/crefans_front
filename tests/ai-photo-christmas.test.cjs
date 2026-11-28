@@ -16,3 +16,25 @@ test('Christmas collection binds six original costumes and preserves existing ca
  }
  assert.equal(C.isFranchiseCostume(C.aiPhotoCostumes.find(c=>c.category==='nikke')),true);
 });
+
+test('male appearance switches garments without changing costume IDs or female choices',()=>{
+ const items=C.aiPhotoCostumes.filter(c=>c.category==='christmas');
+ assert.deepEqual(items.map(c=>C.aiPhotoCostumeAppearance(c,'male').name),['산타보이','산타','루돌프','성냥팔이소년','장발장','파티 정장']);
+ for(const c of items){
+  assert.deepEqual(C.aiPhotoCostumeAppearance(c,'female'),{name:c.name,image:c.image});
+  assert.deepEqual(C.aiPhotoCostumeAppearance(c,'original'),{name:c.name,image:c.image});
+  assert.ok(fs.existsSync('public'+C.aiPhotoCostumeAppearance(c,'male').image));
+ }
+ const other=C.aiPhotoCostumes.find(c=>c.category==='nikke');
+ assert.deepEqual(C.aiPhotoCostumeAppearance(other,'male'),{name:other.name,image:other.image});
+ assert.match(fs.readFileSync('components/crefans/studio/AiPhotoDialog.tsx','utf8'),/<AiPhotoWardrobe targetGender=\{targetGender\}/);
+});
+
+test('male confirmation labels and result shopping match menswear',()=>{
+ const {aiPhotoSelectionLabels}=loadTypeScript('lib/crefans/ai-photo-labels.ts');
+ const {costumeShopLink}=loadTypeScript('lib/crefans/costume-shop-links.ts');
+ const party=C.aiPhotoCostumes.find(c=>c.id==='3324f9');
+ assert.deepEqual(aiPhotoSelectionLabels([{kind:'outfit',prompt:party.prompt}],[],'male'),['파티 정장']);
+ const male=costumeShopLink([party.prompt],'male');assert.equal(male.name,'파티 정장');assert.match(male.image,/party-male/);assert.match(new URL(male.url).searchParams.get('q'),/파티 정장/);
+ const female=costumeShopLink([party.prompt],'female');assert.equal(female.name,'파티복');assert.equal(female.image,party.image);
+});
