@@ -44,7 +44,9 @@ export function AiPhotoMask({src,alt,strokes,onChange,disabled,overlay}:{overlay
  function move(event:PointerEvent<HTMLCanvasElement>){const stroke=current.current;if(!stroke)return;stroke.points=[...stroke.points,point(event)];onChange([...strokes.slice(0,-1),{...stroke}]);}
  function up(){current.current=null;}
  return <div className={s.mask}>
-  <div className={s.maskFrame}><div className={s.maskStage}>
+  <div className={s.maskFrame}>
+   {/* eslint-disable-next-line @next/next/no-img-element -- decorative copy of the current source */}
+   <img className={s.editPhotoBackdrop} src={src} alt="" aria-hidden="true" draggable={false}/><div className={s.maskStage}>
    {/* eslint-disable-next-line @next/next/no-img-element -- creator's own uploaded photo at its natural ratio */}
    <img src={src} alt={alt} draggable={false}/>
    <canvas ref={canvas} aria-label="바꿀 옷 부분 칠하기" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-disabled={disabled||undefined}/>
