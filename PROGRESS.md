@@ -7358,3 +7358,6 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 
 ## 2026-11-28 산타 비키니 운영까지 배포 승인
 사용자운영까지명시승인. 기능front e346b8b/server a5cb69b 를dev통합(front45f6da5/server0d8d973)해프론트8/8·타입/서버4/4·Nest빌드통과. dev핫산타/핑크바니/여성Set/등록일보존, 운영은prod기반기능브랜치만승격해AI동영상제외. 기존이미지검사고정133을소스배경파일수와이미지대조로갱신(bash-n통과/전체manifest해시유지), 134양성/133음성대조예정. 개발배포후새에셋200/SHA·성별·모바일확인→API/프론트운영배포예정. 추가유료호출없음·인물base미승인유지.
+
+## 2026-11-29 공유 결과 화면 프리셋·하단 버튼 겹침
+fix/shared-result-footer-overlap 최신origin/prod기반. app/r/[code]/shared-result.module.css의 fixed푸터+100px고정여백이실제푸터높이/프리셋z-index3와충돌. sticky bottom0푸터로문서흐름에서실제높이공간확보, z-index4/box-sizing/width100%로카드보다위에불투명표시. 기존여백제거. 실제CSS구조fixture Chromium320/390/520px×글자1/1.5배6/6 스크롤끝프리셋하단<=푸터상단/푸터화면안/가로넘침없음통과,390스크린샷육안확인. 기존CSS대조는320에서524>512.4겹침으로exit1재현. git diff --check통과. share-report테스트1pass/3fail기존분석이벤트기대불일치로전체통과아님. 증거 .local/shared-overlap/{verification.json,check.cjs,check.log,baseline.log,mobile.png,share-tests.log}. 실제iOS카카오인앱/전체앱E2E미실행, 배포미실행. 다음배포요청시AI글빈칸수정과별도기능브랜치dev통합검증.
