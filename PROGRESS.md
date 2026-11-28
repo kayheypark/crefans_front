@@ -1,3 +1,9 @@
+## 2026-11-28 프롬프트 언어 버튼 국기 추가
+
+- 네 언어 버튼의 왼쪽에 🇯🇵 일본어·🇨🇳 중국어·🇰🇷 한국어·🇺🇸 영어 국기를 추가. 6px 간격, 모바일2열/PC4열 유지. 장식 국기는 aria-hidden으로 기존 접근성 이름 유지.
+- 합격 조건/검증: Chromium390/1280px 네 국기 순서·표시 및 번역 적용 확인(로컬 대역), 타입검사 종료0, 관련 도구8건·편집기2건 통과. 테스트의 버튼 텍스트 탐색도 aria-hidden 장식을 제외하도록 맞춤. 증거 `.local/prompt-tools/flags-verification.json`, 화면 `flags-tools-390.png`.
+- 다음: 운영 배포 요청 시 기존 번역·회원 보관함과 함께 반영. 운영 미배포, 대 카테고리 순서 변경 없음.
+
 ## 2026-11-28 커스텀 프롬프트 언어 변경·자주 쓰는 프롬프트 구현·로컬 검증
 
 - 기준 origin/prod cfa0ea3, feat/prompt-tools. 서버 작업은 /Users/ethan/repository/crefans_server-prompt-tools(feat/prompt-tools, 기준 a81d48a), 기존 작업트리의 자료는 보존.

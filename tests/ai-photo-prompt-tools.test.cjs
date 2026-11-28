@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),React=require('react'),{create,act}=require('react-test-renderer');
 const previousDocument=global.document;global.document={body:{}};test.after(()=>{if(previousDocument===undefined)delete global.document;else global.document=previousDocument;});
 const {loadTypeScript}=require('./load-typescript.cjs');global.IS_REACT_ACT_ENVIRONMENT=true;
-const el=React.createElement,text=node=>typeof node==='string'?node:(node?.children||[]).map(text).join('');
+const el=React.createElement,text=node=>typeof node==='string'?node:[true,'true'].includes(node?.props?.['aria-hidden'])?'':(node?.children||[]).map(text).join('');
 const {AiPhotoPromptTools}=loadTypeScript('components/crefans/studio/AiPhotoPromptTools.tsx',{
  'react-dom':{createPortal:children=>children},
  'next/link':({children,...props})=>el('a',props,children),'next/image':props=>el('img',props),

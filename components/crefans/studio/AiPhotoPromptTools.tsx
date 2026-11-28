@@ -10,7 +10,7 @@ import {GuestWatermarkOffer} from './GuestWatermark';
 import type {PromptLanguage,PromptToolsModel,SavedPrompt} from '@/types/crefans-prompt-tools';
 import s from './prompt-tools.module.css';
 
-const languages:{value:PromptLanguage;label:string}[]=[{value:'ja',label:'일본어'},{value:'zh',label:'중국어'},{value:'ko',label:'한국어'},{value:'en',label:'영어'}];
+const languages:{value:PromptLanguage;label:string;flag:string}[]=[{value:'ja',label:'일본어',flag:'🇯🇵'},{value:'zh',label:'중국어',flag:'🇨🇳'},{value:'ko',label:'한국어',flag:'🇰🇷'},{value:'en',label:'영어',flag:'🇺🇸'}];
 type Draft={id?:string;title:string;prompt:string};
 type Props={value:string;onChange:(value:string)=>void;model?:PromptToolsModel;member:boolean;signupHref:string;disabled?:boolean};
 export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disabled=false}:Props){
@@ -57,7 +57,7 @@ export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disab
  }
  const filtered=items.filter(item=>`${item.title}\n${item.prompt}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
  return <div className={s.tools}>
-  <div className={s.languages} role="group" aria-label="프롬프트 언어 변환">{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>void translate(language.value)}>{language.label}로 {translating===language.value?'변경 중…':'변경'}</button>)}</div>
+  <div className={s.languages} role="group" aria-label="프롬프트 언어 변환">{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>void translate(language.value)}><span aria-hidden="true" className={s.flag}>{language.flag}</span>{language.label}로 {translating===language.value?'변경 중…':'변경'}</button>)}</div>
   <small className={s.note}>언어를 바꿀 때 문장이 외부 AI에 전달돼요. 개인정보는 넣지 마세요.</small>
   <button type="button" className={s.library} disabled={disabled} onClick={showLibrary}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="M8 12h8M8 16h6"/></svg>자주 쓰는 프롬프트<span aria-hidden="true">›</span></button>
   {!open&&error&&<p role="alert">{error}</p>}{!open&&notice&&<p role="status">{notice}</p>}
