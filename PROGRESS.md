@@ -7,6 +7,9 @@
 
 - 원인확인: lib/analytics/posthog.ts inlineReplayImage가 동의한비회원사진을720px JPEG로 live img.src에도대입. 확대이미지도축소본을선택해워터마크까지흐림. 생성설정만검사했던이전범위부족. ReplaySafePhoto picture/source로 live원본선택, source는ph-no-capture로기록제외·기존img축소본만녹화. 미리보기/마스크/결과/확대/생성전확인에적용. 개발만배포.
 - 합격: 녹화대역src전환후실제currentSrc/자연크기1728×3072유지, 기존img대조720재현, 타입/관련검사·개발소스일치. 근거11/28 MDN picture https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture 및 PostHog blocking https://posthog.com/docs/session-replay/privacy. 실제PostHog수신/재생은미검증. 다음:대조·개발배포.
+## 2026-11-28 앱전환 생성 복구 클라이언트
+- 긴POST응답대신회원/비회원동일작업접수→상태조회. 통신오류는결과조회재시도, 접수응답유실은같은UUID만재요청. document hidden때대기/복귀후조회. sessionStorage에작업UUID·sourceId·시각만24h기억하여같은원본재시도시기존영수증복구(자동탭재생성/편집기전체상태복원아님). 운영미배포.
+- 합격:조회연결유실후POST1회·접수유실동일UUID·이전영수증조회만·hidden조회0/복귀완료·API실패표시·타입검사. 기준prod ce7ef22. 다음:검사/개발통합배포, 서버선행배포필수.
 
 ## 2026-11-28 사진 편집 운영 선별 배포
 
