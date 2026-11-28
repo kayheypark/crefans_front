@@ -42,7 +42,6 @@ import {Action,ActionLink,Avatar,Empty,Notice,PageTitle} from '../ServiceUI';
 import Icon from '../Icon';
 import type {PostDetailModel} from '../SocialPages';
 import {ContentPostPreview} from './ContentPostPreview';
-import {ResultVideoStudio} from './ResultVideoStudio';
 import {AiPhotoDialog,toPng} from './AiPhotoDialog';
 import {AiPhotoLibrary} from './AiPhotoLibrary';
 import type {LibraryAsset} from '@/types/crefans-photo-library';
@@ -247,12 +246,6 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
   },[]);
   const sampleShown=!!sampleId&&media.some(item=>item.id===sampleId);
   // 2026-11-23 user decision: in the trial, a photo the visitor uploads becomes the AI edit target instead of the sample.
-  const videoUploadRef=useRef<HTMLInputElement>(null);
-  const [videoPhotoId,setVideoPhotoId]=useState<string|null>(null);
-  const [videoOpen,setVideoOpen]=useState(false);
-  useEffect(()=>{if(new URLSearchParams(location.search).get('editor')==='video')setVideoOpen(true);},[]);
-  const videoPhotos=media.filter(item=>item.type==='image'&&!item.processing&&!item.failed);
-  const videoPhoto=videoPhotos.find(item=>item.id===videoPhotoId)||videoPhotos[0];
   const [uploadedSourceId,setUploadedSourceId]=useState<string>();
   function pickUploaded(added:StudioMedia[]){const photo=guest?[...added].reverse().find(item=>item.type==='image'):undefined;if(photo)setUploadedSourceId(photo.id);}
   // 2026-11-17 user feedback: after the sample photo is added the next step was unclear, so the AI button is highlighted with a
@@ -316,22 +309,8 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
   // With a schedule time set, the main button schedules instead of publishing now (2026-11-01); the schedule toggle alone does not publish.
   const scheduling=scheduleEnabled&&!!scheduledAt;
   // The fan preview shows converting videos as "optimizing" like fans would see them; failed ones are left out.
-  const videoEditButton=<button type="button" className={ai.aiWide} aria-label="AI 동영상 편집" aria-describedby={aiDescriptionId+'-video'} disabled={task.busy} onClick={()=>setVideoOpen(true)}>
-    <Image src="/brand/ai-photo/category-soft3d/lens-v2.png" alt="" width={24} height={24} sizes="24px"/>
-    <span className={ai.aiActionCopy}><span>AI 동영상 편집</span><small id={aiDescriptionId+'-video'}>사진에 인물 동작과 카메라 움직임을 더해요</small></span>
-    <Icon name="chevron" width={18} height={18}/>
-  </button>;
   const draft:StudioContent={id:savedId||'',title,body,media:publishableMedia.filter(item=>!item.failed),commercialRestricted:franchise,commentsEnabled,tipsEnabled,accessPlanId:accessPlanId||null,accessLevel,status,scheduledAt:null,updatedAt:model.now};
   return <section className={s.page}><PageTitle back={<BackButton href={guest?guest.backHref:`${basePath}/content`} onLeave={guest?.onBack} label={guest?'피드로 돌아가기':'콘텐츠 목록으로'}/>}>{guest?'AI 사진 체험':savedId?'게시물 수정':'게시물 작성'}</PageTitle>{guest&&<Notice>{guest.notice}</Notice>}
-    {videoOpen&&<Dialog open fullscreenOnMobile title="사진을 동영상으로" onClose={()=>setVideoOpen(false)}>
-      <label className={s.videoUpload}>{uploading?'사진 준비 중…':'시작 사진 업로드'}<input ref={videoUploadRef} type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading||mediaRoom<=0} onChange={async event=>{const file=event.target.files?.[0];event.target.value='';if(file){const [added]=await upload([file]);if(added)setVideoPhotoId(added.id);}}}/></label>
-      {mediaError&&<p role="alert">{mediaError}</p>}
-      {videoPhotos.length>1&&<details className={s.videoSources}><summary>사진 선택</summary><div className={ai.sources} role="radiogroup" aria-label="시작 사진 선택">{videoPhotos.map((photo,index)=>
-        <button type="button" className={ai.source} key={photo.id} role="radio" aria-checked={photo.id===videoPhoto?.id} aria-label={`${index+1}번 사진`} onClick={()=>setVideoPhotoId(photo.id)}>
-          <img src={photo.preview||photo.url} alt=""/>{photo.aiGenerated&&<span className={ai.ai}>AI</span>}
-        </button>)}</div></details>}
-      {videoPhoto&&<ResultVideoStudio key={videoPhoto.id} source={videoPhoto.url} sourceId={videoPhoto.id} guest={!!guest} onChangePhoto={mediaRoom>0?()=>videoUploadRef.current?.click():undefined}/>}
-    </Dialog>}
     <div className={s.editorLayout}><div className={s.editorColumn}>
     {/* A new post has no state until it is saved: show the badge only for saved posts (2026-11-01). */}
     {current&&<div className={s.editorHead}><span className={s.statusCell}><Status value={status}/>{current.unpublished&&<span className={s.status} data-status="unpublished">미공개</span>}</span></div>}
@@ -341,7 +320,6 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
       {captionMode?<>
       <MediaUpload label="파일 업로드" items={media} max={mediaUploadMaxItems} onFilesSelect={files=>void upload(files).then(pickUploaded)} onRemove={removeMedia} onReorder={(from,to)=>setMedia(previous=>moveItem(previous,from,to))} onPreview={index=>{const at=viewable.indexOf(media[index]);if(at>=0){setViewIndex(at);setViewLast(at);}}} accept={mediaUploadAccept} disabled={task.busy} uploading={uploading} error={mediaError} hint="JPG·PNG·WebP 사진 한 장 50MB까지(자동으로 줄여서 올려요) · MP4·WebM·MOV 300MB 이하"/>
       {model.actions.aiEditPhoto&&(()=>{const photos=media.filter(item=>item.type==='image'&&!item.processing&&!item.failed);return <div className={ai.aiAction}>{nudgeAi&&<p className={ai.aiNudgeHint} role="note" onClick={openAi}>이제 여기를 눌러 의상·포즈를 골라 보세요</p>}<button type="button" className={`${ai.aiWide} ${nudgeAi?ai.aiNudge:''}`} aria-label="AI 사진 편집" aria-describedby={aiDescriptionId} onClick={openAi} disabled={aiOpenBlocked}><Image src="/brand/featured-creators-v1.png" alt="" width={24} height={24} sizes="24px"/><span className={ai.aiActionCopy}><span>AI 사진 편집</span><small id={aiDescriptionId}>{uploading?(aiOpenQueued?'사진 준비가 끝나면 바로 열려요':'사진 준비 중이에요'):'메이크업, 헤어변경, 옷변경, 포즈변경, 배경변경'}</small></span><Icon name="chevron" width={18} height={18}/></button>
-        {videoEditButton}
         <AiPhotoDialog promptTools={model.promptTools} shopReward={guest?.shopReward} preferSourceId={uploadedSourceId} onUploadBackground={model.actions.uploadContentMedia} shareReward={guest?.shareReward} publishReward={publishReward} noHearts={!!guest} library={model.photoLibrary} onCrop={model.actions.aiCropPhoto} onHeartGame={model.actions.aiHeartGame} onReview={model.actions.aiReview} shop={model.shop} shopBasePath={basePath} open={aiOpen} onClose={()=>setAiOpen(false)} images={photos} quota={model.aiPhotoQuota||{remaining:AI_PHOTO_DAILY_LIMIT,limit:AI_PHOTO_DAILY_LIMIT}} room={mediaUploadMaxItems-media.length} onEdit={model.actions.aiEditPhoto!} onUseTicket={model.actions.useAiPhotoTicket} onShareReport={model.actions.reportShare} onTrack={model.actions.trackAiPhoto} onAdd={(made,context,replaceSourceIds=[])=>{replaceSourceIds.forEach(removeMedia);if(context){context.labels.forEach(label=>captionItems.current.add(label));if(context.prompt)captionPrompt.current=context.prompt;}draftMedia.current=[...draftMedia.current,...made.map(item=>item.url)];setMedia(previous=>[...previous,...made]);setMediaError('');}}/></div>;})()}
       {aiMade||writeForReward?<section ref={writeSection} tabIndex={-1} className={s.captionFields} aria-label="제목과 내용">{aiMade&&nudgeCaption&&<p className={ai.aiNudgeHint} role="note">여기를 눌러 빠르게 작성하세요</p>}{aiMade&&<div className={s.captionBar}><Action variant="secondary" type="button" className={nudgeCaption?ai.aiNudge:''} disabled={captionBusy||task.busy} onClick={()=>{setCaptionTouched(true);askCaption();}}>{captionBusy?'쓰는 중…':'AI로 내용 작성'}</Action></div>}
       {captionReady&&<><Field label="제목" value={title} maxLength={120} onChange={e=>setTitle(e.target.value)} placeholder="제목을 입력하세요"/>
@@ -357,7 +335,6 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
        beforeAdd={library&&<Action type="button" variant="secondary" className={s.libraryImport} disabled={task.busy||uploading||mediaRoom<=0} onClick={()=>setLibrarySelection([])}><Icon name="folder" width={20} height={20}/>보관함에서 사진·동영상 가져오기</Action>}/>
       {library&&librarySelection&&<AiPhotoLibrary open model={library} onClose={()=>setLibrarySelection(null)} attachment={{selected:librarySelection,excluded:new Set(media.map(item=>item.id)),limit:mediaRoom,onConfirm:importLibrary,onUpdate:updateLibrarySelection,onToggle:item=>setLibrarySelection(previous=>previous?.some(entry=>entry.id===item.id)?previous.filter(entry=>entry.id!==item.id):previous&&previous.length<mediaRoom?[...previous,item]:previous)}}/>}
       {model.actions.aiEditPhoto&&(()=>{const photos=media.filter(item=>item.type==='image'&&!item.processing&&!item.failed);return <div className={ai.aiAction}>{nudgeAi&&<p className={ai.aiNudgeHint} role="note" onClick={openAi}>이제 여기를 눌러 의상·포즈를 골라 보세요</p>}<button type="button" className={`${ai.aiWide} ${nudgeAi?ai.aiNudge:''}`} aria-label="AI 사진 편집" aria-describedby={aiDescriptionId} onClick={openAi} disabled={aiOpenBlocked}><Image src="/brand/featured-creators-v1.png" alt="" width={24} height={24} sizes="24px"/><span className={ai.aiActionCopy}><span>AI 사진 편집</span><small id={aiDescriptionId}>{uploading?(aiOpenQueued?'사진 준비가 끝나면 바로 열려요':'사진 준비 중이에요'):'메이크업, 헤어변경, 옷변경, 포즈변경, 배경변경'}</small></span><Icon name="chevron" width={18} height={18}/></button>
-        {videoEditButton}
         <AiPhotoDialog promptTools={model.promptTools} shopReward={guest?.shopReward} preferSourceId={uploadedSourceId} onUploadBackground={model.actions.uploadContentMedia} shareReward={guest?.shareReward} publishReward={publishReward} noHearts={!!guest} library={model.photoLibrary} onCrop={model.actions.aiCropPhoto} onHeartGame={model.actions.aiHeartGame} onReview={model.actions.aiReview} shop={model.shop} shopBasePath={basePath} open={aiOpen} onClose={()=>setAiOpen(false)} images={photos} quota={model.aiPhotoQuota||{remaining:AI_PHOTO_DAILY_LIMIT,limit:AI_PHOTO_DAILY_LIMIT}} room={mediaUploadMaxItems-media.length} onEdit={model.actions.aiEditPhoto!} onUseTicket={model.actions.useAiPhotoTicket} onShareReport={model.actions.reportShare} onTrack={model.actions.trackAiPhoto} onAdd={(made,context,replaceSourceIds=[])=>{replaceSourceIds.forEach(removeMedia);if(context){context.labels.forEach(label=>captionItems.current.add(label));if(context.prompt)captionPrompt.current=context.prompt;}draftMedia.current=[...draftMedia.current,...made.map(item=>item.url)];setMedia(previous=>[...previous,...made]);setMediaError('');}}/></div>;})()}
       </>}
       <PostCategoryField data={previewModel?.data} value={category} onChange={setCategory} disabled={task.busy}/>

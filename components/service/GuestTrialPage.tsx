@@ -25,7 +25,7 @@ const unsupported=async()=>({success:false as const,data:null,errorMessage:'체�
 export default function GuestTrialPage({model,done=false}:{model:ServiceViewModel;done?:boolean}){
  const router=useRouter(),guest=useGuestTrialModel(!model.signedIn),[askLink,setAskLink]=useState(done),[agreed,setAgreed]=useState(false),[pending,setPending]=useState(false),[error,setError]=useState('');
  // A signed-in member writes from their own studio instead (their posts are not trial posts).
- useEffect(()=>{if(model.signedIn&&!done)router.replace('/service/studio/content/new'+(new URLSearchParams(location.search).get('editor')==='video'?'?editor=video':''));},[model.signedIn,done,router]);
+ useEffect(()=>{if(model.signedIn&&!done)router.replace('/service/studio/content/new');},[model.signedIn,done,router]);
  // After '동의하고 체험 시작' the same route swaps to the editor; start it from the top (mobile scrolls the shell body, desktop the window).
  useScrollTopOnChange(guest.session?.active?'editor':'consent');
  // Funnel count (2026-11-18): the consent screen was shown to a signed-out visitor (once per tab session).

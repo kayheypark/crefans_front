@@ -32,18 +32,18 @@ export function GuestWatermarkOption({onTryClear,disabled}:{onTryClear:()=>void;
  </div>;
 }
 
-export function GuestWatermarkOffer({open,onClose,signupHref,video=false,feature='watermark'}:{open:boolean;onClose:()=>void;signupHref:string;video?:boolean;feature?:'watermark'|'prompts'}){
+export function GuestWatermarkOffer({open,onClose,signupHref,feature='watermark'}:{open:boolean;onClose:()=>void;signupHref:string;feature?:'watermark'|'prompts'}){
  const c=feature==='prompts'?GUEST_PROMPT_COPY:GUEST_WATERMARK_COPY;
  return <Dialog open={open} onClose={onClose} title={c.title} className={`${s.publishOffer} ${s.watermarkOffer}`}>
   <div className={s.publishOfferBody}>
    <div className={`${s.publishOfferArt} ${s.watermarkOfferArt}`}><Image src="/illustrations/try/guest-ticket-v1.webp" alt="" width={112} height={112}/><span className={s.watermarkOfferBadge}>{c.badge}</span></div>
-   <h3 className={s.watermarkOfferHeading}>{video?'워터마크 없는 영상은':c.heading[0]}<br/>{c.heading[1]}</h3>
+   <h3 className={s.watermarkOfferHeading}>{c.heading[0]}<br/>{c.heading[1]}</h3>
    <p className={s.watermarkOfferText}>{c.body.before}<br/>{c.body.middle}<strong>{c.body.highlight}</strong>{c.body.after}</p>
    <div className={s.publishOfferActions}>
     <ActionLink href={signupHref} className={s.watermarkOfferSignup}>{c.signup}</ActionLink>
     <Action type="button" variant="secondary" onClick={onClose}>{c.keep}</Action>
    </div>
-   <small className={s.watermarkOfferNote}>{video?'지금 작성 중인 글은 그대로 이어져요.':c.note}</small>
+   <small className={s.watermarkOfferNote}>{c.note}</small>
   </div>
  </Dialog>;
 }
