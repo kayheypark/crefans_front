@@ -1301,17 +1301,18 @@ test('white tube set and standing lookbook pose reach the same generation reques
 });
 
 test('generated photo can be saved without deciding the post, then its library can be opened',async()=>{
+ const previousDocument=global.document;global.document={body:{}};
  let saves=[],lists=0;const items=[];
  const library={upload:async()=>{throw Error('unexpected upload')},save:async input=>{saves.push(input);const item={...input,type:'image',url:'/a1.png',aiGenerated:true};items.push(item);return {success:true,data:item}},list:async query=>{lists++;return {success:true,data:{items:items.filter(item=>!query.category||item.category===query.category),hasMore:false,total:items.length}}},remove:async()=>({success:true,data:{removed:true}})};
  const {r,click,added}=await open({library});
  await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'따뜻한 배경'}}));await click('만들기');
  await click('내 보관함에 추가');assert.equal(saves.length,0);
  const saveForm=()=>r.root.find(n=>n.type==='form'&&n.props['aria-busy']!==undefined);
- await act(async()=>saveForm().props.onSubmit({preventDefault(){}}));
+ await act(async()=>saveForm().props.onSubmit({preventDefault(){},stopPropagation(){}}));
  assert.equal(saves.length,1);assert.equal(saves[0].id,'a1');assert.equal(added.length,0,'saving is independent from post selection');
  assert.match(text(r.toJSON()),/내 보관함에 추가했어요/);assert.equal(r.root.findAll(n=>n.type==='button'&&text(n)==='내 보관함에 추가').length,0);
  assert.equal(r.root.findByProps({'aria-label':'결과 1'}).props['aria-pressed'],true);
- await click('내 보관함 열기');assert.ok(lists>0);assert.match(text(r.toJSON()),/AI로 만든 사진/);await act(async()=>r.unmount());
+ await click('내 보관함 열기');assert.ok(lists>0);assert.match(text(r.toJSON()),/AI로 만든 사진/);await act(async()=>r.unmount());if(previousDocument===undefined)delete global.document;else global.document=previousDocument;
 });
 
 test('guest result offers signup for library storage without claiming a save',async()=>{
@@ -1335,4 +1336,10 @@ test('changing prompt-library account identity unmounts its private cached list'
  const props=r.root.props,second={...first,owner:'member-b',library:{...first.library,list:()=>new Promise(resolve=>release=resolve)}};
  await act(async()=>r.update(el(AiPhotoDialog,{...props,promptTools:second})));assert.doesNotMatch(text(r.toJSON()),/회원 A 전용|private prompt A/);await click('자주 쓰는 프롬프트');assert.doesNotMatch(text(r.toJSON()),/회원 A 전용|private prompt A/);
  await act(async()=>release({success:true,data:{items:[]}}));await act(async()=>r.unmount());if(previousDocument===undefined)delete global.document;else global.document=previousDocument;
+});
+
+test('removing an object while continuing a result uses that exact result and clears prior presets',async()=>{
+ const {r,click,calls}=await open();await click('의자에 앉기');await click('만들기');await click('계속 보정');
+ await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'사진의 총만 제거해 줘. 자세와 나머지는 그대로 유지해 줘.'}}));await click('만들기');
+ assert.equal(calls[1].source.id,'a1');assert.equal(calls[1].prompt,'사진의 총만 제거해 줘. 자세와 나머지는 그대로 유지해 줘.');assert.deepEqual(calls[1].presetKeys,[]);assert.equal(calls[1].costumeIds,undefined);await act(async()=>r.unmount());
 });
