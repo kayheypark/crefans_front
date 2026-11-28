@@ -687,5 +687,6 @@ export const aiPhotoPresetReleases:{kind:string;key:string;category:string;activ
  {"kind":"costume","key":"799275","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"},
  {"kind":"costume","key":"3324f9","category":"christmas","active":true,"addedAt":"2026-11-28T09:57:55.811Z"},
  {"kind":"costume","key":"3e501b","category":"christmas","active":true,"addedAt":"2026-11-28T10:44:03.940Z"},
- {"kind":"costume","key":"751f69","category":"christmas","active":true,"addedAt":"2026-11-28T10:44:03.941Z"}
+ {"kind":"costume","key":"751f69","category":"christmas","active":true,"addedAt":"2026-11-28T10:44:03.941Z"},
+ {"kind":"costume","key":"b36814","category":"christmas","active":true,"addedAt":"2026-11-28T11:28:02.259Z"}
 ];
