@@ -29,3 +29,5 @@
 .controlRow{display:flex;align-items:stretch;gap:8px;min-width:0}
 .controlRow>.control{flex:1;min-width:0}
 .controlRow>button{flex:none}
+
+.hasLabelAction>label{flex:none;white-space:nowrap}.labelAction{flex:1;min-width:0;margin-left:auto;display:flex;justify-content:flex-end}

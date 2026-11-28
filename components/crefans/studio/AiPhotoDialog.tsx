@@ -110,7 +110,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [posePosture,setPosePosture]=useState<AiPhotoPosePosture>('sitting');
  const [outfitPart,setOutfitPart]=useState<AiPhotoOutfitPart>('top');
  const [costumeCategory,setCostumeCategory]=useState<AiPhotoCostumeCategory>('nikke');
- const costumes=aiPhotoSortByUsage('outfit',aiPhotoCostumes.filter(costume=>presetQuery.trim()?aiPhotoPresetMatches(presetQuery,costume.name,costume.detail,aiPhotoCostumeCategories.find(category=>category.value===costume.category)!.label):costume.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew),costumeCategoryInfo=aiPhotoCostumeCategories.find(category=>category.value===costumeCategory)!;
+ const costumes=aiPhotoSortByUsage('outfit',aiPhotoCostumes.filter(costume=>presetQuery.trim()?aiPhotoPresetMatches(presetQuery,costume.name,costume.detail,aiPhotoCostumeCategories.find(category=>category.value===costume.category)!.label):costume.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew);
  const cosplay=kind==='outfit'&&cosplayOpen;
  const costume=selectedPresets.length?aiPhotoCostumes.find(entry=>selectedPresets.some(item=>item.kind==='outfit'&&item.prompt===aiPhotoPresetText(entry.prompt))):undefined;
  const style=hasOutfit&&(costume||cosplayOpen)?'cosplay':'photo';
@@ -304,7 +304,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const composer=<div className={s.composer}>
   {library&&<div className={s.libraryEntry}><button type="button" disabled={busy} onClick={()=>setLibraryOpen(true)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="m8 16 3-3 2 2 2-2 3 4"/></svg>내 보관함<Icon name="chevron" width={18} height={18} className={s.libraryChevron}/></button>{libraryAssets.length>0&&<div className={s.librarySelected}>{libraryAssets.map(item=><button key={item.id} type="button" onClick={()=>setLibraryAssets(items=>items.filter(value=>value.id!==item.id))} aria-label={`${item.title} 선택 해제`}><img src={item.url} alt=""/><span>{photoAssetLabel(item.category)} · {item.title}</span><span aria-hidden="true">×</span></button>)}</div>}</div>}
   <div className={s.ratioSection}><strong>비율</strong><AiPhotoRatioPresets value={aspectRatio} onChange={setAspectRatio} disabled={busy}/></div>
-  <div className={s.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="다리가 붙어 보이거나 손 모양이 어색할 때, 바꾸고 싶은 부분을 구체적으로 적어 보세요. 예를 들어 “두 다리를 살짝 벌려 줘”처럼요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={customPrompt} onChange={event=>setCustom(event.target.value)} placeholder="붙어있는 다리를 자연스럽게 떼줘, 오른쪽에 있는 사람에게 적용해줘, 화장은 특별히 신경 써줘" disabled={busy}/></div><AiPhotoPromptTools key={promptTools?.owner||(!noHearts?'member':'guest')} value={customPrompt} onChange={setCustom} model={promptTools} member={!noHearts} signupHref={signupLink} disabled={busy||!open}/>
+  <AiPhotoPromptTools renderPrompt={controls=>(<div className={s.promptBrand}><TextAreaField label="커스텀 프롬프트" labelAction={controls} tooltip="다리가 붙어 보이거나 손 모양이 어색할 때, 바꾸고 싶은 부분을 구체적으로 적어 보세요. 예를 들어 “두 다리를 살짝 벌려 줘”처럼요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={customPrompt} onChange={event=>setCustom(event.target.value)} placeholder="붙어있는 다리를 자연스럽게 떼줘, 오른쪽에 있는 사람에게 적용해줘, 화장은 특별히 신경 써줘" disabled={busy}/></div>)} key={promptTools?.owner||(!noHearts?'member':'guest')} value={customPrompt} onChange={setCustom} model={promptTools} member={!noHearts} signupHref={signupLink} disabled={busy||!open}/>
  </div>;
 
  return <><Dialog open={open} onClose={()=>{if(viewing){closeViewer();return;}if(busy)return;if(results.length){setCloseAsk(true);return;}onClose();}} title="AI 사진 편집" persistent fullscreenOnMobile className={s.editor}>
@@ -317,6 +317,8 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
       <img src={item.preview||item.url} alt=""/>{item.aiGenerated&&<span className={s.ai}>AI</span>}</button>)}</div>}
      {source&&(OUTFIT_DETAIL_ENABLED&&(kind==='outfit'||hasOutfit)&&detailedOutfit?<><AiPhotoMask overlay={outfitSwitch} src={source.url} alt={source.aiGenerated?'편집할 이미지':'원본 사진'} strokes={strokes} onChange={next=>{setStrokes(next);setError('');}} disabled={busy}/></>:<div className={s.previewFrame}>
       {/* eslint-disable-next-line @next/next/no-img-element -- creator's own uploaded photo */}
+      <img className={s.editPhotoBackdrop} src={source.url} alt="" aria-hidden="true" draggable={false}/>
+      {/* eslint-disable-next-line @next/next/no-img-element -- local or authenticated source image */}
       <img className={s.preview} src={source.url} alt={source.aiGenerated?'편집할 이미지':'원본 사진'}/><PhotoZoomButton ref={editRef} label="원본 사진 크게 보기" onClick={()=>setSourceViewer(true)}/>
       {outfitSwitch}
      </div>)}
@@ -334,9 +336,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
      {kind!=='body'&&!(kind==='background'&&ownBackgroundTab)&&<div className={s.presetSearch}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="프리셋 검색" placeholder={cosplay?'의상 이름·작품 검색':`${aiPhotoKinds.find(item=>item.value===kind)!.label} 프리셋 검색`} value={presetQuery} onChange={event=>searchPresets(event.target.value)} disabled={busy}/>{presetQuery&&<button type="button" aria-label="검색어 지우기" disabled={busy} onClick={()=>searchPresets('')}>×</button>}</div>}
      {kind==='outfit'&&cosplayOpen?<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.wardrobe}>
       <p className={s.costumeHint}>{AI_PHOTO_COSTUME_HINT}</p>
-      <div className={s.costumeCategoryBar}><SelectField className={s.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{setCostumeCategory(value as AiPhotoCostumeCategory);searchPresets('');}} options={costumePickerOptions()} disabled={busy}/><span>{presetQuery.trim()?'전체 의상 검색':costumeCategoryInfo.group} · {costumes.length}종</span></div>
-      {aiPhotoGroupIsNew('costume')&&<p role="note">NEW가 붙은 의상 카테고리에서 새 프리셋을 찾아보세요.</p>}
-      <AiPhotoWardrobe key={`${costumeCategory}-${presetQuery}-${revealed}`} items={costumes} selectedPrompts={selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)} disabled={busy} onPick={pickPreset}/>
+      <AiPhotoWardrobe categoryPicker={<SelectField className={s.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{setCostumeCategory(value as AiPhotoCostumeCategory);searchPresets('');}} options={costumePickerOptions()} disabled={busy}/>} key={`${costumeCategory}-${presetQuery}-${revealed}`} items={costumes} selectedPrompts={selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)} disabled={busy} onPick={pickPreset}/>
       {franchisePicked&&<p className={s.costumeNote} role="note" data-franchise-notice="true">{franchiseCostumeNotice}</p>}
      </div>:<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.presets}>
       {kind==='background'&&ownBackgroundTab?<div className={s.ownBackground}>

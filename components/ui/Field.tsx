@@ -14,11 +14,11 @@ export type FieldProps=Omit<InputHTMLAttributes<HTMLInputElement>,'prefix'> & Fi
   onClear?:()=>void;
   showPasswordToggle?:boolean;
 };
-export type TextAreaFieldProps=TextareaHTMLAttributes<HTMLTextAreaElement> & FieldText & {showCount?:boolean;ref?:Ref<HTMLTextAreaElement>};
+export type TextAreaFieldProps=TextareaHTMLAttributes<HTMLTextAreaElement> & FieldText & {showCount?:boolean;labelAction?:ReactNode;ref?:Ref<HTMLTextAreaElement>};
 
-function FieldLabel({id,label,required,tooltip}:{id:string;label:string;required?:boolean;tooltip?:string}){
+function FieldLabel({id,label,required,tooltip,action}:{id:string;label:string;required?:boolean;tooltip?:string;action?:ReactNode}){
   const text=<label htmlFor={id}>{label}{required&&<span aria-hidden="true"> *</span>}</label>;
-  return tooltip?<div className={s.labelRow}>{text}<InfoTooltip label={`${label} 안내`} content={tooltip}/></div>:text;
+  return tooltip||action?<div className={`${s.labelRow} ${action?s.hasLabelAction:''}`}>{text}{tooltip&&<InfoTooltip label={`${label} 안내`} content={tooltip}/>}{action&&<div className={s.labelAction}>{action}</div>}</div>:text;
 }
 
 export function FieldIcon({name}:{name:'search'|'clear'|'show'|'hide'}){
@@ -47,14 +47,14 @@ export function Field({label,error,hint,tooltip,prefix,suffix,action,clearable=f
   </div>;
 }
 
-export function TextAreaField({label,error,hint,tooltip,showCount=false,id:providedId,value,defaultValue,onChange,disabled,readOnly,maxLength,'aria-describedby':describedBy,'aria-invalid':invalid,...props}:TextAreaFieldProps){
+export function TextAreaField({label,error,hint,tooltip,showCount=false,labelAction,id:providedId,value,defaultValue,onChange,disabled,readOnly,maxLength,'aria-describedby':describedBy,'aria-invalid':invalid,...props}:TextAreaFieldProps){
   const uid=useId(),id=providedId||uid;
   const [uncontrolledValue,setUncontrolledValue]=useState(()=>String(defaultValue??''));
   const currentValue=value===undefined?uncontrolledValue:String(value);
   const help=error||hint,helpId=help?`${id}-help`:undefined,countId=showCount?`${id}-count`:undefined;
   const description=[describedBy,helpId,countId].filter(Boolean).join(' ')||undefined;
   return <div className={s.field} data-field="textarea">
-    <FieldLabel id={id} label={label} required={props.required} tooltip={tooltip}/>
+    <FieldLabel id={id} label={label} required={props.required} tooltip={tooltip} action={labelAction}/>
     <textarea {...props} id={id} value={value} defaultValue={defaultValue} maxLength={maxLength} disabled={disabled} readOnly={readOnly} aria-invalid={error?true:invalid} aria-describedby={description} onChange={event=>{if(value===undefined)setUncontrolledValue(event.target.value);onChange?.(event);}}/>
     {(help||showCount)&&<div className={s.footer}>{help&&<small id={helpId} className={error?s.error:undefined} role={error?'alert':undefined}>{help}</small>}{showCount&&<small id={countId} className={s.count}>{currentValue.length}{maxLength!==undefined?` / ${maxLength}`:''}</small>}</div>}
   </div>;

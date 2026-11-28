@@ -13,7 +13,7 @@
 .source[aria-checked=true]{border-color:var(--cf-color-accent)}
 .source img{width:100%;height:100%;object-fit:cover;display:block}
 .previewFrame{position:relative;border-radius:12px;overflow:hidden;background:var(--cf-color-surfaceSubtle)}
-.preview{display:block;width:100%;height:208px;object-fit:contain}
+.preview{position:relative;display:block;width:100%;height:208px;object-fit:contain}
 .tabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--cf-color-surfaceSubtle)}
 .tabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--cf-color-textSecondary);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 .tabs button[aria-selected=false]{background:var(--cf-color-surfaceSubtle);color:var(--cf-color-textSecondary);box-shadow:none}
@@ -155,8 +155,8 @@
 @keyframes costumeHintIn{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
 @keyframes costumeHintFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.costumeHint{animation:none}}
-.costumeCategoryBar>span{font-size:12px;color:var(--cf-color-textMuted);white-space:nowrap}
-.costumeCategoryBar .costumeCategoryPicker{flex:none;width:min(180px,65%);gap:0}
+.costumeCategoryBar .presetNavigation{margin-left:auto;flex-shrink:0}
+.costumeCategoryBar .costumeCategoryPicker{flex:1;min-width:0;max-width:180px;gap:0}
 .costumeCategoryBar .costumeCategoryPicker>button{min-height:36px;padding:6px 10px;font-size:13px;background:var(--cf-color-surfaceSubtle);border-color:transparent;box-shadow:none}
 .wardrobeLayout{min-width:0}
 
@@ -188,7 +188,7 @@
 .costumeCard:disabled{opacity:.5;cursor:default}
 .costumeCard:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:2px}
 .photoPresetGrid .preset>img,.wardrobeLayout .costumeImage{height:var(--ai-photo-preset-height);aspect-ratio:auto}
-.wardrobeLayout .costumeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wardrobeLayout .presetViewport .costumeGrid{grid-template-rows:repeat(3,minmax(0,1fr))}.wardrobeLayout>.presetNavigation{justify-content:flex-end;margin-bottom:8px}.presetViewport{cursor:grab}.presetViewport:active{cursor:grabbing}
+.wardrobeLayout .costumeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.wardrobeLayout .presetViewport .costumeGrid{grid-template-rows:repeat(3,minmax(0,1fr))}.wardrobeLayout>.costumeCategoryBar{margin-bottom:8px}.presetViewport{cursor:grab}.presetViewport:active{cursor:grabbing}
 /* 2026-11-23 user report: on desktop the pagination buttons and the third costume row did not fit in the scroll area together
    (1280x720: 398px visible, 463px needed). Desktop cards now take a third of the editor body height: 100cqh is the content box, so
    the 44px vertical padding comes back, minus the pager row (44+8), two 8px gaps, card borders (6) and ~10px slack = -40px.
@@ -556,3 +556,5 @@ dialog.changeUploadDialog{padding:22px 20px 20px;width:min(420px,calc(100vw - 32
 .resultLibraryTrigger:disabled{opacity:.56;cursor:default}
 
 .subCategoryNewBadge{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:5px;background:#bd185e;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:middle;white-space:nowrap}
+
+.editPhotoBackdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(20px) brightness(.45);pointer-events:none;user-select:none}
