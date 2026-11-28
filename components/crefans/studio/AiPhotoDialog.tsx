@@ -2,6 +2,8 @@
 import {aiPhotoGroupIsNew} from '@/lib/crefans/ai-photo-new';
 import {useAiPhotoNewExpiry} from '@/components/crefans/studio/useAiPhotoNewExpiry';
 import {guestPresetAccess} from '@/lib/crefans/preset-access';
+import {AiPhotoPromptTools} from './AiPhotoPromptTools';
+import type {PromptToolsModel} from '@/types/crefans-prompt-tools';
 import {AiPhotoSaveToLibrary} from './AiPhotoSaveToLibrary';
 import {AiPhotoLibrary} from './AiPhotoLibrary';
 import type {PhotoAsset,PhotoLibraryModel} from '@/types/crefans-photo-library';
@@ -55,7 +57,7 @@ import {GuestWatermarkOffer,GuestWatermarkOption} from './GuestWatermark';
 const PUBLISH_OFFER_DELAY_MS=2000;
 // 2026-11-21 user decision: guests earn 0.5 credit for 30 hearts, at most 3 a day (server guest-policy).
 const GUEST_HEART_NOTE='하트 30개를 모으면 체험 이용권 0.5장을 드려요 (하루 최대 3장)';
-type Props={/** 2026-11-23 user decision: signed-out trial — the photo the visitor just uploaded; it becomes the edit target once it is in images. */preferSourceId?:string;/** 2026-11-22: signed-out trial — opening the Coupang costume link pays 3 credits once a day; true when paid now. */shopReward?:{claim:()=>Promise<boolean>};shareReward?:{refresh:()=>Promise<void>;/** 2026-11-20: pays the share reward for this result; true when it was paid now. */claim:(mediaId:string)=>Promise<boolean>};publishReward?:{credits:number;onWrite:()=>void};/** Signed-out trial: local game only; no balance or reward conversion. */noHearts?:boolean;/** 2026-11-19: share-button report and funnel steps, supplied by the page model. */onShareReport?:(report:ShareReport)=>void;onTrack?:(step:AiPhotoFunnelStep,props:{mode:string;kind?:string;reason?:AiPhotoBlockReason})=>void;library?:PhotoLibraryModel;onCrop?:(input:AiPhotoCropInput)=>Promise<ApiResult<StudioMedia>>;onHeartGame?:(input:AiHeartInput)=>Promise<ApiResult<AiHeartResult>>;/** 2026-11-21: review instead of the game on a repeat generation. */onReview?:AiReviewModel;shop?:ShopModel;shopBasePath?:string;open:boolean;onClose:()=>void;images:StudioMedia[];quota:{hearts?:number;rewardRemaining?:number;paidRemaining?:number;remaining:number;limit:number;typicalSeconds?:number|null;resetTickets?:{count:number;nextExpiresAt:string|null}};room:number;
+type Props={promptTools?:PromptToolsModel;/** 2026-11-23 user decision: signed-out trial — the photo the visitor just uploaded; it becomes the edit target once it is in images. */preferSourceId?:string;/** 2026-11-22: signed-out trial — opening the Coupang costume link pays 3 credits once a day; true when paid now. */shopReward?:{claim:()=>Promise<boolean>};shareReward?:{refresh:()=>Promise<void>;/** 2026-11-20: pays the share reward for this result; true when it was paid now. */claim:(mediaId:string)=>Promise<boolean>};publishReward?:{credits:number;onWrite:()=>void};/** Signed-out trial: local game only; no balance or reward conversion. */noHearts?:boolean;/** 2026-11-19: share-button report and funnel steps, supplied by the page model. */onShareReport?:(report:ShareReport)=>void;onTrack?:(step:AiPhotoFunnelStep,props:{mode:string;kind?:string;reason?:AiPhotoBlockReason})=>void;library?:PhotoLibraryModel;onCrop?:(input:AiPhotoCropInput)=>Promise<ApiResult<StudioMedia>>;onHeartGame?:(input:AiHeartInput)=>Promise<ApiResult<AiHeartResult>>;/** 2026-11-21: review instead of the game on a repeat generation. */onReview?:AiReviewModel;shop?:ShopModel;shopBasePath?:string;open:boolean;onClose:()=>void;images:StudioMedia[];quota:{hearts?:number;rewardRemaining?:number;paidRemaining?:number;remaining:number;limit:number;typicalSeconds?:number|null;resetTickets?:{count:number;nextExpiresAt:string|null}};room:number;
  onUseTicket?:()=>Promise<ApiResult<AiPhotoTicketResult>>;
  onEdit:(input:AiPhotoEditInput)=>Promise<ApiResult<AiPhotoEditResult>>;/** 2026-11-20: upload a place photo to use as the background ('내 사진'). */onUploadBackground?:(file:File)=>Promise<ApiResult<StudioMedia>>;onAdd:(images:StudioMedia[],context?:AiPhotoCaptionContext,replaceSourceIds?:string[])=>void};
 
@@ -71,7 +73,7 @@ function showMethodHint(node:HTMLDivElement|null){
  if(node)node.showPopover?.();
 }
 
-export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,onHeartGame,onReview,open,onClose,images,quota,room,onEdit,onAdd,onUseTicket,onShareReport,onTrack,shop,shopBasePath='/service/studio',noHearts=false,publishReward,shareReward,shopReward}:Props){
+export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,library,onCrop,onHeartGame,onReview,open,onClose,images,quota,room,onEdit,onAdd,onUseTicket,onShareReport,onTrack,shop,shopBasePath='/service/studio',noHearts=false,publishReward,shareReward,shopReward}:Props){
  useAiPhotoNewExpiry();
  const [libraryOpen,setLibraryOpen]=useState(false),[libraryAssets,setLibraryAssets]=useState<PhotoAsset[]>([]);
  const sourceOrigins=useRef(new Map<string,string>());
@@ -320,7 +322,7 @@ export function AiPhotoDialog({preferSourceId,onUploadBackground,library,onCrop,
  const composer=<div className={s.composer}>
   {library&&<div className={s.libraryEntry}><button type="button" disabled={busy} onClick={()=>setLibraryOpen(true)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="m8 16 3-3 2 2 2-2 3 4"/></svg>내 보관함<Icon name="chevron" width={18} height={18} className={s.libraryChevron}/></button>{libraryAssets.length>0&&<div className={s.librarySelected}>{libraryAssets.map(item=><button key={item.id} type="button" onClick={()=>setLibraryAssets(items=>items.filter(value=>value.id!==item.id))} aria-label={`${item.title} 선택 해제`}><img src={item.url} alt=""/><span>{photoAssetLabel(item.category)} · {item.title}</span><span aria-hidden="true">×</span></button>)}</div>}</div>}
   <div className={s.ratioSection}><strong>비율</strong><AiPhotoRatioPresets value={aspectRatio} onChange={setAspectRatio} disabled={busy}/></div>
-  <div className={s.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="다리가 붙어 보이거나 손 모양이 어색할 때, 바꾸고 싶은 부분을 구체적으로 적어 보세요. 예를 들어 “두 다리를 살짝 벌려 줘”처럼요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={customPrompt} onChange={event=>setCustom(event.target.value)} placeholder="붙어있는 다리를 자연스럽게 떼줘, 오른쪽에 있는 사람에게 적용해줘, 화장은 특별히 신경 써줘" disabled={busy}/></div>
+  <div className={s.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="다리가 붙어 보이거나 손 모양이 어색할 때, 바꾸고 싶은 부분을 구체적으로 적어 보세요. 예를 들어 “두 다리를 살짝 벌려 줘”처럼요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={customPrompt} onChange={event=>setCustom(event.target.value)} placeholder="붙어있는 다리를 자연스럽게 떼줘, 오른쪽에 있는 사람에게 적용해줘, 화장은 특별히 신경 써줘" disabled={busy}/></div><AiPhotoPromptTools key={promptTools?.owner||(!noHearts?'member':'guest')} value={customPrompt} onChange={setCustom} model={promptTools} member={!noHearts} signupHref={signupLink} disabled={busy||!open}/>
  </div>;
 
  return <><Dialog open={open} onClose={()=>{if(viewing){closeViewer();return;}if(busy)return;if(results.length){setCloseAsk(true);return;}onClose();}} title="AI 사진 편집" persistent fullscreenOnMobile className={s.editor}>

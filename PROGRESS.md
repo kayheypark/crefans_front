@@ -18,6 +18,36 @@
 
 - 사용자 지시: 홈(/service/feed) 첫 진입 시 선택 카테고리를 전체→코스프레로 변경(`features/service/useServiceModel.ts` feedCategory 초기값). 다른 화면은 기존대로 전체.
 - 검증: tsc 0, 새 테스트 `tests/home-default-category.test.cjs` 통과(수정 되돌리면 실패). 전체 npm test 실패 71건은 수정 전과 이름까지 동일(window 미정의 등 기존 환경 문제). dev 79393ef·dev 서버 번들 확인, prod dcfeca2 운영 배포 05:12Z OK(번들 useState("코스프레") 확인, 운영 /api/v1/bootstrap categories에 코스프레 존재). 운영 화면 수동 클릭은 미실시.
+## 2026-11-28 프롬프트 카드 수정·삭제 왼쪽 배치
+
+- 최신 사용자 요청으로 수정·삭제를 푸터 왼쪽, 불러오기를 오른쪽으로 변경. DOM도 수정→삭제→불러오기 순서로 맞춰 키보드 순서와 화면 순서를 일치시킴. 이전 푸터 배치 결정을 대체한다.
+- 로컬 Chromium390/1280px에서 수정.x < 삭제.x < 불러오기.x와 동일 행 배치 및 저장·재열기·불러오기 교체 확인 통과(대역 모델). `git diff --check` 종료0. 증거 `.local/prompt-tools/footer-left-verification.json`, 캡처 `footer-left-library-390.png`.
+- 다음: 배포 요청 시 프롬프트 기능과 함께 반영. 운영 미배포.
+
+## 2026-11-28 프롬프트 카드 불러오기 푸터 배치
+
+- 사용자 요청대로 카드 본문의 불러오기를 독립 버튼으로 푸터 왼쪽에 배치. 수정·삭제는 오른쪽 유지. 본문은 제목과 미리보기만 표시. 기존 문장 교체 확인 유지.
+- 검증: 타입검사 종료0, 프롬프트 도구8건 통과. 로컬 Chromium390/1280px에서 같은 푸터 행의 불러오기→수정→삭제 좌표 및 저장/재열기/불러오기 확인 동선 통과(대역 모델). `git diff --check` 종료0. 증거 `.local/prompt-tools/footer-verification.json`, 캡처 `footer-library-390.png`.
+- 다음: 운영 배포 요청 시 기존 프롬프트 도구와 함께 반영. 운영 미배포.
+
+## 2026-11-28 프롬프트 언어 버튼 국기 추가
+
+- 네 언어 버튼의 왼쪽에 🇯🇵 일본어·🇨🇳 중국어·🇰🇷 한국어·🇺🇸 영어 국기를 추가. 6px 간격, 모바일2열/PC4열 유지. 장식 국기는 aria-hidden으로 기존 접근성 이름 유지.
+- 합격 조건/검증: Chromium390/1280px 네 국기 순서·표시 및 번역 적용 확인(로컬 대역), 타입검사 종료0, 관련 도구8건·편집기2건 통과. 테스트의 버튼 텍스트 탐색도 aria-hidden 장식을 제외하도록 맞춤. 증거 `.local/prompt-tools/flags-verification.json`, 화면 `flags-tools-390.png`.
+- 다음: 운영 배포 요청 시 기존 번역·회원 보관함과 함께 반영. 운영 미배포, 대 카테고리 순서 변경 없음.
+
+## 2026-11-28 커스텀 프롬프트 언어 변경·자주 쓰는 프롬프트 구현·로컬 검증
+
+- 기준 origin/prod cfa0ea3, feat/prompt-tools. 서버 작업은 /Users/ethan/repository/crefans_server-prompt-tools(feat/prompt-tools, 기준 a81d48a), 기존 작업트리의 자료는 보존.
+- 합격 조건: ja/zh(간체)/ko/en 버튼이 입력된 커스텀 문장을 실제 번역 API로 변경; 빈 입력/중복 요청 차단, 실패·과다 길이·지연 응답은 원문/새 입력 보존. 자주 쓰는 프롬프트는 회원별 서버 보관·검색·수정·삭제·불러오기와 교체 확인, 비회원은 동일 버튼에서 워터마크 해제와 같은 디자인의 회원 전용 모달.
+- 새 PromptToolsModel을 표시 컴포넌트에 주입한다. 서비스는 lib/api/prompt-tools.ts → platformRequest, 회원 useStudioModel/StudioRouter에 owner를 주입하여 계정 전환 시 저장 목록 캐시를 remount로 격리한다. 게스트는 translate만 제공하며 보관 버튼은 서버 호출 없이 안내. preview/디자인 카탈로그는 별도 대역 모델.
+- 번역은 기존 AI 글 도우미 설정/한도를 재사용하고 이미지 생성 이용권을 건드리지 않는다. 문장/목표 언어만 공급사 전송. 저장 자체는 공급사 전송/공개/운영 알림 없음. 기술 상한 이름60자/내용2000자/100개, 실제 영구 보관·권한·동시성은 서버 PROGRESS와 provider-contracts 참고.
+- 최종 검증: 타입 검사 종료0, 도구/워터마크16건 및 편집기 번역→생성·계정 캐시 격리2건 통과. Chromium 390/1280px에서 버튼4개·번역 반영·저장 후 재열기·교체 확인·비회원 모달/문장 유지 확인(로컬 대역 모델). 별도 실제 ContentEditor에서 Enter 저장·검색 시 게시물 submit 0, 중첩 form 없음, 편집기 유지 확인. 캡처/명령/시각/해시는 `.local/prompt-tools/verification.json`.
+- 기존 게시물 form과 충돌하지 않도록 보관함 모달을 body portal에 두고 저장 submit 이벤트 전파를 차단했다. 공통 Dialog는 자식 close 이벤트와 재열기 전 지연 close 이벤트를 무시하도록 한 줄 보정(브라우저에서 닫기→즉시 재열기 검증).
+- 조사(2026-11-28): https://html.spec.whatwg.org/multipage/form-control-infrastructure.html 및 https://html.spec.whatwg.org/dev/forms.html 의 form owner/중첩 금지에 맞춰 적용. 컴포넌트 동작은 위 브라우저 검사로 별도 확인.
+- check:layers의 기존7건은 prod 기준과 동일. check:docs는 기존 누락 API 설명/깨진 과거 링크/만료 증거로 실패하며, 이번4개 API 설명은 서버 platform-api에 추가하고 생성 계약을 갱신했다. 기존 OpenAPI5건 실패도 서버 기준 비교 기록. 전체 검사 통과 주장 없음.
+- 실공급자 번역 호출·운영 계정 저장·운영 배포 미실행. 운영 배포 요청 시 front/server 함께 릴리스 필요. 대 카테고리 순서와 중간 카테고리 NEW 배지 변경 없음.
+
 ## 2026-11-28 중간 카테고리 NEW 배지 표현 정정
 
 - 사용자 요청: 앉기·서기 등의 NEW는 텍스트 접미사 대신 배지로 표시한다. 기준 origin/prod 1d81896, 브랜치 fix/preset-subcategory-badge.
