@@ -2,9 +2,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),React=requi
 global.IS_REACT_ACT_ENVIRONMENT=true;
 test('live photo editor sends costume IDs with other edits and omits references for ordinary edits',async()=>{
  let remaining=10;const calls=[],ok=data=>({success:true,data,errorMessage:null,errorCode:null});let model,tree;
- const {useStudioModel}=loadTypeScript('features/service/useStudioModel.ts',{'next/navigation':{useSearchParams:()=>new URLSearchParams()},'@/lib/api/platform':{platformRequest:async(path,body)=>{
+ const request=async(path,body)=>{
   calls.push({path,body});if(path.endsWith('/quota'))return ok({allowed:true,remaining,limit:10});if(path.endsWith('/edit'))return ok({job:body.get('clientJobId'),status:'done',result:{images:[],remaining:9}});return ok({management:{}});
- }}});
+ };
+ const {useStudioModel}=loadTypeScript('features/service/useStudioModel.ts',{'next/navigation':{useSearchParams:()=>new URLSearchParams()},'@/lib/api/platform':{platformRequest:request},'./platform':{platformRequest:request}});
  function Probe(){model=useStudioModel(true);return null;}
  await act(async()=>{tree=create(React.createElement(Probe));});
  try{
