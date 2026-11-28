@@ -3,7 +3,7 @@ import {useEffect,useRef,useState,type CSSProperties,type MouseEvent,type ReactN
 import {createPortal} from 'react-dom';
 import s from './ai-photo.module.css';
 import {AiArcadeBrand} from './AiArcadeBrand';
-import {AiPhotoTimingGame,type AiTimingResult,type AiTimingEvent} from './AiPhotoTimingGame';
+import {AiPhotoTimingGame,type AiTimingResult,type AiTimingEvent,type AiTimingClaim} from './AiPhotoTimingGame';
 
 type Kind='heart'|'candy'|'moon';
 type Piece={id:number;kind:Kind;lane:number;delay:number;duration:number;expires:number;burst:boolean};
@@ -24,7 +24,7 @@ function HitVignette({flash}:{flash:number}){
 }
 
 // Preview remains local. Signed-in games use server-issued kinds and report piece IDs; only server-verified points earn rewards.
-export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner,onGameActive,onGameSelected,onTimingResult,onTimingEvent}:{/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */onTimingEvent?:AiTimingEvent;banner?:ReactNode;onGameSelected?:(game:'heart'|'timing')=>void;onTimingResult?:(record:AiTimingResult)=>void;onGameActive?:(active:boolean)=>void;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
+export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner,onGameActive,onGameSelected,onTimingResult,onTimingEvent,onClaimTiming}:{/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */onClaimTiming?:AiTimingClaim;onTimingEvent?:AiTimingEvent;banner?:ReactNode;onGameSelected?:(game:'heart'|'timing')=>void;onTimingResult?:(record:AiTimingResult)=>void;onGameActive?:(active:boolean)=>void;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
  const [selectedGame,setSelectedGame]=useState<'heart'|'timing'>('timing');
  const [choosing,setChoosing]=useState(true),[choiceSeconds,setChoiceSeconds]=useState(5),[choiceProgress,setChoiceProgress]=useState(0);
  const notify=useRef(onGameActive);notify.current=onGameActive;
@@ -61,7 +61,7 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
    </div>
    <button className={s.gameStart} type="button" onClick={()=>setChoosing(false)}>이 게임 시작하기</button>
   </section>}
-  {showGame&&!choosing&&selectedGame==='timing'&&<AiPhotoTimingGame onTimingEvent={onTimingEvent} onResult={onTimingResult} canStart={generating} onActive={active=>notify.current?.(active)}/>}
+  {showGame&&!choosing&&selectedGame==='timing'&&<AiPhotoTimingGame onClaimTiming={onClaimTiming} onTimingEvent={onTimingEvent} onResult={onTimingResult} canStart={generating} onActive={active=>notify.current?.(active)}/>}
   {showGame&&!choosing&&selectedGame==='heart'&&<section className={s.heartGame} aria-label="기다리는 동안 하트 모으기">
    <AiArcadeBrand/>
    <div className={s.heartGameHeading}><h4>기다리는 동안 <span>하트 모으기</span></h4><output aria-label="모은 하트" aria-live="polite"><Symbol kind="heart"/>{score}</output></div>

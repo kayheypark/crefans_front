@@ -14,7 +14,7 @@ export function AiArcadeResults({summary,guest}:{summary:AiArcadeSummary;guest:b
    <span className={s.arcadeRoundNumber}>{String(index+1).padStart(2,'0')}</span><div><strong>{round.seconds}<small>초</small></strong><span>{round.exact?'목표 10.00초와 일치':`${round.difference}초 ${Number(round.seconds)<10?'빨랐어요':'늦었어요'}`}</span></div><b>{round.exact?'정확히 성공':'도전 기록'}</b>
   </li>)}</ol>:<p className={s.arcadeResultEmpty}>아직 완료한 게임 기록이 없어요.</p>}
    {settlement?.timing?.awarded===5?<><AiTimingReward state="granted"/>{guest&&<p className={s.arcadeResultNote}>받은 이용권은 다음 오전 9시까지 사용할 수 있어요.</p>}</>:settlement?.timing?.capped?<AiTimingReward state="limit"/>:<p className={s.arcadeResultNote}>{settlement?.status==='pending'?'보상 확인이 지연되고 있어요.':settlement?.status==='practice'?'연습 게임이에요. 이용권은 지급되지 않아요.':'이번 도전에서 지급된 이용권은 없어요.'}</p>}
-   <p className={s.arcadeResultNote}>생성당 첫 도전만 보상 대상 · 정확히 10.00초 성공 시 5장 · 하루 1회</p>
+   <p className={s.arcadeResultNote}>몇 번째 도전이든 10.00초 성공 시 5장 · 하루 1회</p>
   </>:<><div className={s.arcadeHeartScore}><span>모은 하트</span><strong>{summary.score||0}<small> / 30</small></strong></div>
    {settlement?.status==='confirmed'&&<>
     {!guest&&<p className={s.arcadeResultNote} aria-label={`누적 하트 ${settlement.balance||0}개 / 100개`}>누적 하트 {settlement.balance||0}/100 · 100개가 모이면 이용권 10개를 받아요</p>}
