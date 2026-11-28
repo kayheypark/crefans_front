@@ -60,3 +60,18 @@ test('result link mode shares the selected result URL and never falls back to th
   assert.equal(share().props.disabled,true);assert.match(JSON.stringify(tree.toJSON()),/공유할 수 없는 결과/);
  }finally{if(tree)await act(async()=>tree.unmount());delete global.navigator;}
 });
+
+test('seasonal title is carried by native result links and photo-file shares',async()=>{
+ const {AiResultShare}=loadTypeScript('components/crefans/studio/AiResultShare.tsx',{'./ai-photo.module.css':{__esModule:true,default:styles},'@/components/ui/Primitives':{Dialog:({children,title})=>React.createElement('section',{'aria-label':title},children)}});
+ const title='크리스마스 코스튬 입어봤어, 어때? 🎄',sent=[],url='https://example.test/r/'+'a'.repeat(32);
+ Object.defineProperty(global,'navigator',{value:{canShare:()=>true,share:async data=>sent.push(data)},configurable:true});global.window={location:{origin:'https://example.test'}};
+ let tree;const props={title,item:{id:'m',url:'/m'},eligible:false,prepare:async()=>({name:'a.png'}),onReport(){},onClose(){}};
+ try{
+  await act(async()=>{tree=create(React.createElement(AiResultShare,{...props,createLink:async()=>url}));});
+  assert.equal(tree.root.findByType('section').props['aria-label'],title);
+  await act(async()=>tree.root.findAllByType('button').find(b=>b.props.children==='결과 링크 공유').props.onClick());assert.deepEqual(sent[0],{url,title});
+  await act(async()=>tree.unmount());
+  await act(async()=>{tree=create(React.createElement(AiResultShare,props));});
+  await act(async()=>tree.root.findAllByType('button').find(b=>b.props.children==='사진과 링크 공유').props.onClick());assert.equal(sent[1].title,title);assert.ok(sent[1].files.length===1);assert.ok(sent[1].text.startsWith(title));
+ }finally{if(tree)await act(async()=>tree.unmount());delete global.window;delete global.navigator;}
+});
