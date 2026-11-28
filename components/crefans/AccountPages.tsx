@@ -1,4 +1,5 @@
 'use client';
+import {createSignupFunnel,type SignupBlocker} from '@/lib/analytics/signup-funnel';
 import {Toast} from '@/components/ui/Toast';
 import {PhoneCheckDialog} from './PhoneCheckDialog';
 import {useSnackbarMessage} from '@/components/ui/SnackbarProvider';
@@ -71,7 +72,7 @@ function VerifiedNote({children}:{children:string}){return <p className={s.verif
 /** `onComplete` is the router's move to the completion page (presentation does not navigate by itself). */
 export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete?:()=>void}){
   const {account,accountActions,basePath}=model,task=useActionFeedback();
-  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[nickname,setNickname]=useState('');
+  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[confirm,setConfirm]=useState(''),[nickname,setNickname]=useState(''),[name,setName]=useState('');
   const [terms,setTerms]=useState(false),[privacy,setPrivacy]=useState(false),[marketing,setMarketing]=useState(false);
   const [submitted,setSubmitted]=useState(false),[policy,setPolicy]=useState<'terms'|'privacy'|'marketing'|null>(null);
   // Requirements come from the server; deferring PASS never marks the identity as verified.
@@ -85,12 +86,18 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
   const [referred,setReferred]=useState(false),[referralDisclosure,setReferralDisclosure]=useState(false);
   useEffect(()=>{setReferred(!!storedReferral());},[]);
   const [passOpen,setPassOpen]=useState(false),[identityVerified,setIdentityVerified]=useState(false),[passPending,setPassPending]=useState(false),[passError,setPassError]=useState('');
-  const errors={email:!emailIsValid(email)?'올바른 이메일 주소를 입력해주세요.':'',password:password.length<8?'비밀번호를 8자 이상 입력해주세요.':'',confirm:confirm!==password?'비밀번호가 서로 일치하지 않습니다.':'',nickname:!nickname.trim()?'닉네임을 입력해주세요.':''};
+  const errors={email:!emailIsValid(email)?'올바른 이메일 주소를 입력해주세요.':'',password:password.length<8?'비밀번호를 8자 이상 입력해주세요.':'',confirm:confirm!==password?'비밀번호가 서로 일치하지 않습니다.':'',name:!name.trim()?'이름을 입력해주세요.':'',nickname:!nickname.trim()?'닉네임을 입력해주세요.':''};
   const policiesReady=model.mode!=='live'||(account.agreements?.signupReady??account.agreements?.published)===true;
   const [step,setStep]=useState(0);
+  const funnel=useRef<ReturnType<typeof createSignupFunnel>|null>(null);
+  if(!funnel.current)funnel.current=createSignupFunnel(model.mode==='live');
+  useEffect(()=>{funnel.current!.step(step);},[step]);
+  const blockers:SignupBlocker[]=step===0?[...(!emailVerified?['email_unverified' as const]:[]),...(phoneRequired&&!phoneVerified?['phone_unverified' as const]:[])]:step===1?[...(errors.password?['password_short' as const]:[]),...(errors.confirm?['password_mismatch' as const]:[]),...(errors.nickname?['nickname_missing' as const]:[]),...(errors.name?['name_missing' as const]:[])]:[...(!policiesReady?['policies_unavailable' as const]:[]),...(!terms?['terms_missing' as const]:[]),...(!privacy?['privacy_missing' as const]:[]),...(identityRequired&&!identityVerified?['identity_unverified' as const]:[]),...(!identityRequired&&!ageAcknowledged?['age_unconfirmed' as const]:[]),...(referred&&!referralDisclosure?['referral_disclosure_missing' as const]:[])];
+  const gateKey=blockers.join(',');
+  useEffect(()=>{funnel.current!.gate(step,gateKey?gateKey.split(',') as SignupBlocker[]:[]);},[step,gateKey]);
   const stepTitle=useRef<HTMLHeadingElement>(null);
-  const stepNames=['연락처 인증','계정 정보','약관 동의'];
-  const canAdvance=step===0?emailVerified&&(!phoneRequired||phoneVerified):!errors.password&&!errors.confirm&&!errors.nickname;
+  const stepNames=['이메일 인증','계정 정보','약관 동의'];
+  const canAdvance=step===0?emailVerified:!errors.password&&!errors.confirm&&!errors.nickname&&!errors.name&&(!phoneRequired||phoneVerified)&&(!identityRequired||identityVerified);
   function goToStep(next:number){
     setSubmitted(false);
     setStep(next);
@@ -103,16 +110,16 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
   const [inviteNotice,setInviteNotice]=useState('');
   const ready=policiesReady&&!Object.values(errors).some(Boolean)&&terms&&privacy&&emailVerified&&(!phoneRequired||phoneVerified)&&(identityRequired?identityVerified:ageAcknowledged)&&(!referred||referralDisclosure);
   function changeEmail(value:string){setEmail(value);setCodeSent(false);setCode('');setEmailVerified(false);setPhoneVerified(false);setEmailNotice('');setEmailError('');}
-  async function requestCode(){if(verifying||!emailIsValid(email))return;setVerifying(true);setEmailError('');setEmailNotice('');try{const result=await accountActions.requestSignupCode(email);if(result.success){setCodeSent(true);setEmailNotice(result.data.message);}else if(result.errorCode==='SIGNUP_INVITE_REQUIRED')setInviteNotice(result.errorMessage||'');else{setEmailError(result.errorMessage);if(result.errorCode==='RESEND_COOLDOWN')setCodeSent(true);}}catch{setEmailError('인증 코드를 보내지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
-  async function verifyCode(){if(verifying||!code.trim())return;setVerifying(true);setEmailError('');try{const result=await accountActions.verifySignupCode({email,code:code.trim()});if(result.success){setEmailVerified(true);setEmailNotice(result.data.message);}else setEmailError(result.errorMessage);}catch{setEmailError('인증 코드를 확인하지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
-  async function verifyPass(){if(passPending)return;setPassPending(true);setPassError('');try{const result=await accountActions.verifyIdentity();if(result.success){setIdentityVerified(true);setPassOpen(false);}else setPassError(result.errorMessage);}catch{setPassError('본인인증을 완료하지 못했어요. 다시 시도해주세요.');}finally{setPassPending(false);}}
+  async function requestCode(){if(verifying||!emailIsValid(email))return;setVerifying(true);setEmailError('');setEmailNotice('');try{const result=await funnel.current!.run('email_send',()=>accountActions.requestSignupCode(email));if(result.success){setCodeSent(true);setEmailNotice(result.data.message);}else if(result.errorCode==='SIGNUP_INVITE_REQUIRED')setInviteNotice(result.errorMessage||'');else{setEmailError(result.errorMessage);if(result.errorCode==='RESEND_COOLDOWN')setCodeSent(true);}}catch{setEmailError('인증 코드를 보내지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
+  async function verifyCode(){if(verifying||!code.trim())return;setVerifying(true);setEmailError('');try{const result=await funnel.current!.run('email_verify',()=>accountActions.verifySignupCode({email,code:code.trim()}));if(result.success){setEmailVerified(true);setEmailNotice(result.data.message);}else setEmailError(result.errorMessage);}catch{setEmailError('인증 코드를 확인하지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
+  async function verifyPass(){if(passPending)return;setPassPending(true);setPassError('');try{const result=await funnel.current!.run('identity_verify',()=>accountActions.verifyIdentity());if(result.success){const verifiedName=result.data.verifiedName?.trim();if(!verifiedName){setPassError('인증 결과에서 이름을 확인하지 못했어요. 다시 인증해 주세요.');return;}setName(verifiedName);setIdentityVerified(true);setPassOpen(false);}else setPassError(result.errorMessage);}catch{setPassError('본인인증을 완료하지 못했어요. 다시 시도해주세요.');}finally{setPassPending(false);}}
   // 2026-11-18 user request: one reminder per signup flow when advertising consent is left unchecked and the server offers the
   // first-consent promotion beans (null while the bean feature is off, so nothing is promised then). Declining is an equal choice.
   const reward=model.marketingReward?.eligible?model.marketingReward:null,[rewardAsked,setRewardAsked]=useState(false),[rewardOpen,setRewardOpen]=useState(false);
   function submit(event:FormEvent){event.preventDefault();
     if(step<2){if(canAdvance)goToStep(step+1);return;}
     setSubmitted(true);if(!ready||task.busy)return;if(reward&&!marketing&&!rewardAsked){setRewardAsked(true);setRewardOpen(true);return;}finish(marketing);}
-  function finish(marketing:boolean){setRewardOpen(false);void task.run(()=>accountActions.signup({email,password,nickname,terms,privacy,marketing,emailVerified,identityVerified,ageAcknowledged,...(referred?{referralDisclosure}:{}),...(account.agreements?{policyVersions:account.agreements.versions}:{})}),()=>{try{sessionStorage.setItem(SIGNUP_COMPLETE_KEY,email);}catch{}setSubmitted(false);setPassword('');setConfirm('');onComplete?.();});}
+  function finish(marketing:boolean){setRewardOpen(false);void task.run(()=>funnel.current!.run('create_account',()=>accountActions.signup({email,password,name:name.trim(),nickname,terms,privacy,marketing,emailVerified,identityVerified,ageAcknowledged,...(referred?{referralDisclosure}:{}),...(account.agreements?{policyVersions:account.agreements.versions}:{})})),()=>{try{sessionStorage.setItem(SIGNUP_COMPLETE_KEY,email);}catch{}setSubmitted(false);setPassword('');setConfirm('');onComplete?.();});}
   // 전체 동의 (2026-10-31): checks or clears every item shown, required and optional; clearing any one item clears it too.
   const allAgreed=terms&&privacy&&marketing&&(identityRequired||ageAcknowledged)&&(!referred||referralDisclosure);
   function agreeAll(checked:boolean){setTerms(checked);setPrivacy(checked);setMarketing(checked);if(!identityRequired)setAgeAcknowledged(checked);if(referred)setReferralDisclosure(checked);}
@@ -122,15 +129,20 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
       <h2 className={s.stepTitle} ref={stepTitle} tabIndex={-1}>{stepNames[step]}</h2>
       <form onSubmit={submit} noValidate className={s.form}>
         {step===0&&<>
-        {/* 2026-11-16 user request: the number is typed right in the form; '인증하기' opens the message preview directly. */}
-        {phoneRequired&&emailVerified&&<div className={s.verifyRow}><Field label="휴대폰 번호" type="tel" inputMode="numeric" autoComplete="tel" maxLength={13} value={phone} readOnly={phoneVerified} onChange={e=>setPhone(e.target.value)} placeholder="01012345678"/>{phoneVerified?null:<Action type="button" variant="secondary" disabled={!emailVerified||!phoneValid} onClick={()=>setPhoneOpen(true)}>인증하기</Action>}</div>}
-        {phoneRequired&&(phoneVerified?<VerifiedNote>휴대폰 번호 인증이 완료되었습니다.</VerifiedNote>:emailVerified&&<p className={s.hint}>번호 하나에 계정 하나만 만들 수 있어요.</p>)}
-        {phoneRequired&&submitted&&!phoneVerified&&<p className={s.error} role="alert">휴대폰 번호 확인이 필요해요.</p>}
         {codeSent&&!emailVerified&&<div className={s.verifyRow}><Field label="인증 코드" inputMode="numeric" maxLength={6} value={code} onChange={e=>setCode(e.target.value)} placeholder="6자리 코드"/><Action type="button" variant="secondary" disabled={verifying||!code.trim()} onClick={()=>void verifyCode()}>확인</Action></div>}
         <div className={s.verifyRow}><Field label="이메일" type="email" autoComplete="email" value={email} readOnly={emailVerified||verifying} onChange={e=>changeEmail(e.target.value)} placeholder="이메일을 입력하세요" error={submitted?errors.email:undefined}/>{emailVerified?null:<Action type="button" variant="secondary" disabled={verifying||!emailIsValid(email)} onClick={()=>void requestCode()}>{codeSent?'다시 받기':'인증 코드 받기'}</Action>}</div>
         {emailNotice&&(emailVerified?<VerifiedNote>{emailNotice}</VerifiedNote>:<p className={s.hint} role="status">{emailNotice}</p>)}{emailError&&<p className={s.error} role="alert">{emailError}</p>}
         </>}
         {step===1&&<>
+        {identityRequired&&(identityVerified
+          ? <div role="status" className={`${s.identityControl} ${s.identityDone}`}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>휴대폰 본인인증 완료</div>
+          : <Action type="button" className={s.identityControl} disabled={!policiesReady} onClick={()=>{setPassError('');setPassOpen(true);}}><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4"/></svg>휴대폰 본인인증하기</Action>)}
+        {/* 2026-11-16 user request: the number is typed right in the form; '인증하기' opens the message preview directly. */}
+        {phoneRequired&&emailVerified&&<div className={s.verifyRow}><Field label="휴대폰 번호" type="tel" inputMode="numeric" autoComplete="tel" maxLength={13} value={phone} readOnly={phoneVerified} onChange={e=>setPhone(e.target.value)} placeholder="01012345678"/>{phoneVerified?null:<Action type="button" variant="secondary" disabled={!emailVerified||!phoneValid} onClick={()=>setPhoneOpen(true)}>인증하기</Action>}</div>}
+        {phoneRequired&&(phoneVerified?<VerifiedNote>휴대폰 번호 인증이 완료되었습니다.</VerifiedNote>:emailVerified&&<p className={s.hint}>번호 하나에 계정 하나만 만들 수 있어요.</p>)}
+        {phoneRequired&&submitted&&!phoneVerified&&<p className={s.error} role="alert">휴대폰 번호 확인이 필요해요.</p>}
+        {identityRequired&&identityVerified&&<Field label="이름" value={name} readOnly/>}
+        {!identityRequired&&!errors.password&&!errors.confirm&&!errors.nickname&&<Field label="이름" autoComplete="name" maxLength={80} value={name} onChange={e=>setName(e.target.value)} placeholder="이름을 입력하세요"/>}
         {!errors.password&&!errors.confirm&&<Field label="닉네임" autoComplete="nickname" maxLength={20} value={nickname} onChange={e=>setNickname(e.target.value)} placeholder="닉네임을 입력하세요" error={submitted?errors.nickname:undefined}/>}
         {!errors.password&&<Field label="비밀번호 확인" type="password" showPasswordToggle autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} placeholder="비밀번호를 다시 입력하세요" error={confirm&&confirm!==password?errors.confirm:undefined}/>}
         <Field label="비밀번호" type="password" showPasswordToggle autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="비밀번호를 입력하세요" hint={errors.password?'8자 이상 입력해주세요.':undefined} error={submitted?errors.password:undefined}/>
@@ -138,10 +150,9 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
         </>}
         {step===2&&<>
         <div className={s.agreements}>
-          <div className={s.agreeAll}><Checkbox label="전체 동의" description="필수 항목과 선택 항목(광고성 정보 수신)에 모두 동의합니다. 선택 항목은 동의하지 않아도 가입할 수 있어요." checked={allAgreed} onChange={agreeAll}/></div>
+          <div className={s.agreeAll}><Checkbox label="전체 동의" description="선택 항목을 포함해 모두 동의합니다." checked={allAgreed} onChange={agreeAll}/></div>
           <div><Checkbox label="이용약관 동의 (필수)" checked={terms} onChange={setTerms}/><button type="button" aria-label="이용약관 보기" onClick={()=>setPolicy('terms')}><Chevron/></button></div>
           <div><Checkbox label="개인정보 처리방침 확인 (필수)" checked={privacy} onChange={setPrivacy}/><button type="button" aria-label="개인정보 수집 및 이용 안내 보기" onClick={()=>setPolicy('privacy')}><Chevron/></button></div>
-          {identityRequired&&<div className={s.identityRow}><div><strong>본인인증</strong><span>{identityVerified?'PASS 본인인증 완료':'PASS 앱으로 본인인증을 진행합니다.'}</span></div>{identityVerified?<span className={s.verified}>인증 완료</span>:<Action type="button" variant="secondary" disabled={!policiesReady} onClick={()=>{setPassError('');setPassOpen(true);}}>PASS 본인인증</Action>}</div>}
           {!identityRequired&&<div><Checkbox label="만 19세 이상입니다 (필수)" checked={ageAcknowledged} onChange={setAgeAcknowledged}/></div>}
           {referred&&<div><Checkbox label={REFERRAL_DISCLOSURE_LABEL} description={REFERRAL_DISCLOSURE_NOTICE} checked={referralDisclosure} onChange={setReferralDisclosure}/></div>}
           <div><Checkbox label="광고성 정보 수신 동의 (선택)" description={reward?`동의 시 프로모션 콩 ${reward.beans}개`:undefined} checked={marketing} onChange={setMarketing}/>{account.agreements&&<button type="button" aria-label="광고성 정보 수신 동의 내용 보기" onClick={()=>setPolicy('marketing')}><Chevron/></button>}</div>

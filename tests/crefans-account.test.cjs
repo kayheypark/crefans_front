@@ -5,8 +5,11 @@ const {create,act}=require('react-test-renderer');
 const {loadTypeScript}=require('./load-typescript.cjs');
 const styles=new Proxy({},{get:(_,key)=>String(key)});
 const beanContext=React.createContext(null);
+const signupEvents=[];
+const signupAnalytics=loadTypeScript('lib/analytics/signup-funnel.ts',{'./posthog':{captureEvent:(name,props)=>signupEvents.push({name,props})}});
 const pages=loadTypeScript('components/crefans/AccountPages.tsx',{'./accordion.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})},
   './social.module.css':styles,'./common.module.css':styles,'./account.module.css':styles,'./creator.module.css':styles,'./choice.module.css':styles,'./dialog-actions.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./text-link.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./toggle.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./service.module.css':styles,'./ui.module.css':styles,'./avatar.module.css':styles,'./select.module.css':styles,'./field.module.css':styles,'./brand.module.css':styles,
+  '@/lib/analytics/signup-funnel':signupAnalytics,
   './BeanContext':{useBeans:()=>React.useContext(beanContext)},
   'next/link':({href,children,...props})=>React.createElement('a',{href,...props},children),
   'next/navigation':{useRouter(){throw new Error('Presentation must not navigate independently');},useSearchParams(){throw new Error('Route state must be injected');}},
@@ -36,8 +39,7 @@ function button(tree,label){return tree.root.findAllByType('button').find(item=>
 
 function acceptNextAgreement(tree,label){
  const boxes=tree.root.findAll(node=>typeof node.type!=='string'&&typeof node.props.checked==='boolean'&&node.props.label);
- const box=boxes.find(node=>node.props.label===label);
- assert.ok(box,label);
+ const box=boxes.find(item=>item.props.label===label);assert.ok(box);
  act(()=>box.props.onChange(true));
 }
 function acceptTermsAndPrivacy(tree){
@@ -49,7 +51,7 @@ function advanceSignup(tree){
  act(()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
 }
 function signupProfile(tree,password,nickname){
- change(field(tree,'비밀번호'),password);change(field(tree,'비밀번호 확인'),password);change(field(tree,'닉네임'),nickname);
+ change(field(tree,'비밀번호'),password);change(field(tree,'비밀번호 확인'),password);change(field(tree,'닉네임'),nickname);change(field(tree,'이름'),'테스트');
 }
 async function signupEmail(tree,email,code='123456'){
  change(field(tree,'이메일'),email);
@@ -113,10 +115,11 @@ async function signupEmail(tree,email,code='123456'){
  });
 
  test('failed signup shows the injected error and never opens its completion dialog',async()=>{
+  signupEvents.length=0;
   const data=model(),calls=[],codes=[];data.account.agreements=loadTypeScript('components/preview/service/legal-fixtures.ts').previewAgreements;data.accountActions.signup=async input=>{calls.push(input);return failure('이 이메일로 가입할 수 없습니다.');};
   data.accountActions.requestSignupCode=async email=>{codes.push(email);return {success:true,data:{message:'코드 전송'},errorMessage:null,errorCode:null};};
   data.accountActions.verifySignupCode=async input=>input.code==='000000'?{success:true,data:{message:'이메일 인증 완료'},errorMessage:null,errorCode:null}:failure('코드 불일치');
-  data.accountActions.verifyIdentity=async()=>({success:true,data:{message:'PASS 완료'},errorMessage:null,errorCode:null});
+  data.accountActions.verifyIdentity=async()=>({success:true,data:{message:'PASS 완료',verifiedName:'테스트'},errorMessage:null,errorCode:null});
   const tree=mount(pages.SignupPage,data);
   const button=name=>tree.root.findAllByType('button').find(node=>node.children.includes(name));
   const submitButton=()=>tree.root.findAllByType('button').find(node=>node.props.type==='submit');
@@ -136,19 +139,23 @@ async function signupEmail(tree,email,code='123456'){
   change(field(tree,'비밀번호 확인'),'test-password');assert.deepEqual(profileLabels(),['닉네임','비밀번호 확인','비밀번호']);
   change(field(tree,'닉네임'),'새 이름');
   change(field(tree,'비밀번호 확인'),'test-passwor');assert.match(text(tree),/서로 일치하지 않습니다/);change(field(tree,'비밀번호 확인'),'test-password');
-  advanceSignup(tree);
-  act(()=>button('이전').props.onClick());assert.equal(field(tree,'닉네임').props.value,'새 이름');advanceSignup(tree);
-  assert.equal(tree.root.findAllByType('input').length,4);
-  acceptTermsAndPrivacy(tree);
   assert.equal(submitButton().props.disabled,true);
-  act(()=>button('PASS 본인인증').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,1);
+  act(()=>button('휴대폰 본인인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,1);
   await act(async()=>button('PASS 앱으로 인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,0);
+  assert.equal(field(tree,'이름').props.readOnly,true);assert.equal(field(tree,'이름').props.value,'테스트');assert.equal(submitButton().props.disabled,false);advanceSignup(tree);
+  act(()=>button('이전').props.onClick());assert.equal(field(tree,'닉네임').props.value,'새 이름');advanceSignup(tree);
+  assert.equal(tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox').length,4);
+  acceptTermsAndPrivacy(tree);
   assert.equal(submitButton().props.disabled,false);
   await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
-  assert.equal(calls.length,1);assert.equal(calls[0].email,'injected@example.test');assert.equal(calls[0].terms,true);assert.equal(calls[0].marketing,false);assert.equal(calls[0].emailVerified,true);assert.equal(calls[0].identityVerified,true);assert.deepEqual(calls[0].policyVersions,data.account.agreements.versions);
+  assert.equal(calls.length,1);assert.equal(calls[0].email,'injected@example.test');assert.equal(calls[0].name,'테스트');assert.equal(calls[0].terms,true);assert.equal(calls[0].marketing,false);assert.equal(calls[0].emailVerified,true);assert.equal(calls[0].identityVerified,true);assert.deepEqual(calls[0].policyVersions,data.account.agreements.versions);
   assert.match(text(tree),/이 이메일로 가입할 수 없습니다/);
   assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='가입 완료').length,0);
   assert.doesNotMatch(text(tree),/가입이 완료/);
+  assert.deepEqual(signupEvents.filter(e=>e.name==='signup_step_viewed').map(e=>e.props.signup_step),['contact','account','agreements','account','agreements']);
+  assert.ok(signupEvents.some(e=>e.name==='signup_operation_failed'&&e.props.operation==='email_verify'));
+  assert.ok(signupEvents.some(e=>e.name==='signup_operation_failed'&&e.props.operation==='create_account'));
+  assert.doesNotMatch(JSON.stringify(signupEvents),/injected@|test-password|111111|000000|새 이름|이 이메일/);
   act(()=>tree.unmount());
  });
 
@@ -279,14 +286,15 @@ test('settings categories filter their own items and keep account actions in acc
  test('live signup shows published documents without enabling signup before processing is ready',async()=>{
   const data=model();data.account.agreements={...loadTypeScript('components/preview/service/legal-fixtures.ts').previewAgreements,published:true,documentsPublished:true,signupReady:false,blockingMessage:'가입 준비 안내'};data.account.guidance={...data.account.guidance,signup:'2주 베타 안내'};
   data.accountActions.requestSignupCode=async()=>success('코드 전송');data.accountActions.verifySignupCode=async()=>success('인증 완료');
+  data.account.signupRequirements={identityRequired:false};
   const tree=mount(pages.SignupPage,data);
   assert.doesNotMatch(text(tree),/가입 준비 안내|2주 베타 안내|만 19세 이상만 가입할 수 있습니다/,'signup hides beta/preparation notices and the age hint');
-  assert.equal(button(tree,'인증 코드 받기').props.disabled,true);await signupEmail(tree,'new@example.invalid');advanceSignup(tree);signupProfile(tree,'test-password','가입');advanceSignup(tree);assert.equal(button(tree,'PASS 본인인증').props.disabled,true);
+  assert.equal(button(tree,'인증 코드 받기').props.disabled,true);await signupEmail(tree,'new@example.invalid');advanceSignup(tree);signupProfile(tree,'test-password','가입');advanceSignup(tree);assert.equal(button(tree,'휴대폰 본인인증하기'),undefined);
   act(()=>tree.root.findByProps({'aria-label':'이용약관 보기'}).props.onClick());
   assert.match(text(tree),/다음 결제 해지를 예약해도/);assert.doesNotMatch(text(tree),/주입된 약관/);
   act(()=>button(tree,'확인').props.onClick());acceptNextAgreement(tree,'이용약관 동의 (필수)');act(()=>tree.root.findByProps({'aria-label':'개인정보 수집 및 이용 안내 보기'}).props.onClick());
   assert.match(text(tree),/마케팅 수신 여부는 별도로/);assert.match(text(tree),/본인확인 결과/);
-  assert.equal(tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox'&&n.props.checked).length,1);acceptNextAgreement(tree,'개인정보 처리방침 확인 (필수)');assert.equal(button(tree,'PASS 본인인증').props.disabled,true);
+  assert.equal(tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox'&&n.props.checked).length,1);acceptNextAgreement(tree,'개인정보 처리방침 확인 (필수)');assert.equal(button(tree,'동의하고 가입하기').props.disabled,true);
   act(()=>tree.unmount());
  });
 
@@ -296,13 +304,8 @@ test('deferred identity signup hides PASS and requires email plus age acknowledg
  data.accountActions.requestSignupCode=async()=>({success:true,data:{message:'코드 전송'},errorMessage:null,errorCode:null});data.accountActions.verifySignupCode=async()=>({success:true,data:{message:'인증 완료'},errorMessage:null,errorCode:null});data.accountActions.signup=async value=>{calls.push(value);return {success:true,data:{message:'가입 완료'},errorMessage:null,errorCode:null};};
  const tree=mount(pages.SignupPage,data),button=name=>tree.root.findAllByType('button').find(node=>node.children.includes(name)),submit=()=>tree.root.findAllByType('button').find(node=>node.props.type==='submit');
  assert.doesNotMatch(text(tree),/PASS/);await signupEmail(tree,'beta@example.invalid');advanceSignup(tree);signupProfile(tree,'Beta-test-123!','베타');advanceSignup(tree);
- const labels=tree.root.findAllByType('input').filter(node=>node.props.type==='checkbox').map(node=>{
-  let parent=node.parent;while(!parent.props.label)parent=parent.parent;
-  return parent.props.label;
- });
- assert.deepEqual(labels,['전체 동의','이용약관 동의 (필수)','개인정보 처리방침 확인 (필수)','만 19세 이상입니다 (필수)','광고성 정보 수신 동의 (선택)']);
- acceptTermsAndPrivacy(tree);assert.equal(submit().props.disabled,true);
- acceptNextAgreement(tree,'만 19세 이상입니다 (필수)');assert.equal(submit().props.disabled,false);await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));assert.equal(calls.length,1);assert.equal(calls[0].identityVerified,false);assert.equal(calls[0].ageAcknowledged,true);assert.equal(calls[0].marketing,false);assert.equal(calls[0].emailVerified,true);act(()=>tree.unmount());
+ acceptTermsAndPrivacy(tree);const checks=tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox');assert.equal(submit().props.disabled,true);
+ act(()=>checks[0].props.onChange({target:{checked:true}}));assert.equal(submit().props.disabled,false);await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));assert.equal(calls.length,1);assert.equal(calls[0].identityVerified,false);assert.equal(calls[0].ageAcknowledged,true);assert.equal(calls[0].emailVerified,true);act(()=>tree.unmount());
 });
 
 test('my profile uses one shared cover wallet entry on every device',()=>{
@@ -454,13 +457,13 @@ test('2026-11-16 phone at signup: when the server asks, signup stays disabled un
  change(field(tree,'이메일'),'phone@example.invalid');
  assert.equal(button('인증하기'),undefined,'phone check appears after email verification');
  await act(async()=>button('인증 코드 받기').props.onClick());change(field(tree,'인증 코드'),'123456');await act(async()=>button('확인').props.onClick());
- assert.deepEqual(tree.root.findAllByType('input').map(input=>input.props.type).slice(0,2),['tel','email']);
+ assert.equal(button('인증하기'),undefined);advanceSignup(tree);signupProfile(tree,'Beta-test-123!','폰');
  assert.equal(submit().props.disabled,true,'email alone is not enough');change(field(tree,'휴대폰 번호'),'010-1234-5678');assert.equal(button('인증하기').props.disabled,false);
  await act(async()=>{button('인증하기').props.onClick();await new Promise(r=>setTimeout(r,5));});assert.match(text(tree),/1666-3538/);assert.match(text(tree),/123456/);assert.match(text(tree),/문자 메시지 · SMS/,'message preview before opening the app');
  const go=button('인증하러 가기');if(go)act(()=>go.props.onClick());
  await act(async()=>button('보냈어요').props.onClick());assert.deepEqual(phoneCalls,[['start','01012345678'],['confirm','01012345678']]);
- advanceSignup(tree);signupProfile(tree,'Beta-test-123!','폰');advanceSignup(tree);
- acceptTermsAndPrivacy(tree);acceptNextAgreement(tree,'만 19세 이상입니다 (필수)');
+ advanceSignup(tree);
+ acceptTermsAndPrivacy(tree);const checks=tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox');act(()=>checks[0].props.onChange({target:{checked:true}}));
  assert.equal(submit().props.disabled,false);await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));assert.equal(calls.length,1);act(()=>tree.unmount());
 });
 

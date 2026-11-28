@@ -119,3 +119,9 @@ test('E: GuestTrialPage wires the model back click to the editor',()=>{
  const src=require('fs').readFileSync('components/service/GuestTrialPage.tsx','utf8');
  assert.match(src,/backHref:feedPath,onBack:guest\.backClick/);
 });
+
+// 2026-11-26 follow-up: the member model dropped the reason, so a member's ai_generation_blocked had no cause.
+test('A: the member model forwards the reason code too',()=>{
+ const studio=require('node:fs').readFileSync('features/service/useStudioModel.ts','utf8');
+ assert.match(studio,/trackAiPhoto=\(step,props\)=>captureEvent\(step,\{actor:'member',[^;]*\.\.\.\(props\.reason\?\{reason:props\.reason\}:\{\}\)\}\);/);
+});

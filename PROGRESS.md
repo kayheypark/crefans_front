@@ -1,7 +1,71 @@
+## 2026-11-28 언어 변경 간단 확인 모달·개발 전용
+## 2026-11-28 가입 이탈 분석 구조
+
+- 기존 signup_view/completed 사이의 단계/인증요청/가입요청 공백 보완. 화면 단계·고정 blockers·요청 성공/실패·시간구간 추가. API 성공만 완료로 인정, 가입 녹화 제외·개인정보 전송 금지 유지. 초기 퍼널24h/빠른관측30m는 분석권장값, 관찰중/완료/미완료 구분. docs/signup-funnel.md에 수집계약·대시보드6종·실수신 확인절차와 공식근거(11/28) 기록.
+- 합격: 실제 SignupPage 단계/실패이벤트, 원문/민감값 배제 대조검사, 분석오류가 가입에 영향없음, 기존 가입검사·타입 통과. 기준 prod ce7ef22, feat/signup-funnel. 개발만 반영, 동영상 운영금지 유지. 다음: 검사/개발 통합. 외부 PostHog 대시보드 생성/실수신 검증·과거원인 분석 미실행.
+## 2026-11-28 사진·워터마크 확대 흐림 수정
+
+- 원인확인: lib/analytics/posthog.ts inlineReplayImage가 동의한비회원사진을720px JPEG로 live img.src에도대입. 확대이미지도축소본을선택해워터마크까지흐림. 생성설정만검사했던이전범위부족. ReplaySafePhoto picture/source로 live원본선택, source는ph-no-capture로기록제외·기존img축소본만녹화. 미리보기/마스크/결과/확대/생성전확인에적용. 개발만배포.
+- 합격: 녹화대역src전환후실제currentSrc/자연크기1728×3072유지, 기존img대조720재현, 타입/관련검사·개발소스일치. 근거11/28 MDN picture https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/picture 및 PostHog blocking https://posthog.com/docs/session-replay/privacy. 실제PostHog수신/재생은미검증. 다음:대조·개발배포.
+## 2026-11-28 앱전환 생성 복구 클라이언트
+- 긴POST응답대신회원/비회원동일작업접수→상태조회. 통신오류는결과조회재시도, 접수응답유실은같은UUID만재요청. document hidden때대기/복귀후조회. sessionStorage에작업UUID·sourceId·시각만24h기억하여같은원본재시도시기존영수증복구(자동탭재생성/편집기전체상태복원아님). 운영미배포.
+- 합격:조회연결유실후POST1회·접수유실동일UUID·이전영수증조회만·hidden조회0/복귀완료·API실패표시·타입검사. 기준prod ce7ef22. 다음:검사/개발통합배포, 서버선행배포필수.
+## 2026-11-28 안전검사 차단 안내 원인 단정 제거
+- 반복캡처 사용자 요청에 따라 UNSAFE_INPUT을 사진문제로단정하던문구제거. 개발에만있던AI재편집단정도같이대체. 사진/요청공동검사 차단·원인분리확인불가·요청/사진변경대안으로안내통일. 기존원본복귀버튼/차감안내/안전검사동작유지. 개발만반영.
+- 합격: 기존단정문구없음/공동검사안내표시·diff문구만, 개발배포소스확인. 다음:타입/개발통합배포.
+## 2026-11-28 게시 안내 버튼 부담 완화
+- 사용자 요청: 게시 안내 모달의 게시글 작성하기를 게시도 생각이 있어요로변경. 문구1곳만, 작성화면이동동작유지·자동게시없음. 개발만반영. 합격: 정확한버튼문구/핸들러불변·배포파일일치. 다음:diff확인·개발통합배포.
+
 ## 2026-11-28 사진 편집 운영 선별 배포
 
-- 사용자 운영배포 승인, AI 동영상 편집 배포 금지. origin/prod8b2e6a9 위에 개발 검증된 사진 UI(국기/제목 언어·원본/확인모달, 의상 안내·개수 제거·페이지네이션, 동탄 매핑, 어두운 블러 배경)만 선별. 동영상 신규 파일·진입버튼·API·결제 변경 제외.
-- 합격: 타입/관련 검사·이미지 빌드/스모크 통과, prod 대비 동영상 경로 변경없음, 배포 소스 일치, 운영 사진 UI 확인. 다음: 검사 후 prod승격/배포.
+- 사용자 요청: 언어 버튼을 누르면 현재 입력 내용을 선택 언어로 바꿀지 확인하고 원본으로 복원 가능함을 안내. 취소/변경하기. 원본 복원 버튼은 기존 즉시복원 동작 유지.
+- 합격 조건: 언어 클릭 시 API0회/문장유지,4언어별안내, 취소/닫기 API0, 확인시 선택언어로1회만호출, 중복/늦은응답/복원 회귀. 기존portal Dialog/Action으로 단순모달을 추가하고 disabled/닫힘시 확인상태 해제. 기준 origin/prod8b2e6a9, feat/prompt-translation-confirm. 기존 지시대로 dev만배포/운영불변.
+- 다음: 단위·편집기 검사, dev통합/브라우저 확인 후 개발배포. 증거 `.local/translation-confirm`.
+
+## 2026-11-28 커스텀 프롬프트 제목 오른쪽 언어·원본 복원
+
+- 사용자 요청 순서: 원본→일본어→중국어→영어→한국어. 언어 선택을 textarea 아래에서 제목 오른쪽 공간으로 이동. 모바일은 제목/안내를 고정하고 오른쪽 영역만 가로 스크롤, PC는 한 줄. 이전 SVG 국기 유지(제목행에서16×12px).
+- TextAreaField의 선택적 labelAction 슬롯은 label/tooltip과 형제이며 버튼을 HTML label에 넣지 않는다. AiPhotoPromptTools renderPrompt로 같은 상태에서 제목행과 입력을 렌더링. 원본은 성공 번역 전 문장, 연속번역 시 최초 원문, 직접 수정 후 재번역은 새 원문을 보존. 복원은API없이 적용하며 진행중 번역의 늦은 응답은 무효화. 입력이 비면 이전 원문 상태를 지움.
+- 합격 조건:5버튼 순서/제목 같은행·입력상단/모바일overflow와마지막버튼접근·SVG보존, 원문복원/지연응답/번역·회원보관 회귀, label 버튼중첩없음. 기준 origin/prod8b2e6a9, feat/prompt-title-languages. 기존 지시에 따라 dev만배포·운영불변. 다음: 테스트/개발통합/브라우저검증. 증거 `.local/title-languages`.
+
+## 2026-11-28 언어 버튼 ‘로 변경’ 문구 삭제·개발 전용
+
+- 사용자 요청: 언어 버튼은 국기 이미지+일본어/중국어/한국어/영어만 표시. 완료안내 문구/번역동작은 유지. 진행 중에도 언어이름은 고정하고 기존 aria-busy/disabled로 상태를 표시.
+- 기준 origin/prod8b2e6a9, style/prompt-language-labels. 합격 조건: 네버튼의 접근성/표시이름이 언어만이고 SVG·한줄배치 유지. 기존 테스트의 버튼 선택 이름만 맞춰 회귀 확인. 직전 지시대로 개발에만 배포, 운영미변경. 다음: dev통합/배포·실제텍스트 확인. 증거 `.local/language-labels`.
+
+## 2026-11-28 프롬프트 국기 이모지→SVG 이미지·개발 전용
+
+- 사용자 요청: 국가 버튼의 이모지를 업계에서 사용하는 이미지로 대체. 공식 단일 업계표준이라고 단정하지 않으며 널리 사용되는 lipis/flag-icons의 공식 v7.3.2 4:3 SVG4개(JP/CN/KR/US)를 채택. MIT LICENSE를 public/flags에 동봉, 공식 https://github.com/lipis/flag-icons 및 해당태그 LICENSE를2026-11-28 확인. 출처/HTTP/SHA는 `.local/flag-images/sources.json`.
+- 외부CDN 의존 없이 자체 제공,20×15px 동일크기,alt빈값/aria-hidden으로 접근성 언어이름 유지. 기존 미국/일본/중국/한국 대응과 한줄 스와이프 유지. 기준 origin/prod8b2e6a9 기능브랜치, 이전 사용자 지시에 따라 dev만 배포하고 운영미변경.
+- 합격 조건: 국기 이모지 제거·4개 SVG 정상로드/국가대응/20×15/동일행·모바일 스와이프·영어변환 보존, 라이선스/출처 기록. 다음: 테스트/통합dev 배포·실제 개발사이트 검증. 증거 `.local/flag-images`.
+
+## 2026-11-28 신도시 코스튬 쿠팡 검색어 수정
+
+- 사용자 지정 검색어 ‘동탄 미시룩’. ca7e53의 표시명/프롬프트/이미지/순서는 유지하고 파트너스 링크와 링크 미등록시 검색어만 변경. 기준 origin/prod8b2e6a9, fix/newtown-coupang-query.
+- 쿠팡 파트너스의 기존 로그인 간편링크 화면에서 검색URL q=동탄%20미시룩 입력→생성 결과 https://link.coupang.com/a/i2A3OJJ3jE 확인. 기존링크 i0wiN8Yy28 대체. 구매/결제/외부메시지 없음.
+- 합격 조건: 카탈로그 표시 신도시 코스튬 유지, 실제 제공 링크 새파트너스URL/affiliate=true, fallback query 정확히 동탄 미시룩. 기존 전체 매핑 검사. 사용자 직전 개발전용 배포 지시를 유지해 dev에만 반영, 운영미변경. 다음: 검증·개발배포. 증거 `.local/newtown-query`.
+
+## 2026-11-28 프롬프트 국가 버튼 한 줄 스와이프·개발 전용 배포 진행
+
+- 사용자 요청: 2열 언어 버튼을 한 줄 가로 스와이프 목록으로 변경하고 개발에만 배포. 기준 origin/prod8b2e6a9, feat/prompt-language-swipe. 운영 변경 금지.
+- 합격 조건:390px에서4개 버튼이 줄바꿈 없이 한 줄, 행만 가로스크롤되어 마지막 영어버튼에 도달·클릭 가능, 페이지 가로넘침 없음, 국기/번역 동작 유지. PC도 한 줄 유지. native overflow 사용, 별도 제스처/상태코드 추가 없음.
+- 검증/다음: 브라우저 좌표·스크롤·영어 번역 및 타입 확인 후 dev통합·개발 프론트 배포. 증거 `.local/language-swipe`. 운영 prod와 운영 컨테이너 불변 확인 예정.
+## 2026-11-28 NEW 프리셋 안내 문구 제거
+
+- 요청: NEW 관련 새 프리셋을 찾아보세요 문구 제거. 편집 모달/체험 화면의 같은 안내 두 곳만 삭제하며 배지·정렬·카테고리 순서 유지. 개발만 배포.
+- 합격 조건: 두 렌더 경로 문구 없음, diff가 안내 삭제만 포함, 타입 검사 통과. 기준 origin/prod, feat/remove-new-preset-hint. 다음: 개발 통합·배포 및 소스 검증.
+## 2026-11-28 의상 분류 오른쪽 페이지네이션
+
+- 게임·103종 등 분류/개수 문구를 편집·체험에서 제거하고 그 자리에 기존 의상 페이지네이션 이동. 공통 Wardrobe가 전달받은 분류 선택기와 페이지네이션을 한 행에 렌더링. 빈 검색도 선택기 유지. 개발만 배포.
+- 합격 조건: 선택기와 페이지네이션 같은행, 개수 문구 없음, 다음/이전/선택페이지 초기화·검색 회귀 유지, 모바일 너비 내 배치. 기준 origin/prod. 다음: 타입·관련 테스트와 개발 화면 확인.
+## 2026-11-28 블러 여백 밝기 낮춤
+
+- 사용자 요청: 블러 배경을 더 어둡게. editPhotoBackdrop에 brightness(.45)만 추가, 전경 원본 filter 없음 유지. 개발만 반영. 합격: 배경 blur20px/brightness0.45·전경 필터없음, 배포소스 일치. 다음: diff 확인·개발 배포/화면 검증.
+
+## 2026-11-28 편집 사진 블러 레터박스
+
+- 현재 사진 미리보기와 마스크 편집 여백에 같은 src의 장식 이미지를 cover/blur20px로 표시. 선명한 전경 contain·비율·좌표 유지, 배경은 접근성/포인터 제외. 기준 origin/prod, 개발만 반영.
+- 합격 조건: 전경과 배경 src 동일, 배경 blur/cover·전경 선명, 편집/확대 버튼 유지, 사진변경 동기화. 완료: feature 1375c1f, dev 4762f9440faaa99b7b3a185e2db5f20a34214406 개발 배포 종료0/스모크 실패0. feature/dev 타입검사·diff 검사 종료0. 배포 소스3개 SHA-256 일치. 실제 개발 브라우저에서 동일src·배경blur20px/cover/pointer-events:none·전경contain/filter:none/로드 완료 확인. 캡처에서 흐린 양옆·선명한 원본 확인 및 확대 보기 정상. 마스크는 현재 숨겨진 옷 세부지정이라 소스 검증만, 실사진 업로드/생성 미실행. check:docs 기존 참조/API설명 누락 등 종료1. 증거 `.local/blur-letterbox/verification.json`, 원격로그 `deploy-logs/20261128-161504.log`. 운영 미배포. 다음: 추가 요청 대기.
 
 ## 2026-11-28 결과 보관 시 편집 유실·소품 제거 시 자세 변경 수정·로컬 검증
 
@@ -10,6 +74,27 @@
 - 검증 결과: 타입 검사 종료0, 보관 컴포넌트5건·생성결과 저장/계속 보정2건 통과. 실제 ContentEditor Chromium390px 버튼 저장·1280px Enter 저장 모두 중첩form 없음, 게시물submit0, URL/제목/본문/결과선택 유지. 운영 기준3049 대조 검사에서는 보관 후 페이지가 초기화되어 제목/본문 빈 값으로 재현(검사 종료1). 공급사/보관함은 preview 대역이며 운영 쓰기 없음.
 - check:docs는 기존 누락 설명/깨진 과거 참조/증거 만료로 종료1. 전체 문서 검사 통과 주장 없음. 실행·시각·기준·SHA와 캡처는 `.local/result-fix/verification.json`. 실제 사용자 원본/결과로 생성 품질 확인은 미실행. 다음: 운영 배포 요청 시 서버와 함께 반영. 운영 미배포.
 
+
+## 2026-11-26 게시물 검색 노출 운영 배포·뒷정리 실패 원인
+
+- 운영 배포: API 566c818(06:27Z)·프론트 60ad399(06:30Z), 서버 먼저. 실측: sitemap 게시물 22·사진 28, 체험 '수줍은 코스프레 무드'·일반회원·크리에이터 글 index, '야호/♡' noindex, 서버 HTML 대체본문·사진 확인. 공개 피드 20건 모두 searchIndexable true.
+- 뒷정리 실패 원인(확인됨): 오늘 프론트 배포 3건(replayfix·cosplayhome·postseo)의 --checks 스크립트가 `sudo docker exec -i`를 써서, `bash -s`로 넘긴 원격 배포 스크립트의 나머지 줄(`$B/deployed` 기록·OK 출력)을 표준입력으로 먹음. 교체·검사는 끝났지만 deployed 표시가 없어 post.sh 복구본수거의 `tar ... deployed`가 실패. 운영에 /opt/crefans-backup-front-{replayfix,cosplayhome,postseo}-20261126(.env만)과 이전 front 이미지 2개(cosplayhome, post-title-category)가 남음. 운영 디스크 33%.
+- 교훈: 릴리스 --checks 안에서 stdin을 읽는 명령(docker exec -i, ssh, cat 등) 금지. 재발 방지(원격 스크립트 끝 표시 확인) 미적용.
+- 정리 완료(사용자 승인 "정리 진행", 06:48Z): postseo 백업에 deployed 표시(실제 교체 시각 06:30:23Z)를 쓰고 post.sh 재실행 → 복구본 devbox 보관·이전 이미지(cosplayhome, post-title-category) 삭제·백업 폴더 삭제. cosplayhome·replayfix 백업(.env)은 devbox ~/crefans-recovery/20261126/<tag>-front 에 tar+SHA256 검증(운영 원본과 해시 일치) 후 운영 사본 삭제. 운영 front 이미지는 postseo 1개, 디스크 30%. 이전부터 남은 front-nolanding-20261122·front-xpixel-20261121 등 다른 백업 폴더는 미처리.
+
+## 2026-11-26 게시물 검색 노출(색인·사이트맵·서버 HTML)
+
+- 사용자 지시 "1~3번 진행": ① 체험·일반회원 공개 게시물도 색인 ② 사이트맵에 게시물 ③ 게시물 본문을 서버 HTML에 그리기.
+- 색인 기준(`lib/seo/service-metadata.ts` `postIndexable`): 익명 열람 가능 + 서버 `searchIndexable`(서버 00596aa) + 사진 1장 이상 + 제목+본문 공백 제외 10자 이상. 10자 기준은 "야호/♡" 같은 빈약한 글이 사이트 품질을 떨어뜨리지 않게 둔 추천값(구글 UGC 가이드: 평판 없는 글은 noindex 권장).
+- 사이트맵(`app/sitemap.ts`): 공개 피드 커서 최대 50쪽에서 같은 기준의 게시물 + 사진(image:loc). 서버 HTML: `PostSeoFallback`이 앱 로딩 전까지 제목·작성자·사진·본문을 그림(ServiceRouter `fallback`).
+- 검증: tsc 0, `tests/seo-metadata.test.cjs` 7/7, 대조(글자 기준 제거·서버 플래그 무시·대체본문 제거 → 각각 실패). 전체 npm test 실패 71건은 수정 전과 이름까지 동일. check:docs는 devbox에서 Mac 경로 의존으로 미실행. dev b79f1b8·개발서버에서 게시물 HTML index/h1/사진 2장, sitemap 게시물 1·사진 2 확인. 브라우저 화면 전환(대체본문→실제 화면) 수동 확인은 미실시.
+- 배포 순서 주의: 서버(searchIndexable)를 먼저 운영 배포해야 함. 프론트만 먼저 나가면 크리에이터 게시물까지 noindex가 됨.
+- 미결(사용자 결정): 체험 게시물 색인은 처리방침 17항("전체 피드와 홈에 계속 공개")·체험 동의 화면에 검색엔진 노출 언급이 없음. 처리방침은 사용자가 수기 개정. 운영 배포 미실시.
+
+## 2026-11-26 홈 첫 카테고리 코스프레
+
+- 사용자 지시: 홈(/service/feed) 첫 진입 시 선택 카테고리를 전체→코스프레로 변경(`features/service/useServiceModel.ts` feedCategory 초기값). 다른 화면은 기존대로 전체.
+- 검증: tsc 0, 새 테스트 `tests/home-default-category.test.cjs` 통과(수정 되돌리면 실패). 전체 npm test 실패 71건은 수정 전과 이름까지 동일(window 미정의 등 기존 환경 문제). dev 79393ef·dev 서버 번들 확인, prod dcfeca2 운영 배포 05:12Z OK(번들 useState("코스프레") 확인, 운영 /api/v1/bootstrap categories에 코스프레 존재). 운영 화면 수동 클릭은 미실시.
 ## 2026-11-28 프롬프트 카드 수정·삭제 왼쪽 배치
 
 - 최신 사용자 요청으로 수정·삭제를 푸터 왼쪽, 불러오기를 오른쪽으로 변경. DOM도 수정→삭제→불러오기 순서로 맞춰 키보드 순서와 화면 순서를 일치시킴. 이전 푸터 배치 결정을 대체한다.
@@ -187,18 +272,23 @@
 
 - portone-shop-20261124 890b25d 배포 종료 0. frontend 교체 및 정적 리소스 200 확인. 2,200원 1회 승인받았으며 구매자 로그인 대기. 실거래 미실행.
 
-## 2026-11-24 KG이니시스 실연동 출시 준비
-
-- 10회 단건 상품에 서버 응답에 따른 카드 결제 선택과 KG이니시스 구매자 정보, 데스크톱·모바일 복귀 처리를 연결했다. 타입 검사 통과.
-
 ## 2026-11-24 포트원 결제창 운영 연결 작업
 
 - 운영 기준 075bf6c에서 AI 이용권 단건 화면에 서버가 portone을 지정한 주문용 V2 카드 결제창 및 모바일 복귀 경로를 추가했다. npx tsc --noEmit 성공. 서버 경로와 실거래 검증 전이며 운영 미배포.
 
-## 2026-11-24 체인소맨 의상 노출 순서
+## 2026-11-24 KG이니시스 실연동 출시 준비
 
-- 공통 의상 카테고리 배열과 안내 말풍선에서 니케 바로 다음에 체인소맨을 표시한다. 편집기와 AI 사진 랜딩이 같은 값을 사용한다.
-- 기준 `ced18d9`, macOS Node v22.7.0, 2026-11-24 KST. 대상 `node --test` 3/3 종료 0. 목록 순서·말풍선 문구·덴지 선택 검증.
+- 10회 단건 상품에 서버 응답에 따른 카드 결제 선택과 KG이니시스 구매자 정보, 데스크톱·모바일 복귀 처리를 연결했다. 타입 검사 통과.
+
+## 2026-11-24 체인소맨 공식 등재 21종 제작·검수
+
+- 사용자가 63회 상한을 승인했다. 그 산정에 사용한 [TV판](https://www.chainsawman.dog/tvseries/character/)·[극장판 레제편](https://chainsawman.dog/movie_reze/character/) 공식 등재분을 기준으로 덴지와 변신형을 각각 분리해 21종을 연결했다. 20개 마네킹 WebP를 ImageGen으로 신규 제작하고 기존 덴지 카드와 분류 배너를 재사용했다. 포치타·악마·변신형은 얼굴이 보이는 착용형 코스튬으로 디자인했다. 별도 신규 포즈·배경은 추가하지 않았다.
+- 기존 니케 절차로 Seedream 5.5 `dola-seedream-5-5-261028` 1024×1280, 가상 성인 원본과 참조 2장을 순서대로 사용했다. 바닥 착석 베이스 21회, 검수 후보 17종의 얼굴 34회, 원본 자세 유지 비교 8회로 총 63회. 출력 및 해시 검증 57장, 공급사 저작권 제한 가능성 차단 5회, 응답 전송 중 잘림 1회. 실제 청구서는 확인하지 않았다. 호출 마커·영수증·육안 판정은 서버 작업본 `.local/chainsaw-fit/`에 보관한다.
+- 원본 자세 유지 경로에서 빔(`ea4443`) 1종이 두 얼굴 검수를 통과해 착용 베이스를 등록했다. 지우의 눈매와 숲 배경, 모카의 눈매와 밝은 배경에 같은 상어 후드·집업이 적용됐다. 나머지 20종과 빔 착석 조합은 차단·응답 누락·얼굴/배경/의상 품질 이유로 착용 베이스 등록을 보류했다. 기능 브랜치 기준이며 운영 배포는 미실행이다.
+- 프런트 기준 `13d09ac`, macOS/Node v22.7.0, 2026-11-24 KST. `lib/crefans/ai-photo-costumes.ts` 카탈로그·이미지와 요청 ID 연결. 의상 대상 `node --test` 5/5, `NEXT_TELEMETRY_DISABLED=1 npm run build` 종료 0. 서버와 교차 검사로 체인소맨 21종의 512×512 WebP 바이트 일치·식별자·애니메이션 분류를 확인했다.
+
+
+- 개발 배포 요청에 따라 `origin/dev`에 의상 패치만 옮겼다. 기존 개발 커밋과 진행 기록을 보존한다.
 
 ## 2026-11-24 '카메라 뒷면'→'뒷모습' 통합 (feat/rejoin-withdrawn) — dev까지, 운영 배포는 사용자
 
@@ -6795,6 +6885,158 @@
 - 검사: tsc 0, studio-ai-photo 실패 18건은 기존 기준선과 동일. 개발 서버 iPhone SE·13 캡처(글자 넘침 없음) 사용자에게 먼저 전송.
 - 운영: 1차 method-copy-20261120은 devbox 빌드 중 Next.js 작업자 SIGSEGV로 빌드 단계 중단(운영 무변경), 2차 method-copy2-20261120 deploy OK, try·landing 200, 복구본 /Users/ethan/crefans-recovery/20261120/method-copy2-20261120-front 검증 OK.
 
+## 2026-11-24 AI 사진 편집 닫기 확인 디자인
+
+- 2026-11-24 03:41:47 KST 운영 기준 27082f3, feat/ai-photo-close-modal-polish, 시작 clean. AiPhotoDialog.tsx의 닫기 확인에 사진 변경 확인의 공용 스타일을 적용. 제목·본문·버튼 좌측선 통일, 본문 14px, 특수 괄호 및 중복 X 제거, 계속 보기·닫기 두 버튼 동일 폭. 사진 보존/페이지 이탈·새로고침 안내 및 기존 동작 유지. 사진 변경 확인의 기존 버튼 비율 유지. 배포 요청 대기.
+- macOS npm run typecheck, 닫기 및 대상 확인 기존 테스트 2/2, git diff --check 종료 0. Chrome 158.0.8127.36, node .local/close-modal/capture.cjs 종료 0, 320/390px 제목·본문·버튼 좌표 일치, 본문 14px, 버튼 46px·동일 폭·넘침 없음, 계속 보기·닫기·재열기 확인. 초기 스크립트는 숨은 헤더 버튼을 잘못 포함해 실패, 선택자를 고쳐 재검증. 목업 사진 생성 사용. PNG 육안 확인 및 SHA-256 c7f5ebe02ede0c88ecdff1202c14e10cd7da43e3d26711f864a64c5474d63ff0. check:docs 종료 1(기존 문서 참조·생성 계약 불일치), .local/close-modal/ 로그. 실제 생성·배포 미실행.
+
+## 2026-11-24 사진 보관함 파일 선택 버튼
+
+- 2026-11-24 03:44:29 KST 운영 기준 27082f3, feat/ai-photo-close-modal-polish의 기존 닫기 모달 미커밋 작업 보존. AiPhotoLibrary.tsx에서 브라우저 기본 파일 입력 위젯을 숨기고 기존 공용 Action secondary와 plus/refresh 아이콘으로 사진 선택/다른 사진 선택 버튼 표시. 버튼에서 기기 파일 선택기를 열고 기존 형식·제목 자동 입력·미리보기·저장 경로 유지. photo-library.module.css의 구 파일 입력 스타일 제거, 버튼 최소 높이 44px. 제품 배포는 요청 시 진행.
+- macOS npm run typecheck, git diff --check 종료 0. Chrome 158.0.8127.36, node .local/photo-library-picker/capture.cjs 종료 0, 320/390px에서 네이티브 입력 숨김, 44px 선택 버튼 클릭으로 단일 파일 선택기 호출, 파일 선택 및 제목 채우기·사진 교체 시 편집한 제목 유지·새 미리보기 디코딩·목업 저장 확인. 초기 브라우저 검사 선택자 중복 및 새 미리보기 로딩 대기 수정 후 통과. PNG 육안 확인, SHA-256 95baabdb4830ed668908fed66ad45761fff79f6b97b64ed2e45d919d978c3959. check:docs 종료 1(기존 문서 참조 및 계약 불일치), 로컬 .local/photo-library-picker/ 로그. 실서비스 업로드·배포 미실행.
+
+## 2026-11-24 사진 보관함 공용 업로드와 동영상 장면 선택
+
+- 2026-11-24 03:52:48 KST, crefans_front 기준 27082f3, feat/ai-photo-close-modal-polish. 기존 닫기 모달 변경은 미커밋 상태로 보존. AiPhotoLibrary.tsx의 파일 업로드에 게시물 작성과 같은 MediaUpload를 사용하고, 보관함은 사진 한 장씩 저장하는 기존 계약에 맞춰 0/1을 표시. 새 사진 모달의 콘텐츠와 제목 좌측 정렬. AiPhotoVideoFrame.tsx에서 동영상 슬라이더로 고른 장면을 미리 보고 JPEG 한 장으로 저장. 재생 실패 안내와 다른 파일 선택 지원. 브라우저 구현 참고(2026-11-24 확인): https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/seeked_event 및 https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/drawImage
+- macOS 15.2·Node 22.7.0·Chrome 158.0.8127.36, `bash .local/photo-library-picker/run-thumbnail.sh` 종료 0. 320/390px에서 제목·업로드 좌측선 일치, 숨김 입력, 손상 MP4 거부·재선택, 실제 MP4 30.53초 중 30.47초 선택, 프레임과 JPEG의 평균 픽셀 차이 0.27(첫 장면과 선택 장면 차이 4.52), 목업 저장, 일반 PNG 선택 및 제거 확인. 초기 검증에서 읽을 수 없는 영상의 제목이 남는 동작을 발견해, 장면 선택을 완료했을 때만 영상 제목을 자동 입력하도록 수정. 이후 중간 장면 비교의 샘플 구분 기준에 미달해 마지막 장면의 구분 가능한 픽셀로 재검증.
+- 390px 캡처 육안 확인, `.local/photo-library-picker/`의 library-media-upload.png SHA-256 0c84ccd769a28aacee362b2702aa72daffe0d3351b7ae9c24edd0476bc1b1b4e, library-video-thumbnail.png SHA-256 9c5b8ac03eddc8f00959cbbe861cc2576545ed122da9b912a0c3fb2d024afa3f. `npm run typecheck`, `git diff --check`, `node --test --test-name-pattern='close with results|deciding a repeatedly edited photo' tests/studio-ai-photo.test.cjs` 종료 0(테스트 2/2). `npm run check:docs` 종료 1(기존 참조 누락·계약 문서 불일치, 같은 디렉터리 video-docs.log). MOV·WebM 및 실제 운영 업로드·배포 미실행.
+
+## 2026-11-24 보관함에서 원본 동영상도 저장
+- 2026-11-24 04:02:14 KST, macOS 15.2 / Node 22.7.0, 기준 27082f3 및 기존 보관함·닫기 작업 미커밋 상태. AiPhotoLibrary.tsx에서 장면을 확정할 때 원래 File을 보관하고, 최종 저장 클릭 시에만 영상과 장면 이미지가 /media에 각각 올라가도록 연결. 업로드된 ID는 저장 재시도에 재사용하고, 새 파일 선택·추가 시 초기화. 보관 요청의 sourceVideoId는 선택 필드. 영상 열람 안내를 화면에 표시.
+- npm run typecheck 및 git diff --check 종료 0. Chrome 158.0.8127.36, bash .local/photo-library-picker/run-thumbnail.sh 종료 0. 320/390px에서 영상 선택·JPEG 생성까지 업로드 0건, 저장 후 목업 업로드 입력 video_1.mp4 및 video_1-thumbnail.jpg 2건. 손상 영상 거부, 일반 PNG 선택·제거 및 원본 유형 확인. 브라우저 경로는 목업. 이전 단계 check:docs 실패는 기존 참조·계약 문제이며 이 변경에서 생성 계약은 서버 OpenAPI 검증으로 확인. 운영 배포 안 함.
+- 연동은 서버 82978ec와 콘솔 24e07ed 기반 feat/library-source-video 작업 트리. 영상은 기존 업로드의 위치 등 메타데이터 제거 및 MOV→MP4 처리를 사용. 실 MOV·WebM·S3 운영 미확인.
+
+- 2026-11-24 04:03 KST, 기준 27082f3 및 미커밋 보관함 작업. 사용자 지정으로 AiPhotoVideoFrame.tsx 장면 확정 버튼을 “이 장면으로 활용할래요”로 변경. macOS 15.2 / Node 22.7.0에서 Python 라벨 정확히 1건·이전 라벨 0건 확인, git diff --check 및 npm run typecheck 모두 종료 0. 이번 문구의 브라우저 확인과 운영 배포는 미실행.
+
+## 2026-11-24 보관함 파일 추가에서 업로드 방식 먼저 선택
+- 2026-11-24 04:08 KST, 기준 27082f3 및 기존 작업 미커밋. 보관함 추가 버튼은 ‘파일 추가’ 모달을 먼저 엶. 공용 Action·MediaTypeIcon·MediaUpload로 사진 업로드, 동영상 업로드, 동영상에서 사진 추출 3가지 제공. 동영상 단독 업로드는 장면 선택 없이 보관하고 동영상 목록에서 재생. 추출 모드는 기존 ‘이 장면으로 활용할래요’ 확인 후 JPEG·원본 저장. 보관함의 동영상 항목은 사진 합성 선택으로 사용하지 않음.
+- macOS 15.2 / Node 22.7.0 / Chrome 158.0.8127.36. npm run typecheck 및 git diff --check 종료 0. bash .local/photo-library-picker/run-thumbnail.sh 종료 0. 320·390px에서 선택 전 파일 입력 0개, 3가지 선택 표시·넘침 없음, 손상 영상 거부, 추출 JPEG+원본, 일반 PNG 선택·제거, 단독 MP4 1건 업로드 및 보관함 재생 확인. API는 프리뷰 목업. 390px 실구현 캡처 .local/photo-library-picker/library-upload-options.png SHA-256 ec0e1e903ed4345f09822d9c4434edc50997a1dfc0d1ed6441d4320e8eb962f4, 육안 확인. 운영 미배포.
+
+- 2026-11-24 08:28 KST, 최신 origin/dev 기준 통합. 타입 검사 및 보관함·닫기 회귀 테스트 8개 통과. git diff --cached --check 통과.
+
+- 2026-11-24 08:30 KST 개발 배포 완료. GitLab dev 및 devbox 마지막 성공 SHA 55e334f. devbox deploy-dev.sh all 로그 deploy-logs/20261124-083021.log 실패 0, 개발 서버에서 원격 확인 종료 0. 개발 HTTPS 피드 200. 배포 프리뷰 Chrome 158.0.8127.36 320·390px에서 파일 추가 방식 선택, MP4 단독 저장·재생, JPEG 추출·원본 저장 확인(프리뷰 API 대역). 운영 배포 없음.
+
+- 2026-11-24 08:46:56 KST 개발 HTTPS에서 닫기 확인 디자인 재검증. devbox 프론트 55e334f에 모달 TSX·CSS 포함, 원격 확인 종료 0. Chrome 158.0.8127.36에서 node .local/close-modal/capture-dev.cjs 종료 0. 320·390px 제목·본문·버튼 왼쪽 37px, 본문 14px, 버튼 동일 폭·높이 46px, 넘침 없음. 계속 보기·닫기·재열기 동작 확인. 첫 검사에서 앱이 파일을 읽기 전에 다음 단계로 넘어가 실패해 실제 선택기와 첨부 완료 대기 추가 후 통과. 개발 프리뷰 생성 대역 사용. 캡처 .local/close-modal/close-confirm.png SHA-256 d7244376be89292e4c8f67f63e36433ee3fa02e932c03c457d1337736f02fcb9.
+
+- 2026-11-24 08:48:01 KST, 개발 기준 55e334f. AiPhotoDialog.tsx 닫기 확인 버튼을 “네, 닫을래요”로 변경. macOS 15.2 / Node 22.7.0, git diff --check 및 node --test --test-name-pattern="close with results" tests/studio-ai-photo.test.cjs 1/1, 종료 0.
+
+- 2026-11-24 08:50:34 KST 개발 프론트 3dd4456 배포 확인. devbox deploy-dev.sh front 종료 0, 점검 실패 0, 로그 deploy-logs/20261124-084809.log. Chrome 158.0.8127.36에서 node .local/close-modal/capture-dev.cjs 종료 0: 개발 HTTPS 320/390px 정확한 “네, 닫을래요” 버튼으로 닫기와 재열기, 버튼 동일 폭·높이 46px·넘침 없음 확인. 프리뷰 생성 대역. 캡처 SHA-256 fd1fe029052c4f22f7a642cb84dc78a7bd69bb2aca71be05a6f2e628b3a83724. 운영 배포 미실행.
+
+## 2026-11-24 동영상 보관하기에서 로컬 영상 썸네일 표시
+- 개발 기준 3dd4456에서 로컬 blob을 공유 MediaUpload에 표시할 때 일시정지 영상 첫 프레임 대신 음소거 인라인 재생 후 JPEG 정지 화면 사용. 원격 미디어와 저장 동작 변경 없음. 준비 중·표시 불가 상태 제공. 재조사 근거: Apple [Audio and Video HTML](https://developer-mdn.apple.com/library/archive/documentation/AudioVideo/Conceptual/Using_HTML5_Audio_Video/AudioandVideoTagBasics/AudioandVideoTagBasics.html), WHATWG [HTML media](https://html.spec.whatwg.org/multipage/media.html), 2026-11-24.
+- macOS 15.2 / Node 22.7.0에서 npm run typecheck, git diff --check, node --test tests/media-video.test.cjs(6/6) 종료 0. bash .local/video-thumbnail/run.sh 종료 0. Chrome 158.0.8127.36 및 WebKit 26.0 320·390px 모두 실제 MP4에서 JPEG 240×135와 94~102개 픽셀 색상 확인, 손상 영상 실패 상태 후 교체 확인. 중간 구현은 영상 로딩 이벤트 시점에 WebKit에서 단색 이미지를 반환해 검증 실패, 재생 진행 후 캡처하도록 수정.
+
+- 2026-11-24 08:56:54 KST 개발 프론트 c14ab6e 배포. devbox deploy-dev.sh front 종료 0, 점검 실패 0(deploy-logs/20261124-085426.log). 개발 HTTPS 브라우저 검사 2개 종료 0: WebKit 26.0 QuickTime MOV(AVFoundation 변환 샘플)와 Chrome 158.0.8127.36 MP4 모두 320·390px에서 업로드 전 비어 있지 않은 썸네일 확인. 프리뷰 API 대역. WebKit 개발 캡처 .local/video-thumbnail/thumbnail-webkit-dev.png SHA-256 9cc6e53c57c217691d78fcd9bc227ab58d7885546e34f0510628c5cfb599d203. 실제 iPhone 및 운영 미실행.
+
+- 2026-11-24 08:57:30 KST, 개발 기준 c14ab6e. AiPhotoLibrary.tsx에서 동영상 정보 화면의 운영자 열람 안내 제거. 보관 전 안내에는 계속 표시. macOS 15.2 git diff --check 종료 0, 변경 조건 확인.
+
+- 2026-11-24 08:59:52 KST 개발 프론트 abe4c01 적용. devbox deploy-dev.sh front 종료 0·실패 0, 로그 deploy-logs/20261124-085731.log. 개발 HTTPS Chrome 158.0.8127.36, node .local/photo-library-picker/check-live-dev.cjs: 이전 c14ab6e는 문구 1회 노출로 종료 1, abe4c01은 320/390px 저장된 동영상 정보에 문구 0회 및 저장 전 표시·영상 재생 확인, 종료 0. 프리뷰 API 대역. 운영 미배포.
+
+## 2026-11-24 게시물 작성에서 보관함 사진·동영상 가져오기
+- 기준 abe4c01. ManagementPages.tsx와 공용 MediaUpload로 ‘사진·동영상 추가’ 위에 보관함 가져오기 추가. 로그인 작성 화면에서 기존 보관함을 첨부 선택으로 열고, 기존 첨부 ID를 중복 없이 최대 10개까지 저장. 변환 중·실패 영상은 선택 불가. 보관함 자체 수정·재업로드 없이 기존 게시물 저장 경로 사용.
+- macOS 15.2 / Node 22.7.0. npm run typecheck, git diff --check, 기존 AI 보관함 테스트 6/6 종료 0. Chrome 158.0.8127.36 / 320·390px, bash .local/post-library-import/run.sh 종료 0. 버튼 위치·넘침 없음, 사진+동영상 선택, 기존 두 ID 중복 방지, 목업 임시저장 확인. 390px 캡처 육안 확인.
+
+- 2026-11-24 09:06:38 KST 개발 프론트 c7bf607, API 5832c2c 배포. devbox deploy-dev.sh all 종료 0·실패 0, deploy-logs/20261124-090401.log. 개발 HTTPS Chrome 158.0.8127.36, 320/390px 프리뷰에서 가져오기 위치, 사진·동영상 임시저장 및 중복 차단, 390px에서 10/10 도달 후 두 추가 버튼 비활성 확인. 로컬 최대 수 검사에서 버튼의 최대한도 라벨 변경을 놓친 선택자 수정 후 개발 서버 검사 종료 0. 브라우저는 프리뷰 대역, 실제 운영 게시·배포 안 함. 캡처 SHA-256 05bc9c9bcd2911894589902e50c37b2f708ef41c6574caabbd783c41a6637540.
+
+- 2026-11-24 09:11:50 KST 기준 c7bf607. 게시물 작성 보관함 가져오기 버튼 아이콘을 공용 Icon.tsx의 폴더로 교체. macOS 15.2 / Node 22.7.0, npm run typecheck 및 git diff --check 종료 0.
+
+- 2026-11-24 09:14:40 KST 개발 프론트 c93cfb2 배포 확인. devbox deploy-dev.sh front 종료 0·점검 실패 0, deploy-logs/20261124-091152.log. Chrome 158.0.8127.36 개발 HTTPS에서 IMPORT_ORIGIN=https://www-dev.crefans.com node .local/post-library-import/check.cjs 실행. 이전 책갈피 SVG 대조는 종료 1, c93cfb2의 폴더 SVG와 가져오기·임시저장 흐름은 320/390px 종료 0. 프리뷰 대역. 캡처 SHA-256 45fc5a71a9e5aa07fb58a9ef976435e9fa6241011f136eafb5caab4129823487. 운영 미배포.
+
+## 2026-11-24 가져오기 화면 추가 버튼과 서버 동영상 썸네일
+- 기준 c93cfb2. 보관함 가져오기 중에도 상단 파일 추가로 새 파일을 보관 가능. 서버 JPEG를 동영상 목록·선택 트레이·첨부 및 저장된 동영상 미리보기에 표시. 변환 중인 동영상 목록 자동 재조회. 프리뷰 픽스처 JPEG는 공개 샘플 영상에서 실제 서버 코드로 추출한 360×203 이미지.
+- macOS 15.2 / Node 22.7.0, npm run typecheck와 git diff --check 종료 0. Chrome 158.0.8127.36 320·390px에서 파일이 있는 동영상 목록의 파일 추가, 목록·트레이·첨부의 JPEG 디코딩, 임시저장 및 10개 제한 확인. 프리뷰 API 대역.
+
+- 2026-11-24 09:28:41 KST 개발 46d9960 적용. devbox deploy-dev.sh all 종료 0·실패 0, deploy-logs/20261124-092442.log. Chrome 158.0.8127.36 개발 프리뷰 320·390px 업로드 진입·JPEG 목록/트레이/첨부·임시저장 확인(exit 0). 샘플 캡처 .local/post-library-import/library-video-thumbnails.png. 개발 테스트 계정에서 신고 영상의 JPEG HTTP 200 확인(원본 영상·비밀값 미기록). 운영 미배포.
+
+## 2026-11-24 내 프로필 커버에서 내 보관함 열기
+- 기준 46d9960. 내 프로필 배경사진 오른쪽 영역에서 글쓰기(크리에이터는 스튜디오) 직전에 내 보관함을 배치. 조회·파일 추가·정보 수정·삭제는 기존 보관함을 관리 모드로 열어 처리. 프로필과 글쓰기의 기존 보관함 API·이미지 최적화 업로드 어댑터 공유. 비로그인 및 타인 프로필에는 표시하지 않음.
+- macOS 15.2 / Node 22.7.0. npm run typecheck, git diff --check, node --test --test-name-pattern='library' tests/studio-ai-photo.test.cjs(6/6) 종료 0. Chrome 158.0.8127.36 320/390/1100px 프리뷰에서 커버 위치, 사진 정보, 동영상 썸네일과 정보, 파일 추가 진입 확인. 초기 프리뷰 확인은 크리에이터 mock에 일반 회원 버튼 이름을 기대하여 실패, 스튜디오 버튼 기준으로 정정 후 성공.
+
+- 2026-11-24 09:35:31 KST 개발 5f0866f 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-093208.log. 개발 HTTPS Chrome 158.0.8127.36 프리뷰 320/390/1100px 종료 0, 실제 개발 일반 회원 320px에서 내 보관함이 글쓰기 바로 왼쪽에 있는 좌표 및 기존 영상 썸네일·파일 추가 확인(종료 0). 첫 실계정 스크립트는 로그인 성공 상태를 200으로 고정해 실패, 2xx 및 성공 응답 검사로 수정. 캡처 .local/profile-library/profile-cover.png SHA-256 b6c27bf383e688325b1337437799a51edfebdfbd13ea38f5752be437b611026f. 운영 미배포.
+
+## 2026-11-24 보관함 운영자 문구 제거 및 모바일 장면 추출
+- 기준 5f0866f. 사용자 표시 소스 app, components, features, lib, types, public에서 운영자/관리자 및 원본/열람/동영상 조합 조사. 운영자 열람 안내 노출 두 곳(AiPhotoLibrary.tsx 저장 전, AiPhotoVideoFrame.tsx 추출) 삭제. 운영 콘솔 접근·보관 API 동작 유지.
+- AiPhotoVideoFrame.tsx에서 영상 메타데이터나 seeked 신호로 미리보기를 활성화하지 않고 음소거 인라인 재생 뒤 실제 프레임을 캔버스에 표시. 슬라이더 위치를 옮기면 새 프레임을 받으며 이전 응답 무시, 현재 프레임 준비 전 확인 잠금, 확인 시 표시된 캔버스를 JPEG로 저장. 자동 재생 제한 시 미리보기 시작 버튼. CSS 프레임 및 로딩 상태. 2026-11-24 확인 [WebKit 비디오 정책](https://webkit.org/blog/6784/new-video-policies-for-ios/), [MDN requestVideoFrameCallback](https://developer.mozilla.org/en-US/docs/Web/API/HTMLVideoElement/requestVideoFrameCallback).
+- macOS 15.2 / Node 22.7.0, npm run typecheck 및 git diff --check 종료 0. bash .local/frame-extraction/run.sh 종료 0. 7초 2장면 시험 MP4(Chrome 158.0.8127.38)·MOV(WebKit 26.0), 320/390px에서 첫 프레임 표시, 중간 및 끝 탐색, 표시 프레임과 추출 JPEG 픽셀 대응, 목업 보관. 320px에서는 자동재생 차단 대역으로 미리보기 시작 버튼 처리 확인. 손상 파일 안내 및 사용자 문구 없음 확인. 구버전 개발 화면은 문구가 남아 검사 종료 1. 초기에 장면 차이가 작은 기존 영상 픽스처로 대조가 불명확해 2장면 시험 영상으로 재검증.
+
+- 2026-11-24 09:57:07 KST 개발 프론트 3085283 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-095343.log. macOS 15.2에서 FRAME_ORIGIN=https://www-dev.crefans.com node .local/frame-extraction/check.cjs의 Chrome 158.0.8127.38 MP4와 WebKit 26.0 MOV 검사 모두 종료 0. 개발 프리뷰 320/390px에서 운영자 열람 문구 없음, 실제 영상 픽셀 표시, 슬라이더 탐색, 표시 프레임과 JPEG 대응, 목업 보관 확인. 캡처 .local/frame-extraction/frame-preview-webkit.png SHA-256 905efbe87c5b55772b27e3dba44be59d0a2a50f9aa9fd12dfaf46d6aae491e00. 자동 승인 검토에서 테스트 자격증명 파일 접근이 거절되어 실제 로그인 검사는 미실행. iPhone 실기기 미검증, 운영 미배포.
+
+## 2026-11-24 모바일 내 보관함 연속 스와이프와 큰 썸네일
+- 기준 3085283. 내 보관함 기본 분류별 사진 줄을 모바일에서 좌우 화면 끝까지 펼침. 검색 페이지 ChipRow와 동일하게 시작·끝 안쪽 여백 16px, 카드 간격 8px, 근접 스냅. 썸네일은 clamp(136px,38vw,168px)로 크기를 정해 390px에서 약 148px 및 다음 사진 42% 노출. 전체보기 그리드와 데스크톱 규칙 유지.
+- macOS 15.2, npm run typecheck·git diff --check 종료 0. Chrome 158 성능과 무관한 터치 이벤트로 가로 스와이프·오탭 없음, WebKit 26.0으로 시작/끝 좌표, 320/375/390/430/1100px와 전체보기 사진 정보 확인. 프리뷰 대역. 배포 전 개발 3085283에서 같은 테스트가 레일과 검색 카테고리 경계 불일치로 종료 1.
+
+- 2026-11-24 10:18:53 KST 개발 프론트 693b5ac 배포 완료. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-101612.log. 동시 dev 변경 ab55a36 위에 재적용. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-swipe/check.cjs Chrome 158.0.8127.38·WebKit 26.0 모두 종료 0. Chrome 터치 스와이프 및 WebKit 스크롤 끝 위치 확인, 320/375/390/430/1100px 개발 프리뷰. 로컬 Chrome IMPORT_ORIGIN 기반 게시글 보관함 가져오기 320/390px 종료 0. 개발 프리뷰 캡처 .local/library-swipe/library-webkit.png SHA-256 ca0449302b5f5d00d499046c4acf023707a9b2cf88a22bb4042caa30da18c686. iPhone 실기기 미검증, 운영 미배포.
+
+## 2026-11-24 내 보관함 사진·동영상 탭과 업로드 아이콘
+- 기준 693b5ac. AiPhotoLibrary 공용 모달에 왼쪽 정렬 사진·동영상 탭, 활성 밑줄, 검색과 업로드를 함께 표시. 탭 개수는 기존 보관함 API의 유형별 전체 수로 조회하고 저장·삭제 후 갱신. 검색어와 페이지는 타입 전환 시 초기화. 사진 분류, 가로 썸네일 줄, 가져오기는 기존 동작 유지.
+- 상단 플러스 버튼 라벨을 업로드로 변경. 파일 추가 메뉴의 동영상에서 사진 추출에 공용 Icon의 가위 선 아이콘 사용. 글쓰기와 프로필에서 동일 컴포넌트 사용.
+- macOS 15.2 / Node 22.7.0. npm run typecheck와 git diff --check 종료 0. Chrome 158.0.8127.38 / WebKit 26.0 320/390/1100px 프리뷰에서 타입별 전체 수, 왼쪽 정렬과 활성 밑줄, 전환, 검색어 초기화, 삭제 후 0개, 업로드 및 가위 아이콘 연결 확인. 프리뷰 대역.
+
+- 2026-11-24 10:31:15 KST 개발 프론트 45e7474 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-102848.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-tabs/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320/390/1100px 종료 0. 구버전 개발 693b5ac는 신규 탭 부재로 종료 1. 로컬 check-attachment.cjs 320/390px 사진·동영상 가져오기, 중복 제한, 10개 제한, 임시 저장 종료 0. 개발 프리뷰 캡처 .local/library-tabs/library-tabs-webkit.png SHA-256 851fb69ee42462386c7c97bfd3fed06fc4356d46d87324a9adf4f311e107f7d2. 개발 프리뷰 대역, iPhone 실기기 및 운영 미검증·운영 미배포.
+
+## 2026-11-24 내 보관함 동영상 3열 그리드
+- 기준 45e7474. 동영상 탭 목록을 AiPhotoLibrary의 사진 전체보기와 동일한 3열 정사각 그리드로 배치. 실제 동영상 썸네일과 재생 표시, 하단 영상명·상태, 첨부 선택 표시 사용. 썸네일이 없거나 읽기 실패 시 재생 아이콘 표시. 보관함 정보·검색·페이지와 게시글 첨부 동작 유지.
+- macOS 15.2 / Node 22.7.0, npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0 320/390/1100px 로컬 프리뷰에서 실 JPEG 디코드·정사각형, 3열, 동영상 정보 및 검색 확인. 390px에서 대역으로 동영상 3개를 추가해 네 번째가 다음 행으로 배치되고 썸네일 없는 영상도 표시되는 것을 확인. 구버전 개발 45e7474는 실제 1열로 종료 1.
+
+- 2026-11-24 10:36:32 KST 개발 프론트 0450f5e 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-103408.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-video-grid/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320/390/1100px 모두 종료 0. 로컬 Chrome 첨부 대역 검사 320/390px 종료 0. 개발 프리뷰 캡처 .local/library-video-grid/video-grid-webkit.png SHA-256 8fb471d0c2e0abc6781fd719246a8e47fad605f99c668266cce009970805ba40. 실기기 미검증·운영 미배포.
+
+## 2026-11-24 가져올 파일 하단 고정과 가져오기 전 미리보기
+- 기준 0450f5e. 게시글 첨부용 AiPhotoLibrary에서 목록만 스크롤하도록 분리, 하단 가져올 파일 라벨·88px 가로 썸네일·이름·제거 및 가져오기 버튼 고정. 모바일 화면 아래 안전 여백 유지, 데스크톱 모달 높이 85dvh 이내. 보관함과 선택 영역 모두 사진 보기·영상 재생 별도 버튼, 미리보기는 선택 상태에 영향 없이 공용 Dialog에서 열림. 영상 controls·inline 재생과 닫을 때 정지, 미리보기 실패 메시지 적용.
+- macOS 15.2 / Node 22.7.0. npm run typecheck 및 git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0 로컬 프리뷰 320×568, 390×844, 1100×844에서 88px 썸네일, 긴 목록 스크롤 동안 하단 버튼 위치, 선택 전·후 사진 표시 및 네이티브 재생 시간 증가, 선택 유지·제거·첨부 확인. 구버전 개발 0450f5e는 가져올 파일 라벨 부재로 종료 1.
+
+- 2026-11-24 10:44:05 KST 개발 프론트 7d82af8 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-104135.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-stage/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320×568/390×844/1100×844 모두 종료 0. 네이티브 영상 시간 증가·닫힘, 사진 디코드, 목록 독립 스크롤과 가져오기까지 프리뷰 대역 확인. 로컬 Chrome 첨부 대조 check-attachment.cjs 320/390px에서 중복·10개 제한 및 임시저장 종료 0. 캡처 .local/library-stage/stage-webkit.png SHA-256 70cf1f90e1ee7a31cf9b4b93fa63843545b104396a6ecdac5b33abff32bf216a. iPhone 실기기 미검증·운영 미배포.
+
+## 2026-11-24 보관함 썸네일 이름 공통 오버레이
+- 기준 7d82af8. 보관함 사진 줄·그리드, 동영상 그리드 및 가져올 파일 썸네일에 기존 저장 이름을 하단 어두운 그라데이션 위 흰 글씨로 표시. 트레이의 보기·재생은 상단으로 이동. 긴 이름은 말줄임 표시하고 전체 이름은 미리보기 제목·접근성 레이블에서 확인 가능.
+- 기존 AiPhotoLibrary의 ID+title 저장과 server-library-upload-dev src/platform/ai-photo-library.ts의 metadata.aiLibrary.title 저장·조회 확인. 저장 계약과 DB 구조 유지.
+- macOS 15.2 / Node 22.7.0, npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0로 로컬 프리뷰 320/390/1100px 사진·영상 목록과 트레이의 흰 글자·그라데이션·하단 좌표, 미리보기·재생·가져오기 확인. 390px에서 기존 사진·영상 이름을 각각 바꿔 저장하고 보관함 재진입 시 다시 표시되는 것 확인. 구버전 개발 7d82af8은 사진 캡션 부재로 종료 1.
+
+- 2026-11-24 10:48:32 KST 개발 프론트 cd6156c 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-104602.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-names/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320/390/1100px 종료 0. Chrome 390px check-upload.cjs로 새 사진·영상에 지정한 이름 표시 및 정보 화면 재조회 종료 0. 개발 프리뷰 대역, 실기기 미검증·운영 미배포. 캡처 .local/library-names/stage-webkit.png SHA-256 080e1b53f2e964a1fc9c803164a57c031fda9a1b56e5d727156cb724c7de7a6c.
+
+## 2026-11-24 보관함 관리 버튼과 상세에서 재생·전체보기
+- 기준 cd6156c. 사진·영상 가져오기 목록과 선택 영역의 보기·재생 버튼을 관리로 변경하고 기존 사진·동영상 정보 모달로 연결. 프로필 관리에도 동일한 버튼 제공. 정보 모달에는 사진 전체보기와 영상 재생 동작 노출. 상세에서 영상 썸네일만 표시하다 재생을 누르면 재생을 시작하고, 모바일 미디어 뷰어는 전체화면. 기존 이름·분류 저장 및 삭제 사용.
+- 첨부로 선택한 파일의 이름 저장은 선택 항목에 새 데이터를 반영하고 삭제는 해당 항목을 제외. 정보 저장에서 현재 탭 유지. 첨부 썸네일의 본문 클릭·선택 해제와 가져오기 제한 유지.
+- macOS 15.2 / Node 22.7.0. npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0 로컬 프리뷰 320/390/1100px에서 목록과 선택 영역의 관리, 상세에서 사진 디코딩·재생 시간 증가, 뷰어 닫고 상세 복귀, 선택 유지와 가져오기 확인. 390px에서 선택한 동영상 이름 변경 즉시 반영 및 선택 사진 삭제 후 선택 영역 제외 검증. 구버전 개발 cd6156c는 관리 버튼 없음으로 종료 1.
+
+- 2026-11-24 10:54:27 KST 개발 프론트 0b7c2fa 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-105133.log. LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-manage/check.cjs Chrome 158.0.8127.38·WebKit 26.0 320×568/390×844/1100×844 종료 0. 로컬 프로필 상세·업로드 검사와 node --test --test-name-pattern=library tests/studio-ai-photo.test.cjs 6/6 종료 0. 기존 단위 테스트의 총 11회 조회 가정을 탭 개수 조회 2회 포함 검사로 교정. 개발 프리뷰 대역, iPhone 실기기 미검증·운영 미배포. 캡처 .local/library-manage/detail-webkit.png SHA-256 681fbac7d64bc2dfa44163767b72af307db5fe0c8c563515ee2e2a47920c26de.
+
+- 2026-11-24 10:55:20 KST 보관함 소프트 삭제 재확인. 프론트 67da4b1(배포 0b7c2fa), 서버 소스 bd7689b(기존 PROGRESS 수정만). 프론트 lib/api/photo-library.ts와 서버 src/platform/ai-photo-library.ts에서 사진·동영상이 동일한 remove 경로를 거쳐 metadata.aiLibrary.active=false 및 deleted/deletedAt 갱신하고 조회에서 제외됨을 확인. 개발 프리뷰 Chrome 158.0.8127.38로 LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-manage/check.cjs 및 .local/library-tabs/check.cjs 각각 종료 0. 사진 선택 영역 제외 및 동영상 개수 0·빈 상태 확인. 대역 검사, 실제 DB 변동이나 재배포 없음.
+
+## 2026-11-24 PostHog 보관함·작성·AI 편집 기록 위치 확인
+- 2026-11-24 11:17:31 KST, 프론트 67da4b1(기존 작업 로그만 미커밋), 서버 권한 변경 브랜치의 legal-documents.ts 9조 ④과 프론트 lib/analytics/posthog.ts, components/service/PostHogAnalytics.tsx 대조. 녹화 대상 경로·입력 마스킹 및 DOM 이미지 삽입은 브라우저 SDK 코드, 프로젝트의 리플레이 활성화·샘플링은 PostHog 설정. /service/me는 현재 녹화 목록 밖, 글쓰기 스튜디오 및 그 안의 AI 편집은 목록 안. 새 /library-file 주소는 인라이너의 /file 검사에 미포함. 다른 작성자의 멤버십 전용 미디어 차단 및 민감 입력 마스킹은 현재 코드에 존재.
+- macOS 15.2 / Node 22.7.0, node --test tests/posthog.test.cjs 종료 0(21/21, SDK 대역). 공식 Web SDK 및 Session Replay 문서 확인([SDK masking](https://posthog.com/docs/libraries/js/reference), [자산 URL 제한](https://posthog.com/docs/session-replay/troubleshooting)). 회원 사진·영상을 남기지 않는 처리방침 소스와 코드 주석/기존 예외에 차이가 있어 실제 회원 이미지 수집 범위 확대 보류, 샘플 기반 확인 여부 질의. PostHog 프로젝트 및 실제 업로드 변경 없음.
+
+## 2026-11-24 보관함 PostHog 리플레이 옵션
+- 기준 67da4b1. 프론트 SDK에 NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY=true 빌드 옵션 추가(기본 false). 내 프로필은 보관함 모달을 열 때만 녹화를 시작하며 포털 외부 프로필 DOM은 차단. 기존 글쓰기·AI 편집 녹화 경로 안에서는 인증된 /library-file·/thumbnail 사진과 영상 포스터를 리플레이에 포함할 수 있음. 타인 유료 미디어·민감 입력·요청 인증 내용은 기존 차단, 비회원에게는 신규 경로 인라인 금지. 영상 전체 대신 포스터 표시.
+- macOS 15.2 / Node 22.7.0. npm run typecheck, git diff --check, node --test tests/posthog.test.cjs 23/23 종료 0. Chrome 158.0.8127.38로 .local/posthog-library/browser.cjs 실행 종료 0, 합성 WebP를 실제 캔버스 JPEG로 변환, 프로필 바깥 및 비밀번호 제외, 열기/닫기 SDK 호출 확인. 브라우저 SDK 대역, 실제 PostHog API 미호출. [PostHog Web SDK](https://posthog.com/docs/libraries/js/reference) 확인 2026-11-24.
+- 저장소 개인정보처리방침과 수집 범위가 일치하기 전 신규 회원 미디어 옵션은 꺼 둔다. 운영·PostHog 프로젝트 설정 변경 없음.
+
+- 2026-11-24 11:47:30 KST 개발 프론트 decaa1e 적용. devbox deploy-dev.sh front 종료 0·실패 0, deploy-logs/20261124-114454.log. PROFILE_LIBRARY_ORIGIN=https://www-dev.crefans.com node .local/library-manage/check-profile.cjs Chrome 158.0.8127.38 개발 프리뷰 320/390/1100px 진입·사진 정보·영상 썸네일·업로드 종료 0. 신규 회원 녹화 옵션 비활성, 실 PostHog 전송·운영 미실행.
+
+## 2026-11-24 12:03:50 KST 보관함 개발 PC 3회 재확인 및 사용자 문구 점검
+- 배포 프론트 decaa1e·서버 94ad7c7, 프론트 PROGRESS만 미커밋. devbox Rocky 9.9 위 Playwright Docker v1.65.1-noble / Chromium 159.0.8154.6 / Node 26.13.1. 개발 컨테이너로 임시 루프백 HTTP 프록시 연결 후 bash .local/library-devbox/run.sh 실행 종료 0. 320/390/430px 3회, 각 업로드·저장명 재조회, 3열·사진 전체보기·영상 재생·가져오기·선택 사진 삭제, 영상 장면 추출·JPEG 일치·보관, 모두 통과(9/9). devbox 호스트 Chromium은 시스템 라이브러리 누락, 공개 주소는 컨테이너에서 타임아웃, 내부 비보안 호스트는 Web Crypto 지원이 없어 실패한 뒤 루프백으로 통과. 브라우저 프리뷰 대역만 사용. 로그 .local/library-devbox/devbox-verified.log SHA-256 4cd1320e521976cecc74f3b788e1b73dc31a92d58ea974240e10cebaa479b07c.
+- 사용자 앱 app/components/features/lib/public에서 운영자·관리자 열람/원본 문구(한국어 및 영문 조합) 정적 검색. 내 보관함 관련 0건으로 확인. 입금 확인·이용권 알림은 관련 외. 운영 콘솔의 원본 열람과 회원 UI 문구는 별도.
+- PostHog 단위 tests/posthog.test.cjs 23/23 종료 0. 신규 보관함 옵션은 기본 false이지만 기존 회원 녹화 경로가 /file 및 blob 등의 이미지 삽입을 허용해 실제 SDK 활성 프로젝트에서는 회원 미디어를 캡처할 수 있음. 개인정보처리방침 소스 9조 ④와 동작 범위 불일치. PostHog Cloud의 실가입 설정·기존 녹화 내용 미검증. 화면·배포·프로젝트 변경 없음.
+
+## 2026-11-24 12:54:56 KST 보관함 5회 추가 테스트·다각도 재검토
+- 배포 프론트 decaa1e·서버 94ad7c7, 양쪽 변경 PROGRESS만. devbox Rocky 9.9, 기존 Playwright 컨테이너 v1.65.1-noble, Node 26.13.1·Chromium 159.0.8154.6. 컨테이너 내부 루프백으로 개발 컨테이너 /preview 연결. .local/library-devbox/run-five.sh 360/375/393/414/428px 서로 다른 5회, 각 관리·가져오기·삭제, 사진·영상 업로드와 제목, 영상 장면 추출의 3개 체크 모두 통과(15/15, 종료 0). 개발 프리뷰 합성 미디어, 로그 .local/library-devbox/devbox-five.log SHA-256 af311c6ebce73e064b45476d5fe5390eb27f43daaa549b99ff3e1f5defb9dbc5.
+- node --test tests/posthog.test.cjs 23/23 종료 0. app/components/features/lib/public 정적 문구 조사에서 보관함 운영자 원본 열람 안내 0건, 입금 문구는 범위 외. 회원 미디어의 기존 인라인 캡처 코드와 개인정보처리방침 불일치 계속 확인. PostHog Cloud 녹화 데이터·실기기 미검증, 제품 코드 변경 없음.
+
+## 2026-11-24 보관함 동영상 상세 레터박스 및 개발 화면 모음
+- 기준 decaa1e. photo-library.module.css의 동영상 정보 썸네일은 16:9 고정 프레임과 검은 배경, object-fit:contain을 적용. 별도 동영상 재생 화면은 같은 비율과 검은 배경, 화면 높이 제한 유지. 사진 미리보기와 보관함 목록은 기존 스타일.
+- macOS 15.2 / Node 22.7.0. npm run typecheck·git diff --check 종료 0. Chrome 158.0.8127.38·WebKit 26.0, 390×844과 1200×820에서 합성 180×320 JPEG·WebM의 상세 및 실제 재생을 픽셀 검사해 양옆 검은색과 16:9 틀, 중앙 영상 표시 확인. 구버전 개발은 16:9 검사 종료 1. 로컬 프리뷰 사진·영상 보관, 컷 추출, 가져오기 스크린샷 캡처 통과.
+2026-11-25 KG이니시스 통합인증 — 8867fc5 기준. 별도 인증 창과 서버 결과 확인 연결. tsc --noEmit --incremental false 종료 0. 운영 실인증 미실행.
+
+2026-11-25 개발 포트원 카드등록 창, 회원 멤버십·AI 구독 및 개발 본인확인 진입점. 2a8bb4f 기반. 카드등록 회귀 테스트 6개 통과. 실제 카드 발급과 청구는 사용자 인증 후 별도 확인.
+
+2026-11-25 보관함 동영상 대기 안내 (기준 88ae083). 미리보기 준비·장면 탐색·사진 추출과 저장 시 실제 동영상 업로드를 구분해 표시. npm run typecheck 및 git diff --check 통과. node --test tests/library-video-loading.test.cjs tests/media-upload.test.cjs tests/media-video.test.cjs 18/18 통과. 느린 탐색은 모의 비디오 이벤트로 검증. 실기기 및 배포 미검증.
+
+2026-11-25 보관함 저장 공통 로딩바 (기준 b185253). 사진·영상·추출 사진·정보 수정의 save 요청 동안 네이티브 모달로 로딩바를 표시하고 finally에서 해제. 삭제에는 적용하지 않음. npm run typecheck, git diff --check 통과. 관련 미디어 테스트 18/18. Playwright Chromium/WebKit 390×844에서 컴포넌트 마크업으로 스크롤된 편집 모달 위 중앙 배치·최상단·불확정 진행바·닫은 후 편집 모달 복귀 확인. 서버 업로드 실측과 실기기 검증·배포는 미실행.
+
+2026-11-25 AI 결과 자르기 확대 및 위치 안내 (기준 3e58c09). 스튜디오 .root img 너비 상한과의 우선순위 충돌을 자르기 이미지에 한해 해결. 의상 프리셋 손가락 안내를 공용화해 이동 가능한 자르기 틀에서 첫 터치 또는 애니메이션 종료까지 표시. 모바일 390×844 Playwright WebKit/Chromium에서 기존 CSS와 수정 CSS를 각각 6비율×3배율×3위치로 검사. 각 엔진 빈틈 26/54→0/54. npm run typecheck, git diff --check, 자르기 집중 테스트 3/3 통과. 전체 자산을 포함한 테스트용 체크아웃에서 node --test tests/studio-ai-photo.test.cjs 전후 각각 통과 85·동일 실패 20·제외 3. 실기기 및 배포 미실행.
+
+2026-11-25 내 프로필 내 보관함 위치 (기준 f760302). 기존 열기 동작을 배경사진 우측 하단 버튼 그룹으로 이동. npm run typecheck 및 git diff --check 통과. node --test tests/my-profile-actions.test.cjs tests/profile-media.test.cjs 3/3 통과. 회원·크리에이터 프로필에서 보관함 버튼이 하나이며 배경 사진 변경 바로 앞에 있는지 검사. 배포 전.
+
 2026-11-25 회원 피드 배너 개발 배포. 제작 시안의 사진 편집 전후 이미지와 파란 보관함 이미지를 사용. 회원 카테고리 아래 AI 사진 편집, 첫 게시물 뒤에 보관함 한 번. 두 버튼은 비회원 배너의 빛줄기 효과 재사용. 개발 8018342 (deploy-dev.sh front 실패 0, 20261125-020355.log). 타입 검사와 diff 검사 통과. 실제 개발 WebKit 390×844 테스트 회원에서 DOM 순서, 버튼 애니메이션, 화면 너비, 클릭 후 AI 편집 및 보관함 대화상자 확인. 비회원 배너 확인. 이미지 2개 모두 200 image/webp. 운영 미배포.
 
 2026-11-25 보관함 저장 전 썸네일 전체보기 (38130e6 기준). MediaUpload의 onPreview를 기존 모바일 전체 화면 뷰어에 연결. 선택한 로컬 파일을 사용하며 추출한 사진의 제목과 파일은 미리보기 닫은 뒤 유지. 타입 검사 및 git diff --check 통과. node --test tests/library-draft-preview.test.cjs tests/media-upload.test.cjs 12/12 통과. 추출 결과 선택 후 썸네일 열기·닫기를 컴포넌트에서 검증. 실기기·배포 전.
@@ -6841,6 +7083,12 @@ NSFW관 입장 문구에 신체 노출·성적 표현, 폭력·유혈, 혐오·�
 ## 2026-11-26 — 비회원 체험 게시물 공개 기간
 게시 화면에 계속 공개를 고지한 새 클라이언트는 ongoing-v1을 보내고 서버는 글별로 기록한다. 피드·상세·계정 연결에서 하루 경과로 닫지 않는다. 이전 안내로 올린 글의 권한, 숨김·삭제·보유기간은 유지한다. 이전 고지 조건 소급 확대 방지 판단 참고(2026-11-26): https://www.law.go.kr/LSW/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1029334703 . 격리 MySQL에서 48시간 경과·계정 연결·기존 글 비공개 테스트 3건 통과.
 
+## 2026-11-26 — 홈 탭 재선택
+홈 재선택 시 모바일은 피드 스크롤 영역, 데스크톱은 창 상단으로 이동한다. 다른 화면에서는 기존 홈 링크로 이동한다. 동작 줄이기 설정은 즉시 이동. 프론트 tsc --noEmit --incremental false 종료 0, node --test tests/gnb-unread.test.cjs 3/3. 로컬 기능 브랜치에서 검증.
+
+## 2026-11-26 — 커스텀 프롬프트 개발 반영
+시안 v2대로 공식 심볼·Pretendard Black·그라디언트 커서를 사용하고 입력 안내를 textarea에 연결했다. 홈 재선택과 함께 개발 대상. 타입 검사 통과. GNB·AI 편집 회귀 112건 중 통과 89, 실패 20, 건너뜀 3. 변경 전 동일 명령에서 같은 20개가 실패함을 대조했다.
+
 ## 2026-11-26 — 커스텀 프롬프트 소형 워드마크
 승인된 시안의 16px 심볼·이탤릭 라벨과 입력 예시를 적용하고 안내글을 제외했다.
 ## 2026-11-26 — 홈 탭 재선택
@@ -6855,6 +7103,9 @@ NSFW관 입장 문구에 신체 노출·성적 표현, 폭력·유혈, 혐오·�
 ## 2026-11-26 프리셋 회원 전용 설정
 - 피부 5종 기존 카탈로그 확인. 콘솔 상세에서 개별 설정, 게스트 카드 클릭 시 가입 안내. 서버 생성 전 실제 참조 ID·프롬프트 검증. 기존 항목 기본 허용. 기준 https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html (2026-11-26).
 
+## 2026-11-26 가입 이름 자동 표시
+본인인증 결과 이름을 계정 정보에 읽기 전용으로 표시. 이름 없는 응답은 재시도. 가입 테스트 2개 통과. 저장소 전체 타입검사는 기존 모듈 누락, 계정 테스트 중 별도 프로필·컬렉션 실패가 남음.
+
 ## 2026-11-26 도우인 쿨핑크 메이크업
 기존 가상 모델 makeup-01-v2 참조, Seedream dola-seedream-5-5-261028 요청 021795702455718378c141953f92ec627da9d675fe03be08dab8e로 1장 생성. 384px WebP. 목록 끝에 추가해 기존 카탈로그 ID 유지. 여성 필터·검색 테스트와 운영콘솔 카탈로그 매핑 확인.
 
@@ -6867,9 +7118,67 @@ NSFW관 입장 문구에 신체 노출·성적 표현, 폭력·유혈, 혐오·�
 ## 2026-11-27 일반 의상 이름 변경
 ca7e53 카드 표시명과 검색명을 신도시 코스튬으로 변경. 일반 의상 선택·생성 요청 테스트 통과.
 
+## 2026-11-27 비율 카드 모바일 시안
+편집과 자르기의 공용 비율 선택기를 사진 3열 2행으로 구성. 원본은 입력 이미지, 고정 비율은 승인된 정방형 초상의 실제 비율별 WebP. 검정 반투명 하단 라벨·흰 글자·선택 테두리. ratio choice와 crop geometry 테스트 2개 통과, 390×844 모바일 디자인 시스템에 로컬 카드 스타일을 적용한 캡처 확인. 디자인 검토용, 배포 전.
+
+## 2026-11-27 비율 라벨 그라데이션
+하단 검정 그라데이션으로 변경. 390×844 캡처에서 여섯 라벨의 계산된 그라데이션 스타일을 확인했다. 배포 전 시안.
+
+## 2026-11-27 비율별 사진 구도
+정방형을 유지하고 네 비율은 Seedream으로 각각 생성한 사진을 적용했다. 390×844 모바일 시안에서 여섯 카드의 표시와 검정 그라데이션을 확인했다. 로컬 디자인 브랜치.
+
+## 2026-11-27 비율 사진 세트 통일
+1:1 생성 이미지를 참조해 네 장을 별도 생성했다. 모델·흰 의상·라일락 스튜디오·피치색 원형 조명을 통일했고 16:9는 정면 전신으로 구성했다. 시안 캡처 스크립트에서 여섯 이미지 디코딩 및 그라데이션 검사 통과, 390×844 결과 육안 확인. 다음 단계는 디자인 검토.
+
+## 2026-11-27 원본 카드 인화지 프레임
+사용자 입력 사진을 보존하는 원본 카드에 흰 프레임과 별도 라벨을 적용했다. 디자인 검토용 생성 사진으로 390×844 크롬 시안에서 원본 라벨 및 다섯 그라데이션을 확인했다. 배포 전.
+
+## 2026-11-27 원본 라벨 변경
+원본 카드의 흰 프레임을 제거하고 공통 그라데이션 위에 Original을 표시. 모바일 시안에서 여섯 라벨 그라데이션 및 Original 표기를 확인. 배포 전.
+
+## 2026-11-27 원본 카드 중앙 타이포
+원본 카드의 이미지 입력을 제거하고 중앙 Original과 하단 원본 라벨을 적용. 모바일 시안에서 중앙 문구, 여섯 하단 그라데이션 및 원본 라벨 검사 통과. 디자인 검토 대기.
+
 ## 2026-11-27 비율 프리셋 운영 릴리스
 승인된 중앙 Original·하단 원본 카드, 다섯 비율별 스튜디오 사진과 그라데이션 적용. 운영 기준으로 분리 이식. 비율 전달·자르기 실패·좌표 검사 3건 통과.
-2026-11-27 공개 공유 결과 페이지·전용 API 운영 릴리스. 공유 사진과 프리셋, 홈 링크 및 유입 추적 포함.
+
+## 2026-11-27 개발 AI 결과 공유
+체험 공유 결과는 /r/<code>와 OG 카드로 노출. 결과에서 선택한 공용 프리셋은 기존 체험 handoff에 연결, CTA는 유입 UTM과 함께 랜딩으로 이동. tsc 및 기존 공유 테스트 통과. 개발 검증 대상.
+
+개발 실검증: 2026-11-27 KST, 웹 47d9a11 / API 367a2f2. 가상 인물로 정상 체험 API 1회 생성. 별도 무쿠키 Chrome 390×844에서 결과·OG 제목·이미지 200·코랄 립 선택 및 랜딩 인계 확인. 개발 DB 결과 조회/CTA/공유 랜딩/캠페인 style_share_test 모두 2→3. A 원본 공유 거절 404·B 발급 거절 401·B 원본 파일 접근 403. 링크 모드 포함 단위 4건 통과. 카카오 앱 전송 미실행.
+
+## 공유 결과 체험 안내
+실제 샘플 룩으로 무료 체험을 안내하고 프리셋 1개는 전폭 선택 행으로 표시. OG 별도 JPEG 지정. tsc 통과, 기존 공유 테스트 4건 통과.
+
+2026-11-27 결과 링크 최초 공유 및 재공유는 Web Share에 URL만 전달한다. 카드 제목·설명·레터박스 이미지는 OG로 제공한다.
+
+2026-11-27T09:12 개발 검증. 웹 2bce12e / API a5fa489. node /tmp/cf-verify-result-invite.cjs 종료 0. 모바일 Chrome 390×844 재공유 URL 단독, KakaoTalk-Scrap UA JPEG 1200×630 좌우 여백, 체험 CTA 캠페인 유지 확인. 카카오 앱 실발송 미검증.
+
+2026-11-27 공유 결과 OG 제목을 사용자 지정 문구 ‘나 이거 뭐 해봤어? | 크레펜스’로 설정. 개발 배포 후 KakaoTalk-Scrap 응답 확인 대상.
+개발 검증 완료(578993e). curl -A KakaoTalk-Scrap/1.0 결과 OG 제목 전체 문자열 일치, 종료 0. 실제 앱 전송 미실행.
+2026-11-27 공유 결과 하단에 생성 때 사용한 코스튬의 카탈로그 제휴 링크와 공통 수수료 안내 표시. 375종 중 353종 매핑, 22종 미등록. 전체 매핑 기존 검사 ca7e53에서 실패.
+파트너스 콘솔에서 22종 의상별 검색 제휴 링크 발급 후 매핑. 전체 375종 고유 링크 및 대조 검사 2건 통과.
+개발 프론트 5e71f90 배포 후 공개 카탈로그 375/375 고유 링크 확인. 로컬 React 렌더 마키마 제휴 카드와 코랄 립 광고 미표시 확인.
+2026-11-27 개발 5e71f90 Chrome 390px. 실제 단일 카드 358px, 동일 DOM에 카드 추가한 2·3개 대조는 각 107px(30%), 이미지 1.35:1. 측정 종료 0. 코드 변경 없음.
+
+2026-11-27 결과 배너 ‘AI 코스프레, 0원으로 생성’. 체험 링크를 44px 버튼으로 표시하고 결과 화면 새 창 화살표 제거. 개발 배포 후 모바일 검증.
+개발 bb47faa 모바일 Chrome 390px 실제 배너 제목/44px 버튼/화살표 제거/캠페인 도착 검사 종료 0.
+2026-11-27 공유 결과의 모든 프리셋 카드를 랜딩과 같은 Dialog/상세 스타일에 연결. 선택 변경은 모달 안에서만 적용, 무료 체험은 기존 캠페인과 선택 인계 사용.
+개발 41aef6f 모바일 Chrome에서 코랄 립 상세·선택 해제/복원·캠페인 랜딩 이동 확인(종료 0). 로컬 React 상호작용 검사 1·2·3·5개 목록의 각 카드 확인.
+공유 결과 배너 CTA를 단일 영문 Start free trial로 바꾸고 랜딩 primary 버튼 스타일 재사용. 개발 모바일에서 확인.
+개발 ff0cafe, 390px Chrome. node /tmp/cf-check-pink-cta.cjs 종료 0. 영문 라벨·#db2777·캠페인 유지 랜딩 이동 확인.
+공유 결과 핑크 CTA 문구 사용자 정정: 0원으로 체험하기.
+공유 결과 프리셋 상세: 수정 전 개발 모바일 Chrome 본문·백드롭 모두 rgba(0,0,0,0) 재현. 랜딩과 동일한 디자인 변수 적용, 백드롭 변수 미상속 시 표준 오버레이 색 보완.
+개발 d5a4753, 390px Chrome. node /tmp/cf-verify-modal-colors.cjs verify 종료 0. 실제 본문 rgb(255,255,255), 백드롭 rgba(32,35,51,0.45), 닫기 확인.
+2026-11-27 카카오톡 OG 제목을 대화체로 정정하고 서비스 공식 표기를 적용.
+2026-11-27 공유 상세의 목록 점 삭제. 랜딩에서 미소비 인계값으로 브라우저 선택 복원 후 모든 일반 체험 CTA가 현재 상태를 저장. tsc 통과.
+개발 f2901db. node /tmp/cf-shared-combo-e2e.cjs 종료 0. 390px Chrome 모달 li 0개, 랜딩 코랄 립 aria-pressed=true, 체험 편집기 여성 선택 후 코랄 립 aria-pressed=true. 이미지 생성 미실행.
+공유 결과 하단 CTA를 0원으로 만들기로 변경. 링크 방문자의 회원/비회원 서버 잔량을 조회하며 미조회 시 숫자를 추정하지 않음. 의상 광고는 기존 편집 결과 안내 문구 재사용.
+개발 be8594f, 모바일 실제 비회원 API 및 회원 8.5장 응답 대역 검증 종료 0.
+
+2026-11-27 공유 결과 로고 및 콘솔 웹 열기는 해당 환경 서비스 홈 피드로 이동.
+동일 변경을 운영 기준으로 분리한 릴리스 브랜치와 개발 이력 동기화.
+공유 결과 프리셋 카드 왼쪽 위에 독립 체크박스를 추가. 단일/복수 카드 레이아웃 유지, 모달과 선택 상태 공유.
 
 2026-11-27 상점 공통 상품 목록에서 콩 충전 칩 제거. 상점 탭 회귀 검사 갱신.
 
@@ -6883,6 +7192,7 @@ ca7e53 카드 표시명과 검색명을 신도시 코스튬으로 변경. 일반
 
 2026-11-27 운영 기준 가입 3단계에서 약관 전체 즉시 표시. 전체 동의, 이용약관, 개인정보, 해당 필수 확인, 광고 수신 선택 순서. node --test --test-name-pattern="signup|advertising-consent|referral" tests/crefans-account.test.cjs 8/8(선택 미체크 가입 검증 포함). 운영 미배포.
 
+2026-11-27 13:12 운영 배포 여부 조회만 수행. crefans.com/service/landing-ai-image-generation HTTP 200. 연결된 운영 CSS에서 기존 costumeCard 확인, 신규 presetCaption 없음. 프리셋 캡션 일괄 변경 미배포.
 2026-11-27 12:44 KST 760e290 운영 배포 완료. devbox-release.sh front signup-agree-order-20261127 exit 0. node /tmp/cf-agreement-live-final.cjs exit 0. 운영 회원가입 Chrome 390×844에서 동의 5개 순서·초기 미선택·하단 가입 버튼까지 표시·선택 미동의 시 필수만으로 버튼 활성 확인. 인증 응답 대역, 가입 POST 없음. 캡처 /Users/ethan/Pictures/crefans-signup-agreements-live.
 
 2026-11-27 13:17 KST 99d681a preset-captions-20261127 운영 배포 종료 0. node /tmp/cf-preset-captions-live-1127.cjs 종료 0. 운영 랜딩 및 콘솔 프리셋 모바일 Chrome 390px: 캡션 bottom 0px, 흰 글자, 검정 그라데이션 확인. 콘솔 me 응답만 QA 권한 대역.
@@ -6908,3 +7218,48 @@ ca7e53 카드 표시명과 검색명을 신도시 코스튬으로 변경. 일반
 
 ## 2026-11-27 피부 효과 카드 NEW
 - 기준 f0a7d4b. 랜딩·편집기 공통 aiPhotoPresetIsNew에서 피부 카탈로그의 효과에 배지를 표시. 로컬 Node에서 aiPhotoPresetPage로 5개 제목 대조 및 원본 유지·미등록 값 제외 검사 통과. 운영 배포 전.
+
+## 2026-11-27 개발 전용 메이크업 스튜디오
+- /service/makeup-studio: 기존 가상 얼굴 위에 블러셔·하이라이터를 터치/마우스로 칠하고 추천 위치, 원본 비교, 직전 작업 취소 제공. AI 체험에는 도구별 마지막 색상의 메이크업 문장을 전달하며 브러시 좌표는 전송하지 않는다. 개발 브랜치에만 반영. 로컬 tsc --noEmit --incremental false 통과.
+
+## 2026-11-27 개발 전용 결과 사진 동영상 프리셋
+- 프론트 0f541d0, 개발 배포 17:15 KST 시작. deploy-dev.sh front 종료 0, 스모크 실패 0. 로컬 tsc --noEmit --incremental false 종료 0.
+- /service/video-studio 샘플 사진, Chrome 390×844 개발 서버에서 클로즈업 5초 720×900, 가로 슬라이드 4초 480×600, 줌 아웃 8초 1080×1350 재생 및 MP4 다운로드 확인. 실기기와 회원 생성 사진은 별도 검증 대상.
+- 공식 모델 참조(2026-11-27): https://docs.byteplus.com/en/docs/modelark/video-generation-tutorial . 기본 제안은 5초 720p. 현재는 브라우저에서 사진의 구도를 이동하는 무음 영상으로 사용자 흐름을 시험하며 Seedance 추론은 호출하지 않는다.
+
+## 2026-11-27 결과 동영상 Seedance 개발 연동
+- AiPhotoDialog의 실제 결과는 회원/비회원의 영상 API에 결과 ID와 선택값을 보내고 서명된 작업 ID로 상태를 조회한다. 같은 탭에서 생성 중인 작업은 같은 설정으로 재조회할 수 있다. 예시 랜딩은 로컬 렌더를 유지하며 차이를 화면에서 설명한다.
+- 개발 소스 tsc --noEmit --incremental false 통과. 링크로 연 원본 영상은 공급사의 임시 URL을 사용한다.
+- 영상 프리셋 손 흔들기 기본 선택. 실제 결과 사진은 Seedance로 보내고 샘플에서는 AI 사진 체험으로 안내. tsc --noEmit --incremental false 종료 0.
+
+- 개발 배포 c83cd60 및 a75870a 스모크 실패 0. 실제 개발 페이지 Chrome 390px에서 손 흔들기 aria-pressed=true와 샘플 CTA 확인. BytePlus 실호출 1회 404 InvalidEndpointOrModel.NotFound, 영상 미생성.
+- 2026-11-27 개발 샘플 손 흔들기는 실제 Seedance 2.5 출력 MP4를 표시. 크레팬스 마스코트, API succeeded, 108900 tokens, ffprobe H.264 960×960 5.041667초. 실사풍 공개 샘플은 공급자 인물 정책으로 거절.
+- 개발 배포 17:55 KST front d1160a7 / server fad4777, 스모크 실패 0. node /tmp/cf-verify-wave-video.cjs 개발 390px Chrome 재생 확인.
+
+- 2026-11-27 개발 영상 편집기 front 9b859bd / API 08bf6f7. 랜딩 → 체험 동의 → 마스코트 원본 업로드 → 박수치기 선택 → Seedance 영상 재생을 모바일 Chrome에서 확인(960×960, 5.041667초). 의도한 인물 사진도 선택 가능하며 공급사가 거절할 수 있다.
+- 영상 요청 실패 시 선택한 사진·움직임·길이·품질을 유지하고 오류 안내 아래 재시도와 사진 교체 동선을 표시한다. 개발 서버에만 적용.
+- 18:21 KST dev front 9d69b0c, 배포 스모크 실패 0(dev 20261127-181845.log). 390px Chrome에서 영상 제출에 422 응답을 주어 박수 선택 유지, 동일 설정 재요청, 사진 교체 선택창 확인(/tmp/cf-video-cards/retry.cjs 종료 0). 실제 공급자 재호출은 하지 않음.
+- 2026-11-27 동영상 편집기의 미리보기·카테고리 아이콘·프리셋 그리드와 선택 표시·품질 선택·생성 버튼을 AI 사진 편집기 공통 컴포넌트와 CSS에 연결. 카테고리 탐색만으로 선택 프리셋을 바꾸지 않는다. 배포 대상은 개발.
+- 390px 실화면 점검에서 시작 사진 선택이 기본 select로 남은 것을 확인해 사진 편집기와 같은 원본 썸네일 및 AI 배지로 교체. 모바일 카메라 탭 3개 이미지 로딩과 가로 넘침 없음, 실패 시 선택 유지·재시도·사진교체는 HTTP 422 대역으로 확인.
+- 2026-11-27 영상 편집 인물 동작·카메라를 독립 선택/해제하고 커스텀 문구까지 조합. AI 사진 편집기 promptBrand, TextAreaField, 글자수, 툴팁을 재사용. 재시도 조회 키에 두 선택과 문구를 포함. 개발 전용.
+- 개발 front 321faac / API 11b3405, 20261127-182920 배포 스모크 실패 0. 모바일 390px에서 박수+클로즈업 선택과 독립 해제, 커스텀 문장·두 선택값 제출 및 실패 후 동일 내용 재시도 확인(/tmp/cf-video-cards/combo-ui.cjs). 서버 조합 검증은 공급자 대역(/tmp/cf-video-cards/combo-contract.cjs), 실영상 검증은 이전 단일 프리셋에 한함.
+- 2026-11-27 비회원 영상 편집기의 생성 옵션에 기존 사진 편집기 워터마크 체크박스와 가입 안내 모달을 재사용. 비회원은 항상 체크, 회원은 기존 사진 정책에 맞춰 생략. 개발 전용.
+- 개발 front 006c781, API 030b5cd. 모바일 체크 기본값·가입 안내·닫기 유지 테스트 종료 0. 개발 API 컨테이너에서 공급자 테스트 영상(흰 배경) 16/16 프레임 우하단 워터마크, 동시 요청 파일 재사용, 회원 응답 유지 확인. 명령 및 픽스처는 /tmp/cf-video-cards/{mark-ui,test-guest-render}.cjs.
+- 2026-11-27 정책 정정: 회원에게도 영상 워터마크 체크박스를 기본 선택해 표시하며 직접 해제 가능. 비회원은 해제 시 가입 안내. 선택을 바꾸면 기존 결과가 초기화되며 서버 요청과 재시도 키에 선택값을 포함한다. 개발 전용.
+- 2026-11-27 동영상 편집기 진입 버튼을 ‘AI 동영상 편집’으로 통일. 랜딩 1곳, 글쓰기 2개 분기, 사진 편집 원본 및 결과 2곳에서 정확한 라벨 5개 확인. 개발 배포 대상.
+- 2026-11-27 글쓰기의 AI 동영상 편집 버튼을 바로 위 사진 편집 카드의 aiWide/aiActionCopy 및 우측 화살표로 통일. 카메라 아이콘과 영상용 설명을 쓰고 두 카드 간격은 8px. 글쓰기 두 분기에서 같은 버튼 사용. 개발 전용.
+
+- 2026-11-27 개발 영상 편집 기본값을 480p·4초로 낮춤. 카메라 단독 효과는 기기에서 생성하며 비회원 워터마크를 영상에 기록. 인물 동작과 직접 입력은 Seedance로 처리.
+
+- 2026-11-27 동영상 편집 실패 사유를 공통 모달로 표시. 확인 후 설정을 유지하고 재시도할 수 있으며 업로드 진입점에서는 다른 사진 선택 가능. 개발 전용.
+- 개발 모바일 검증에서 오류 모달을 닫으면 상위 편집기도 닫히는 현상을 재현. 공통 Dialog는 자신에게 발생한 close 이벤트만 처리하도록 수정.
+- 검증: 개발 배포 78ad70a, 실패 0건. 390px Chrome에서 인물 보호 422 모의 응답으로 오류 문구 표시 → 확인 → 같은 설정 재시도 → 다른 사진 선택까지 통과 (error-dialog-ui.cjs, 종료 0).
+- 2026-11-27 개인 사진 영상 요청마다 확인 모달 표시. 취소는 전송하지 않으며 확인 후에만 생성. 기존 요청 조회 키 유지.
+
+## 2026-11-28 펄 언더라인·렌즈
+개발 기준 4aad36b. 참고 사진의 메이크업만 묘사하고 기존 가상 모델로 Seedream 카드 1장, 가상 블루 그레이 홍채 카드 1장 제작. 기존 촬영컨셉(lens)과 신규 렌즈(contacts)를 구분. 관련 React/카탈로그 테스트 4/4로 네 종류 동시 선택과 전달, 원본 유지, 이미지 존재 확인. tsc --noEmit 통과. 광범위한 기존 테스트 묶음은 기준 브랜치에서도 25건 실패. 실사용자 합성 및 배포 미실행.
+- 2026-11-28 개발 배포 완료. devbox 마지막 성공 SHA 프론트 15368b4, API 8c76b7f. 배포 스모크 실패 0. www-dev 390×844 Chrome에서 메이크업 → 펄 언더라인, 렌즈 → 블루 그레이 각각 384×384 이미지 디코딩 확인. 유료 합성 미실행.
+
+## 2026-11-28 화이트 튜브톱 셋업 및 한 손 뒤로 룩북 포즈
+일반 의상 c09d74, 서기 포즈 62번. 마네킹 512×512는 서버와 프론트 동일 바이트이며 포즈 마스코트 384×384는 UI용이다. 기존 실제 얼굴 대신 가상 성인으로 Seedream 5.5 카드 제작 2회·실제 편집 프롬프트 합성 2회. 첫 합성에 어깨끈이 보여 이 의상 선택에만 끈 없는 면 튜브톱과 빨간 밑창을 명시했다. 최종 합성은 튜브톱·쇼츠·검은 펌프스와 한 손 뒤로를 재현했으나 팔 좌우 반전. 검정 구두 밑창 색은 정면 결과로 판별 곤란. 두 얼굴 검수 및 합성 베이스 승격 없음. 실제 청구액 미확인. 운영·개발 배포 없음.
+검증: 프론트 tsc --noEmit 및 관련 Node 테스트 7/7. 서버 npm ci, prisma generate, npm run build 종료 0. dist 모듈로 general·참조 ID 파싱과 프론트 카드 바이트 일치 단언 통과. 렌즈/메이크업 NEW 정책 유지. 합성 결과와 영수증은 세션 visualizations의 cf-look-finalfit.png 및 .png.json.

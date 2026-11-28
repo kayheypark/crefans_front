@@ -1,4 +1,5 @@
 "use client";
+import {ReplaySafePhoto} from './ReplaySafePhoto';
 import {aiPhotoGroupIsNew} from '@/lib/crefans/ai-photo-new';
 import {useAiPhotoNewExpiry} from '@/components/crefans/studio/useAiPhotoNewExpiry';
 import {guestPresetAccess} from '@/lib/crefans/preset-access';
@@ -45,6 +46,7 @@ import {Action,ActionLink} from '../ServiceUI';
 import {useCurrentSignupHref} from '../useCurrentLoginHref';
 import {aiPhotoBackgroundId} from '@/lib/crefans/ai-photo-backgrounds';
 import {aiPhotoPresetLocation,AI_PHOTO_KEEP_ORIGINAL,aiPhotoMultiSelectKinds,aiPhotoPresetIsNew,aiPhotoMakeupGender,aiPhotoPresetMatches,aiPhotoPresetPage,aiPhotoPresetImage,aiPhotoPresetTitle,type AiPhotoPosePosture,type AiPhotoBackgroundCategory} from '@/lib/crefans/ai-photo-presets';
+import {ResultVideoStudio} from './ResultVideoStudio';
 import {AiPhotoCategoryIcon} from './AiPhotoCategoryIcon';
 import {PromptLayout,promptPrimary} from '../PromptLayout';
 import {AiPhotoMask,buildAiMask,type MaskStroke} from './AiPhotoMask';
@@ -165,6 +167,9 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [strokes,setStrokes]=useState<MaskStroke[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
  // 2026-11-17: when the image server refuses the result (try not used up), the notice offers to try again.
  const [retryable,setRetryable]=useState(false),[signupOffer,setSignupOffer]=useState(false);
+ // 2026-11-27 이탈 분석 수정안 3: the same request refused by the image server twice in a row (OUTPUT_MATERIAL_BLOCKED 5연속,
+ // PROVIDER_OUTPUT_BLOCKED 4연속 sessions) stops offering 네(같은 요청 다시) and asks to change the options instead.
+ const outputBlockRun=useRef<{key:string;count:number}|null>(null),[outputBlockedAgain,setOutputBlockedAgain]=useState(false);
  // 2026-11-23 user decision: the image server refused the uploaded photo itself; the notice asks for a different photo.
  // 'returned' = the try was given back (PROVIDER_INPUT_BLOCKED), 'used' = past the daily give-back cap (INPUT_BLOCKED_LIMIT).
  // 2026-11-23 user request: our own safety check (UNSAFE_INPUT, never charged) gets the same polished notice with its own art and words.
@@ -190,6 +195,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [shopLink,setShopLink]=useState<ReturnType<typeof costumeShopLink>>(null);
  const [stage,setStage]=useState<'edit'|'results'>('edit'),[closeAsk,setCloseAsk]=useState(false),[review,setReview]=useState<null|{done?:string;reward?:AiReviewReward}>(null),[reviewDraft,setReviewDraft]=useState<AiReviewDraft>(defaultReviewDraft),[resumed,setResumed]=useState(false),[signupNudge,setSignupNudge]=useState(false),[sourcePicker,setSourcePicker]=useState(false),[sourceConfirm,setSourceConfirm]=useState<null|'ask'|'pick'>(null),[changeUpload,setChangeUpload]=useState(false);
  // Keep the same waiting subtree until the review is saved, even if the image arrives first.
+ const [videoSource,setVideoSource]=useState<{id:string;url:string}|null>(null);
  const waiting=busy||(stage==='results'&&!!review&&!review.done);
  useEffect(()=>{
   if(!waiting&&doneLayer)tapLockUntil.current=Date.now()+AI_PHOTO_TAP_LOCK_MS;
@@ -232,12 +238,21 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   ...(customPrompt.trim()?[{label:'직접 입력',value:customPrompt.trim()}]:[])
  ].filter(item=>item.value):[];
  const source=sources.find(item=>item.id===sourceId),originalSource=sources.find(item=>item.id===(sourceOrigins.current.get(sourceId)||sourceId)),typical=quota.typicalSeconds;
+ // The edit target is an AI result of this session (계속 보정), so 원본으로 has somewhere to go back to.
+ const unsafeFromResult=!!source?.aiGenerated&&!!originalSource&&originalSource.id!==source.id;
  function changeSource(id:string){setSourceId(id);setStrokes([]);setDetailedOutfit(false);setSourcePicker(false);setError('');}
  // 2026-11-23 user decision: like the member's recent-source pick, a newly uploaded trial photo is selected once (not the sample).
  const preferredApplied=useRef('');
  useEffect(()=>{if(!preferSourceId||preferredApplied.current===preferSourceId||!images.some(item=>item.id===preferSourceId))return;preferredApplied.current=preferSourceId;changeSource(preferSourceId);},[preferSourceId,images]);
+ // 2026-11-28 이탈 분석 수정안 2: busy is state, so it is still false while onReview.status()·heart game start are awaited (and
+ // in the same render for a second tap). A ref marks a run in progress so a second 만들기 can't send a second request.
+ const generating=useRef(false);
  async function generate(retryImproved=false){
-  if(busy)return;
+  if(busy||generating.current)return;
+  generating.current=true;
+  try{await runGenerate(retryImproved);}finally{generating.current=false;}
+ }
+ async function runGenerate(retryImproved:boolean){
   // 2026-11-26 이탈 분석 수정안 A: a 만들기 stopped before any request left no event, so these drop-offs were invisible in the
   // funnel. Each stop reports one fixed reason code (never the prompt or any text).
   const blocked=(reason:AiPhotoBlockReason)=>onTrack?.('ai_generation_blocked',{mode:cosplayOpen?'cosplay':'general',reason});
@@ -265,6 +280,10 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
    if(requiresMask&&!mask){blocked('mask_build');setError('칠한 영역을 처리하지 못했어요. 다시 칠해 주세요.');setStage('edit');return;}
    const ownBackgroundId=ownBackground&&selectedPresets.some(item=>item.kind==='background'&&item.prompt===AI_PHOTO_OWN_BACKGROUND_PROMPT)?ownBackground.id:undefined;
    const result=await onEdit({generationMethod:method.value,...(ownBackgroundId?{backgroundMediaId:ownBackgroundId}:{}),...(retryImproved?{retryImproved:true}:{}),backgroundId:aiPhotoBackgroundId(selectedPresets.find(item=>item.kind==='background')?.prompt),presetKeys:selectedPresets.filter(item=>item.kind!=='outfit'&&!(item.kind==='background'&&(aiPhotoBackgroundId(item.prompt)||item.prompt===AI_PHOTO_OWN_BACKGROUND_PROMPT))).map(item=>({kind:item.kind,key:aiPhotoPresetTitle(item.kind,item.prompt,targetGender)})).filter(item=>item.key),aspectRatio,...(libraryAssets.length?{libraryIds:libraryAssets.map(item=>item.id)}:{}),...(game?{heartGameId:game.id}:{}),source,mode:cosplayOpen?'cosplay':'general',kind:editKinds.length>1?'combined':requestKind,...(editKinds.length>1?{editKinds}:{}),prompt:prompt.trim(),style,...(costume?{costumeIds:aiPhotoCostumeRequest(selectedPresets).costumeIds}:{}),...(targetGender!=='original'?{targetGender}:{}),...(mask?{mask}:{}),consent:true});
+   const outputBlocked=!result.success&&(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED'),requestKey=JSON.stringify([source.id,prompt.trim(),targetGender]);
+   const blockRun=outputBlocked?(outputBlockRun.current?.key===requestKey?outputBlockRun.current.count+1:1):0;
+   outputBlockRun.current=outputBlocked?{key:requestKey,count:blockRun}:null;
+   if(!result.success&&outputBlocked&&blockRun>=2){setRetryable(false);setInputBlocked('');setOutputBlockedAgain(true);setError(`${(result.errorMessage||'').replace(/\s*다시 시도해 볼까요\?\s*$/,'')} 같은 조합으로 연속해서 막혔어요. 의상이나 요청을 바꿔 보세요.`.trim());setStage(results.length?'results':'edit');return;}
    if(!result.success){if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
    const made=result.data.images.map(item=>({...item,aiGenerated:true}));for(const item of made){sourceOrigins.current.set(item.id,sourceOrigins.current.get(source.id)||source.id);resultPresets.current.set(item.id,selectedPresets);}
    setShopLink(costumeShopLink(selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)));
@@ -319,9 +338,10 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
       {/* eslint-disable-next-line @next/next/no-img-element -- creator's own uploaded photo */}
       <img className={s.editPhotoBackdrop} src={source.url} alt="" aria-hidden="true" draggable={false}/>
       {/* eslint-disable-next-line @next/next/no-img-element -- local or authenticated source image */}
-      <img className={s.preview} src={source.url} alt={source.aiGenerated?'편집할 이미지':'원본 사진'}/><PhotoZoomButton ref={editRef} label="원본 사진 크게 보기" onClick={()=>setSourceViewer(true)}/>
+      <ReplaySafePhoto className={s.preview} src={source.url} alt={source.aiGenerated?'편집할 이미지':'원본 사진'}/><PhotoZoomButton ref={editRef} label="원본 사진 크게 보기" onClick={()=>setSourceViewer(true)}/>
       {outfitSwitch}
      </div>)}
+     {source&&<Action type="button" variant="secondary" disabled={busy} onClick={()=>setVideoSource({id:source.id,url:source.url})}>AI 동영상 편집</Action>}
    </div>}
     {stage==='edit'?<div className={s.controls}>
      <div className={s.modePicker}><div role="group" aria-label="편집 모드"><button type="button" className={s.cosplayMode} aria-pressed={cosplayOpen} disabled={busy} onClick={()=>{changeKind('outfit');setCosplayOpen(true);searchPresets('');}}>{cosplayOpen&&<span className={s.modeHearts} aria-hidden="true">{Array.from({length:12},(_,index)=><svg key={index} viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z"/></svg>)}</span>}<span className={s.modeLabel}>코스어 모드</span></button><button type="button" aria-pressed={!cosplayOpen} disabled={busy} onClick={()=>{setCosplayOpen(false);searchPresets('');}}>일반 모드</button></div></div>
@@ -364,8 +384,8 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
     {waiting?<AiPhotoWaiting generating={busy} elapsed={elapsed} typical={typical} score={heartScore} game={heartGame?{kinds:heartGame.kinds,onHit:recordHeart}:undefined} onCollect={collectHeart} practiceOnly={noHearts&&!heartGame} note={noHearts&&heartGame?GUEST_HEART_NOTE:undefined} showGame={!review} banner={<>{review&&<AiPhotoReview done={review.done} reward={review.reward} draft={reviewDraft} onDraft={setReviewDraft} onSubmit={sendReview}/>}{busy&&review?.done&&<CoupangFeedBanner/>}{noHearts&&<SignupWaitBanner/>}</>}/>:
       <><div className={s.grid}>{results.map((item,index)=><div key={item.id} className={s.resultItem}><div className={s.resultFrame}><button type="button" className={s.result} aria-pressed={selected.includes(item.id)} aria-label={`결과 ${index+1}`} onClick={()=>toggle(item.id)}>
        {/* eslint-disable-next-line @next/next/no-img-element -- generated draft image */}
-       <img src={item.url} alt=""/><span className={s.ai}>{/* eslint-disable-next-line @next/next/no-img-element -- existing decorative brand icon */}<img src="/brand/featured-creators-v1.png" alt="" aria-hidden="true" width={14} height={14} style={{width:14,height:14,flexShrink:0}}/>AI 생성</span><span className={s.selection} aria-hidden="true">{selected.includes(item.id)?'✓':''}</span></button>
-       <PhotoZoomButton label={`결과 ${index+1} 크게 보기`} onClick={()=>setViewer(index)}/><div className={s.resultTools}>{onCrop&&<button type="button" onClick={()=>setCropItem(item)} aria-label={`결과 ${index+1} 자르기`}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></svg>자르기</button>}</div></div></div>)}</div>
+       <ReplaySafePhoto src={item.url} alt=""/><span className={s.ai}>{/* eslint-disable-next-line @next/next/no-img-element -- existing decorative brand icon */}<img src="/brand/featured-creators-v1.png" alt="" aria-hidden="true" width={14} height={14} style={{width:14,height:14,flexShrink:0}}/>AI 생성</span><span className={s.selection} aria-hidden="true">{selected.includes(item.id)?'✓':''}</span></button>
+       <PhotoZoomButton label={`결과 ${index+1} 크게 보기`} onClick={()=>setViewer(index)}/><div className={s.resultTools}><button type="button" onClick={()=>setVideoSource({id:item.id,url:item.url})}>AI 동영상 편집</button>{onCrop&&<button type="button" onClick={()=>setCropItem(item)} aria-label={`결과 ${index+1} 자르기`}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></svg>자르기</button>}</div></div></div>)}</div>
       {review&&<AiPhotoReview done={review.done} reward={review.reward} draft={reviewDraft} onDraft={setReviewDraft} onSubmit={sendReview}/>}{(!review||(review.done&&!noHearts))&&<div className={s.heartResult}>{noHearts?<><strong>이번 게임에서 하트 {resultHearts}개를 모았어요</strong>{onHeartGame?<p role="status">{rewardNote||GUEST_HEART_NOTE}</p>:<p>체험 게임의 하트는 적립되거나 이용권으로 바뀌지 않아요.</p>}</>:<><strong aria-label={`누적 하트 ${onHeartGame?heartBalance:resultHearts}개 / 100개`}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z"/></svg><span>{onHeartGame?heartBalance:resultHearts}/100</span></strong><p>100개가 모이면 이용권 10개를 받아요</p>{rewardNote&&<p role="status">{rewardNote}</p>}</>}</div>}</>}
     </div>}
     {stage==='results'&&!waiting&&<><div className={s.resultShareArea}>
@@ -425,13 +445,14 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  {/* 2026-11-20 user report: a modal says the share reward arrived. */}
  <Dialog open={open&&shopRewardOpen} onClose={()=>setShopRewardOpen(false)} title="이용권 3장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>의상 구경 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShopRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
  <Dialog open={open&&shareRewardOpen} onClose={()=>setShareRewardOpen(false)} title="이용권 3장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>공유해 줘서 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShareRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
+ {open&&videoSource&&<Dialog open onClose={()=>setVideoSource(null)} title="사진을 동영상으로" fullscreenOnMobile><ResultVideoStudio source={videoSource.url} sourceId={videoSource.id} guest={noHearts} onChangePhoto={()=>setVideoSource(null)}/></Dialog>}
  {open&&cropItem&&onCrop&&<AiPhotoCrop key={cropItem.id} item={cropItem} onClose={()=>setCropItem(null)} onApply={async crop=>{const r=await onCrop({sourceId:cropItem.id,...crop});if(!r.success)throw new Error(r.errorMessage||'사진을 저장하지 못했어요.');const next={...r.data,aiGenerated:true};sourceOrigins.current.set(next.id,sourceOrigins.current.get(cropItem.id)||sourceId);resultPresets.current.set(next.id,resultPresets.current.get(cropItem.id)||[]);setResults(items=>items.map(item=>item.id===cropItem.id?next:item));setSelected(ids=>ids.map(id=>id===cropItem.id?next.id:id));setCropItem(null);}}/>}
  {publishReward&&<Dialog open={open&&publishOffer} onClose={()=>setPublishOffer(false)} title={`게시하고 이용권 ${publishReward.credits}장 받기`} className={s.publishOffer}
    illustration={<div className={s.publishOfferArt}><Image src="/illustrations/try/guest-ticket-v1.webp" alt="" width={112} height={112}/></div>}>
   <div className={s.publishOfferBody}>
    <p>첫 게시글을 올리면 이용권 <strong>{publishReward.credits}장</strong>을 바로 받아요. 사진 편집을 이어서 즐겨 보세요.</p>
    <div className={s.publishOfferActions}>
-    <Action type="button" variant="brand" onClick={()=>{setPublishOffer(false);if(stage==='results'&&selected.length)add();else onClose();publishReward.onWrite();}}>게시글 작성하기</Action>
+    <Action type="button" variant="brand" onClick={()=>{setPublishOffer(false);if(stage==='results'&&selected.length)add();else onClose();publishReward.onWrite();}}>게시도 생각이 있어요</Action>
     <Action type="button" variant="secondary" onClick={()=>setPublishOffer(false)}>나중에</Action>
    </div>
   </div>
@@ -448,8 +469,15 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  </SignupOfferDialog>}
  {noHearts&&<GuestWatermarkOffer open={open&&watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupLink}/>}
  {/* 2026-11-21 user request: closing with made photos says they stay (until the page is left) so nobody closes by mistake or thinks they are gone. */}
- <Dialog open={open&&closeAsk} onClose={()=>setCloseAsk(false)} title="AI 사진 편집을 닫을까요?" persistent>
-  <div className={s.errorMessage}><p>닫아도 괜찮아요. 만든 사진은 그대로 있어요.<br/>다시 <strong>「AI 사진 편집」</strong> 버튼을 누르면 이전 작업 내용을 바로 확인할 수 있어요.<br/><small>이 페이지를 나가거나 새로고침하면 사라져요.</small></p><div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>setCloseAsk(false)}>계속 보기</Action><Action type="button" onClick={()=>{setCloseAsk(false);setResumed(true);if(stage==='results')onTrack?.('ai_result_closed',{mode:cosplayOpen?'cosplay':'general'});onClose();}}>닫기</Action></div></div>
+ <Dialog open={open&&closeAsk} onClose={()=>setCloseAsk(false)} title="AI 사진 편집을 닫을까요?" className={s.compactConfirm} persistent>
+  <div className={s.compactConfirmBody}>
+   <p>다시 <strong>AI 사진 편집</strong>을 열면 만든 사진을 볼 수 있어요.</p>
+   <p>이 페이지를 나가거나 새로고침하면 만든 사진이 사라져요.</p>
+   <div className={s.compactConfirmActions}>
+    <Action type="button" variant="secondary" onClick={()=>setCloseAsk(false)}>계속 보기</Action>
+    <Action type="button" onClick={()=>{setCloseAsk(false);setResumed(true);if(stage==='results')onTrack?.('ai_result_closed',{mode:cosplayOpen?'cosplay':'general'});onClose();}}>네, 닫을래요</Action>
+   </div>
+  </div>
  </Dialog>
  {/* 2026-11-21 user request: 만들기 first asks whether this is the right photo; 대상 변경 picks another one (or closes the editor to upload one). */}
  <Dialog open={open&&!!sourceConfirm&&!!source} onClose={()=>setSourceConfirm(null)} title={sourceConfirm==='pick'?'바꿀 사진을 골라 주세요':'이 사진으로 만들까요?'}>
@@ -458,7 +486,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
     <img src={item.preview||item.url} alt=""/>{item.aiGenerated&&<span className={s.ai}>AI</span>}</button>)}</div>:<>
    <div className={s.confirmPhoto}>
     {/* eslint-disable-next-line @next/next/no-img-element -- local or authenticated source image */}
-    <img className={s.sourceConfirmImage} src={source.url} alt="AI로 바꿀 사진"/>
+    <ReplaySafePhoto className={s.sourceConfirmImage} src={source.url} alt="AI로 바꿀 사진"/>
     <span className={s.confirmOriginal}>원본 사진</span>
     {(costume||confirmFilters.length>0)&&<div className={s.confirmOverlay} role="group" aria-label="선택한 편집 옵션">
      {costume&&<div className={s.confirmCostume}><Image src={costume.image} alt="" width={40} height={48}/><div><small>선택한 의상</small><strong>{costume.name} <span>{aiPhotoCostumeCategories.find(category=>category.value===costume.category)?.label}</span></strong></div></div>}
@@ -469,27 +497,29 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   </div>}
  </Dialog>
  {/* Only one photo: another one is uploaded on the post form, so the editor closes (its choices stay for the next open). */}
- <Dialog open={open&&changeUpload} onClose={()=>setChangeUpload(false)} title="다른 사진으로 바꿀까요?" className={s.changeUploadDialog}>
-  <div className={s.changeUploadBody}>
+ <Dialog open={open&&changeUpload} onClose={()=>setChangeUpload(false)} title="다른 사진으로 바꿀까요?" className={s.compactConfirm}>
+  <div className={s.compactConfirmBody}>
    <p>게시물의 <strong>파일 업로드</strong>에서 새 사진을 올린 뒤 AI 사진 편집을 다시 열어 주세요.</p>
    <p>선택한 옷과 포즈는 그대로 유지돼요.</p>
-   <div className={s.changeUploadActions}>
+   <div className={`${s.compactConfirmActions} ${s.changeUploadActions}`}>
     <Action type="button" variant="secondary" onClick={()=>setChangeUpload(false)}>취소</Action>
     <Action type="button" onClick={()=>{setChangeUpload(false);onClose();}}>사진 올리러 가기</Action>
    </div>
   </div>
  </Dialog>
- <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>
+ <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setOutputBlockedAgain(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>
   {inputBlocked?<div className={s.inputBlockedBody}>
    <div className={s.publishOfferArt}><Image src={inputBlocked==='unsafe'?'/brand/ai-photo/unsafe-input-v1.webp':'/brand/ai-photo/input-blocked-v1.webp'} alt="" width={142} height={142}/></div>
-   {inputBlocked==='unsafe'?<><h3>이 사진으로는<br/>AI 편집을 할 수 없어요</h3><p role="alert">노출이 많거나 안전 기준에 맞지 않는 사진·요청은 만들 수 없어요. 옷을 갖춰 입은 다른 사진으로 다시 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
+   {inputBlocked==='unsafe'?<><h3>사진 또는 요청 내용이<br/>안전 검사를 통과하지 못했어요</h3><p role="alert">사진과 요청 내용을 함께 검사한 결과예요. 어느 쪽이 원인인지는 확인되지 않았어요. 요청 내용을 바꾸거나 다른 사진으로 시도해 주세요.</p></>:<><h3>이 원본 사진은 이미 인형 같아서<br/>코스프레 할 이유가 없어 보이는데요?</h3><p role="alert">{error}</p></>}
    <div className={s.publishOfferActions}>
-    {/* Same path as 대상 변경: pick another uploaded photo, or go upload one. */}
-    <Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');if(sources.length>1){setSourceConfirm('pick');return;}setChangeUpload(true);}}>다른 사진 고르기</Action>
+    {/* 2026-11-27 이탈 분석 수정안 2: UNSAFE_INPUT 5건이 모두 계속 보정(AI 결과가 편집 원본) 직후였다. 그때는 현재 계보의 원본으로 돌아가는 길을 준다(원본으로와 같은 동작, 자동 생성 없음). */}
+    {inputBlocked==='unsafe'&&unsafeFromResult&&originalSource?<Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');editResult(originalSource);}}>원본으로 돌아가기</Action>:
+    /* Same path as 대상 변경: pick another uploaded photo, or go upload one. */
+    <Action type="button" variant="brand" onClick={()=>{setError('');setInputBlocked('');if(sources.length>1){setSourceConfirm('pick');return;}setChangeUpload(true);}}>다른 사진 고르기</Action>}
     <Action type="button" variant="secondary" onClick={()=>{setError('');setInputBlocked('');}}>닫기</Action>
    </div>
    {(inputBlocked==='returned'||inputBlocked==='unsafe')&&<small>이번 시도로 기회는 차감되지 않았어요.</small>}
-  </div>:<div className={s.errorMessage}><p role="alert">{error}</p>{signupOffer?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setSignupOffer(false);}}>닫기</Action><ActionLink href={signupLink}>회원가입</ActionLink></div>:retryable?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setRetryable(false);}}>아니요</Action><Action type="button" onClick={()=>{setError('');setRetryable(false);void generate(true);}}>네</Action></div>:<Action type="button" onClick={()=>setError('')}>확인</Action>}</div>}
+  </div>:<div className={s.errorMessage}><p role="alert">{error}</p>{signupOffer?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setSignupOffer(false);}}>닫기</Action><ActionLink href={signupLink}>회원가입</ActionLink></div>:outputBlockedAgain?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setOutputBlockedAgain(false);}}>닫기</Action><Action type="button" onClick={()=>{setError('');setOutputBlockedAgain(false);setStage('edit');}}>옵션 바꾸기</Action></div>:retryable?<div className={s.errorActions}><Action type="button" variant="secondary" onClick={()=>{setError('');setRetryable(false);}}>아니요</Action><Action type="button" onClick={()=>{setError('');setRetryable(false);void generate(true);}}>네</Action></div>:<Action type="button" onClick={()=>setError('')}>확인</Action>}</div>}
  </Dialog></>;
 }
 

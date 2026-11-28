@@ -1,0 +1,100 @@
+'use client';
+import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
+import {platformRequest} from '@/lib/api/platform';
+import {motions,qualities,renderClip} from './result-video';
+import {Action,ActionLink} from '../ServiceUI';
+import {Checkbox} from '@/components/ui/Choice';
+import {GuestWatermarkOffer,GuestWatermarkOption,GUEST_WATERMARK_COPY} from './GuestWatermark';
+import {useCurrentSignupHref} from '../useCurrentLoginHref';
+import {AiPhotoCategoryIcon} from './AiPhotoCategoryIcon';
+import {DialogActions} from '@/components/ui/DialogActions';
+import {Dialog,TextAreaField} from '@/components/ui/Primitives';
+import {AI_PHOTO_PROMPT_MAX} from '@/lib/crefans/ai-photo';
+import {designVariables} from '@/lib/design/tokens';
+import photo from './ai-photo.module.css';
+import s from './result-video.module.css';
+
+export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{source:string;sourceId?:string;guest?:boolean;onChangePhoto?:()=>void}){
+ const [action,setAction]=useState<'wave'|'clap'|undefined>('wave');
+ const [camera,setCamera]=useState<'zoom'|'slide'|'pull'>();
+ const [prompt,setPrompt]=useState('');
+ const [size,setSize]=useState(480),[seconds,setSeconds]=useState(4);
+ const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
+ const [confirmPhoto,setConfirmPhoto]=useState(false);
+ const [errorOpen,setErrorOpen]=useState(false);
+ const [watermark,setWatermark]=useState(true);
+ const [watermarkOffer,setWatermarkOffer]=useState(false);
+ const signupHref=useCurrentSignupHref('/service');
+ const panelId=useId();
+ const categories=['인물 동작','카메라'] as const;
+ const [category,setCategory]=useState<typeof categories[number]>('인물 동작');
+ const job=useRef<AbortController|null>(null);
+ useEffect(()=>()=>job.current?.abort(),[]);
+ useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
+ function reset(){setClip(null);setError('');}
+ const localCamera=!!camera&&!action&&!prompt.trim();
+ async function start(){
+  if(job.current)return;
+  const controller=new AbortController();job.current=controller;reset();setProgress(0);
+  try{
+   if(sourceId&&!localCamera){
+    const path=(guest?'/guest':'/studio')+'/ai-photo/video';
+    const settings={sourceId,action,camera,prompt:prompt.trim(),size,seconds,watermark:guest||watermark};
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(settings)));
+    const storageKey='crefans.video.'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    let pending=sessionStorage.getItem(storageKey);
+    if(!pending){
+     const submitted=await platformRequest<{job:string}>(path,{...settings,selfPhotoConfirmed:true});
+     if(!submitted.success)throw Error(submitted.errorMessage||'영상 요청에 실패했어요.');
+     pending=submitted.data.job;sessionStorage.setItem(storageKey,pending);
+    }
+    for(let i=0;i<180;i++){
+     if(controller.signal.aborted)return;
+     const check=await platformRequest<{status:string;url?:string}>(path+'?job='+encodeURIComponent(pending));
+     if(controller.signal.aborted)return;
+     if(!check.success){if(check.errorCode==='VIDEO_NOT_FOUND')sessionStorage.removeItem(storageKey);throw Error(check.errorMessage||'영상 상태를 확인하지 못했어요.');}
+     if(check.data.status==='done'&&check.data.url){
+      setClip({url:check.data.url,ext:'mp4'});sessionStorage.removeItem(storageKey);return;
+     }
+     if(check.data.status==='failed'){sessionStorage.removeItem(storageKey);throw Error('영상 생성이 끝나지 않았어요. 다른 사진으로 시도해 주세요.');}
+     await new Promise(resolve=>setTimeout(resolve,4000));
+    }
+    throw Error('아직 영상을 만들고 있어요. 같은 설정으로 다시 눌러 진행 상태를 확인해 주세요.');
+   }
+   if(action||!camera||prompt.trim())return;
+   const blob=await renderClip(source,camera,size,seconds,controller.signal,setProgress,guest||watermark);
+   if(!controller.signal.aborted)setClip({url:URL.createObjectURL(blob),ext:blob.type.includes('mp4')?'mp4':'webm'});
+  }catch(e){if(!controller.signal.aborted){setError(e instanceof Error&&e.message?e.message:'영상을 만들지 못했어요.');setErrorOpen(true);}}
+  finally{if(!controller.signal.aborted)setProgress(null);job.current=null;}
+ }
+ const busy=progress!==null;
+ const waveDemo=!sourceId&&action==='wave'&&!camera&&!prompt.trim();
+ return <div className={s.studio} style={designVariables as CSSProperties}><div className={photo.previewFrame}>
+  {waveDemo?<video className={photo.preview} controls playsInline preload="metadata" poster="/brand/ai-photo/pose-mascot/pose-01-v1.webp" src="/illustrations/landing/ai-photo/seedance-wave.mp4" aria-label="Seedance 2.5 마스코트 손 흔들기 예시"/>:clip?<video className={photo.preview} controls playsInline src={clip.url} aria-label="완성된 프리셋 영상"/>:<img className={photo.preview} src={source} alt="시작 사진"/>}
+  {!clip&&!waveDemo&&<span className={s.film}>{busy?'영상 만드는 중':'시작 사진'}</span>}
+ </div><div className={s.settings}>
+ <div className={photo.tabs} role="tablist" aria-label="움직임 카테고리">{categories.map((name,index)=><button key={name} type="button" role="tab" id={panelId+index} aria-selected={category===name} aria-controls={panelId} tabIndex={category===name?0:-1} disabled={busy} onClick={()=>setCategory(name)} onKeyDown={event=>{
+  const next=event.key==='Home'?0:event.key==='End'?1:['ArrowLeft','ArrowRight'].includes(event.key)?1-index:null;
+  if(next===null)return;
+  event.preventDefault();setCategory(categories[next]);event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus();
+ }}>
+ <AiPhotoCategoryIcon kind={index===0?'pose':'camera'}/><span>{name}</span></button>)}</div>
+ <div id={panelId} role="tabpanel" aria-labelledby={panelId+categories.indexOf(category)} className={photo.photoPresetGrid}>{motions.filter(m=>m.category===category).map(m=><button className={photo.preset} type="button" key={m.id} disabled={busy} aria-pressed={(action===m.id||camera===m.id)} onClick={()=>{reset();if(m.category==='인물 동작')setAction(action===m.id?undefined:m.id);else setCamera(camera===m.id?undefined:m.id);}}>
+ <img src={'/brand/video-presets/'+m.id+'.webp'} alt=""/><span className={photo.presetCaption}>{m.name}</span><span className={photo.presetCheck} aria-hidden="true">{(action===m.id||camera===m.id)?'✓':''}</span></button>)}</div>
+ {!waveDemo&&<div className={photo.posePosture} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
+ {sourceId&&<div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}
+ <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
+ {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
+ </div><div className={photo.footer+' '+s.footer}>
+ {!waveDemo&&<div role="radiogroup" aria-label="생성 방식" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
+ <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onChange={()=>{reset();setSize(q.size);}}/>
+ <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
+ {busy?<div className={s.status} role="status">{!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={!action&&!camera&&!prompt.trim()} onClick={()=>sourceId?setConfirmPhoto(true):void start()}>{error?'다시 시도하기':seconds+'초 영상 만들기'}</Action>}
+ </div><Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?">
+  <p>내가 나온 사진만 동영상으로 만들 수 있어요. 이 사진으로 영상을 만드는 데 동의하시나요?</p>
+  <DialogActions><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>취소</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>네, 제 사진이에요</Action></DialogActions>
+ </Dialog><Dialog open={errorOpen} onClose={()=>setErrorOpen(false)} title="영상 생성 안내">
+  <p>{error}</p>
+  <DialogActions>{onChangePhoto&&<Action type="button" variant="secondary" onClick={()=>{setErrorOpen(false);onChangePhoto();}}>다른 사진 선택</Action>}<Action type="button" onClick={()=>setErrorOpen(false)}>확인</Action></DialogActions>
+ </Dialog>{guest&&<GuestWatermarkOffer video open={watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupHref}/>}</div>;
+}

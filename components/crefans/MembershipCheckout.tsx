@@ -24,11 +24,11 @@ type Props={
  sellerImage?:string;
  onRegister:()=>void;onPay:()=>void;onOneTime:()=>void;
  /** 2026-11-16 카드 점검: card registration and new card payments open the maintenance notice instead of the PG or server. */
- cardMaintenance?:boolean;
+ cardMaintenance?:boolean;oneTimeMaintenance?:boolean;
 };
 
 /** Shared checkout presentation; orders, card state and payment actions are supplied by its container. */
-export function MembershipCheckout({order,error,basePath,defaultMethod,canRegister,busy,registering,agreed,onAgree,onRegister,onPay,onOneTime,sellerName,sellerImage,cardMaintenance=false}:Props){
+export function MembershipCheckout({order,error,basePath,defaultMethod,canRegister,busy,registering,agreed,onAgree,onRegister,onPay,onOneTime,sellerName,sellerImage,cardMaintenance=false,oneTimeMaintenance=false}:Props){
  const maintenance=useCardMaintenance(),card=(run:()=>void)=>cardMaintenance?maintenance.show:run;
  const singleMonth=order?.snapshot.paymentMode==='one-time'&&order.status!=='pending';
  const backHref=order?.snapshot.creatorId?`${basePath}/membership/${encodeURIComponent(order.snapshot.creatorId)}${order.planId?`?plan=${encodeURIComponent(order.planId)}`:''}`:`${basePath}/subscriptions`;
@@ -54,7 +54,7 @@ export function MembershipCheckout({order,error,basePath,defaultMethod,canRegist
     ]}/>}
     <div className={s.paymentActions}>
      <Action disabled={busy||registering||!['pending','processing','failed'].includes(order.status)||order.status!=='processing'&&(!agreed||!defaultMethod||defaultMethod.requiresUpdate)} onClick={order.status==='processing'?onPay:card(onPay)}>{busy?'결제 확인 중…':order.status==='processing'?'결제 결과 확인':order.status==='failed'?'다시 결제하기':'결제하고 가입'}</Action>
-     <Action variant="secondary" disabled={busy||registering||!agreed||order.status!=='pending'} onClick={card(onOneTime)}>한 달만 결제하기</Action>
+     <Action variant="secondary" disabled={busy||registering||!agreed||order.status!=='pending'} onClick={oneTimeMaintenance?maintenance.show:card(onOneTime)}>한 달만 결제하기</Action>
     </div>
     {order.snapshot.paymentEnvironment==='test'&&<p className={s.notice} role="status">테스트 결제입니다. 실제 금액은 청구되지 않습니다.</p>}
   </>}

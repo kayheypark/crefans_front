@@ -31,14 +31,14 @@ export type AccountModel={
     route:{profileTab:'saved'|'liked'|null;supportTab:'faq'|'qna'|'history';settingsSection:'account'|'password'|'email'|'notifications'|'payment'|'privacy'|'blocked'|null};
   };
   accountActions:{
-    signup:(input:{email:string;password:string;nickname:string;terms:boolean;privacy:boolean;marketing:boolean;emailVerified:boolean;identityVerified:boolean;ageAcknowledged?:boolean;referralDisclosure?:boolean;policyVersions?:Record<string,string>})=>Promise<AccountActionResult>;
+    signup:(input:{email:string;password:string;name:string;nickname:string;terms:boolean;privacy:boolean;marketing:boolean;emailVerified:boolean;identityVerified:boolean;ageAcknowledged?:boolean;referralDisclosure?:boolean;policyVersions?:Record<string,string>})=>Promise<AccountActionResult>;
     /** Email verification happens inside the signup step. */
     requestSignupCode:(email:string)=>Promise<AccountActionResult>;
     verifySignupCode:(input:{email:string;code:string})=>Promise<AccountActionResult>;
     /** 2026-11-16 phone-number check at signup (after the email code). Optional: the preview has none. */
     signupPhone?:import('./crefans-events').PhoneCheckModel;
     /** PASS 본인인증. The mock resolves immediately; live wiring opens the PASS flow. */
-    verifyIdentity:()=>Promise<AccountActionResult>;
+    verifyIdentity:()=>Promise<ApiResult<{message:string;verifiedName?:string}>>;
     login:(input:{email:string;password:string;remember:boolean})=>Promise<AccountActionResult>;
     /** handle: the one public user name (2026-10-31) — also the creator profile address. */
     updateProfile:(input:{name:string;bio:string;handle?:string})=>Promise<AccountActionResult>;

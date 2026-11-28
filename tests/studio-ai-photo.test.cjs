@@ -10,7 +10,7 @@ const {mockAiPhotoEdit}=loadTypeScript('components/preview/studio/ai-photo-fixtu
 const dialog=props=>el('section',null,props.children);
 const paintedMask=new Blob(['painted-mask'],{type:'image/png'});
 let maskCalls=[];
-const {AiPhotoDialog}=loadTypeScript('components/crefans/studio/AiPhotoDialog.tsx',{'react-dom':{createPortal:children=>children},'@/components/crefans/studio/useAiPhotoNewExpiry':{useAiPhotoNewExpiry(){}},'next/link':({href,children,...props})=>el('a',{href,...props},children),'./ShopPage':{ShopPage:()=>el('div',null,'상점')},'./AiPhotoMask':{AiPhotoMask:props=>el('div',{'data-mask-editor':true,...props}),buildAiMask:async(...args)=>{maskCalls.push(args);return paintedMask;}},'./ai-photo.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})},'@/components/ui/Primitives':{Chip:({children,...props})=>el('button',props,children),Dialog:({open,children,title,onClose})=>open?el('section',{role:'dialog','aria-label':title,onClose},children):null,TextAreaField:({label,labelAction,...props})=>el('div',null,labelAction,el('textarea',{'aria-label':label,...props})),Field:({label,...props})=>el('input',{'aria-label':label,label,...props})}});
+const {AiPhotoDialog}=loadTypeScript('components/crefans/studio/AiPhotoDialog.tsx',{'react-dom':{createPortal:children=>children},'@/components/crefans/studio/useAiPhotoNewExpiry':{useAiPhotoNewExpiry(){}},'next/link':({href,children,...props})=>el('a',{href,...props},children),'./ShopPage':{ShopPage:()=>el('div',null,'상점')},'./AiPhotoMask':{AiPhotoMask:props=>el('div',{'data-mask-editor':true,...props}),buildAiMask:async(...args)=>{maskCalls.push(args);return paintedMask;}},'./ai-photo.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})},'@/components/ui/Primitives':{Chip:({children,...props})=>el('button',props,children),Dialog:({open,children,title,onClose})=>open?el('section',{role:'dialog','aria-label':title,onClose},children):null,TextAreaField:({label,labelAction,...props})=>el(React.Fragment,null,labelAction,el('textarea',{'aria-label':label,...props})),Field:({label,...props})=>el('input',{'aria-label':label,label,...props})}});
 const text=node=>typeof node==='string'?node:[true,'true'].includes(node?.props?.['aria-hidden'])?'':(Array.isArray(node)?node:node?.children||[]).map(text).join('');
 const photo={id:'p1',type:'image',url:'/p1.png'};
 const base={prompt:'벚꽃 아래 앉은 포즈',consent:true,kind:'pose',hasMask:false,remaining:3};
@@ -591,9 +591,9 @@ test('search keeps selected poses, resets pages, clears on tabs and finds costum
  await search('없는검색결과');assert.match(text(r.toJSON()),/검색 결과가 없어요/);assert.doesNotMatch(text(r.toJSON()),/NaN/);
  await click('검색어 지우기');assert.equal(r.root.findByProps({'aria-label':'쪼그려 앉기'}).props['aria-pressed'],true);
  await search('손');await act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n)==='표정').props.onClick());assert.equal(r.root.findByProps({'aria-label':'프리셋 검색'}).props.value,'');
- await click('코스어 모드');await search('원신');assert.match(text(r.toJSON()),/검색/);assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']==='라이덴 쇼군').length,1);
+ await click('코스어 모드');await search('원신');assert.equal(r.root.findByProps({'aria-label':'프리셋 검색'}).props.value,'원신');assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']==='라이덴 쇼군').length,1);
  await search('없는검색결과');assert.match(text(r.toJSON()),/검색 결과가 없어요/);assert.doesNotMatch(text(r.toJSON()),/NaN/);
- await click('검색어 지우기');assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']==='리본 메이드').length,1);assert.equal(calls.length,0);
+ await click('검색어 지우기');assert.equal(r.root.findByProps({'aria-label':'코스프레 의상'}).findAll(n=>n.type==='button').length,9);assert.equal(calls.length,0);
 });
 
 
@@ -1165,10 +1165,10 @@ test('close with results: asks, says photos stay, reopening shows the resume not
  await act(async()=>{r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'따뜻한 스튜디오 배경'}});});
  await click('만들기');
  await act(async()=>editor().props.onClose());assert.equal(closed,1);assert.equal(ask().length,1);
- assert.match(text(ask()[0]),/닫아도 괜찮아요/);assert.match(text(ask()[0]),/다시 「AI 사진 편집」 버튼을 누르면 이전 작업 내용을 바로 확인/);assert.match(text(ask()[0]),/나가거나 새로고침하면 사라/);
+ assert.match(text(ask()[0]),/다시 AI 사진 편집을 열면 만든 사진을 볼 수 있어요/);assert.match(text(ask()[0]),/나가거나 새로고침하면 만든 사진이 사라져요/);
  await click('계속 보기');assert.equal(ask().length,0);assert.equal(closed,1);assert.equal(note().length,0);
  await act(async()=>editor().props.onClose());
- await act(async()=>ask()[0].find(n=>n.type==='button'&&text(n)==='닫기').props.onClick());assert.equal(closed,2);
+ await act(async()=>ask()[0].find(n=>n.type==='button'&&text(n)==='네, 닫을래요').props.onClick());assert.equal(closed,2);
  assert.equal(note().length,1,'results kept and the note shows when reopened');assert.ok(r.root.findAll(n=>n.props?.['aria-label']==='결과 1').length>0);
  await click('원본으로');await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'밝은 조명'}}));await click('만들기');assert.equal(note().length,0,'a new photo clears the note');
 });

@@ -54,7 +54,7 @@
 .resultFrame{position:relative}
 .result{position:relative;display:block;width:100%;padding:0;border:0;border-radius:14px;overflow:hidden;background:var(--cf-color-surfaceSubtle);cursor:pointer}
 .result:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:3px}
-.result>img{display:block;width:100%;height:auto;max-height:64dvh;object-fit:contain}
+.result>img,.result>picture>img{display:block;width:100%;height:auto;max-height:64dvh;object-fit:contain}
 .selection{position:absolute;top:9px;right:9px;display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--cf-color-border);border-radius:50%;background:rgb(255 255 255 / 94%);color:var(--cf-color-surface);font-size:15px}
 .result[aria-pressed=true] .selection{background:var(--cf-color-accent);border-color:var(--cf-color-accent)}
 .ai{display:inline-flex;align-items:center;gap:4px;position:absolute;left:8px;bottom:8px;padding:3px 6px;border-radius:6px;background:rgb(255 255 255 / 94%);color:var(--cf-color-textSecondary);font-size:11px;line-height:1.5}
@@ -81,6 +81,7 @@
 .maskTool:focus-visible,.maskTools .chip:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:1px}
 .aiAction{display:flex;flex-direction:column;align-items:stretch;margin-top:-6px}
 .aiWide{display:flex;width:100%;align-items:center;justify-content:flex-start;gap:12px;min-height:52px;padding:14px 16px;border:0;border-radius:12px;background:var(--cf-color-surfaceSubtle);color:var(--cf-color-text);font:inherit;font-size:max(15px,var(--cf-mobile-font-min,0px));font-weight:600;text-align:left;cursor:pointer;transition:background var(--cf-motion-fast)}
+.aiWide+.aiWide{margin-top:8px}
 .aiWide img,.aiWide>svg{flex:none}
 .aiWide>svg{color:var(--cf-color-textMuted)}
 .aiActionCopy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;line-height:1.5}
@@ -504,15 +505,16 @@
 .previousResultTag{position:absolute;left:6px;top:6px;z-index:1;padding:2px 8px;border-radius:999px;background:#7c3aed;color:#fff;box-shadow:0 1px 3px rgb(0 0 0/.2);font-size:11px;font-weight:700;line-height:16px;pointer-events:none}
 
 
-dialog.changeUploadDialog{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px));border-radius:20px;text-align:left}
-.changeUploadDialog>header{margin:0 0 10px}
-.changeUploadDialog>header h2{font-size:22px;font-weight:750;letter-spacing:-.035em;line-height:1.3}
-.changeUploadDialog>header button{display:none}
-.changeUploadBody p{margin:0;font-size:14px;line-height:1.55;word-break:keep-all}
-.changeUploadBody p+p{margin-top:8px}
-.changeUploadBody strong{color:var(--cf-color-text);font-weight:650}
-.changeUploadActions{margin-top:20px;display:grid;grid-template-columns:1fr 1.7fr;gap:8px}
-.changeUploadActions>button{min-width:0;min-height:46px;padding:0 10px;font-size:14px;font-weight:650;white-space:nowrap}
+dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px));border-radius:20px;text-align:left}
+.compactConfirm>header{margin:0 0 10px}
+.compactConfirm>header h2{font-size:22px;font-weight:750;letter-spacing:-.035em;line-height:1.3}
+.compactConfirm>header button{display:none}
+.compactConfirmBody p{margin:0;font-size:14px;line-height:1.55;word-break:keep-all}
+.compactConfirmBody p+p{margin-top:8px}
+.compactConfirmBody strong{color:var(--cf-color-text);font-weight:650}
+.compactConfirmActions{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.compactConfirmActions.changeUploadActions{grid-template-columns:1fr 1.7fr}
+.compactConfirmActions>button{min-width:0;min-height:46px;padding:0 10px;font-size:14px;font-weight:650;white-space:nowrap}
 /* 2026-11-23: guest watermark box (always on) and the signup offer when a guest tries to clear it. */
 .watermarkOption{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 0;padding-top:12px;border-top:1px solid var(--cf-color-border)}
 .watermarkOption label{font-size:14px;font-weight:600}
@@ -557,4 +559,5 @@ dialog.changeUploadDialog{padding:22px 20px 20px;width:min(420px,calc(100vw - 32
 
 .subCategoryNewBadge{display:inline-block;margin-left:6px;padding:1px 5px;border-radius:5px;background:#bd185e;color:#fff;font-size:10px;font-weight:700;line-height:16px;vertical-align:middle;white-space:nowrap}
 
+/* The current photo fills its letterbox; editing remains on the sharp foreground. */
 .editPhotoBackdrop{position:absolute;inset:-24px;width:calc(100% + 48px);height:calc(100% + 48px);object-fit:cover;filter:blur(20px) brightness(.45);pointer-events:none;user-select:none}

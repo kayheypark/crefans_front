@@ -1,0 +1,4 @@
+.page{box-sizing:border-box;width:100%;max-width:440px;margin:clamp(40px,12vh,96px) auto 0;padding:0 24px;color:var(--cf-color-text,#202434)}
+.page h1{margin:0;font-size:24px;line-height:1.4;letter-spacing:-.04em}
+.page p{margin:10px 0 0;color:var(--cf-color-textSecondary,#606878);font-size:15px;line-height:1.6}
+.page button{width:100%;min-height:48px;margin-top:24px}
