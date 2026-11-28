@@ -1,4 +1,5 @@
 'use client';
+import {createSignupFunnel,type SignupBlocker} from '@/lib/analytics/signup-funnel';
 import {Toast} from '@/components/ui/Toast';
 import {PhoneCheckDialog} from './PhoneCheckDialog';
 import {useSnackbarMessage} from '@/components/ui/SnackbarProvider';
@@ -88,6 +89,12 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
   const errors={email:!emailIsValid(email)?'올바른 이메일 주소를 입력해주세요.':'',password:password.length<8?'비밀번호를 8자 이상 입력해주세요.':'',confirm:confirm!==password?'비밀번호가 서로 일치하지 않습니다.':'',nickname:!nickname.trim()?'닉네임을 입력해주세요.':''};
   const policiesReady=model.mode!=='live'||(account.agreements?.signupReady??account.agreements?.published)===true;
   const [step,setStep]=useState(0);
+  const funnel=useRef<ReturnType<typeof createSignupFunnel>|null>(null);
+  if(!funnel.current)funnel.current=createSignupFunnel(model.mode==='live');
+  useEffect(()=>{funnel.current!.step(step);},[step]);
+  const blockers:SignupBlocker[]=step===0?[...(!emailVerified?['email_unverified' as const]:[]),...(phoneRequired&&!phoneVerified?['phone_unverified' as const]:[])]:step===1?[...(errors.password?['password_short' as const]:[]),...(errors.confirm?['password_mismatch' as const]:[]),...(errors.nickname?['nickname_missing' as const]:[])]:[...(!policiesReady?['policies_unavailable' as const]:[]),...(!terms?['terms_missing' as const]:[]),...(!privacy?['privacy_missing' as const]:[]),...(identityRequired&&!identityVerified?['identity_unverified' as const]:[]),...(!identityRequired&&!ageAcknowledged?['age_unconfirmed' as const]:[]),...(referred&&!referralDisclosure?['referral_disclosure_missing' as const]:[])];
+  const gateKey=blockers.join(',');
+  useEffect(()=>{funnel.current!.gate(step,gateKey?gateKey.split(',') as SignupBlocker[]:[]);},[step,gateKey]);
   const stepTitle=useRef<HTMLHeadingElement>(null);
   const stepNames=['연락처 인증','계정 정보','약관 동의'];
   const canAdvance=step===0?emailVerified&&(!phoneRequired||phoneVerified):!errors.password&&!errors.confirm&&!errors.nickname;
@@ -103,16 +110,16 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
   const [inviteNotice,setInviteNotice]=useState('');
   const ready=policiesReady&&!Object.values(errors).some(Boolean)&&terms&&privacy&&emailVerified&&(!phoneRequired||phoneVerified)&&(identityRequired?identityVerified:ageAcknowledged)&&(!referred||referralDisclosure);
   function changeEmail(value:string){setEmail(value);setCodeSent(false);setCode('');setEmailVerified(false);setPhoneVerified(false);setEmailNotice('');setEmailError('');}
-  async function requestCode(){if(verifying||!emailIsValid(email))return;setVerifying(true);setEmailError('');setEmailNotice('');try{const result=await accountActions.requestSignupCode(email);if(result.success){setCodeSent(true);setEmailNotice(result.data.message);}else if(result.errorCode==='SIGNUP_INVITE_REQUIRED')setInviteNotice(result.errorMessage||'');else{setEmailError(result.errorMessage);if(result.errorCode==='RESEND_COOLDOWN')setCodeSent(true);}}catch{setEmailError('인증 코드를 보내지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
-  async function verifyCode(){if(verifying||!code.trim())return;setVerifying(true);setEmailError('');try{const result=await accountActions.verifySignupCode({email,code:code.trim()});if(result.success){setEmailVerified(true);setEmailNotice(result.data.message);}else setEmailError(result.errorMessage);}catch{setEmailError('인증 코드를 확인하지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
-  async function verifyPass(){if(passPending)return;setPassPending(true);setPassError('');try{const result=await accountActions.verifyIdentity();if(result.success){setIdentityVerified(true);setPassOpen(false);}else setPassError(result.errorMessage);}catch{setPassError('본인인증을 완료하지 못했어요. 다시 시도해주세요.');}finally{setPassPending(false);}}
+  async function requestCode(){if(verifying||!emailIsValid(email))return;setVerifying(true);setEmailError('');setEmailNotice('');try{const result=await funnel.current!.run('email_send',()=>accountActions.requestSignupCode(email));if(result.success){setCodeSent(true);setEmailNotice(result.data.message);}else if(result.errorCode==='SIGNUP_INVITE_REQUIRED')setInviteNotice(result.errorMessage||'');else{setEmailError(result.errorMessage);if(result.errorCode==='RESEND_COOLDOWN')setCodeSent(true);}}catch{setEmailError('인증 코드를 보내지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
+  async function verifyCode(){if(verifying||!code.trim())return;setVerifying(true);setEmailError('');try{const result=await funnel.current!.run('email_verify',()=>accountActions.verifySignupCode({email,code:code.trim()}));if(result.success){setEmailVerified(true);setEmailNotice(result.data.message);}else setEmailError(result.errorMessage);}catch{setEmailError('인증 코드를 확인하지 못했어요. 다시 시도해주세요.');}finally{setVerifying(false);}}
+  async function verifyPass(){if(passPending)return;setPassPending(true);setPassError('');try{const result=await funnel.current!.run('identity_verify',()=>accountActions.verifyIdentity());if(result.success){setIdentityVerified(true);setPassOpen(false);}else setPassError(result.errorMessage);}catch{setPassError('본인인증을 완료하지 못했어요. 다시 시도해주세요.');}finally{setPassPending(false);}}
   // 2026-11-18 user request: one reminder per signup flow when advertising consent is left unchecked and the server offers the
   // first-consent promotion beans (null while the bean feature is off, so nothing is promised then). Declining is an equal choice.
   const reward=model.marketingReward?.eligible?model.marketingReward:null,[rewardAsked,setRewardAsked]=useState(false),[rewardOpen,setRewardOpen]=useState(false);
   function submit(event:FormEvent){event.preventDefault();
     if(step<2){if(canAdvance)goToStep(step+1);return;}
     setSubmitted(true);if(!ready||task.busy)return;if(reward&&!marketing&&!rewardAsked){setRewardAsked(true);setRewardOpen(true);return;}finish(marketing);}
-  function finish(marketing:boolean){setRewardOpen(false);void task.run(()=>accountActions.signup({email,password,nickname,terms,privacy,marketing,emailVerified,identityVerified,ageAcknowledged,...(referred?{referralDisclosure}:{}),...(account.agreements?{policyVersions:account.agreements.versions}:{})}),()=>{try{sessionStorage.setItem(SIGNUP_COMPLETE_KEY,email);}catch{}setSubmitted(false);setPassword('');setConfirm('');onComplete?.();});}
+  function finish(marketing:boolean){setRewardOpen(false);void task.run(()=>funnel.current!.run('create_account',()=>accountActions.signup({email,password,nickname,terms,privacy,marketing,emailVerified,identityVerified,ageAcknowledged,...(referred?{referralDisclosure}:{}),...(account.agreements?{policyVersions:account.agreements.versions}:{})})),()=>{try{sessionStorage.setItem(SIGNUP_COMPLETE_KEY,email);}catch{}setSubmitted(false);setPassword('');setConfirm('');onComplete?.();});}
   // 전체 동의 (2026-10-31): checks or clears every item shown, required and optional; clearing any one item clears it too.
   const allAgreed=terms&&privacy&&marketing&&(identityRequired||ageAcknowledged)&&(!referred||referralDisclosure);
   function agreeAll(checked:boolean){setTerms(checked);setPrivacy(checked);setMarketing(checked);if(!identityRequired)setAgeAcknowledged(checked);if(referred)setReferralDisclosure(checked);}
