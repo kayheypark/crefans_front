@@ -24,17 +24,22 @@ export function AiPhotoTimingGame({onActive,canStart=true}:{onActive?:(active:bo
  function play(){
   if(holding)return;
   if(started.current===null){if(!canStart)return;started.current=performance.now();setElapsed(0);setRunning(true);setResult(null);setInterrupted(false);}
-  else{const duration=performance.now()-started.current;started.current=null;setRunning(false);setResult(timingResult(duration));setHolding(true);}
+  else{const duration=performance.now()-started.current;started.current=null;setRunning(false);setResult(timingResult(duration));setElapsed(duration);setHolding(true);}
  }
  return <section className={s.timingGame} aria-label="정확히 10초 맞추기">
   <div className={s.timingHeader}><span className={s.gameEyebrow}>TIMING CHALLENGE</span><h4>정확히 <span>10초</span> 맞추기</h4></div>
   <p>흐르는 시간을 보고 10.00초에 멈춰 보세요.</p>
+  <div className={s.timingDial}>
+   <svg className={s.timingDialSvg} viewBox="0 0 240 240" aria-hidden="true">
+    <circle className={s.timingDialTrack} cx="120" cy="120" r="110"/>
+    <circle className={s.timingDialProgress} cx="120" cy="120" r="110" pathLength="100" strokeDasharray="100" style={{strokeDashoffset:100-Math.min(100,elapsed/100)}}/>
+   </svg>
   <div className={s.timingReadout}>
    <small className={s.timingTarget}>목표 10.00초</small>
    <strong>{running?timingResult(elapsed).seconds:result?result.seconds:'0.00'}<small>초</small></strong>
    <span role="status" aria-live="polite">{running?'지금이다 싶을 때 멈추세요!':result?result.exact?'정확히 10.00초! 대단해요!':`10초보다 ${result.difference}초 ${Number(result.seconds)<10?'빨랐어요':'늦었어요'}`:interrupted?'화면을 벗어나 도전이 초기화됐어요.':'당신의 시간 감각은?'}</span>
   </div>
-  <div className={s.timingTrack} aria-hidden="true"><i style={{width:`${Math.min(100,elapsed/100)}%`}}/></div>
+  </div>
   <button className={s.timingButton} type="button" disabled={holding||(!running&&!canStart)} onClick={play}>{running?'멈추기':holding?'기록 확인 중…':result||interrupted?'다시 도전':'시작하기'}</button>
   <p className={s.waitingNote}>재미로 즐기는 게임이에요. 하트는 적립되지 않아요.</p>
  </section>;

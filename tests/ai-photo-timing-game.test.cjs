@@ -7,8 +7,8 @@ test('live counter, stop, retry, background cancellation and RAF cleanup',async(
  global.setTimeout=(fn,ms)=>{if(ms===3000){release=fn;return -1;}return old.setTimeout(fn,ms)};global.clearTimeout=id=>{if(id!==-1)old.clearTimeout(id)};
  global.performance={now:()=>now};global.requestAnimationFrame=fn=>{frame=fn;return 1};global.cancelAnimationFrame=()=>cancelled++;global.document={hidden:false,addEventListener:(n,fn)=>listener=fn,removeEventListener:(n,fn)=>removed=fn===listener};
  try{await act(async()=>r=create(React.createElement(AiPhotoTimingGame,{onActive:v=>active.push(v)})));const button=()=>r.root.findByType('button'),text=()=>JSON.stringify(r.toJSON());
- await act(async()=>button().props.onClick());now=4560;await act(async()=>frame());assert.match(text(),/4.56/);assert.equal(active.at(-1),true);
- now=10000;await act(async()=>button().props.onClick());assert.match(text(),/정확히 10.00초/);assert.equal(active.at(-1),true);assert.equal(button().props.disabled,true);assert.equal(cancelled,1);await act(async()=>release());assert.equal(active.at(-1),false);
+ await act(async()=>button().props.onClick());now=4560;await act(async()=>frame());assert.match(text(),/4.56/);assert.equal(r.root.findAllByType('circle').length,2);assert.ok(Math.abs(r.root.findAllByType('circle')[1].props.style.strokeDashoffset-54.4)<.001);assert.equal(active.at(-1),true);
+ now=10000;await act(async()=>button().props.onClick());assert.match(text(),/정확히 10.00초/);assert.equal(r.root.findAllByType('circle')[1].props.style.strokeDashoffset,0);assert.equal(active.at(-1),true);assert.equal(button().props.disabled,true);assert.equal(cancelled,1);await act(async()=>release());assert.equal(active.at(-1),false);
  await act(async()=>button().props.onClick());now=11000;await act(async()=>frame());assert.match(text(),/1.00/);global.document.hidden=true;await act(async()=>listener());assert.match(text(),/초기화/);assert.equal(active.at(-1),false);
  await act(async()=>r.unmount());assert.equal(removed,true);assert.equal(cancelled,2);
  }finally{global.document=old.doc;global.performance=old.perf;global.requestAnimationFrame=old.raf;global.cancelAnimationFrame=old.cancel;}
