@@ -288,16 +288,16 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
   const [captionTouched,setCaptionTouched]=useState(false),nudgePublish=captionMode&&!!title.trim()&&!!body.trim(),nudgeCaption=captionMode&&aiMade&&!captionTouched&&!nudgePublish;
   // 2026-11-24: signed-in members (creator studio and member posts, new and edit) get the same button through the studio model.
   // 2026-11-24 user decision (guest and member): with a title/body already written, the button asks first and then has AI polish that
-  // text (server keeps meaning and facts); cancel keeps it as is. Empty fields still get a newly written caption. A failed polish is
+  // text (server keeps meaning and facts); cancel keeps it as is. With just one written field, fill the other immediately and keep the original. A failed polish is
   // an error from the server, so the written text stays.
   const caption=guest?.caption||(guest?undefined:model.actions.writeCaption),[captionConfirm,setCaptionConfirm]=useState(false);
   // The trial shows the fields only after the first caption (captionReady), so hidden text is never treated as written.
-  const askCaption=()=>{if((!captionMode||captionReady)&&(title.trim()||body.trim()))setCaptionConfirm(true);else void writeCaption();};
+  const askCaption=()=>{const written=(!captionMode||captionReady);if(written&&title.trim()&&body.trim())setCaptionConfirm(true);else void writeCaption(written&&!!(title.trim()||body.trim()));};
   async function writeCaption(polish=false){
-    if(!caption||captionBusy)return;setError('');setCaptionBusy(true);
+    if(!caption||captionBusy)return;const fillMissing=polish&&!(title.trim()&&body.trim()),original={title,body};setError('');setCaptionBusy(true);
     try{const result=await caption({items:Array.from(captionItems.current),prompt:captionPrompt.current,...(!memberMode&&!aiMade&&!polish?{category:category||'일상'}:{}),...(polish?{title,body}:{})});
       if(!result.success){setError(result.errorMessage||'제목과 내용을 만들지 못했어요. 다시 시도해 주세요.');return;}
-      setTitle(result.data.title);setBody(result.data.body);setCaptionReady(true);}
+      setTitle(fillMissing&&original.title.trim()?original.title:result.data.title);setBody(fillMissing&&original.body.trim()?original.body:result.data.body);setCaptionReady(true);}
     catch{setError('제목과 내용을 만들지 못했어요. 다시 시도해 주세요.');}finally{setCaptionBusy(false);}
   }
   const publishableMedia=guest?media.filter(item=>item.aiGenerated):media;
