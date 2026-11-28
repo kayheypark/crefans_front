@@ -8,4 +8,4 @@
 
 .languages button{display:flex;align-items:center;justify-content:center;gap:6px}.flag{font-size:18px;line-height:1;flex:none}
 
-.itemActions .load{margin-right:auto;color:var(--cf-color-accent)}
+.itemActions .load{margin-left:auto;color:var(--cf-color-accent)}
