@@ -1,3 +1,9 @@
+## 2026-11-28 커스텀 프롬프트 제목 오른쪽 언어·원본 복원
+
+- 사용자 요청 순서: 원본→일본어→중국어→영어→한국어. 언어 선택을 textarea 아래에서 제목 오른쪽 공간으로 이동. 모바일은 제목/안내를 고정하고 오른쪽 영역만 가로 스크롤, PC는 한 줄. 이전 SVG 국기 유지(제목행에서16×12px).
+- TextAreaField의 선택적 labelAction 슬롯은 label/tooltip과 형제이며 버튼을 HTML label에 넣지 않는다. AiPhotoPromptTools renderPrompt로 같은 상태에서 제목행과 입력을 렌더링. 원본은 성공 번역 전 문장, 연속번역 시 최초 원문, 직접 수정 후 재번역은 새 원문을 보존. 복원은API없이 적용하며 진행중 번역의 늦은 응답은 무효화. 입력이 비면 이전 원문 상태를 지움.
+- 합격 조건:5버튼 순서/제목 같은행·입력상단/모바일overflow와마지막버튼접근·SVG보존, 원문복원/지연응답/번역·회원보관 회귀, label 버튼중첩없음. 기준 origin/prod8b2e6a9, feat/prompt-title-languages. 기존 지시에 따라 dev만배포·운영불변. 다음: 테스트/개발통합/브라우저검증. 증거 `.local/title-languages`.
+
 ## 2026-11-28 결과 보관 시 편집 유실·소품 제거 시 자세 변경 수정·로컬 검증
 
 - 기준 origin/prod fac3bb2, fix/result-save-prompt-scope. 합격 조건: 실제 ContentEditor 안에서 결과 보관 버튼/Enter 저장 시 게시물 submit·페이지 이동0, 입력/결과 유지, 보관 성공/실패 정확히 표시. 계속 보정의 소스는 직전 결과이며 이전 프리셋 지시가 남지 않을 것.

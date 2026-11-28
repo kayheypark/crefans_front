@@ -118,3 +118,9 @@ test('uncontrolled fields track user text without replacing the supplied default
   assert.equal(field.root.findAllByType('button').length,1);
   close(field);
 });
+
+test('textarea label action is beside its title and outside the label and textarea',()=>{
+ const tree=mount(TextAreaField,{label:'커스텀 프롬프트',value:'원문',onChange(){},labelAction:React.createElement('button',{type:'button'},'원본')});
+ const label=tree.root.findByType('label'),button=tree.root.findByType('button'),textarea=tree.root.findByType('textarea');
+ assert.equal(label.findAllByType('button').length,0);assert.equal(label.parent,button.parent.parent);assert.equal(label.props.htmlFor,textarea.props.id);assert.equal(textarea.props.value,'원문');close(tree);
+});
