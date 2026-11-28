@@ -22,7 +22,7 @@ import {aiPhotoSortByUsage} from '@/lib/crefans/ai-photo-popularity';
 import {aiPhotoOutfitByPrompt,type AiPhotoOutfitPart} from '@/lib/crefans/ai-photo-outfits';
 import {SelectField} from '@/components/ui/SelectField';
 import {AiPresetPager} from './AiPresetPager';
-import {sharePresetImages} from '@/lib/crefans/shared-result';
+import {sharePresetImages,shareTitleForPresets,shareTitle} from '@/lib/crefans/shared-result';
 import {rememberEntrySource} from '@/lib/api/funnel';
 import {platformRequest} from '@/lib/api/platform';
 import {AiResultShare} from './AiResultShare';
@@ -87,6 +87,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [aspectRatio,setAspectRatio]=useState<AiPhotoRatio>('original'),[cropItem,setCropItem]=useState<StudioMedia|null>(null);
  const [saveItem,setSaveItem]=useState<StudioMedia|null>(null),[savedResults,setSavedResults]=useState<ReadonlySet<string>>(new Set()),[saveSignup,setSaveSignup]=useState(false);
  const [shareItem,setShareItem]=useState<StudioMedia|null>(null),[shareRewardOpen,setShareRewardOpen]=useState(false),[shopRewardOpen,setShopRewardOpen]=useState(false),photoFiles=useRef(new Map<string,Promise<File>>());
+ const sharedResultTitle=shareTitleForPresets(sharePresetImages(shareItem?resultPresets.current.get(shareItem.id)||[]:[]));
  const captionContext=useRef<AiPhotoCaptionContext>({labels:[],prompt:''});
  // 2026-11-14 user decision: results are shared through the system share sheet as PNG files converted in the browser.
  // Files are prepared ahead so the share call stays inside the tap's user activation (iOS Safari rejects late calls).
@@ -431,7 +432,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  {library&&saveItem&&open&&<AiPhotoSaveToLibrary key={saveItem.id} media={saveItem} model={library} onClose={()=>setSaveItem(null)} onSaved={()=>{setSavedResults(previous=>new Set([...Array.from(previous),saveItem.id]));setSaveItem(null);}}/>}
  {noHearts&&<SignupOfferDialog open={open&&saveSignup} onClose={()=>setSaveSignup(false)} title="내 보관함은 회원 전용이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>사진을 보관하려면 회원가입해 주세요. 지금은 ‘이 결과 공유하기’로 사진을 저장할 수 있어요.</SignupOfferDialog>}
  {library&&stage==='results'?<AiPhotoLibrary open={open&&libraryOpen} model={library} manage onClose={()=>setLibraryOpen(false)}/>:library&&<AiPhotoLibrary open={open&&libraryOpen} model={library} selected={libraryAssets} onSelect={selectLibrary} onEditSource={pickLibrarySource} onChanged={id=>setLibraryAssets(items=>items.filter(item=>item.id!==id))} onClose={()=>setLibraryOpen(false)}/>}
- {open&&shareItem&&<AiResultShare key={shareItem.id} createLink={noHearts?async()=>{
+ {open&&shareItem&&<AiResultShare title={sharedResultTitle===shareTitle?undefined:sharedResultTitle} key={shareItem.id} createLink={noHearts?async()=>{
   const presets=sharePresetImages(resultPresets.current.get(shareItem.id)||[]);
   const response=await platformRequest<{code:string}>('/media/result-shares',{mediaId:shareItem.id,presets,campaign:rememberEntrySource().utmCampaign});
   if(!response.success)throw Error(response.errorMessage||'공유 링크를 만들지 못했어요.');

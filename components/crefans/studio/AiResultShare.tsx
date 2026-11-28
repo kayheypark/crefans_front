@@ -4,7 +4,7 @@ import {Dialog} from '@/components/ui/Primitives';
 import type {StudioMedia,ShareReport} from '@/types/crefans-studio-management';
 import s from './ai-photo.module.css';
 
-export function AiResultShare({item,eligible,createLink,prepare,onReport,onClose}:{item:StudioMedia;eligible:boolean;createLink?:()=>Promise<string>;prepare:(item:StudioMedia)=>Promise<File>;onReport:(report:ShareReport)=>void;onClose:()=>void}){
+export function AiResultShare({item,eligible,createLink,prepare,onReport,onClose,title}:{item:StudioMedia;title?:string;eligible:boolean;createLink?:()=>Promise<string>;prepare:(item:StudioMedia)=>Promise<File>;onReport:(report:ShareReport)=>void;onClose:()=>void}){
  const [file,setFile]=useState<File>();
  const [link,setLink]=useState('');
  const [notice,setNotice]=useState('');
@@ -28,7 +28,7 @@ export function AiResultShare({item,eligible,createLink,prepare,onReport,onClose
 
  async function send(){
   if((!createLink&&!file)||!link||busy)return;
-  const data=createLink?{url:link}:{files:[file!],title:'크레팬스 AI 사진',text:`AI로 만든 코스프레 사진이에요. 나도 해 보기 → ${link}`};
+  const data=createLink?{url:link,...(title?{title}:{} )}:{files:[file!],title:title||'크레팬스 AI 사진',text:`${title||'AI로 만든 코스프레 사진이에요.'} 나도 해 보기 → ${link}`};
   const native=typeof navigator.share==='function'&&(createLink?!navigator.canShare||navigator.canShare(data):navigator.canShare?.(data));
   if(createLink&&!native){await copy();return;}
   const method=native?'native':'download';
@@ -51,7 +51,7 @@ export function AiResultShare({item,eligible,createLink,prepare,onReport,onClose
   }finally{setBusy(false);}
  }
 
- return <Dialog open onClose={onClose} title="이 결과 공유하기" sheet className={s.resultShareSheet}>
+ return <Dialog open onClose={onClose} title={title||"이 결과 공유하기"} sheet className={s.resultShareSheet}>
   <div className={s.resultShareCard}>
    {/* eslint-disable-next-line @next/next/no-img-element -- private result preview, loaded with the viewer's session */}
    <img src={item.url} alt="공유할 AI 결과 사진"/>
