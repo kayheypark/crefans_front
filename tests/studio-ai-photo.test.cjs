@@ -591,7 +591,7 @@ test('search keeps selected poses, resets pages, clears on tabs and finds costum
  await search('없는검색결과');assert.match(text(r.toJSON()),/검색 결과가 없어요/);assert.doesNotMatch(text(r.toJSON()),/NaN/);
  await click('검색어 지우기');assert.equal(r.root.findByProps({'aria-label':'쪼그려 앉기'}).props['aria-pressed'],true);
  await search('손');await act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n)==='표정').props.onClick());assert.equal(r.root.findByProps({'aria-label':'프리셋 검색'}).props.value,'');
- await click('코스어 모드');await search('원신');assert.match(text(r.toJSON()),/검색/);assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']==='라이덴 쇼군').length,1);
+ await click('코스어 모드');await search('원신');assert.equal(r.root.findByProps({'aria-label':'프리셋 검색'}).props.value,'원신');assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']==='라이덴 쇼군').length,1);
  await search('없는검색결과');assert.match(text(r.toJSON()),/검색 결과가 없어요/);assert.doesNotMatch(text(r.toJSON()),/NaN/);
  await click('검색어 지우기');assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']==='리본 메이드').length,1);assert.equal(calls.length,0);
 });
