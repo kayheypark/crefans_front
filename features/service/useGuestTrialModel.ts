@@ -1,4 +1,5 @@
 'use client';
+import {requestAiPhotoJob} from '@/lib/api/ai-photo-job';
 import {guestPromptTools} from '@/lib/api/prompt-tools';
 import {useCallback,useEffect,useState} from 'react';
 import {platformRequest as api} from '@/lib/api/platform';
@@ -52,7 +53,7 @@ export function useGuestTrialModel(enabled:boolean){
  const caption=async(input:{items:string[];prompt:string;title?:string;body?:string})=>{const r=await api<GuestCaption>('/guest/content/caption',input);if(r.success)captureEvent('caption_written',{actor:'guest'});else captureEvent('caption_failed',failed(r));return r;};
  // 2026-11-21 이탈 분석: any failed generation re-reads the server balance. A NETWORK_ERROR may still have been charged on the server,
  // and only refreshing on GUEST_AI_LIMIT left a stale balance that made the next try hit the limit at once.
- const aiEdit=async(input:AiPhotoEditInput)=>{if(session?.replayConsented)void reportReplaySession();const props=aiProps('guest',input);captureEvent('ai_generation_started',props);xEvent('ai_photo');const result=await api<AiPhotoEditResult>('/guest/ai-photo/edit',guestAiPhotoEditBody(input));captureEvent(result.success?'ai_generation_succeeded':'ai_generation_failed',result.success?props:{...props,error_code:result.errorCode||'UNKNOWN'});if(result.success)setSession(previous=>previous&&{...previous,remaining:result.data.remaining});else await refresh();return result;};
+ const aiEdit=async(input:AiPhotoEditInput)=>{if(session?.replayConsented)void reportReplaySession();const props=aiProps('guest',input);captureEvent('ai_generation_started',props);xEvent('ai_photo');const result=await requestAiPhotoJob('/guest/ai-photo/edit',guestAiPhotoEditBody(input));captureEvent(result.success?'ai_generation_succeeded':'ai_generation_failed',result.success?props:{...props,error_code:result.errorCode||'UNKNOWN'});if(result.success)setSession(previous=>previous&&{...previous,remaining:result.data.remaining});else await refresh();return result;};
  const track=(step:AiPhotoFunnelStep,props:{mode:string;kind?:string;reason?:AiPhotoBlockReason})=>captureEvent(step,{actor:'guest',mode:props.mode,...(props.kind?{kind:props.kind}:{}),...(props.reason?{reason:props.reason}:{})});
  // 2026-11-26 이탈 분석 수정안 E: the trial editor's back button (to the feed) is a step, to check whether visitors leave there.
  const backClick=()=>captureEvent('guest_editor_back',{actor:'guest'});
