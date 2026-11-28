@@ -15,6 +15,7 @@ const languages:{value:PromptLanguage;label:string;flag:string}[]=[{value:'ja',l
 type Draft={id?:string;title:string;prompt:string};
 type Props={value:string;onChange:(value:string)=>void;model?:PromptToolsModel;member:boolean;signupHref:string;disabled?:boolean;renderPrompt?:(controls:ReactNode)=>ReactNode};
 export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disabled=false,renderPrompt}:Props){
+ const [requestedLanguage,setRequestedLanguage]=useState<PromptLanguage|null>(null);
  const [original,setOriginal]=useState<{source:string;translated:string}|null>(null);
  useEffect(()=>{if(!value)setOriginal(null);},[value]);
  const [portal,setPortal]=useState<HTMLElement|null>(null);
@@ -24,7 +25,7 @@ export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disab
  const latest=useRef({value,revision:0});if(latest.current.value!==value)latest.current={value,revision:latest.current.revision+1};
  const alive=useRef(true),translation=useRef(0),translationPending=useRef(false),inFlight=useRef(false),listSequence=useRef(0);
  useEffect(()=>{alive.current=true;if(typeof document!=='undefined')setPortal(document.body);return()=>{alive.current=false;translation.current++;listSequence.current++;};},[]);
- useEffect(()=>{if(disabled){translation.current++;translationPending.current=false;setTranslating(null);}},[disabled]);
+ useEffect(()=>{if(disabled){setRequestedLanguage(null);translation.current++;translationPending.current=false;setTranslating(null);}},[disabled]);
  useEffect(()=>{
   if(!open||!member||!model?.library)return;
   const sequence=++listSequence.current;let live=true;setLoading(true);setError('');
@@ -60,13 +61,14 @@ export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disab
   catch{setError('삭제하지 못했어요. 다시 시도해 주세요.');}finally{inFlight.current=false;setSaving(false);}
  }
  const filtered=items.filter(item=>`${item.title}\n${item.prompt}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
- const languageControls=<div className={s.languages} role="group" aria-label="프롬프트 언어 변환"><button type="button" disabled={disabled||!original||value===original.source} onClick={restore}>원본</button>{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>void translate(language.value)}><Image src={language.flag} alt="" aria-hidden="true" width={20} height={15} className={s.flag} unoptimized/>{language.label}</button>)}</div>;
+ const languageControls=<div className={s.languages} role="group" aria-label="프롬프트 언어 변환"><button type="button" disabled={disabled||!original||value===original.source} onClick={restore}>원본</button>{languages.map(language=><button type="button" key={language.value} disabled={disabled||!!translating||!value.trim()||!model} aria-busy={translating===language.value||undefined} onClick={()=>setRequestedLanguage(language.value)}><Image src={language.flag} alt="" aria-hidden="true" width={20} height={15} className={s.flag} unoptimized/>{language.label}</button>)}</div>;
  return <div className={`${s.tools} ${renderPrompt?s.withPrompt:''}`}>
   {renderPrompt?renderPrompt(languageControls):languageControls}
   <small className={s.note}>언어를 바꿀 때 문장이 외부 AI에 전달돼요. 개인정보는 넣지 마세요.</small>
   <button type="button" className={s.library} disabled={disabled} onClick={showLibrary}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="M8 12h8M8 16h6"/></svg>자주 쓰는 프롬프트<span aria-hidden="true">›</span></button>
   {!open&&error&&<p role="alert">{error}</p>}{!open&&notice&&<p role="status">{notice}</p>}
   {portal&&createPortal(<div style={designVariables as CSSProperties}><GuestWatermarkOffer feature="prompts" open={offer} onClose={()=>setOffer(false)} signupHref={signupHref}/>
+  <Dialog open={!!requestedLanguage} title="언어 변경" onClose={()=>setRequestedLanguage(null)}><div className={s.body}><p>현재 입력한 내용을 {languages.find(item=>item.value===requestedLanguage)?.label}로 변경하시겠어요?</p><p>‘원본’을 누르면 번역 전 문장으로 돌아갈 수 있어요.</p><DialogActions><Action type="button" variant="secondary" onClick={()=>setRequestedLanguage(null)}>취소</Action><Action type="button" onClick={()=>{if(requestedLanguage){const language=requestedLanguage;setRequestedLanguage(null);void translate(language);}}}>변경하기</Action></DialogActions></div></Dialog>
   <Dialog open={open} title="자주 쓰는 프롬프트" persistent onClose={()=>{if(!inFlight.current){setOpen(false);setDraft(null);setConfirm(null);setRemoveItem(null);setError('');}}}>
    <div className={s.body}>
     {draft?<form className={s.body} onSubmit={event=>{event.preventDefault();event.stopPropagation();void save();}} aria-busy={saving}>

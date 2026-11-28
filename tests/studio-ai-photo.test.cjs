@@ -1322,11 +1322,12 @@ test('guest result offers signup for library storage without claiming a save',as
 });
 
 test('custom prompt language conversion flows into the normal generation request without changing presets',async()=>{
+ const previousDocument=global.document;global.document={body:{}};
  const translated='Keep the face and outfit, and use warm studio lighting.',translations=[];
  const {r,click,calls}=await open({promptTools:{owner:'member-a',translate:async input=>{translations.push(input);return {success:true,data:{prompt:translated}}}}});
- await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'얼굴과 의상은 유지하고 따뜻한 조명으로'}}));await click('영어');
+ await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'얼굴과 의상은 유지하고 따뜻한 조명으로'}}));await click('영어');await click('변경하기');
  assert.equal(r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.value,translated);assert.equal(calls.length,0);assert.deepEqual(translations,[{prompt:'얼굴과 의상은 유지하고 따뜻한 조명으로',language:'en'}]);
- await click('만들기');assert.match(calls[0].prompt,/Keep the face and outfit/);await act(async()=>r.unmount());
+ await click('만들기');assert.match(calls[0].prompt,/Keep the face and outfit/);await act(async()=>r.unmount());if(previousDocument===undefined)delete global.document;else global.document=previousDocument;
 });
 
 test('changing prompt-library account identity unmounts its private cached list',async()=>{
