@@ -18,9 +18,9 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:1280
   if(viewport.width<768)await expect(page.getByRole('navigation',{name:'하단 메뉴',exact:true})).toBeHidden();
   else await expect(page.getByRole('navigation',{name:'사이드 메뉴',exact:true})).toBeVisible();
   await expect(button).toBeDisabled();await expect(checkbox).not.toBeChecked();expect(starts).toBe(0);
-  await expect(root.getByRole('img',{name:'내 사진 예시, 가상 인물',exact:true})).toHaveJSProperty('naturalWidth',720);
-  await expect(root.getByRole('img',{name:'선택한 모더니아 코스튬',exact:true})).toHaveJSProperty('naturalWidth',512);
-  await expect(root.getByRole('img',{name:'모더니아 코스어가 된 내 모습 예시, 가상 인물',exact:true})).toHaveJSProperty('naturalWidth',720);
+  await expect(root.getByRole('img',{name:'표준 메이크업 모델의 원본 사진, 가상 인물',exact:true})).toHaveJSProperty('naturalWidth',720);
+  await expect(root.getByRole('img',{name:'선택한 산타걸 코스튬',exact:true})).toHaveJSProperty('naturalWidth',512);
+  await expect(root.getByRole('img',{name:'산타걸 코스튬을 입은 표준 메이크업 모델 예시',exact:true})).toHaveJSProperty('naturalWidth',720);
   await expect(root.locator('figcaption')).toHaveText(['내 사진 + 코스튬','코스어가 된 내 모습!']);
   const before=await button.boundingBox();expect(before!.y).toBeGreaterThan(0);expect(before!.y+before!.height).toBeLessThanOrEqual(viewport.height);
   await root.locator('details').evaluate(e=>(e as HTMLDetailsElement).open=true);
