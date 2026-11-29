@@ -1,4 +1,5 @@
 "use client";
+import cta from './standard-face-cta.module.css';
 import {StandardFaceBadge} from './StandardFaceBadge';
 import {AiPhotoFaceProfile} from './AiPhotoFaceProfile';
 import {useEffect,useRef,useState} from 'react';
@@ -134,7 +135,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  const closeEditor=()=>{if(!saving){setEditing(null);setDraftMedia(null);}};
  return <><Dialog open={open} title="내 보관함" onClose={()=>{if(!saving)onClose();}} fullscreenOnMobile persistent className={attachment?s.attachmentDialog:undefined}><div className={`${s.body} ${s.libraryBody}`}>
   <div className={s.browse}>
-  {model.faceProfile&&<Action type="button" variant="primary" onClick={()=>setFaceProfileOpen(true)}>표준 얼굴 생성</Action>}
+  {model.faceProfile&&<Action type="button" variant="primary" className={cta.button} onClick={()=>setFaceProfileOpen(true)}>표준 얼굴 생성</Action>}
   <div className={s.toolbar}>
    <div className={s.mediaTabs} role="group" aria-label="보관함 종류">
     <button type="button" aria-pressed={!videoList} onClick={()=>switchMedia('')}>사진{photoCount!==null&&<span> {photoCount}</span>}</button>
