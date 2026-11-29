@@ -15,3 +15,5 @@ test('saved receipt resumes by status without POST; real generation failure reac
 test('background page waits for visibility before sending or polling',async()=>{
  storage();let listener;global.document={visibilityState:'hidden',addEventListener:(n,fn)=>listener=fn,removeEventListener:()=>{}};let calls=0;const task=requestAiPhotoJob('/guest/ai-photo/edit',body(),async()=>{calls++;return ok({job:'j',status:'done',result:{images:[],remaining:1}});},async()=>{});await Promise.resolve();assert.equal(calls,0);document.visibilityState='visible';listener();await task;assert.equal(calls,1);delete global.document;delete global.sessionStorage;
 });
+
+test('standard face generation polls existing edit-status and never re-posts after acceptance',async()=>{storage();const calls=[];await requestAiPhotoJob('/studio/ai-photo/face-profile/generate',body(),async(path,b)=>{calls.push(path);return b?ok({job:b.get('clientJobId'),status:'pending'}):ok({job:'j',status:'done',result:{images:[],remaining:1}});},async()=>{},async()=>{});assert.match(calls[1],/^\/studio\/ai-photo\/edit-status\?job=/);assert.equal(calls.length,2);delete global.sessionStorage;});

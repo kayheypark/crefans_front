@@ -4,9 +4,10 @@ export type PhotoAssetCategory='face'|'pose'|'background'|'outfit'|'mirror'|'sel
 export type PhotoAsset=StudioMedia&{title:string;category:PhotoAssetCategory};
 export type LibraryVideo=StudioMedia&{type:'video';title:string;category:'video'};
 export type LibraryAsset=PhotoAsset|LibraryVideo;
-export type FaceProfile={items:PhotoAsset[];savedAt:string|null};
+export type StandardFace=PhotoAsset&{createdAt:string;sourceCount:number};
+export type FaceProfile={items:PhotoAsset[];savedAt:string|null;standard?:PhotoAsset|null;slotIndices?:number[]};
 export type PhotoLibraryModel={
- faceProfile?:{get:()=>Promise<ApiResult<FaceProfile>>;save:(input:{ids:string[];consent:boolean})=>Promise<ApiResult<FaceProfile>>};
+ faceProfile?:{generate:(input:{ids:string[];slotIndices:number[];consent:boolean})=>Promise<ApiResult<unknown>>;history:()=>Promise<ApiResult<{items:StandardFace[]}>>;apply:(id:string)=>Promise<ApiResult<FaceProfile>>;get:()=>Promise<ApiResult<FaceProfile>>;save:(input:{ids:string[];consent:boolean})=>Promise<ApiResult<FaceProfile>>};
  list:(query:{q:string;category:string;page:number})=>Promise<ApiResult<{items:LibraryAsset[];hasMore:boolean;/** 조건에 맞는 전체 파일 수(이전 서버는 없음) */total?:number}>>;
  save:(input:{id:string;title:string;category:LibraryAsset['category'];sourceVideoId?:string})=>Promise<ApiResult<LibraryAsset>>;
  remove:(id:string)=>Promise<ApiResult<{removed:true}>>;

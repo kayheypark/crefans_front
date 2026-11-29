@@ -133,7 +133,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  const closeEditor=()=>{if(!saving){setEditing(null);setDraftMedia(null);}};
  return <><Dialog open={open} title="내 보관함" onClose={()=>{if(!saving)onClose();}} fullscreenOnMobile persistent className={attachment?s.attachmentDialog:undefined}><div className={`${s.body} ${s.libraryBody}`}>
   <div className={s.browse}>
-  {model.faceProfile&&<Action type="button" variant="secondary" onClick={()=>setFaceProfileOpen(true)}>내 얼굴 학습</Action>}
+  {model.faceProfile&&<Action type="button" variant="secondary" onClick={()=>setFaceProfileOpen(true)}>내 얼굴 등록</Action>}
   <div className={s.toolbar}>
    <div className={s.mediaTabs} role="group" aria-label="보관함 종류">
     <button type="button" aria-pressed={!videoList} onClick={()=>switchMedia('')}>사진{photoCount!==null&&<span> {photoCount}</span>}</button>

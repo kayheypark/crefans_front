@@ -24,7 +24,7 @@ export async function requestAiPhotoJob(path:string,body:FormData,request:Reques
    if(started.success){accepted=true;const done=finish(started.data);if(done){clear();return done;}}
    else if(started.errorCode!=='NETWORK_ERROR'){clear();return started as ApiResult<AiPhotoEditResult>;}
   }
-  const status=await request<Job>(path.replace(/\/edit$/,'/edit-status')+'?job='+encodeURIComponent(job));
+  const status=await request<Job>(path.replace(/\/(?:edit|face-profile\/generate)$/,'/edit-status')+'?job='+encodeURIComponent(job));
   if(status.success){accepted=true;const done=finish(status.data);if(done){clear();return done;}}
   else if(status.errorCode==='AI_JOB_NOT_FOUND'){if(accepted){clear();return {success:false,data:null,errorCode:'AI_JOB_EXPIRED',errorMessage:'생성 작업을 확인하지 못했어요. 이용 내역을 확인해 주세요.'};}}
   else if(status.errorCode==='UNAUTHORIZED'||status.errorCode==='FORBIDDEN')return status as ApiResult<AiPhotoEditResult>;
