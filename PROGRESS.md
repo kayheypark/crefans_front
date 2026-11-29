@@ -7394,3 +7394,57 @@ API:기존PlatformAuthGuard회원controller GET/POST /studio/ai-photo/face-profi
 첫API배포20261129-120811는기동필수OpenAPI신규2경로누락으로반복재시작/스모크실패3건. root의구현에서필수계약등록을빠뜨린오류이며 src/platform/openapi-contract.ts에 GET/POST face-profile,edit useFaceProfile·face kind등록으로수정. 원feature에도5ee49be로역반영. 개발API만새실컴파일계약파일임시copy·restart해health200먼저복구,정상소스 d62f2f8 push→server force정식이미지재배포20261129-121445 실패0. 최종docker diff에계약파일변경없음확인(임시hotfix아닌새이미지사용),소스/실컴파일5파일SHA동일. frontend20261129-121153실패0,새보관함학습UI/opt-in/API주소번들존재·기존단발결과버튼삭제·개발영상페이지보존실이미지PASS. 기존기능파일보존·디스크/데이터변경은개발배포범위만.
 실개발HTTP:미인증face-profileGET/POST401,일반guest세션에서useFaceProfile및구faceReferenceIds403 GUEST_FEATURE_UNAVAILABLE,유료생성0. 실개발MySQL연결전용임시platform_settings(명시적컬럼동일DDL/Prisma실CRUD)에프로필10장저장·재조회·타회원거절·해제PASS,media사진행만가상대역. 첫임시DDL LIKE동일명은1066별칭오류후명시DDL로수정,CREATE성공후에만검사/마지막DROP TEMPORARY TABLE·disconnect,실회원설정/사진영구변경0. MySQL공식2026-11-29 https://dev.mysql.com/doc/refman/8.0/en/create-temporary-table.html 연결별동명원테이블가림·연결종료삭제근거확인. 회원실로그인브라우저업로드/실AI닮음품질/실카카오검증은미실행.
 OpenAPI전체17검사11pass/6fail:변경전bbeb3ac컴파일대조에서도동일6개실패확인(기존고정건수·이전쿼리/응답기대·DB대역누락),이번대상API회원security/필드·유효스펙과누락·stale계약음성대조2/2pass. 전수OpenAPI통과라고주장하지않음. 최초기동계약오류는별도수정·검사·실health정상확인. 증거front /Users/ethan/repository/crefans_front-face-profile-dev/.local/face-profile-release/{tests.log,dialog-test.log,typecheck.log,dev-server.log,api-startup.log,startup-hotfix-sha.txt,dev-server-r2.log,dev-front.log,live-access-final.log,mysql-profile-final.log,image-check.log,api-image-check.log,api-diff.log,runtime-state.jsonl,verification.json};server /Users/ethan/repository/crefans_server-face-profile-dev/.local/face-profile-release/{tests.log,build.log,build-openapi-fix.log,openapi-test.log,openapi-targeted.log,openapi-baseline-comparison.json}. 기능개발배포범위완료/운영반영없음/추가유료호출0. 향후운영배포요청시반드시최종기능커밋+OpenAPI보완함께dev검증후선별승격(AI영상운영제외),실품질검증은별도유료호출승인범위.
+
+
+## 2026-11-29 내 얼굴 학습 디자인 폴리싱 4안
+요청 범위: 기능 변경 없이 모바일 디자인 비교 시안 4종 제작. A 클린 가이드, B 크레팬스 시그니처, C 페이스 스튜디오, D 보관함 바텀시트. 공통으로 회원 전용·최대10장·보관함 선택·본인 동의·저장·생성/보정 적용 선택과 별도 모델 훈련 아님 안내를 표현했다. 동일 서비스 제작 가상 성인 사진을 반복한 자리표시자이며 서로 다른 각도 검증 사진이 아니다. 실제 제품 화면이나 배포 완료 화면으로 주장하지 않는다.
+증거: 기준 커밋42f821c15884e69f3d9fdda8de1f1d869a3e49df, 시작 작업 트리 clean. 실행 node .local/face-profile-designs/render.cjs (Playwright/Sharp, macOS, 종료0), 2026-11-29T03:21:25Z 검수.json. 390×844 화면 4개 모두 가로 넘침 없음, 저장 버튼 노출, 동의/세부 안내가 footer 위에 위치함을 좌표 검사. 비교 PNG 육안 확인으로 C 하단 안내 겹침 수정 후 재검수. 결과 /Users/ethan/Pictures/crefans-face-profile-designs-20261129/{preview.html,4안-비교.png,A안.png,B안.png,C안.png,D안.png,검수.json}. 제품 코드 변경·개발/운영 배포·유료 AI 호출 없음.
+
+2026-11-29 시안 후속 수정: 사용자 요청으로 A안 소제목 「내 얼굴을, 더 자연스럽게.」만 제거. 동일 render.cjs 재실행 종료0, 4안 좌표 검수 모두 통과. A안 PNG 육안 확인. 제품 코드/배포 변경 없음.
+
+2026-11-29 A안 후속: 얼굴 안내 아이콘 및 보관함 버튼 장식 아이콘 제거, 문구 가운뎃점은 쉼표/접속어/슬래시로 대체. 렌더 종료0, 4안 가로넘침·저장노출·동의/안내 footer 겹침 검사 통과, A안 육안 확인. 시안만 수정, 배포 없음.
+
+2026-11-29 명칭 확정: 사용자 요청으로 회원 기능명을 내 얼굴 등록으로 변경. 보관함 진입/관리 제목/접근성 라벨/저장 결과 문구/적용 옵션을 동기화, 저장 버튼은 내 얼굴 저장하기, 적용은 등록한 내 얼굴 적용. API/저장키/권한 변경 없음. 기존 사진 선택 접근성 라벨 잔존으로 첫 검사4/5후 수정, node --test tests/ai-photo-face-profile.test.cjs 최종5/5 통과(종료0). 시안 재렌더4종 좌표검사 통과. 기준42f821c 위 미커밋 변경, 배포 없음.
+
+2026-11-29 얼굴 등록 안내 문구 수정: 다양한 각도의 잘 나온 사진을 많이 등록할수록 얼굴 특징 파악에 도움이 된다는 취지로 제품 안내와 A안 시안 동기화. 장수만 늘리면 품질이 항상 향상된다는 보장은 하지 않음. 최대10장 유지. 렌더 종료0 및 4안 레이아웃 좌표검사 통과, 단순 문구 수정으로 추가 기능 테스트 생략. 배포 없음.
+
+2026-11-29 A안 중앙 표준 얼굴 요청: 등록 사진 상단 중앙에 원형 얼굴 미리보기 영역을 추가한 디자인 시안 제작. 현재 제품에는 다중 사진 종합 얼굴 생성이 없으므로 기존 합성 성인 자리표시자 재사용 및 디자인 예시 명시. 실제 인식/종합 완료로 오인시키지 않음. 등록 사진은 하단에 유지, 렌더 종료0/4안 레이아웃 좌표 통과 및 A안 육안 확인. 구현/유료 호출/배포 없음. 다음: 실제 표준 얼굴 제작 로직은 별도 구현 필요.
+
+2026-11-29 A안 중앙 얼굴 제목을 사용자 지정 「적용 중인 표준 얼굴」로 변경. 디자인 예시 표시는 유지, 실제 적용 상태 구현 아님. 렌더 종료0 및 4안 좌표 검사 통과. 배포 없음.
+
+2026-11-29 A안 표준 얼굴 아래 마지막 업데이트 시각과 변경 이력 보기 버튼 추가. 시각은 예시 데이터이며 이력 저장/API/상세 화면은 미구현. 렌더 종료0, 4안 가로넘침·저장노출·안내/동의 footer 좌표검사 통과. 디자인 시안만 수정/배포 없음.
+
+2026-11-29 A안 얼굴 사진 추천 각도 플레이스홀더: 정면/왼쪽45도/오른쪽45도/왼쪽옆모습/오른쪽옆모습의 실루엣과 라벨, 추가 표시, 추천 각도(필수 아님) 안내 추가. 적용 얼굴은 기존 예시 유지, 새 등록 선택0/10 상태. 첫 렌더에서 하단 안내 겹침 검출(종료1), 중복 준비 안내 카드를 간단 문구로 축소 후 렌더 종료0/4안 좌표검사 통과. 시안만 변경, 제품 구현/배포 없음.
+
+2026-11-29 사용자 결정: 내 얼굴 등록 최대5장으로 변경. 현재 디자인 작업의 4안 최대 장수 안내/카운터5로 동기화, A안 추천각도5개 유지. 렌더 종료0/4안 좌표검사 통과. 제품 프론트·서버 제한은 아직10장으로 남아 있으므로 실제 구현 시5장으로 함께 변경하고 기존6~10장 저장 프로필 처리 확인 필요. 배포 없음.
+
+2026-11-29 A안 상단 좌측 사진등록 권장 카피를 사진 선택 영역 하단·동의 위 안내 박스로 이동. 회원 전용 표시와 표준얼굴 상단 유지. 렌더 종료0 및4안 겹침/가로넘침 좌표검사 통과. 디자인 수정만/배포 없음.
+
+2026-11-29 A안 예시 오인 방지: 표준 얼굴 사진에 반투명 예시 오버레이 추가, 아래 종합 미리보기 설명 및 디자인 예시 이미지 텍스트 제거. 적용 중인 표준 얼굴 제목·업데이트/이력은 유지. 렌더 종료0, 4안 좌표검사 및 A안 육안 확인. 직전 카피 이동 첫 렌더에서 안내 겹침 검출 후 간격 축소 재실행 통과한 이력도 보완 기록. 실제 제품 코드/배포 변경 없음.
+
+2026-11-29 사용자 요청으로 5개 얼굴 등록 버튼 공용 이미지 생성 및 A안 반영. imagegen 스킬/내장 image_gen 1회, 익명 무표정 연보라 클레이 흉상, 실회원 사진 미사용. public/images/face-profile/upload-placeholder-v1.png SHA256 db5a78735b6853f9a2615ea407bd2a2518f14a102d2f6a67d3e57b81e7562087. 5개 버튼 동일 PNG 재사용 및 각도 라벨 유지. node .local/face-profile-designs/render.cjs 종료0, 4안 레이아웃좌표검사 및 A안 육안 확인. 시안 반영/에셋 저장 완료, 제품 화면 통합/배포 없음.
+
+2026-11-29 A안 서브텍스트 정리: 추천 사진 추가/밝은 곳 안내/많이 등록 권장 카피/하단 무료·비공개 문구 제거. 각도 라벨·사진수·업데이트 이력은 유지, 본인 동의와 별도 훈련 아님/적용 선택 안내를 유의사항 박스로 정리. 렌더 종료0 및4안 좌표검사/A안 육안 확인. 시안 변경만, 배포 없음.
+
+2026-11-29 A안 동의 문구를 성인인 내 얼굴 사진의 AI 사용에 동의해요. 한 줄로 축약. 렌더 종료0/4안 좌표검사 통과. 시안 수정만, 배포 없음.
+
+2026-11-29 추천각도별 이미지 생성/시안 반영: 내장 image_gen 1회로 동일 클레이 캐릭터 정면/인물기준 왼쪽45도/오른쪽45도/왼쪽옆모습/오른쪽옆모습 5열 시트 제작. Sharp로 각 셀 분리 및WebP240x280변환, A안5개 버튼에 개별매핑. 육안으로 코 방향·45도/측면 차이·라벨 순서 확인. node .local/face-profile-designs/render.cjs 종료0/4안 좌표검사 통과. 시안/에셋만 변경, 제품UI 통합·배포 없음.
+public/images/face-profile/angle-0-v1.webp SHA256 04528d57551e697e3a70d72c950301b7c312433209ab6b703f6e040579b1c2ee
+public/images/face-profile/angle-1-v1.webp SHA256 235eb6795432677d109a9412c9c68ba5765b2727e6fff197ef0c879fbb61a992
+public/images/face-profile/angle-2-v1.webp SHA256 67e1376476fc58fb964a357e0dec77e41d64658c19e3592184b2cb1e1a8eee2b
+public/images/face-profile/angle-3-v1.webp SHA256 e3f196cd48286de145ecaabad28c82eb9885441ea12fa640ed1145974269337f
+public/images/face-profile/angle-4-v1.webp SHA256 14d3d7127de09c416a6774460d7c977aaf4ddb40df20f90881b4c22492278c87
+public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c7792daf79df1aabe6723d9e6c25e7ec6df794fff1
+
+2026-11-29 A안 내 얼굴 사진 옆 추천 각도 텍스트만 제거. 각 이미지 하단 정면/좌우 각도 라벨 유지. 렌더 종료0 및4안 좌표검사 통과. 시안만 변경, 배포 없음.
+
+2026-11-29 변경이력에서 표준 얼굴 선택 요구사항 반영: 변경이력.html/PNG 시안 추가. 날짜/등록사진수/현재적용 배지와 선택 라디오, 이 얼굴 적용하기 버튼 구성. 기존 메인 시안 이력 버튼은 상세 HTML로 연결. 예시 얼굴 재사용/실저장 API 없음. node .local/face-profile-designs/history.cjs 종료0, Playwright로 세번째이력 선택후 적용시 현재배지 이동 확인 및 육안 확인. 제품 구현/배포 아님. 다음 실제구현 범위는 다중사진 표준얼굴 제작·버전 저장·회원별 적용/복구 API 및5장제한 동기화.
+
+2026-11-29 사용자 회원 전용 텍스트 지원은 문맥상 지워 요청으로 해석하여 A안 회원 전용 배지만 제거. 실제 회원 전용 권한은 유지. 렌더 종료0/4안 좌표검사 통과. 시안 수정만/배포 없음.
+
+2026-11-29 사용자 지정으로 시안 하단 버튼을 표준 얼굴 생성하기로 변경. 실제 제품은 아직 사진등록 저장 기능이므로 제품 버튼은 생성 기능 구현 전까지 변경하지 않음. 렌더 종료0/4안 좌표검사 통과. 시안 수정만/배포 없음.
+
+## 2026-11-29 표준 얼굴 생성 디자인 실제 구현·개발 배포 준비
+합격조건: 확정 A안(회원전용 배지/소제목/추천각도 텍스트 제거, 각도별 생성 에셋5개, 유의사항/한줄동의), 최대5장, 각도별 슬롯 보존, 실제 생성된 표준얼굴만 적용중 표시, 마지막생성시각/본인이력 선택·적용, Seedream standard 모델 고정 이용권1장, async 영수증 중복요청·앱전환 대응. 사용자 최종정책: 첫회무료 취소/매번1장, 이력적용무료. 실제 공급사 호출 없이 개발배포 명시 선택, 실제닮음 품질 검증 제외.
+구현: AiPhotoFaceProfile 관리 UI 전면 교체, 실제사진 없으면 공용 일러스트+생성안내(예시 적용 위조 없음), 최대5개 sourceIds 및 slotIndices 전송. history 선택 확인 적용 후 active얼굴·원본/슬롯 복원. lib/api/photo-library.ts 신규3API 연결, 기존 requestAiPhotoJob의 generate→edit-status 경로 재사용. 생성중닫기 차단/실패이전얼굴유지. AiPhotoDialog는 원본 수가0이어도 표준얼굴이있으면 옵트인가능. 저장/참조 명칭 내얼굴등록 통일. public/images/face-profile/angle-0~4-v1.webp만 런타임사용; 생성원본PNG2개는 /Users/ethan/Pictures/crefans-face-profile-designs-20261129/assets로 이동 보존.
+검증: node --test tests/ai-photo-face-profile.test.cjs tests/ai-photo-job.test.cjs 9/9pass, 실AiPhotoDialog optin대역1/1, npx tsc --noEmit 종료0. 실제 컴포넌트+CSS 렌더fixture390/540 가로넘침없음, ReplaySafePhoto picture 구조 동일 대역으로 확인(처음 direct-child 이미지CSS 누락발견후 보완). node .local/face-correction/visual-profile.cjs 종료0. 초기프론트테스트1실패는React children을JSON직렬화한검사코드순환참조로 원시문구비교로수정. check:docs 종료1:기존문서인벤토리/교차작업본누락·stale 계약 다수 유지, 통과로주장않음. 증거.local/face-correction/standard-{tests.log,dialog-test.log,typecheck.log,visual.log,390.png,540.png,docs.log}. 기준42f821c 위 미커밋 변경, 생성API/이력은 서버와 함께dev승격 필요/운영미배포.
