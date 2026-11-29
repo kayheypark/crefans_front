@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="840" viewBox="0 0 720 840">
+  <defs>
+    <path id="branch" d="M0 0V-9 M-3-7L0-4l3-3"/>
+    <g id="flake" fill="none" stroke="#7894a8" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#branch"/>
+      <use href="#branch" transform="rotate(60)"/>
+      <use href="#branch" transform="rotate(120)"/>
+      <use href="#branch" transform="rotate(180)"/>
+      <use href="#branch" transform="rotate(240)"/>
+      <use href="#branch" transform="rotate(300)"/>
+    </g>
+  </defs>
+  <style>
+    .fall { animation: descend var(--duration) linear var(--delay) infinite; }
+    .drift { animation: breeze var(--sway) ease-in-out var(--delay) infinite alternate; }
+    @keyframes descend { from { transform: translateY(-16px) } to { transform: translateY(856px) } }
+    @keyframes breeze { from { transform: translateX(0) rotate(-14deg) } to { transform: translateX(var(--wind)) rotate(23deg) } }
+  </style>
+  <g transform="translate(330 0)" opacity="0.36" style="--duration:38.8s;--delay:-11.68s;--sway:5.6s;--wind:-10.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(50) scale(0.59)"/></g></g></g>
+  <g transform="translate(557 0)" opacity="0.41" style="--duration:36.0s;--delay:-4.93s;--sway:4.6s;--wind:19.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(53) scale(0.66)"/></g></g></g>
+  <g transform="translate(21 0)" opacity="0.49" style="--duration:30.1s;--delay:-2.91s;--sway:2.9s;--wind:10.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(59) scale(0.79)"/></g></g></g>
+  <g transform="translate(12 0)" opacity="0.41" style="--duration:37.2s;--delay:-33.54s;--sway:4.9s;--wind:-11.1px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(43) scale(0.66)"/></g></g></g>
+  <g transform="translate(199 0)" opacity="0.60" style="--duration:24.3s;--delay:-16.38s;--sway:5.6s;--wind:11.8px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(52) scale(0.94)"/></g></g></g>
+  <g transform="translate(246 0)" opacity="0.68" style="--duration:19.9s;--delay:-16.94s;--sway:3.0s;--wind:20.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(23) scale(1.06)"/></g></g></g>
+  <g transform="translate(692 0)" opacity="0.34" style="--duration:41.5s;--delay:-3.00s;--sway:4.3s;--wind:-21.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(30) scale(0.56)"/></g></g></g>
+  <g transform="translate(704 0)" opacity="0.31" style="--duration:41.7s;--delay:-33.71s;--sway:2.9s;--wind:19.0px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(36) scale(0.51)"/></g></g></g>
+  <g transform="translate(22 0)" opacity="0.34" style="--duration:40.5s;--delay:-21.91s;--sway:5.7s;--wind:18.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(17) scale(0.55)"/></g></g></g>
+  <g transform="translate(494 0)" opacity="0.51" style="--duration:30.6s;--delay:-26.61s;--sway:3.4s;--wind:-10.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(7) scale(0.80)"/></g></g></g>
+  <g transform="translate(699 0)" opacity="0.54" style="--duration:26.6s;--delay:-25.88s;--sway:5.7s;--wind:20.6px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(43) scale(0.86)"/></g></g></g>
+  <g transform="translate(670 0)" opacity="0.44" style="--duration:32.0s;--delay:-0.34s;--sway:5.2s;--wind:7.5px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(31) scale(0.71)"/></g></g></g>
+  <g transform="translate(270 0)" opacity="0.72" style="--duration:16.2s;--delay:-2.77s;--sway:5.5s;--wind:-12.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(29) scale(1.12)"/></g></g></g>
+  <g transform="translate(28 0)" opacity="0.59" style="--duration:23.7s;--delay:-6.67s;--sway:4.1s;--wind:14.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(23) scale(0.92)"/></g></g></g>
+  <g transform="translate(610 0)" opacity="0.48" style="--duration:32.9s;--delay:-27.21s;--sway:3.8s;--wind:19.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(16) scale(0.76)"/></g></g></g>
+  <g transform="translate(362 0)" opacity="0.51" style="--duration:30.1s;--delay:-21.10s;--sway:5.3s;--wind:-18.3px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(52) scale(0.81)"/></g></g></g>
+  <g transform="translate(177 0)" opacity="0.69" style="--duration:19.5s;--delay:-2.89s;--sway:5.7s;--wind:12.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(52) scale(1.08)"/></g></g></g>
+  <g transform="translate(354 0)" opacity="0.34" style="--duration:40.5s;--delay:-25.96s;--sway:4.6s;--wind:14.3px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(30) scale(0.56)"/></g></g></g>
+  <g transform="translate(109 0)" opacity="0.47" style="--duration:34.0s;--delay:-21.60s;--sway:5.1s;--wind:-14.8px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(54) scale(0.75)"/></g></g></g>
+  <g transform="translate(208 0)" opacity="0.64" style="--duration:22.1s;--delay:-6.59s;--sway:4.0s;--wind:15.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(20) scale(1.00)"/></g></g></g>
+  <g transform="translate(192 0)" opacity="0.57" style="--duration:26.3s;--delay:-12.57s;--sway:4.9s;--wind:13.6px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(53) scale(0.90)"/></g></g></g>
+  <g transform="translate(587 0)" opacity="0.49" style="--duration:29.4s;--delay:-27.21s;--sway:2.7s;--wind:-10.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(37) scale(0.78)"/></g></g></g>
+  <g transform="translate(683 0)" opacity="0.61" style="--duration:23.6s;--delay:-2.57s;--sway:4.7s;--wind:18.6px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(12) scale(0.96)"/></g></g></g>
+  <g transform="translate(413 0)" opacity="0.53" style="--duration:27.5s;--delay:-11.01s;--sway:3.7s;--wind:19.0px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(30) scale(0.85)"/></g></g></g>
+  <g transform="translate(379 0)" opacity="0.34" style="--duration:40.3s;--delay:-17.77s;--sway:3.5s;--wind:-15.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(45) scale(0.56)"/></g></g></g>
+  <g transform="translate(390 0)" opacity="0.34" style="--duration:40.4s;--delay:-4.91s;--sway:3.8s;--wind:18.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(40) scale(0.55)"/></g></g></g>
+  <g transform="translate(485 0)" opacity="0.41" style="--duration:34.0s;--delay:-12.26s;--sway:2.9s;--wind:18.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(7) scale(0.66)"/></g></g></g>
+  <g transform="translate(101 0)" opacity="0.32" style="--duration:41.7s;--delay:-21.42s;--sway:3.1s;--wind:-19.0px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(23) scale(0.53)"/></g></g></g>
+  <g transform="translate(605 0)" opacity="0.72" style="--duration:15.4s;--delay:-11.11s;--sway:4.2s;--wind:20.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(51) scale(1.12)"/></g></g></g>
+  <g transform="translate(710 0)" opacity="0.45" style="--duration:33.4s;--delay:-3.52s;--sway:5.4s;--wind:19.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(26) scale(0.72)"/></g></g></g>
+  <g transform="translate(505 0)" opacity="0.55" style="--duration:27.6s;--delay:-2.63s;--sway:4.4s;--wind:-9.6px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(26) scale(0.86)"/></g></g></g>
+  <g transform="translate(578 0)" opacity="0.43" style="--duration:34.9s;--delay:-8.73s;--sway:3.0s;--wind:8.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(49) scale(0.69)"/></g></g></g>
+  <g transform="translate(466 0)" opacity="0.63" style="--duration:22.4s;--delay:-5.31s;--sway:4.2s;--wind:11.8px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(59) scale(0.99)"/></g></g></g>
+  <g transform="translate(666 0)" opacity="0.67" style="--duration:19.4s;--delay:-18.68s;--sway:2.8s;--wind:-11.0px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(22) scale(1.04)"/></g></g></g>
+  <g transform="translate(507 0)" opacity="0.53" style="--duration:28.3s;--delay:-6.54s;--sway:4.0s;--wind:15.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(38) scale(0.84)"/></g></g></g>
+  <g transform="translate(402 0)" opacity="0.41" style="--duration:36.5s;--delay:-33.64s;--sway:3.1s;--wind:11.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(28) scale(0.66)"/></g></g></g>
+  <g transform="translate(267 0)" opacity="0.67" style="--duration:18.8s;--delay:-5.46s;--sway:5.0s;--wind:-18.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(6) scale(1.05)"/></g></g></g>
+  <g transform="translate(321 0)" opacity="0.33" style="--duration:40.6s;--delay:-35.52s;--sway:2.6s;--wind:21.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(20) scale(0.55)"/></g></g></g>
+  <g transform="translate(399 0)" opacity="0.38" style="--duration:38.3s;--delay:-33.49s;--sway:4.7s;--wind:7.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(51) scale(0.62)"/></g></g></g>
+  <g transform="translate(470 0)" opacity="0.55" style="--duration:27.1s;--delay:-20.63s;--sway:2.5s;--wind:-21.8px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(13) scale(0.86)"/></g></g></g>
+  <g transform="translate(319 0)" opacity="0.67" style="--duration:18.9s;--delay:-4.13s;--sway:3.4s;--wind:6.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(34) scale(1.05)"/></g></g></g>
+  <g transform="translate(639 0)" opacity="0.34" style="--duration:41.1s;--delay:-6.24s;--sway:4.0s;--wind:16.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(0) scale(0.56)"/></g></g></g>
+  <g transform="translate(111 0)" opacity="0.37" style="--duration:36.1s;--delay:-6.69s;--sway:4.0s;--wind:-16.0px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(42) scale(0.60)"/></g></g></g>
+  <g transform="translate(362 0)" opacity="0.34" style="--duration:38.2s;--delay:-15.17s;--sway:3.6s;--wind:17.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(36) scale(0.56)"/></g></g></g>
+  <g transform="translate(448 0)" opacity="0.51" style="--duration:30.3s;--delay:-24.35s;--sway:5.3s;--wind:6.1px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(43) scale(0.82)"/></g></g></g>
+  <g transform="translate(537 0)" opacity="0.46" style="--duration:33.9s;--delay:-28.79s;--sway:4.9s;--wind:-11.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(4) scale(0.73)"/></g></g></g>
+  <g transform="translate(427 0)" opacity="0.65" style="--duration:21.1s;--delay:-18.45s;--sway:5.3s;--wind:11.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(26) scale(1.02)"/></g></g></g>
+  <g transform="translate(12 0)" opacity="0.58" style="--duration:24.2s;--delay:-4.86s;--sway:4.7s;--wind:10.5px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(38) scale(0.91)"/></g></g></g>
+  <g transform="translate(312 0)" opacity="0.50" style="--duration:31.6s;--delay:-25.05s;--sway:4.2s;--wind:-11.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(56) scale(0.79)"/></g></g></g>
+  <g transform="translate(469 0)" opacity="0.52" style="--duration:29.3s;--delay:-0.68s;--sway:5.2s;--wind:14.8px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(21) scale(0.83)"/></g></g></g>
+  <g transform="translate(91 0)" opacity="0.68" style="--duration:18.2s;--delay:-4.34s;--sway:2.7s;--wind:18.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(0) scale(1.07)"/></g></g></g>
+  <g transform="translate(184 0)" opacity="0.67" style="--duration:18.1s;--delay:-14.39s;--sway:4.4s;--wind:-14.1px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(41) scale(1.05)"/></g></g></g>
+  <g transform="translate(417 0)" opacity="0.30" style="--duration:41.0s;--delay:-17.94s;--sway:4.2s;--wind:17.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(32) scale(0.50)"/></g></g></g>
+  <g transform="translate(299 0)" opacity="0.72" style="--duration:17.5s;--delay:-14.63s;--sway:3.3s;--wind:6.6px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(41) scale(1.12)"/></g></g></g>
+  <g transform="translate(140 0)" opacity="0.42" style="--duration:34.5s;--delay:-24.18s;--sway:3.6s;--wind:-9.9px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(11) scale(0.67)"/></g></g></g>
+  <g transform="translate(10 0)" opacity="0.33" style="--duration:41.4s;--delay:-17.44s;--sway:4.8s;--wind:15.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(36) scale(0.54)"/></g></g></g>
+  <g transform="translate(195 0)" opacity="0.51" style="--duration:30.0s;--delay:-2.27s;--sway:3.0s;--wind:17.5px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(47) scale(0.81)"/></g></g></g>
+  <g transform="translate(358 0)" opacity="0.60" style="--duration:25.4s;--delay:-20.02s;--sway:4.2s;--wind:-11.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(45) scale(0.95)"/></g></g></g>
+  <g transform="translate(412 0)" opacity="0.36" style="--duration:38.2s;--delay:-18.88s;--sway:5.1s;--wind:10.0px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(26) scale(0.59)"/></g></g></g>
+  <g transform="translate(402 0)" opacity="0.62" style="--duration:21.1s;--delay:-16.99s;--sway:4.0s;--wind:10.1px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(17) scale(0.97)"/></g></g></g>
+  <g transform="translate(600 0)" opacity="0.46" style="--duration:31.9s;--delay:-20.29s;--sway:3.0s;--wind:-12.3px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(34) scale(0.74)"/></g></g></g>
+  <g transform="translate(282 0)" opacity="0.33" style="--duration:40.7s;--delay:-27.49s;--sway:2.9s;--wind:18.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(36) scale(0.55)"/></g></g></g>
+  <g transform="translate(580 0)" opacity="0.37" style="--duration:38.5s;--delay:-32.97s;--sway:3.3s;--wind:20.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(6) scale(0.61)"/></g></g></g>
+  <g transform="translate(164 0)" opacity="0.37" style="--duration:36.8s;--delay:-25.64s;--sway:5.5s;--wind:-21.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(0) scale(0.60)"/></g></g></g>
+  <g transform="translate(332 0)" opacity="0.71" style="--duration:18.5s;--delay:-18.03s;--sway:4.9s;--wind:10.2px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(13) scale(1.11)"/></g></g></g>
+  <g transform="translate(410 0)" opacity="0.57" style="--duration:26.6s;--delay:-12.98s;--sway:3.7s;--wind:22.0px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(10) scale(0.90)"/></g></g></g>
+  <g transform="translate(164 0)" opacity="0.43" style="--duration:34.5s;--delay:-26.13s;--sway:4.3s;--wind:-11.7px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(41) scale(0.70)"/></g></g></g>
+  <g transform="translate(460 0)" opacity="0.42" style="--duration:34.6s;--delay:-24.42s;--sway:4.3s;--wind:20.4px"><g class="fall"><g class="drift"><use href="#flake" transform="rotate(25) scale(0.67)"/></g></g></g>
+</svg>
