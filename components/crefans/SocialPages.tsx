@@ -288,7 +288,7 @@ export function FeedPage({model}:{model:ServiceViewModel}){
       <DialogActions className={s.roomActions}><Action variant="secondary" onClick={()=>setAskConsent(false)}>취소</Action><Action disabled={!agreed} onClick={()=>{if(agreed){setAskConsent(false);selectCategory('NSFW관');}}}>동의하고 입장하기</Action></DialogActions>
     </Dialog>
     {/* 2026-11-15: signed-out visitors can try AI photos and post without an account (live service only). */}
-    {model.mode==='live'&&!model.signedIn&&<GuestCosplayBanner href="/service/landing-ai-image-generation" aboutHref="/service/landing-ai-image-generation"/>}
+    {model.mode==='live'&&!model.signedIn&&<GuestCosplayBanner href="/service/landing-ai-image-generation/christmas" aboutHref="/service/landing-ai-image-generation/christmas"/>}
     {member&&<MemberFeedBanner kind="edit" basePath={basePath}/>}
     {posts.length?<>{posts.map((post,index)=><Fragment key={post.id}><SensitiveRoomConsent.Provider value={room}><PostCard key={category} post={post} model={model} context={posts}/></SensitiveRoomConsent.Provider>{index===0&&model.mode==='live'&&<MemberFeedBanner kind="shop" basePath={basePath}/>}
       {index===1&&model.mode==='live'&&!(posts.length===2&&model.feedPaging?.hasMore)&&<CoupangFeedBanner/>}

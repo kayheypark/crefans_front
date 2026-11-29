@@ -12,5 +12,5 @@ test('banner action reads 로그인 없이 0원 체험',()=>{
 });
 test('feed passes the AI photo landing to both links (not /try)',()=>{
  const src=fs.readFileSync(path.join(__dirname,'../components/crefans/SocialPages.tsx'),'utf8');
- assert.match(src,/<GuestCosplayBanner href="\/service\/landing-ai-image-generation" aboutHref="\/service\/landing-ai-image-generation"\/>/);
+ assert.match(src,/<GuestCosplayBanner href="\/service\/landing-ai-image-generation\/christmas" aboutHref="\/service\/landing-ai-image-generation\/christmas"\/>/);
 });
