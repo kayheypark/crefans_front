@@ -2,7 +2,7 @@ import type {Metadata} from 'next';
 import {cookies,headers} from 'next/headers';
 import {notFound} from 'next/navigation';
 import {cache} from 'react';
-import {sharedCatalog,shareTitle,shareTitleForPresets,shareDescription} from '@/lib/crefans/shared-result';
+import {sharedCatalog,shareTitleForPresets,shareDescription} from '@/lib/crefans/shared-result';
 import SharedResult from './shared-result';
 
 export const dynamic='force-dynamic';
@@ -21,7 +21,7 @@ export async function generateMetadata({params}:Props):Promise<Metadata>{
  const origin=host==='www-dev.crefans.com'?'https://www-dev.crefans.com':'https://crefans.com';
  const url=origin+'/r/'+code,src=origin+'/api/v1/media/result-shares/'+code+'/preview.jpg';
  return{title,description:shareDescription,robots:{index:false,follow:false},referrer:'no-referrer',alternates:{canonical:url},
- openGraph:{type:'website',locale:'ko_KR',siteName:'크레팬스',title:title===shareTitle?'내 사진으로 AI 필터 써봤어. 어때? | 크레팬스':title,description:shareDescription,url,images:[{url:src,width:1200,height:630,type:'image/jpeg',alt:'공유된 AI 결과 사진'}]},
+ openGraph:{type:'website',locale:'ko_KR',siteName:'크레팬스',title,description:shareDescription,url,images:[{url:src,width:1200,height:630,type:'image/jpeg',alt:'공유된 AI 결과 사진'}]},
  twitter:{card:'summary_large_image',title,description:shareDescription,images:[src]}};
 }
 export default async function Page({params}:Props){

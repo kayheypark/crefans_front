@@ -8,7 +8,7 @@ const KEY='crefans:guest-trial-draft',TTL=24*3600000,MAX_MEDIA=10;
 export type GuestTrialDraft={category?:string;media:StudioMedia[];title:string;body:string};
 const cleanMedia=(item:any):StudioMedia|null=>{
  if(!item||typeof item.id!=='string'||!/^[A-Za-z0-9_-]{1,100}$/.test(item.id)||(item.type!=='image'&&item.type!=='video')||typeof item.url!=='string'||!item.url.startsWith('/')||item.url.length>500)return null;
- return {id:item.id,type:item.type,url:item.url,...(item.aiGenerated?{aiGenerated:true}:{}),...(item.franchiseCostume?{franchiseCostume:true}:{})};
+ return {id:item.id,type:item.type,url:item.url,...(Array.isArray(item.aiSharePresets)?{aiSharePresets:item.aiSharePresets.filter((v:unknown)=>typeof v==='string'&&/^\/brand\/ai-photo\/[a-zA-Z0-9_./-]{1,180}\.(webp|png)$/.test(v)&&!v.includes('..')).slice(0,20)}:{}),...(item.aiGenerated?{aiGenerated:true}:{}),...(item.franchiseCostume?{franchiseCostume:true}:{})};
 };
 /** dropOther=false (member editor): a draft of someone else is left in place instead of removed. */
 export function loadGuestTrialDraft(owner:string|undefined,now=Date.now(),dropOther=true):GuestTrialDraft|null{
