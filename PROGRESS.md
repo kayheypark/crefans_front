@@ -7519,3 +7519,6 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 ## 의상 카테고리별 계약 상태
 
 - 2026-11-30T06:55+09:00 로컬 작업본 a39a79f 기반. 390px Chromium, 로컬 랜딩과 공개 API 대역으로 니케 체결 태그 숨김·오버워치 확인 중 목록 및 선택 태그 표시 확인. 사진 편집기와 검색 결과에도 상태 연결. GOV.UK Tag https://design-system.service.gov.uk/components/tag/ 확인, 비대화형 텍스트 상태 표시 적용. 전체 check:docs 종료 1, 기존 API 설명 누락과 계약 문서 불일치 등 보고. 세 저장소 tsc --noEmit --incremental false 종료 0. 운영 배포·실계약 데이터 변경 없음.
+
+- 2026-11-30 라이선스 상태 디자인 비교. 로컬 모바일 Chromium의 동일한 의상 목록에서 회색 캡슐, 시계 아이콘, 라벤더 라인 3안을 렌더링하여 Downloads/crefans-preview/license-three.png로 캡처. 디자인 선택 대기.
+- 2안 선택. 카테고리 선택기와 목록에 시계 모양과 상태 텍스트 적용. 검색 카드의 어두운 캡션에서는 흰색으로 표시.
