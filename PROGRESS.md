@@ -7525,3 +7525,7 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 
 ## 2026-11-29 아케이드 한 화면 운영 배포 완료
 사용자운영배포승인. prod9b06656e0bbe1557b70d1f283b4a3f29ac5f5d1c,tag/image crefans-front:arcade-screen-20261129. 개발검증CSS와cmp동일/운영기준대비runtime변경CSS1파일(문서2외),AI영상·API·보상JS변경0. devbox정식front릴리스160초/exit0,Nextbuild·타입·static/image200·실배포CSS(dvh/arcade스코프/상태44px)검사PASS. frontend running/restarts0,다른컨테이너불변. 이전WebKit/Chromium48화면조건/게임8tests유효(CSS변경추가없음). 실제회원사진·실생성/유료호출0/물리iPhone미확인;실화면기능전체무결함주장없음. 기존check:docs미통과유지. 복구설정devboxSSD7일·수거/finalize완료,맥복구본없음·기한초과후보4개승인없는삭제없음. 릴리스notify임시optout복원/외부메시지0. 증거source.local/arcade-screen/{prod-checks.sh,prod-release.log,prod-deploy.log,prod-runtime.log,prod-finalize.log,verification.json};devboxout/front-arcade-screen-20261129. 문서기록은runtime과분리. 다음운영새로고침후모바일사용확인.
+
+## 의상 카테고리별 계약 상태
+
+- 2026-11-30T06:55+09:00 로컬 작업본 a39a79f 기반. 390px Chromium, 로컬 랜딩과 공개 API 대역으로 니케 체결 태그 숨김·오버워치 확인 중 목록 및 선택 태그 표시 확인. 사진 편집기와 검색 결과에도 상태 연결. GOV.UK Tag https://design-system.service.gov.uk/components/tag/ 확인, 비대화형 텍스트 상태 표시 적용. 전체 check:docs 종료 1, 기존 API 설명 누락과 계약 문서 불일치 등 보고. 세 저장소 tsc --noEmit --incremental false 종료 0. 운영 배포·실계약 데이터 변경 없음.
