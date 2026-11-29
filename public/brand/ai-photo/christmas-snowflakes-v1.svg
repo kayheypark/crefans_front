@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="124" viewBox="0 0 108 124">
+  <defs>
+    <path id="branch" d="M0 0V-9 M-3-7L0-4l3-3"/>
+    <g id="flake" fill="none" stroke="#7894a8" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#branch"/>
+      <use href="#branch" transform="rotate(60)"/>
+      <use href="#branch" transform="rotate(120)"/>
+      <use href="#branch" transform="rotate(180)"/>
+      <use href="#branch" transform="rotate(240)"/>
+      <use href="#branch" transform="rotate(300)"/>
+    </g>
+  </defs>
+  <use href="#flake" transform="translate(16 23) rotate(12)" opacity=".64"/>
+  <use href="#flake" transform="translate(77 83) rotate(40) scale(.76)" opacity=".53"/>
+</svg>
