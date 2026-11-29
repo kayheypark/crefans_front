@@ -3,8 +3,8 @@ import {aiPhotoCatalog} from './ai-photo-catalog';
 import {aiPhotoPresetText,type AiPhotoPresetSelection} from './ai-photo';
 import type {AiPhotoKind} from '@/types/crefans-studio-management';
 
-export const shareTitle='나 이거 입어봤는데 어때요? 👀';
-export const christmasShareTitle='크리스마스 코스튬 입어봤는데 어때요? 🎄';
+export const shareTitle='나 이런 옷도 잘 어울려? 👀';
+export const christmasShareTitle='크리스마스 코스튬 입어봤어, 어때? 🎄';
 export function shareTitleForPresets(images:readonly string[]){
  return aiPhotoCostumes.some(costume=>costume.category==='christmas'&&(images.includes(costume.image)||images.includes(aiPhotoCostumeAppearance(costume,'male').image)))?christmasShareTitle:shareTitle;
 }
