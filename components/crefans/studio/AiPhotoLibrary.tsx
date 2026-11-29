@@ -1,4 +1,5 @@
 "use client";
+import {AiPhotoFaceProfile} from './AiPhotoFaceProfile';
 import {useEffect,useRef,useState} from 'react';
 import {Dialog,Field} from '@/components/ui/Primitives';
 import {SelectField} from '@/components/ui/SelectField';
@@ -40,6 +41,7 @@ type Props={open:boolean;model:PhotoLibraryModel;onClose:()=>void}&(
  |{manage:true;attachment?:never;selected?:never;onSelect?:never;onEditSource?:never;onChanged?:never}
 );
 export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChanged,onClose,attachment,manage}:Props){
+ const [faceProfileOpen,setFaceProfileOpen]=useState(false);
  const picked=attachment?.selected??selected??[];
  const isPicked=(item:LibraryAsset)=>picked.some(value=>value.id===item.id);
  const blocked=(item:LibraryAsset)=>!!attachment&&(!!item.processing||!!item.failed||attachment.excluded.has(item.id)||(!isPicked(item)&&picked.length>=attachment.limit));
@@ -131,6 +133,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  const closeEditor=()=>{if(!saving){setEditing(null);setDraftMedia(null);}};
  return <><Dialog open={open} title="내 보관함" onClose={()=>{if(!saving)onClose();}} fullscreenOnMobile persistent className={attachment?s.attachmentDialog:undefined}><div className={`${s.body} ${s.libraryBody}`}>
   <div className={s.browse}>
+  {model.faceProfile&&<Action type="button" variant="secondary" onClick={()=>setFaceProfileOpen(true)}>내 얼굴 학습</Action>}
   <div className={s.toolbar}>
    <div className={s.mediaTabs} role="group" aria-label="보관함 종류">
     <button type="button" aria-pressed={!videoList} onClick={()=>switchMedia('')}>사진{photoCount!==null&&<span> {photoCount}</span>}</button>
@@ -214,5 +217,5 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
     <img src={viewing.url} alt={viewing.title} onError={()=>setPreviewFailed(true)}/>}
   </div>}
  </Dialog>
- <Dialog open={open&&!!error} title="사진 보관함 안내" onClose={()=>setError('')} persistent><div className={s.body}><p role="alert">{error}</p><Action type="button" onClick={()=>{setError('');setRevision(v=>v+1);}}>확인</Action></div></Dialog></>;
+ <Dialog open={open&&!!error} title="사진 보관함 안내" onClose={()=>setError('')} persistent><div className={s.body}><p role="alert">{error}</p><Action type="button" onClick={()=>{setError('');setRevision(v=>v+1);}}>확인</Action></div></Dialog>{open&&faceProfileOpen&&model.faceProfile&&<AiPhotoFaceProfile model={model} onClose={()=>setFaceProfileOpen(false)} onSaved={()=>setRevision(value=>value+1)}/>}</>;
 }
