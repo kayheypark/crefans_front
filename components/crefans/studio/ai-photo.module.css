@@ -633,14 +633,11 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
  .gameChoice .waitingGamePicker button{min-height:104px;padding:10px 6px;gap:6px}
  .gameChoice .gameStart{margin-top:12px;min-height:48px}
 
-/* The snowflakes fall one tile height per loop so the seam is invisible. */
 .christmasEditor .body{
  background-color:white;
- background-image:url("/brand/ai-photo/christmas-snowflakes-v1.svg");
- background-size:108px 124px;
- animation:christmasSnow 4.5s linear infinite;
+ background-image:url("/brand/ai-photo/christmas-snowfall-v2.svg");
+ background-size:720px 840px;
 }
-@keyframes christmasSnow{from{background-position:0 0}to{background-position:0 124px}}
 .christmasEditor{--christmas-ribbon:repeating-linear-gradient(135deg,#146044 0 8px,#ffedcb 8px 9px,#c12b42 9px 17px,#ffedcb 17px 18px)}
 .christmasEditor .costumeCategoryPicker>button,.christmasEditor .footer .createWithQuota,.christmasEditor .wardrobe .costumeHint{
  color:white;position:relative;background:#ac2036;
@@ -650,4 +647,4 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
  content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;background:var(--christmas-ribbon);
  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
 }
-@media(prefers-reduced-motion:reduce){.christmasEditor .body{animation:none}}
+@media(prefers-reduced-motion:reduce){.christmasEditor .body{background-image:url("/brand/ai-photo/christmas-snowflakes-v1.svg");background-size:108px 124px}}
