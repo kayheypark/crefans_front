@@ -7481,3 +7481,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-11-29 표준 얼굴 전체보기 개발 배포 완료: source5ffeebd/devd2fb43e. 실컴포넌트9/9·타입검사종료0, devbox정식Next빌드/스모크20261129-132913종료0·실패0,실front번들전체보기·오류안내·fullPreview존재확인PASS. 증거dev.local/face-profile-release/full-preview-{tests.log,typecheck.log,dev-front.log,image-check.log}. 동일원본URL사용/열기닫기프로필보존/생성·적용호출0;실회원브라우저는미실행. 서버/API·과금·운영변경0.
 
 2026-11-29 표준 얼굴 생성 모달 패딩 제거: main Dialog generatorDialog/body generatorBody 한정 padding0 적용(공유Dialog desktop24/mobile16과 body24/16 중첩패딩 제거). 내부요소간격·삭제확인/전체보기 모달패딩 유지. Playwright 실CSS 계산390/540/1024에서양쪽wrapper4방향0px,modifier제거대조에서기존padding복귀PASS(종료0). 증거.local/face-correction/{verify-padding.cjs,padding-check.log}. 단순CSS수정/기능검사추가없음/개발배포예정.
+
+2026-11-29 생성 모달 패딩 제거 개발배포 완료 sourceab4dd9b/deve2497b7. devbox정식빌드·타입·스모크20261129-133252종료0/실패0. 실배포CSS의dialog.generatorDialog padding0/body.generatorBody padding0 및JS클래스연결PASS,사전실CSS390/540/1024 계산4방향0px·다른Dialog패딩유지대조PASS. 증거source.local/face-correction/padding-check.log,dev.local/face-profile-release/padding-{dev-front.log,image-check.log}. 서버/데이터/과금/운영변경없음.
