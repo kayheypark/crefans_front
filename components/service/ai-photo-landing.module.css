@@ -104,12 +104,3 @@ button.usedCard{width:100%;color:inherit;font:inherit;text-align:left;cursor:poi
 
 /* 2026-11-20 user request: the search phrase '무료 AI 코스프레 생성' as a small line above the H1 headline (part of the H1) */
 .eyebrow{display:block;margin-bottom:10px;color:#db2777;font-size:15px;font-weight:800;letter-spacing:.02em}
-
-.page[data-christmas]{background:#fffefa}
-.page[data-christmas] .header{background:#f9fcf8f5;border-color:#d0dfd4}
-.page[data-christmas] .hero,.page[data-christmas] .final{background:#f6f9f4 url("/brand/ai-photo/christmas-snowfall-v2.svg") repeat}
-.page[data-christmas] :is(.eyebrow,.hero h1 em,.headerLink){color:#175640}
-.page[data-christmas] .primary{color:#fff;background:linear-gradient(#a52339,#a52339) padding-box,repeating-linear-gradient(135deg,#176040 0 8px,#ffe9bd 8px 9px,#bf293f 9px 17px,#ffe9bd 17px 18px) border-box;border:2px solid transparent}
-.page[data-christmas] .look[aria-checked=true]{border-color:#a52339;box-shadow:inset 0 0 0 2px #a52339}
-.page[data-christmas] .look[aria-checked=true]::after{border-color:#a52339}
-@media(prefers-reduced-motion:reduce){.page[data-christmas] .hero,.page[data-christmas] .final{background-image:url("/brand/ai-photo/christmas-snowflakes-v1.svg")}}

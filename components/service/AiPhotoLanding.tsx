@@ -98,9 +98,9 @@ export function AiPhotoCompare({before,after,label}:{before:string;after:string;
 
 /** The editor's preset browser (cosplay mode) on the landing: same tabs, wardrobe, filters, search and 3x3 pages. Picking only marks cards. */
 export type LandingChosen={kind:AiPhotoKind;title:string;image:string};
-export function LandingPresetBrowser({onPicked,onChoose,onTab,initialCategory='nikke'}:{initialCategory?:AiPhotoCostumeCategory;onPicked?:(picked:Record<string,string[]>)=>void;/** A card was newly selected (not unselected). */onChoose?:(card:LandingChosen)=>void;/** 2026-11-27: a different category tab was opened (analytics). */onTab?:(kind:AiPhotoKind)=>void}={}){
+export function LandingPresetBrowser({onPicked,onChoose,onTab}:{onPicked?:(picked:Record<string,string[]>)=>void;/** A card was newly selected (not unselected). */onChoose?:(card:LandingChosen)=>void;/** 2026-11-27: a different category tab was opened (analytics). */onTab?:(kind:AiPhotoKind)=>void}={}){
  useAiPhotoNewExpiry();
- const [kind,setKind]=useState<AiPhotoKind>('outfit'),[page,setPage]=useState(0),[query,setQuery]=useState(''),[costumeCategory,setCostumeCategory]=useState<AiPhotoCostumeCategory>(initialCategory);
+ const [kind,setKind]=useState<AiPhotoKind>('outfit'),[page,setPage]=useState(0),[query,setQuery]=useState(''),[costumeCategory,setCostumeCategory]=useState<AiPhotoCostumeCategory>('nikke');
  const [posture,setPosture]=useState<AiPhotoPosePosture>('standing'),[backgroundCategory,setBackgroundCategory]=useState<AiPhotoBackgroundCategory>('indoor'),[picked,setPickedState]=useState<Record<string,string[]>>({});
  useEffect(()=>{
   const restored:Record<string,string[]>={};
@@ -158,7 +158,7 @@ export default function AiPhotoLanding({christmas=false}:{christmas?:boolean}={}
  const [look,setLook]=useState(examples[0].id),[landingPicked,setLandingPicked]=useState<Record<string,string[]>>({}),[asked,setAsked]=useState<LandingChosen|null>(null),[detail,setDetail]=useState<(typeof landingLooks)[number]['cards'][number]|null>(null);
  const handoff=()=>saveAiPhotoHandoff(Object.entries(landingPicked).flatMap(([kind,values])=>values.filter(value=>value!==AI_PHOTO_KEEP_ORIGINAL).map(value=>({kind:kind as AiPhotoKind,prompt:aiPhotoPresetText(value)}))));
  const current=examples.find(item=>item.id===look)||examples[0];
- return <main data-christmas={christmas||undefined} className={s.page} style={designVariables as CSSProperties}>
+ return <main className={s.page} style={designVariables as CSSProperties}>
   <header className={s.header}><Brand href="/service/feed"/><Link className={s.headerLink} href={TRY} onClick={()=>{trackLandingCta('header');handoff();}}>0원 체험</Link></header>
 
   <section className={s.hero} aria-labelledby="ai-photo-title">
@@ -185,7 +185,7 @@ export default function AiPhotoLanding({christmas=false}:{christmas?:boolean}={}
   <section className={s.section} aria-labelledby="ai-photo-kinds-title" id="ai-photo-kinds">
    <h2 id="ai-photo-kinds-title">100억+가지 조합</h2>
    <p className={s.sectionLead}>실제 편집 화면과 같은 프리셋이에요. 눌러서 둘러보고, 체험에서 내 사진에 적용해 보세요.</p>
-   <LandingPresetBrowser initialCategory={christmas?'christmas':'nikke'} onPicked={setLandingPicked} onChoose={card=>{trackLandingBrowse('landing_preset_clicked',card.kind);setAsked(card);}} onTab={kind=>trackLandingBrowse('landing_tab_changed',kind)}/>
+   <LandingPresetBrowser onPicked={setLandingPicked} onChoose={card=>{trackLandingBrowse('landing_preset_clicked',card.kind);setAsked(card);}} onTab={kind=>trackLandingBrowse('landing_tab_changed',kind)}/>
    {/* 2026-11-17 user request: the picked presets carry over to the trial editor (this browser only). */}
    <Link className={s.primary} href={TRY} onClick={()=>{trackLandingCta('preset');handoff();}}>이 프리셋으로 0원 체험</Link>
    {/* 2026-11-19 user request: picking any preset asks right away whether to try it (the picks so far carry over). */}
