@@ -4,7 +4,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {loadTypeScript}=require('./load-typescript.cjs');
 global.IS_REACT_ACT_ENVIRONMENT=true;
 const el=React.createElement;
-const {GuestCosplayBanner}=loadTypeScript('components/crefans/GuestCosplayBanner.tsx',{'next/link':({href,children,...props})=>el('a',{href,...props},children),'next/image':()=>el('img')});
+const {GuestCosplayBanner}=loadTypeScript('components/crefans/GuestCosplayBanner.tsx',{'next/link':({href,children,...props})=>el('a',{href,...props},children),'next/image':({src})=>el('img',{src})});
 const text=node=>typeof node==='string'?node:(Array.isArray(node)?node:node?.children||[]).map(text).join('');
 test('banner action reads 로그인 없이 0원 체험',()=>{
  let r;act(()=>{r=create(el(GuestCosplayBanner,{href:'/x',aboutHref:'/y'}));});
@@ -13,4 +13,15 @@ test('banner action reads 로그인 없이 0원 체험',()=>{
 test('feed passes the AI photo landing to both links (not /try)',()=>{
  const src=fs.readFileSync(path.join(__dirname,'../components/crefans/SocialPages.tsx'),'utf8');
  assert.match(src,/<GuestCosplayBanner href="\/service\/landing-ai-image-generation\/christmas" aboutHref="\/service\/landing-ai-image-generation\/christmas"\/>/);
+});
+
+test('member and guest share the Christmas artwork and theme, with a member writing action',()=>{
+ const render=member=>{let r;act(()=>{r=create(el(GuestCosplayBanner,{member,href:member?'/service/studio/content/new':'/service/landing-ai-image-generation/christmas'}));});return r;};
+ const member=render(true),guest=render(false);
+ try{
+  for(const r of [member,guest])assert.equal(r.root.findByType('a').props['data-christmas'],true);
+  assert.deepEqual(member.root.findAllByType('img').map(n=>n.props.src),guest.root.findAllByType('img').map(n=>n.props.src));
+  assert.match(text(member.toJSON()),/작성하러 가기/);
+  assert.equal(member.root.findByType('a').props.href,'/service/studio/content/new');
+ }finally{act(()=>{member.unmount();guest.unmount();});}
 });
