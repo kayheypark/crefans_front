@@ -1,0 +1,6 @@
+.button{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;box-shadow:0 4px 14px #3266ee26}
+.button::before{content:"";display:block;flex:none;width:32px;height:32px;border-radius:8px;background:#eff5ff url('/images/face-profile/standard-face-icon-v1.webp') center/cover no-repeat}
+.button::after{content:"";position:absolute;pointer-events:none;top:-60%;bottom:-60%;left:-45%;width:22%;background:linear-gradient(90deg,transparent,#ffffff38,transparent);transform:skewX(-22deg);animation:faceShine 3.2s ease-in-out infinite}
+.button:disabled::after{animation:none;opacity:0}
+@keyframes faceShine{0%{transform:translateX(0) skewX(-22deg)}55%,100%{transform:translateX(800%) skewX(-22deg)}}
+@media(prefers-reduced-motion:reduce){.button::after{animation:none;opacity:0}}
