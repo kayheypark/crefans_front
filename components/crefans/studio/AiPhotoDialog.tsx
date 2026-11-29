@@ -454,7 +454,11 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
     </Action>
     {shortage>0&&<p id={`${panelId}-shortage`} role="status" className={s.methodShortage}>이용권이 {shortage}개 더 필요해요.</p>}
     {/* 2026-11-21 user request: signed-out visitors always see the member benefit under 만들기; tap opens the signup modal. */}
-    {noHearts&&<button type="button" className={s.signupNudge} onClick={()=>setSignupNudge(true)}><span aria-hidden="true">🎁</span> 회원가입하면 <strong>매일 10장</strong> 무료 <span className={s.signupNudgeGo}>가입하기 ›</span></button>}
+    {noHearts&&<button type="button" className={s.signupNudge} onClick={()=>setSignupNudge(true)}>
+     <Image src="/illustrations/try/guest-ticket-v1.webp" width={42} height={42} alt=""/>
+     <span className={s.signupNudgeCopy}><small>회원가입하면</small><strong>매일 <em>10장</em> 무료</strong></span>
+     <span className={s.signupNudgeGo}>가입하기 <span aria-hidden="true">›</span></span>
+    </button>}
    </div>}
   </>}
   {viewer!==null&&results[viewer]&&<AiResultViewer items={results} index={viewer} selected={selected} onIndex={setViewer} onShare={setShareItem} onToggle={toggle} onClose={closeViewer}/>}

@@ -88,13 +88,13 @@ test('guest watermark box is in the body, not the fixed footer',()=>{
 });
 
 // 2026-11-23 user request: a slimmer pinned footer on phones.
-test('mobile footer is compact: one-line method choices, hint only for screen readers, slimmer button and signup line',()=>{
+test('mobile footer is compact: one-line method choices, hint only for screen readers, slimmer create button and touch-sized signup banner',()=>{
  const css=require('node:fs').readFileSync(require('node:path').join(__dirname,'../components/crefans/studio/ai-photo.module.css'),'utf8');
  const block=css.slice(css.lastIndexOf('@media(max-width:767px){.editor .footer{padding:8px'));
  assert.match(block,/\.editor \.methodChoices label>span\{display:flex;[^}]*min-height:36px;[^}]*\}/);
  assert.match(block,/\.editor \.methodHint\{position:absolute;width:1px;height:1px;overflow:hidden/);
  assert.match(block,/\.editor \.footer \.createWithQuota\{min-height:44px/);
- assert.match(block,/\.editor \.footer \.signupNudge\{min-height:30px/);
+ assert.match(block,/\.editor \.footer \.signupNudge\{min-height:52px/);
 });
 
 // 2026-11-23 user request: picking 느낌만 빠르게 / 표준 / 디테일 정밀하게 flashes its hint in the middle of the phone screen for ~1s.
