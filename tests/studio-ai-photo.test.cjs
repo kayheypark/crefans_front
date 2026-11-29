@@ -1345,3 +1345,19 @@ test('removing an object while continuing a result uses that exact result and cl
  assert.equal(calls[1].source.id,'a1');assert.equal(calls[1].prompt,'사진의 총만 제거해 줘. 자세와 나머지는 그대로 유지해 줘.');assert.deepEqual(calls[1].presetKeys,[]);assert.equal(calls[1].costumeIds,undefined);await act(async()=>r.unmount());
 });
 test('member face profile is opt-in per edit and is absent for guest editing',async()=>{const library={list:async()=>({success:true,data:{items:[],hasMore:false}}),faceProfile:{get:async()=>({success:true,data:{items:[{id:'face'}],savedAt:'now'}})}};const {r,calls,click}=await open({library});try{const toggle=()=>r.root.find(n=>n.type==='input'&&n.props.type==='checkbox'&&text(n.parent).includes('등록한 내 얼굴 적용'));assert.equal(toggle().props.checked,false);await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'배경 유지'}}));await click('만들기');assert.equal(calls[0].useFaceProfile,undefined);await click('원본으로');await act(async()=>toggle().props.onChange({target:{checked:true}}));await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'배경 유지'}}));await click('만들기');assert.equal(calls[1].useFaceProfile,true);assert.ok(calls[1].editKinds.includes('face'));}finally{await act(async()=>r.unmount());}const guest=await open({library,noHearts:true});try{assert.equal(guest.r.root.findAll(n=>n.type==='input'&&n.props.type==='checkbox'&&text(n.parent).includes('등록한 내 얼굴 적용')).length,0);}finally{await act(async()=>guest.r.unmount());}});
+
+test('Christmas costume keeps the editor theme across filter tabs until removed or replaced',async()=>{
+ const {r}=await open({},true);
+ const themed=()=>r.root.find(n=>typeof n.type==='function'&&n.props.title==='AI 사진 편집').props.className.split(' ').includes('christmasEditor');
+ const group=value=>act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='의상 카테고리').props.onChange(value));
+ const tab=label=>act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n).includes(label)).props.onClick());
+ const firstCard=()=>act(async()=>r.root.findByProps({'aria-label':'코스프레 의상'}).findAllByType('button')[0].props.onClick());
+ try{
+  assert.equal(themed(),false);
+  await group('christmas');assert.equal(themed(),true);
+  await firstCard();
+  for(const label of ['메이크업','포즈','배경','옷']){await tab(label);assert.equal(themed(),true,label);}
+  await firstCard();await tab('배경');assert.equal(themed(),false);
+  await tab('옷');await firstCard();await group('nikke');await firstCard();await tab('메이크업');assert.equal(themed(),false);
+ }finally{await act(async()=>r.unmount());}
+});
