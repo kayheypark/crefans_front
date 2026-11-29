@@ -119,3 +119,23 @@ test('landing outfit and pose categories show the shared NEW badges',()=>{
   assert.deepEqual(newTabs.map(tab=>tab.findAllByType('span').at(-1).props.children).sort(),['렌즈','메이크업','배경','옷','포즈','피부']);
  }finally{act(()=>tree.unmount());}
 });
+
+test('each Christmas result shows its outfit, pose and camera cards and carries the combination into the editor',async()=>{
+ let tree;
+ await act(async()=>{tree=create(React.createElement(page.default,{christmas:true}));});
+ try{
+  const choices=tree.root.findAllByProps({role:'radio'});
+  assert.equal(choices.length,5);
+  for(const choice of choices){
+   await act(async()=>choice.props.onClick());
+   const list=tree.root.findByProps({className:'usedCards'});
+   const cards=list.findAllByType('button');
+   assert.deepEqual(cards.map(c=>c.findByType('b').props.children),[choice.findByType('span').props.children,'정면 서기','눈높이 정면']);
+   await act(async()=>cards[2].props.onClick());
+   const detail=tree.root.findByProps({'data-dialog':'눈높이 정면'});
+   detail.findByType('a').props.onClick();
+   assert.deepEqual(handedOff.at(-1).map(c=>c.kind),['outfit','pose','camera']);
+   await act(async()=>detail.props.onClose());
+  }
+ }finally{await act(async()=>tree.unmount());}
+});

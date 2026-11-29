@@ -46,12 +46,17 @@ function resolveLooks(items:typeof looks){return items.map(look=>{const costume=
  return {id:look.id,label:costume.name,image:`/illustrations/landing/ai-photo/hero-${look.id}-v1.webp`,thumb:`/illustrations/landing/ai-photo/thumb-${look.id}-v1.webp`,cards:[{kind:'outfit' as AiPhotoKind,title:costume.name,image:costume.image,prompt:aiPhotoPresetText(costume.prompt),details:[costume.detail,`가발 ${costume.wig}`,`머리장식 ${costume.headwear}`,`소품 ${costume.accessories}`,`신발 ${costume.footwear}`]},...look.presets.map(item=>{const example=presetByTitle(item.kind,item.title);return {kind:item.kind,title:item.title,image:aiPhotoPresetImage(item.kind,example),prompt:aiPhotoPresetText(example),details:[aiPhotoPresetText(example)]};})]};});
 }
 export const landingLooks=resolveLooks(looks);
+// All five holiday examples use a standing, centered studio portrait.
+const christmasPortraitPresets:LookPreset[]=[
+ {kind:'pose',title:'정면 서기'},
+ {kind:'camera',title:'눈높이 정면'},
+];
 const christmasLooks=resolveLooks([
- {id:'santa-girl',costume:'b464fe',presets:[]},
- {id:'christmas-rudolph',costume:'c85aca',presets:[]},
- {id:'christmas-santa',costume:'299249',presets:[]},
- {id:'christmas-party',costume:'3324f9',presets:[]},
- {id:'christmas-match-girl',costume:'38099f',presets:[]},
+ {id:'santa-girl',costume:'b464fe',presets:christmasPortraitPresets},
+ {id:'christmas-rudolph',costume:'c85aca',presets:christmasPortraitPresets},
+ {id:'christmas-santa',costume:'299249',presets:christmasPortraitPresets},
+ {id:'christmas-party',costume:'3324f9',presets:christmasPortraitPresets},
+ {id:'christmas-match-girl',costume:'38099f',presets:christmasPortraitPresets},
 ]);
 // Body presets are not advertised on the public page.
 export const landingKinds=aiPhotoKinds.filter(kind=>kind.value!=='body');
@@ -173,7 +178,7 @@ export default function AiPhotoLanding({christmas=false}:{christmas?:boolean}={}
    <div className={s.heroDemo}>
     <AiPhotoCompare before={christmas?"/illustrations/landing/ai-photo/santa-makeup-model-v1.webp":"/illustrations/landing/ai-photo/base-v1.webp"} after={current.image} label={current.label}/>
     <div className={s.looks} role="radiogroup" aria-label="결과 사진 고르기">{examples.map(item=><button key={item.id} type="button" role="radio" aria-checked={item.id===look} className={s.look} onClick={()=>setLook(item.id)}>{/* eslint-disable-next-line @next/next/no-img-element -- fixed demo images */}<img src={item.thumb} alt="" width={56} height={70}/><span>{item.label}</span></button>)}</div>
-    <div className={s.used}><p>이 사진에 고른 프리셋</p><ul className={s.usedCards}>{current.cards.map(card=><li key={`${card.kind}-${card.title}`}><button type="button" className={s.usedCard} aria-label={`${card.title} 자세히 보기`} onClick={()=>setDetail(card)}>{/* eslint-disable-next-line @next/next/no-img-element -- catalog preset images */}<img src={card.image} alt="" width={72} height={72} loading="lazy" data-illustrated={illustrated.includes(card.kind)||undefined}/><span className={e.presetCaption}><small>{landingKinds.find(item=>item.value===card.kind)?.label}</small><b>{card.title}</b></span></button></li>)}</ul></div>
+    <div className={s.used}><p>{christmas?'이 사진처럼 만드는 프리셋':'이 사진에 고른 프리셋'}</p><ul className={s.usedCards}>{current.cards.map(card=><li key={`${card.kind}-${card.title}`}><button type="button" className={s.usedCard} aria-label={`${card.title} 자세히 보기`} onClick={()=>setDetail(card)}>{/* eslint-disable-next-line @next/next/no-img-element -- catalog preset images */}<img src={card.image} alt="" width={72} height={72} loading="lazy" data-illustrated={illustrated.includes(card.kind)||undefined}/><span className={e.presetCaption}><small>{landingKinds.find(item=>item.value===card.kind)?.label}</small><b>{card.title}</b></span></button></li>)}</ul></div>
     {/* 2026-11-19 user request: each preset under the result opens a detail dialog. */}
     <Dialog open={!!detail} onClose={()=>setDetail(null)} title={detail?.title||''}>
      {detail&&<div className={s.presetDetail}>{/* eslint-disable-next-line @next/next/no-img-element -- catalog preset image */}<img src={detail.image} alt="" width={200} height={200} data-illustrated={illustrated.includes(detail.kind)||undefined}/><span>{landingKinds.find(item=>item.value===detail.kind)?.label}</span><ul>{detail.details.map(line=><li key={line}>{line}</li>)}</ul></div>}
