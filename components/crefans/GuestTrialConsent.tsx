@@ -12,16 +12,16 @@ export function GuestTrialConsent({agreed,pending,error,onAgree,onStart,replay=f
  return <section className={s.page} data-guest-consent>
   <div className={s.heading}><PageTitle back={<BackButton href="/service/feed" label="피드로 돌아가기"/>}>AI 사진 체험</PageTitle></div>
   <div ref={scrollRef} className={s.body} tabIndex={0} aria-label="체험 안내">
-   <h2>내 사진으로<br/><em>모더니아가 되어볼까요?</em></h2>
+   <h2>내 사진으로<br/><em>산타걸이 되어볼까요?</em></h2>
    <p className={s.subtitle}>사진을 올리고, 코스튬을 골라 바꿔 보세요.</p>
    <div className={s.hero} aria-label="내 사진과 코스튬으로 코스어가 되는 예시">
     <div className={s.comparison}>
      <figure><div className={s.before}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- existing AI-generated example */}<img src="/illustrations/landing/ai-photo/base-v1.webp" alt="내 사진 예시, 가상 인물" width={720} height={900}/>
-      <span className={s.costume}>{/* eslint-disable-next-line @next/next/no-img-element -- existing costume asset */}<img src="/brand/ai-photo/costumes/nikke-modernia-v2.webp" alt="선택한 모더니아 코스튬" width={512} height={512}/><b aria-hidden="true">+</b></span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- existing AI-generated example */}<img src="/illustrations/landing/ai-photo/santa-makeup-model-v1.webp" alt="표준 메이크업 모델의 원본 사진, 가상 인물" width={720} height={720}/>
+      <span className={s.costume}>{/* eslint-disable-next-line @next/next/no-img-element -- existing costume asset */}<img src="/brand/ai-photo/costumes/christmas-santa-girl-v2.webp" alt="선택한 산타걸 코스튬" width={512} height={512}/><b aria-hidden="true">+</b></span>
      </div><figcaption>내 사진 + 코스튬</figcaption></figure>
      <span className={s.arrow} aria-hidden="true">→</span>
-     <figure>{/* eslint-disable-next-line @next/next/no-img-element -- existing AI-generated example */}<img className={s.result} src="/illustrations/landing/ai-photo/hero-modernia-v1.webp" alt="모더니아 코스어가 된 내 모습 예시, 가상 인물" width={720} height={900}/><figcaption>코스어가 된 내 모습!</figcaption></figure>
+     <figure>{/* eslint-disable-next-line @next/next/no-img-element -- existing AI-generated example */}<img className={s.result} src="/illustrations/landing/ai-photo/hero-santa-girl-v1.webp" alt="산타걸 코스튬을 입은 표준 메이크업 모델 예시" width={720} height={900}/><figcaption>코스어가 된 내 모습!</figcaption></figure>
     </div>
    </div>
    <div className={s.summary}><p><strong>사진과 요청은 해외 AI 서비스로 전송돼요</strong><span>BytePlus 사진 생성 · OpenAI 유해성 검사</span></p><p><strong>본인 또는 사용 허락을 받은 성인 사진만</strong><span>미성년자·성적인 합성·다른 사람 얼굴 합성 불가</span></p></div>
