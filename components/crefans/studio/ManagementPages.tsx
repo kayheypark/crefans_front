@@ -1,4 +1,5 @@
 'use client';
+import {platformRequest} from '@/lib/api/platform';
 import {fetchImageBlob} from '@/lib/browser/media-file';
 import {useRouter} from 'next/navigation';
 import {Toast} from '@/components/ui/Toast';
@@ -43,7 +44,7 @@ import Icon from '../Icon';
 import type {PostDetailModel} from '../SocialPages';
 import {ContentPostPreview} from './ContentPostPreview';
 import {ResultVideoStudio} from './ResultVideoStudio';
-import {AiPhotoDialog,toPng} from './AiPhotoDialog';
+import {AiPhotoDialog} from './AiPhotoDialog';
 import {AiPhotoLibrary} from './AiPhotoLibrary';
 import type {LibraryAsset} from '@/types/crefans-photo-library';
 import {REPLAY_POST_TEXT_ATTR} from '@/lib/analytics/posthog';
@@ -160,8 +161,6 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
   // 2026-11-20 user decision (시안 B): posting a real-face photo can feel like too much, so the trial editor offers sharing the AI result
   // next to 지금 게시하기. Same share sheet and the same once-a-day share reward as the AI result screen.
   const [editorShare,setEditorShare]=useState<StudioMedia|null>(null),[editorShareRewarded,setEditorShareRewarded]=useState(false);
-  const editorShareFiles=useRef(new Map<string,Promise<File>>());
-  function editorShareFile(item:StudioMedia){let file=editorShareFiles.current.get(item.id);if(!file){file=(async()=>{const blob=await fetchImageBlob(item.url);if(!blob.type.startsWith('image/'))throw new Error('image');return new File([await toPng(blob)],'crefans-ai-photo.png',{type:'image/png'});})();editorShareFiles.current.set(item.id,file);file.catch(()=>editorShareFiles.current.delete(item.id));}return file;}
   const [mediaError,setMediaError]=useState(''),[uploading,setUploading]=useState(false),[aiOpen,setAiOpen]=useState(false),uploadFailed=useRef(false);
   const [librarySelection,setLibrarySelection]=useState<LibraryAsset[]|null>(null);
   const library=guest?undefined:model.photoLibrary;
@@ -375,10 +374,10 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
      {viewPresent&&viewable.length>0&&<MediaOverlay media={viewable.map(item=>({type:item.type,url:item.url,processing:item.processing}))} title={title.trim()||'첨부 미디어'} alt={title.trim()||'첨부 미디어'} index={Math.min(viewIndex??viewLast,viewable.length-1)} onIndexChange={index=>{setViewIndex(index);setViewLast(index);}} open={viewIndex!==null} onClose={()=>setViewIndex(null)}/>}
      <Dialog open={captionConfirm} onClose={()=>setCaptionConfirm(false)} title="쓴 글을 AI로 다듬을까요?"><div className={s.dialogBody}><p>지금 쓴 제목과 본문의 뜻은 그대로 두고 맞춤법·문장·말투를 AI가 다듬어요. 다듬은 뒤에도 직접 고칠 수 있어요.</p><DialogActions><Action variant="secondary" type="button" onClick={()=>setCaptionConfirm(false)}>취소</Action><Action variant="brand" type="button" onClick={()=>{setCaptionConfirm(false);void writeCaption(true);}}>다듬기</Action></DialogActions></div></Dialog>
      <Dialog open={previewOpen} onClose={()=>setPreviewOpen(false)} title="팬 화면 미리보기">{previewOpen&&<ContentPostPreview content={draft} memberships={model.memberships} model={previewModel} creatorId={previewCreatorId} commentsGloballyEnabled={commentsGloballyEnabled}/>}</Dialog>
-     {editorShare&&<AiResultShare key={editorShare.id} createLink={guest?.createResultLink?()=>guest.createResultLink!(editorShare.id):undefined} item={editorShare} eligible={!!guest?.shareReward} prepare={editorShareFile} onClose={()=>setEditorShare(null)} onReport={report=>{
+     {editorShare&&<AiResultShare key={editorShare.id} item={editorShare} eligible={!!guest?.shareReward} createLink={async()=>{const response=await platformRequest<{code:string}>('/media/result-shares',{mediaId:editorShare.id,presets:editorShare.aiSharePresets||[]});if(!response.success)throw Error(response.errorMessage||'공유 링크를 만들지 못했어요.');return new URL('/r/'+response.data.code,window.location.origin).href;}} onClose={()=>setEditorShare(null)} onReport={report=>{
       model.actions.reportShare?.(report);
       if(report.outcome==='done'){model.actions.trackAiPhoto?.('ai_result_shared',{mode:'editor'});
-       if(guest?.shareReward&&(report.method==='native'||report.method==='copy'))void guest.shareReward.claim(editorShare.id).then(paid=>{if(paid){setEditorShare(null);setEditorShareRewarded(true);}});}
+       if(guest?.shareReward&&(report.method==='native'||report.method==='copy'||report.method==='kakao'))void guest.shareReward.claim(editorShare.id).then(paid=>{if(paid){setEditorShare(null);setEditorShareRewarded(true);}});}
      }}/>}
      <Dialog open={editorShareRewarded} onClose={()=>setEditorShareRewarded(false)} title="이용권 3장을 받았어요!"><div className={ai.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>공유해 줘서 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setEditorShareRewarded(false)}>확인</Action></DialogActions></Dialog>
      {/* 2026-11-20 user request: only when the vouchers run low (≤1 left), the same moment the editor offers the publish reward. */}

@@ -22,7 +22,7 @@ import {aiPhotoSortByUsage} from '@/lib/crefans/ai-photo-popularity';
 import {aiPhotoOutfitByPrompt,type AiPhotoOutfitPart} from '@/lib/crefans/ai-photo-outfits';
 import {SelectField} from '@/components/ui/SelectField';
 import {AiPresetPager} from './AiPresetPager';
-import {sharePresetImages,shareTitleForPresets,shareTitle} from '@/lib/crefans/shared-result';
+import {sharePresetImages,shareTitleForPresets} from '@/lib/crefans/shared-result';
 import {rememberEntrySource} from '@/lib/api/funnel';
 import {platformRequest} from '@/lib/api/platform';
 import {AiResultShare} from './AiResultShare';
@@ -324,7 +324,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   if(!picked.length){setError('게시물에 넣을 사진을 골라 주세요.');return;}
   const replaceSourceIds=Array.from(new Set(picked.map(item=>sourceOrigins.current.get(item.id)).filter((id):id is string=>!!id&&images.some(image=>image.id===id))));
   if(picked.length>room+replaceSourceIds.length){setError(`사진은 ${room+replaceSourceIds.length}장만 넣을 수 있어요.`);return;}
-  setResumed(false);onTrack?.('photo_decided',{mode:cosplayOpen?'cosplay':'general'});onAdd(picked,captionContext.current,replaceSourceIds);sourceOrigins.current.clear();resultPresets.current.clear();setAspectRatio('original');setMethod(AI_PHOTO_DEFAULT_METHOD);setResults([]);setArcadeSummary(null);setSelected([]);setCustomPrompt('');setSelectedPresets([]);setLibraryAssets([]);setBodySelection({});setKind('outfit');setPosePosture('sitting');setBackgroundCategory('indoor');searchPresets('');setWorkingSources([]);setTargetGender('original');setGenderChosen(false);setStrokes([]);setDetailedOutfit(false);setError('');setStage('edit');setCosplayOpen(true);onClose();
+  setResumed(false);onTrack?.('photo_decided',{mode:cosplayOpen?'cosplay':'general'});onAdd(picked.map(item=>({...item,aiSharePresets:sharePresetImages(resultPresets.current.get(item.id)||[])})),captionContext.current,replaceSourceIds);sourceOrigins.current.clear();resultPresets.current.clear();setAspectRatio('original');setMethod(AI_PHOTO_DEFAULT_METHOD);setResults([]);setArcadeSummary(null);setSelected([]);setCustomPrompt('');setSelectedPresets([]);setLibraryAssets([]);setBodySelection({});setKind('outfit');setPosePosture('sitting');setBackgroundCategory('indoor');searchPresets('');setWorkingSources([]);setTargetGender('original');setGenderChosen(false);setStrokes([]);setDetailedOutfit(false);setError('');setStage('edit');setCosplayOpen(true);onClose();
  }
  function editResult(item:StudioMedia){setTargetGender('original');setWorkingSources(previous=>previous.some(source=>source.id===item.id)?previous:[...previous,item]);changeSource(item.id);setCustomPrompt('');setSelectedPresets([]);setLibraryAssets([]);setBodySelection({});setKind('pose');setPosePosture('sitting');setBackgroundCategory('indoor');searchPresets('');setStage('edit');}
  const sharedResult=results.find(item=>selected.includes(item.id));
@@ -456,16 +456,16 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  {library&&saveItem&&open&&<AiPhotoSaveToLibrary key={saveItem.id} media={saveItem} model={library} onClose={()=>setSaveItem(null)} onSaved={()=>{setSavedResults(previous=>new Set([...Array.from(previous),saveItem.id]));setSaveItem(null);}}/>}
  {noHearts&&<SignupOfferDialog open={open&&saveSignup} onClose={()=>setSaveSignup(false)} title="내 보관함은 회원 전용이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>사진을 보관하려면 회원가입해 주세요. 지금은 ‘이 결과 공유하기’로 사진을 저장할 수 있어요.</SignupOfferDialog>}
  {library&&stage==='results'?<AiPhotoLibrary open={open&&libraryOpen} model={library} manage onClose={()=>setLibraryOpen(false)}/>:library&&<AiPhotoLibrary open={open&&libraryOpen} model={library} selected={libraryAssets} onSelect={selectLibrary} onEditSource={pickLibrarySource} onChanged={id=>setLibraryAssets(items=>items.filter(item=>item.id!==id))} onClose={()=>setLibraryOpen(false)}/>}
- {open&&shareItem&&<AiResultShare title={sharedResultTitle===shareTitle?undefined:sharedResultTitle} key={shareItem.id} createLink={noHearts?async()=>{
+ {open&&shareItem&&<AiResultShare title={sharedResultTitle} key={shareItem.id} createLink={async()=>{
   const presets=sharePresetImages(resultPresets.current.get(shareItem.id)||[]);
   const response=await platformRequest<{code:string}>('/media/result-shares',{mediaId:shareItem.id,presets,campaign:rememberEntrySource().utmCampaign});
   if(!response.success)throw Error(response.errorMessage||'공유 링크를 만들지 못했어요.');
   return new URL('/r/'+response.data.code,window.location.origin).href;
- }:undefined} item={shareItem} eligible={!!shareReward} prepare={photoFile} onClose={()=>setShareItem(null)} onReport={report=>{
+ }} item={shareItem} eligible={!!shareReward} onClose={()=>setShareItem(null)} onReport={report=>{
   onShareReport?.(report);
   if(report.outcome==='done'){onTrack?.('ai_result_shared',{mode:cosplayOpen?'cosplay':'general'});
    // 2026-11-20 user decision: sharing (share sheet finished) or copying the link pays the reward at once; saving the photo does not.
-   if(shareReward&&(report.method==='native'||report.method==='copy'))void shareReward.claim(shareItem.id).then(paid=>{if(paid){setShareItem(null);setShareRewardOpen(true);}});}
+   if(shareReward&&(report.method==='native'||report.method==='copy'||report.method==='kakao'))void shareReward.claim(shareItem.id).then(paid=>{if(paid){setShareItem(null);setShareRewardOpen(true);}});}
  }}/>}
  {/* 2026-11-20 user report: a modal says the share reward arrived. */}
  <Dialog open={open&&shopRewardOpen} onClose={()=>setShopRewardOpen(false)} title="이용권 3장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>의상 구경 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShopRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
