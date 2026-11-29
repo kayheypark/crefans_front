@@ -7,7 +7,7 @@ export type LibraryAsset=PhotoAsset|LibraryVideo;
 export type StandardFace=PhotoAsset&{createdAt:string;sourceCount:number};
 export type FaceProfile={items:PhotoAsset[];savedAt:string|null;standard?:PhotoAsset|null;slotIndices?:number[]};
 export type PhotoLibraryModel={
- faceProfile?:{generate:(input:{ids:string[];slotIndices:number[];consent:boolean})=>Promise<ApiResult<unknown>>;history:()=>Promise<ApiResult<{items:StandardFace[]}>>;apply:(id:string)=>Promise<ApiResult<FaceProfile>>;get:()=>Promise<ApiResult<FaceProfile>>;save:(input:{ids:string[];consent:boolean})=>Promise<ApiResult<FaceProfile>>};
+ faceProfile?:{remove:(id:string)=>Promise<ApiResult<{removed:true;wasActive:boolean;profile:FaceProfile}>>;generate:(input:{ids:string[];slotIndices:number[];consent:boolean})=>Promise<ApiResult<unknown>>;history:()=>Promise<ApiResult<{items:StandardFace[]}>>;apply:(id:string)=>Promise<ApiResult<FaceProfile>>;get:()=>Promise<ApiResult<FaceProfile>>;save:(input:{ids:string[];consent:boolean})=>Promise<ApiResult<FaceProfile>>};
  list:(query:{q:string;category:string;page:number})=>Promise<ApiResult<{items:LibraryAsset[];hasMore:boolean;/** 조건에 맞는 전체 파일 수(이전 서버는 없음) */total?:number}>>;
  save:(input:{id:string;title:string;category:LibraryAsset['category'];sourceVideoId?:string})=>Promise<ApiResult<LibraryAsset>>;
  remove:(id:string)=>Promise<ApiResult<{removed:true}>>;
