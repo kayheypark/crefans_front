@@ -1,4 +1,5 @@
 "use client";
+import {StandardFaceBadge} from './StandardFaceBadge';
 import {AiPhotoFaceProfile} from './AiPhotoFaceProfile';
 import {useEffect,useRef,useState} from 'react';
 import {Dialog,Field} from '@/components/ui/Primitives';
@@ -16,7 +17,7 @@ import Icon from '../Icon';
 import s from './photo-library.module.css';
 
 type Section={category:PhotoAssetCategory;items:PhotoAsset[];total:number|null;hasMore:boolean};
-type LibraryPreview=Pick<LibraryAsset,'type'|'title'|'url'|'thumbnailUrl'>;
+type LibraryPreview=Pick<LibraryAsset,'type'|'title'|'url'|'thumbnailUrl'|'standardFace'>;
 type DraftMedia={file:File;type:'video'}|{file:File;type:'image';sourceVideo?:File};
 const uploadOptions=[
  {mode:'photo',label:'사진 업로드',icon:'image'},
@@ -123,7 +124,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  async function remove(){if(!savedMedia||saving)return;setOperation('remove');try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');attachment?.onUpdate(savedMedia.id);onChanged?.(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setOperation(null);}}
  const manageButton=(item:LibraryAsset)=><button type="button" className={s.tileManage} aria-label={`${item.title} 관리`} onClick={()=>edit(item)}>관리</button>;
  const tile=(item:PhotoAsset)=>{const on=isPicked(item);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} ${manage?'정보 보기':'선택'}`} aria-pressed={manage?undefined:on} disabled={loading||blocked(item)} onClick={()=>manage?edit(item):toggle(item)}>
-  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/><span className={s.assetCaption}>{item.title}</span>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{(attachment||manage)&&manageButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
+  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/>{item.standardFace&&<StandardFaceBadge/>}<span className={s.assetCaption}>{item.title}</span>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{(attachment||manage)&&manageButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
  function switchMedia(next:''|'video'){
   if((next==='video')===videoList)return;
   setCategory(next);setQuery('');setSearchOpen(false);setPage(0);
@@ -165,12 +166,12 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
    {picked.length>0&&<ul className={s.tray} aria-label={attachment?'가져올 파일':'고른 사진'}>{picked.map(item=><li key={item.id}>
     {attachment?<button type="button" className={s.trayManage} aria-label={`${item.title} 관리`} onClick={()=>edit(item)}>
      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
-     {item.type==='video'?<LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>:<img src={item.url} alt=""/>}
+     {item.type==='video'?<LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>:<><img src={item.url} alt=""/>{item.standardFace&&<StandardFaceBadge/>}</>}
      <span className={s.trayAction}>관리</span>
      <span className={s.assetCaption}>{item.title}</span>
     </button>:<>
      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
-     <img src={item.url} alt=""/>
+     <img src={item.url} alt=""/>{item.standardFace&&<StandardFaceBadge/>}
      <span className={s.assetCaption}>{item.title}</span>
     </>}
     <button type="button" className={s.trayRemove} aria-label={`${item.title} 선택 해제`} onClick={()=>toggle(item)}>×</button>
@@ -186,7 +187,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
    <div className={s.detailMedia}>
     {editing.type==='video'?<div className={s.detailVideo}><LibraryVideoThumbnail key={editing.thumbnailUrl} src={editing.thumbnailUrl}/></div>:
      // eslint-disable-next-line @next/next/no-img-element -- authenticated private media
-     <img className={s.preview} src={editing.url} alt={editing.title}/>}
+     <div className={s.standardPreview}><img className={s.preview} src={editing.url} alt={editing.title}/>{editing.standardFace&&<StandardFaceBadge/>}</div>}
     <Action type="button" variant="secondary" onClick={()=>showPreview(editing)}>{editing.type==='video'?'재생':'전체보기'}</Action>
    </div>)}
   {editing==='new'&&!savedMedia&&<>
@@ -214,7 +215,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
    {previewFailed?<p role="alert">미리보기를 불러오지 못했어요.</p>:viewing.type==='video'?
     <video ref={previewVideo} src={viewing.url} poster={viewing.thumbnailUrl} controls autoPlay playsInline preload="metadata" aria-label={viewing.title} onError={()=>setPreviewFailed(true)}/>:
     // eslint-disable-next-line @next/next/no-img-element -- authenticated private media
-    <img src={viewing.url} alt={viewing.title} onError={()=>setPreviewFailed(true)}/>}
+    <div className={s.standardPreview}><img src={viewing.url} alt={viewing.title} onError={()=>setPreviewFailed(true)}/>{viewing.standardFace&&<StandardFaceBadge/>}</div>}
   </div>}
  </Dialog>
  <Dialog open={open&&!!error} title="사진 보관함 안내" onClose={()=>setError('')} persistent><div className={s.body}><p role="alert">{error}</p><Action type="button" onClick={()=>{setError('');setRevision(v=>v+1);}}>확인</Action></div></Dialog>{open&&faceProfileOpen&&model.faceProfile&&<AiPhotoFaceProfile model={model} onClose={()=>setFaceProfileOpen(false)} onSaved={()=>setRevision(value=>value+1)}/>}</>;

@@ -7460,3 +7460,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-11-29 보관함 진입 버튼 문구를 내 얼굴 등록→표준 얼굴 생성, variant secondary→primary(공용 파란 버튼) 변경. 기능/모달 제목/과금 변경 없음. 해당 한 줄 diff 및 Action primary 공용 스타일 확인. 개발 반영 예정, 운영 제외.
 
 2026-11-29 보관함 표준 얼굴 생성 파란 버튼 개발 반영 완료: source3008513/devf75382c. Action primary→공용accent blue600 토큰 및 진입handler문구 정적검사PASS, devbox Next정식빌드/스모크종료0·실패0(20261129-130422), 실행중front번들 새문구존재 확인. 증거 .local/face-profile-release/standard-entry-{dev-front.log,live.log}. 모달제목/과금/API변경없음,운영배포없음.
+
+2026-11-29 STANDARD 배지: 공용 StandardFaceBadge 파란 오버레이 추가. 적용중 표준얼굴/모든이력/표준사진인 입력칸·보관함선택/보관함 타일·선택트레이·상세·전체보기 표시. 일반사진에는서버 standardFace 식별자 없으면표시안함. StudioMedia optional boolean추가. 프론트5검사PASS(빈화면0/생성후1/이력2배지),tsc종료0,실컴포넌트390/540 렌더 가로넘침없음·390육안확인. 증거.local/face-correction/standard-badge-{tests.log,typecheck.log,visual.log}. CSS 모듈 공용badge class fixture보완. 기능/과금 변경없음. 개발배포예정/운영제외.
