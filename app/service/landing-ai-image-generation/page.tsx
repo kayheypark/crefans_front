@@ -1,5 +1,5 @@
 import type {Metadata} from 'next';
-import AiPhotoLanding from '@/components/service/AiPhotoLanding';
+import ChristmasLandingNotice from '@/components/service/ChristmasLandingNotice';
 import {SITE_NAME,SITE_URL,absoluteUrl} from '@/lib/seo/site';
 import {jsonLdText} from '@/lib/seo/service-metadata';
 // AI photo editing landing page (2026-11-16 user request). The HTML is sent even when client scripts are delayed or blocked.
@@ -21,4 +21,4 @@ const jsonLd={'@context':'https://schema.org','@graph':[
  {'@type':'WebApplication','@id':`${SITE_URL}${PATH}#app`,name:'크레팬스 무료 AI 코스프레 생성',alternateName:'크레팬스 AI 사진 편집',url:absoluteUrl('/service/try'),applicationCategory:'MultimediaApplication',operatingSystem:'Web',inLanguage:'ko-KR',description:DESCRIPTION,image:absoluteUrl(IMAGE.url),publisher:{'@type':'Organization','@id':`${SITE_URL}/#organization`,name:SITE_NAME,url:SITE_URL},offers:{'@type':'Offer',price:0,priceCurrency:'KRW',description:'비회원 매일 체험 이용권 3장'}},
  {'@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:SITE_NAME,item:absoluteUrl('/service/feed')},{'@type':'ListItem',position:2,name:'무료 AI 코스프레 생성',item:absoluteUrl(PATH)}]},
 ]};
-export default function Page(){return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLdText(jsonLd)}}/><AiPhotoLanding/></>;}
+export default function Page(){return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLdText(jsonLd)}}/><ChristmasLandingNotice/></>;}
