@@ -186,15 +186,16 @@ test('member mode editor hides scope, schedule and tips and publishes a public p
  try{assert.match(JSON.stringify(creatorView.toJSON()),/이 게시물에서 후원 받기/,'creators keep the tips option');}finally{act(()=>creatorView.unmount());}
 });
 
-test('guest trial editor uploads the verified front-facing sample once and previews it as the AI edit source',async()=>{
+test('guest trial editor uploads the female and male samples once and previews it as the AI edit source',async()=>{
  const fs=require('node:fs'),path=require('node:path');
  const sampleUrl='/illustrations/landing/ai-photo/base-v1.webp',publicDir=path.join(__dirname,'../public');
  const sampleMedia={id:'sample-1',type:'image',url:'/api/v1/media/sample-1/file'};
+ const maleUrl='/illustrations/landing/ai-photo/base-male-v1.webp';
  const uploads=[],requests=[],previousFetch=global.fetch;
  const guest={
   session:{active:true,remaining:3,limit:3,postReward:3,postRewardClaimed:false},
   caption:()=>assert.fail('reading the offer must not generate a caption'),
-  upload:async file=>{uploads.push(file);return {success:true,data:sampleMedia};},
+  upload:async file=>{uploads.push(file);return {success:true,data:uploads.length===1?sampleMedia:{...sampleMedia,id:'sample-2',url:'/api/v1/media/sample-2/file'}};},
   aiEdit:()=>assert.fail('opening the editor must not generate a photo'),
  };
  const {default:GuestTrialPage}=loadTypeScript('components/service/GuestTrialPage.tsx',{
@@ -213,8 +214,10 @@ test('guest trial editor uploads the verified front-facing sample once and previ
   assert.match(json(view),/이용권 3장을 더 받아가세요/);// 2026-11-20 user wording
   assert.equal(button(view,'지금 게시하기').props.disabled,true,'publishing stays disabled before writing');
   assert.doesNotMatch(json(view),/제목을 입력하세요|내용을 입력하세요/);
-  assert.deepEqual(requests,[sampleUrl]);
-  assert.equal(uploads.length,1);
+  assert.deepEqual(requests,[sampleUrl,maleUrl]);
+  assert.equal(uploads.length,2);
+  assert.equal(uploads[1].name,'crefans-sample-virtual-man.webp');
+  assert.deepEqual(Buffer.from(await uploads[1].arrayBuffer()),fs.readFileSync(path.join(publicDir,maleUrl)));
   assert.equal(uploads[0].name,'crefans-sample-virtual-person.webp');
   assert.equal(uploads[0].type,'image/webp');
   const uploadedBytes=Buffer.from(await uploads[0].arrayBuffer());
@@ -228,7 +231,10 @@ test('guest trial editor uploads the verified front-facing sample once and previ
   act(()=>button(view,'여성').props.onClick());
   assert.equal(view.root.findByProps({alt:'원본 사진'}).props.src,sampleMedia.url);
   assert.doesNotMatch(json(view),/이제 여기를 눌러/);
-  assert.equal(uploads.length,1,'opening the editor must reuse the attached sample');
+  act(()=>button(view,'사진 선택').props.onClick());
+  act(()=>view.root.findByProps({'aria-label':'2번 사진'}).props.onClick());
+  assert.equal(view.root.findByProps({alt:'원본 사진'}).props.src,'/api/v1/media/sample-2/file');
+  assert.equal(uploads.length,2,'opening the editor must reuse both attached samples');
  }finally{global.fetch=previousFetch;if(view)close(view);}
 });
 

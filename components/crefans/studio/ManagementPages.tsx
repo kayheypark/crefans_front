@@ -142,7 +142,7 @@ export function ContentManagementPage({model,basePath,fanPath=basePath.replace(/
 
 // memberMode (2026-11-15): a member who is not a creator writes public posts only; no membership scope, tips or scheduling.
 // guest (2026-11-15): a signed-out AI photo trial reuses the editor; it publishes only (no draft/comments) and shows its notice.
-type GuestEditor={/** 2026-11-26 이탈 분석 수정안 E: reported when the back button (to the feed) is pressed. */onBack?:()=>void;/** 2026-11-22: Coupang costume link click reward (AiPhotoDialog). */shopReward?:{claim:()=>Promise<boolean>};/** 2026-11-20: the trial's author id; the browser draft is restored only for the same trial. */authorId?:string;postReward?:number;shareReward?:{refresh:()=>Promise<void>;claim:(mediaId:string)=>Promise<boolean>};backHref:string;doneHref:string;notice:ReactNode;/** 2026-11-17: a fictional sample photo placed in the trial so a visitor without a photo can start right away. */samplePhoto?:{url:string;name:string};caption?:(input:{items:string[];prompt:string;title?:string;body?:string})=>Promise<ApiResult<{title:string;body:string;source:'ai'|'template'}>>};
+type GuestEditor={/** 2026-11-26 이탈 분석 수정안 E: reported when the back button (to the feed) is pressed. */onBack?:()=>void;/** 2026-11-22: Coupang costume link click reward (AiPhotoDialog). */shopReward?:{claim:()=>Promise<boolean>};/** 2026-11-20: the trial's author id; the browser draft is restored only for the same trial. */authorId?:string;postReward?:number;shareReward?:{refresh:()=>Promise<void>;claim:(mediaId:string)=>Promise<boolean>};backHref:string;doneHref:string;notice:ReactNode;/** 2026-11-17: fictional sample photos placed in the trial so a visitor without a photo can start right away. */samplePhotos?:{url:string;name:string}[];caption?:(input:{items:string[];prompt:string;title?:string;body?:string})=>Promise<ApiResult<{title:string;body:string;source:'ai'|'template'}>>};
 type EditorProps=Props&ContentPreviewProps&{memberMode?:boolean;guest?:GuestEditor;/** 2026-11-23: the signed-in member's id; a trial draft linked at sign-up opens in their new post. */draftOwner?:string};
 export const GUEST_AI_PHOTO_REQUIRED='AI로 만든 사진을 한 장 이상 넣어야 게시할 수 있어요. 「AI 사진 편집」에서 사진을 만들고 「사진 결정」을 눌러 주세요. 직접 올린 사진은 체험 게시물에 올라가지 않아요.';
 export function ContentEditorPage({model,basePath,id,previewModel,previewCreatorId,commentsGloballyEnabled=true,memberMode=false,guest,draftOwner}:EditorProps){
@@ -221,9 +221,9 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     finally{if(request===mediaRequest.current)setUploading(false);}
     return added;
   }
-  // 2026-11-17 user decision: the guest trial starts with the landing page's fictional person already added, so a visitor with
+  // 2026-11-17 user decision: the guest trial starts with female and male fictional samples already added, so a visitor with
   // no photo at hand can try the AI editor at once; removing it and uploading their own photo works as before.
-  const sampleTried=useRef(false),[sampleId,setSampleId]=useState<string>(),[sampleNotice,setSampleNotice]=useSnackbarMessage();
+  const sampleTried=useRef(false),[sampleIds,setSampleIds]=useState<string[]>([]),[sampleNotice,setSampleNotice]=useSnackbarMessage();
   // 2026-11-20 user request: a visitor who went back to the feed and returns keeps the trial draft (photos, AI results, title, body)
   // from this browser; then no new sample photo is added. Saved on every change once restored; cleared after publishing.
   const [draftReady,setDraftReady]=useState(false);
@@ -240,11 +240,11 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     memberDraft.current=true;setMedia(draft.media);setCategory(draft.category);setTitle(draft.title);setBody(draft.body);setSampleNotice('체험에서 작성하던 내용을 이어서 불러왔어요.');
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when a new post opens
   },[draftOwner]);
-  useEffect(()=>{const sample=guest?.samplePhoto;if(!sample||content||sampleTried.current)return;sampleTried.current=true;
-    void (async()=>{try{const blob=await fetchImageBlob(sample.url).catch(()=>null);if(!blob)return;const added=await upload([new File([blob],sample.name,{type:blob.type||'image/webp'})]);if(added[0]){setSampleId(added[0].id);setSampleNotice('샘플 원본을 등록해드렸어요.');}}catch{/* the visitor can still upload a photo */}})();
+  useEffect(()=>{const samples=guest?.samplePhotos;if(!samples?.length||content||sampleTried.current)return;sampleTried.current=true;
+    void (async()=>{try{const files:File[]=[];for(const sample of samples){const blob=await fetchImageBlob(sample.url).catch(()=>null);if(blob)files.push(new File([blob],sample.name,{type:blob.type||'image/webp'}));}if(!files.length)return;const added=await upload(files);if(added.length){setSampleIds(added.map(item=>item.id));setSampleNotice('샘플 원본을 등록해드렸어요.');}}catch{/* the visitor can still upload a photo */}})();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the trial editor opens
   },[]);
-  const sampleShown=!!sampleId&&media.some(item=>item.id===sampleId);
+  const sampleShown=media.some(item=>sampleIds.includes(item.id));
   // 2026-11-23 user decision: in the trial, a photo the visitor uploads becomes the AI edit target instead of the sample.
   const [uploadedSourceId,setUploadedSourceId]=useState<string>();
   function pickUploaded(added:StudioMedia[]){const photo=guest?[...added].reverse().find(item=>item.type==='image'):undefined;if(photo)setUploadedSourceId(photo.id);}

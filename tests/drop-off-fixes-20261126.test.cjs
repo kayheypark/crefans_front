@@ -71,7 +71,7 @@ async function trialEditor(upload,extra={}){
  const previousFetch=global.fetch;global.fetch=async()=>new Response(new Uint8Array([1,2,3]),{headers:{'Content-Type':'image/webp'}});
  aiProps=null;let quotaReads=0,view;
  const management={now:'2026-11-26T00:00:00.000Z',contents:[],memberships:[],subscribers:[],aiPhotoQuota:{remaining:3,limit:3},actions:{saveContent:async()=>({success:false}),uploadContentMedia:upload,discardContentMedia(){},aiEditPhoto:async()=>({success:false}),refreshAiPhotoQuota:async()=>{quotaReads++;}}};
- await act(async()=>{view=create(el(ContentEditorPage,{model:management,basePath:'/service/try',guest:{authorId:'g-test',backHref:'/service/feed',doneHref:'/service/try/done',notice:'안내',samplePhoto:{url:'/sample.webp',name:'sample.webp'},...extra}}));});
+ await act(async()=>{view=create(el(ContentEditorPage,{model:management,basePath:'/service/try',guest:{authorId:'g-test',backHref:'/service/feed',doneHref:'/service/try/done',notice:'안내',samplePhotos:[{url:'/sample.webp',name:'sample.webp'}],...extra}}));});
  const aiButton=()=>view.root.findByProps({'aria-label':'AI 사진 편집'});
  return {view,aiButton,quotaReads:()=>quotaReads,done(){global.fetch=previousFetch;act(()=>view.unmount());}};
 }

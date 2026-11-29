@@ -522,7 +522,7 @@ test('guest trial draft: restored on return without a new sample, saved on chang
  const store=new Map(),prev=global.localStorage;global.localStorage={getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v)),removeItem:k=>store.delete(k)};
  const KEY='crefans:guest-trial-draft',probe=fixtureHook(),uploads=[],saved=[];
  const model={...probe.model,contents:[],actions:{...probe.model.actions,aiEditPhoto:async()=>({success:true,data:{images:[]}}),uploadContentMedia:async file=>{uploads.push(file);return {success:true,data:{id:'s1',type:'image',url:'/api/v1/media/s1/file'}};},saveContent:async input=>{saved.push(input);return {success:true,data:{message:'게시',id:'g1'}};}}};
- const guest={authorId:'guest-a',backHref:'/service/feed',doneHref:'/service/try/done',notice:'notice',samplePhoto:{url:'/sample.webp',name:'sample.webp'}};
+ const guest={authorId:'guest-a',backHref:'/service/feed',doneHref:'/service/try/done',notice:'notice',samplePhotos:[{url:'/sample.webp',name:'sample.webp'},{url:'/male.webp',name:'male.webp'}]};
  const draft={at:Date.now(),owner:'guest-a',media:[{id:'up1',type:'image',url:'/api/v1/media/up1/file'},{id:'ai1',type:'image',url:'/api/v1/media/ai1/file',aiGenerated:true},{id:'bad',type:'image',url:'https://evil.example/x'}],title:'마법사 변신',body:'오늘의 코스프레'};
  store.set(KEY,JSON.stringify(draft));
  const fetchPrev=global.fetch;global.fetch=async()=>({ok:true,blob:async()=>new Blob(['x'],{type:'image/webp'})});
@@ -543,7 +543,7 @@ test('guest trial draft: restored on return without a new sample, saved on chang
  try{
   await act(async()=>{tree=create(React.createElement(ContentEditorPage,{model,basePath:'/service/try',guest}));});
   await act(async()=>{await new Promise(r=>setTimeout(r,20));});
-  assert.equal(uploads.length,1,'sample added');assert.ok(!json(tree).includes('작성하던 내용을 이어서 불러왔어요'));
+  assert.equal(uploads.length,2,'both samples added');assert.ok(!json(tree).includes('작성하던 내용을 이어서 불러왔어요'));
  }finally{if(tree)await act(async()=>tree.unmount());}
  // A draft from another trial (cookie changed: signup, cleared cookies, another person) is dropped: its photos would not open.
  for(const owner of ['guest-b',undefined]){
@@ -551,7 +551,7 @@ test('guest trial draft: restored on return without a new sample, saved on chang
   try{
    await act(async()=>{tree=create(React.createElement(ContentEditorPage,{model,basePath:'/service/try',guest}));});
    await act(async()=>{await new Promise(r=>setTimeout(r,20));});
-   assert.equal(uploads.length,1,`sample added (${owner})`);assert.ok(!json(tree).includes('작성하던 내용을 이어서 불러왔어요'));
+   assert.equal(uploads.length,2,`both samples added (${owner})`);assert.ok(!json(tree).includes('작성하던 내용을 이어서 불러왔어요'));
    assert.equal(JSON.parse(store.get(KEY)).owner,'guest-a','the new draft belongs to the current trial');
   }finally{if(tree)await act(async()=>tree.unmount());}
  }
