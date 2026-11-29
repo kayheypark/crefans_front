@@ -19,3 +19,9 @@ export function sharePresetImages(selection:AiPhotoPresetSelection[]){
  const catalog=sharedCatalog();
  return selection.flatMap(p=>{const found=catalog.find(item=>item.kind===p.kind&&item.prompt===aiPhotoPresetText(p.prompt));return found?[found.image]:[];});
 }
+
+/** Re-edits keep untouched preset history; a newly selected kind replaces that kind. */
+export function inheritedSharePresets(previous:readonly string[],selection:AiPhotoPresetSelection[]){
+ const changed=new Set(selection.map(item=>item.kind)),catalog=sharedCatalog();
+ return Array.from(new Set([...previous.filter(image=>!catalog.some(item=>item.image===image&&changed.has(item.kind))),...sharePresetImages(selection)]));
+}

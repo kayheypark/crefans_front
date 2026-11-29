@@ -1,0 +1,6 @@
+const test=require('node:test'),a=require('node:assert/strict'),{loadTypeScript}=require('./load-typescript.cjs');
+const {inheritedSharePresets,shareTitleForPresets,sharePresetImages,christmasShareTitle,shareTitle}=loadTypeScript('lib/crefans/shared-result.ts');
+const {aiPhotoCostumes}=loadTypeScript('lib/crefans/ai-photo-costumes.ts');const {aiPhotoPresetText}=loadTypeScript('lib/crefans/ai-photo.ts');
+const santa=aiPhotoCostumes.find(c=>c.category==='christmas'),normal=aiPhotoCostumes.find(c=>c.category!=='christmas');const pick=c=>[{kind:'outfit',prompt:aiPhotoPresetText(c.prompt)}];
+test('Christmas survives custom-only continued editing, repeated edits and restored source history',()=>{let history=sharePresetImages(pick(santa));a.equal(shareTitleForPresets(history),christmasShareTitle);for(let i=0;i<3;i++){history=inheritedSharePresets(history,[]);a.equal(shareTitleForPresets(history),christmasShareTitle);}a.deepEqual(history,sharePresetImages(pick(santa)));});
+test('explicitly selecting a different outfit replaces Christmas instead of retaining a stale seasonal title',()=>{const old=sharePresetImages(pick(santa)),next=inheritedSharePresets(old,pick(normal));a.ok(!next.includes(santa.image));a.equal(shareTitleForPresets(next),shareTitle);a.deepEqual(next,sharePresetImages(pick(normal)));a.deepEqual(inheritedSharePresets([],[]),[]);});
