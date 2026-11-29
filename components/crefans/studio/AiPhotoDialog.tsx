@@ -1,4 +1,5 @@
 "use client";
+import {AiPhotoFaceCorrection} from './AiPhotoFaceCorrection';
 import {ReplaySafePhoto} from './ReplaySafePhoto';
 import {aiPhotoGroupIsNew} from '@/lib/crefans/ai-photo-new';
 import {useAiPhotoNewExpiry} from '@/components/crefans/studio/useAiPhotoNewExpiry';
@@ -81,6 +82,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [libraryOpen,setLibraryOpen]=useState(false),[libraryAssets,setLibraryAssets]=useState<PhotoAsset[]>([]);
  const sourceOrigins=useRef(new Map<string,string>());
  // 2026-11-22 user request: presets used for each result, so editing that result tags those cards '이전 결과' (selection stays 원본 유지).
+ const [faceCorrection,setFaceCorrection]=useState<StudioMedia|null>(null);
  const resultPresets=useRef(new Map<string,AiPhotoPresetSelection[]>());
  const resultSharePresets=useRef(new Map<string,string[]>());
  const [sourceId,setSourceId]=useState(images[0]?.id||''),[kind,setKind]=useState<AiPhotoKind>('outfit');
@@ -425,7 +427,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
      <button type="button" className={s.resultShareTrigger} disabled={!sharedResult} onClick={()=>{if(sharedResult){onTrack?.('ai_result_share_clicked',{mode:cosplayOpen?'cosplay':'general'});setShareItem(sharedResult);}}}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>이 결과 공유하기
      </button>
-    </div><div className={s.resultActions}><Action type="button" variant="secondary" disabled={!originalSource} onClick={()=>{if(originalSource){onTrack?.('ai_result_original',{mode:cosplayOpen?'cosplay':'general'});editResult(originalSource);}}}>원본으로</Action><Action type="button" variant="secondary" onClick={()=>{const item=results.find(result=>selected.includes(result.id));if(item){onTrack?.('ai_result_continue',{mode:cosplayOpen?'cosplay':'general'});editResult(item);}}} disabled={selected.length!==1}>계속 보정</Action><Action type="button" onClick={add} disabled={!selected.length}>사진 결정</Action></div>
+    </div>{onUploadBackground&&<Action type="button" variant="secondary" disabled={busy||selected.length!==1} onClick={()=>{const item=results.find(result=>selected.includes(result.id));if(item)setFaceCorrection(item);}}>내 얼굴이 잘 안나왔어요</Action>}<div className={s.resultActions}><Action type="button" variant="secondary" disabled={!originalSource} onClick={()=>{if(originalSource){onTrack?.('ai_result_original',{mode:cosplayOpen?'cosplay':'general'});editResult(originalSource);}}}>원본으로</Action><Action type="button" variant="secondary" onClick={()=>{const item=results.find(result=>selected.includes(result.id));if(item){onTrack?.('ai_result_continue',{mode:cosplayOpen?'cosplay':'general'});editResult(item);}}} disabled={selected.length!==1}>계속 보정</Action><Action type="button" onClick={add} disabled={!selected.length}>사진 결정</Action></div>
      {shopLink?<CostumeShopCard shopLink={shopLink} bubble={shopReward?"혹시 진짜로 입어볼 생각도 있어요? (3장)":undefined} onClick={()=>{onTrack?.('costume_shop_clicked',{mode:cosplayOpen?'cosplay':'general',kind:shopLink.category});if(shopReward)void shopReward.claim().then(paid=>{if(paid)setShopRewardOpen(true);});}}/>:<CoupangFeedBanner/>}
     </>}
     {(!waiting&&(stage==='edit'||remaining<=0)&&onUseTicket&&tickets>0)&&<div className={s.quota}>{<span className={s.ticket}>리셋권 {tickets}장{quota.resetTickets?.nextExpiresAt&&<small> · {new Date(quota.resetTickets.nextExpiresAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric'})} 만료</small>}<button type="button" onClick={()=>void useTicket()} disabled={ticketBusy||busy||(remaining-(quota.paidRemaining||0)-(quota.rewardRemaining||0))>=quota.limit} title={(remaining-(quota.paidRemaining||0)-(quota.rewardRemaining||0))>=quota.limit?'오늘 아직 사용한 횟수가 없어요':undefined}>{ticketBusy?'사용 중…':'1장 써서 횟수 채우기'}</button></span>}</div>}
@@ -455,6 +457,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   {viewer!==null&&results[viewer]&&<AiResultViewer items={results} index={viewer} selected={selected} onIndex={setViewer} onShare={setShareItem} onToggle={toggle} onClose={closeViewer}/>}
   {sourceViewer&&source&&<AiResultViewer items={[source]} index={0} selected={[]} onIndex={()=>{}} onClose={closeViewer} original/>}
  </Dialog>
+ {open&&faceCorrection&&onUploadBackground&&<AiPhotoFaceCorrection key={faceCorrection.id} source={faceCorrection} upload={onUploadBackground} edit={onEdit} onClose={()=>setFaceCorrection(null)} onDone={result=>{const history=resultSharePresets.current.get(faceCorrection.id)||faceCorrection.aiSharePresets||[];const made=result.images.map(item=>({...item,aiGenerated:true,aiSharePresets:history}));for(const item of made){sourceOrigins.current.set(item.id,sourceOrigins.current.get(faceCorrection.id)||sourceId);resultSharePresets.current.set(item.id,history);resultPresets.current.set(item.id,resultPresets.current.get(faceCorrection.id)||[]);}setResults(previous=>[...previous,...made]);setSelected(made.map(item=>item.id));setRemaining(result.remaining);setFaceCorrection(null);}}/>}
  {library&&saveItem&&open&&<AiPhotoSaveToLibrary key={saveItem.id} media={saveItem} model={library} onClose={()=>setSaveItem(null)} onSaved={()=>{setSavedResults(previous=>new Set([...Array.from(previous),saveItem.id]));setSaveItem(null);}}/>}
  {noHearts&&<SignupOfferDialog open={open&&saveSignup} onClose={()=>setSaveSignup(false)} title="내 보관함은 회원 전용이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>사진을 보관하려면 회원가입해 주세요. 지금은 ‘이 결과 공유하기’로 사진을 저장할 수 있어요.</SignupOfferDialog>}
  {library&&stage==='results'?<AiPhotoLibrary open={open&&libraryOpen} model={library} manage onClose={()=>setLibraryOpen(false)}/>:library&&<AiPhotoLibrary open={open&&libraryOpen} model={library} selected={libraryAssets} onSelect={selectLibrary} onEditSource={pickLibrarySource} onChanged={id=>setLibraryAssets(items=>items.filter(item=>item.id!==id))} onClose={()=>setLibraryOpen(false)}/>}
