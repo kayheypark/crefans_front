@@ -633,14 +633,14 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
  .gameChoice .waitingGamePicker button{min-height:104px;padding:10px 6px;gap:6px}
  .gameChoice .gameStart{margin-top:12px;min-height:48px}
 
-/* The snow sits behind controls and settles after one short fall. */
+/* Each snow layer falls one tile height per loop so the seam is invisible. */
 .christmasEditor .body{
  background-color:white;
  background-image:radial-gradient(circle at 7px 13px,#a3b9c999 1.5px,transparent 2px),radial-gradient(circle at 31px 23px,#97afc177 2px,transparent 2.6px);
  background-size:59px 76px,89px 112px;
- animation:christmasSnow 4.5s linear both;
+ animation:christmasSnow 4.5s linear infinite;
 }
-@keyframes christmasSnow{to{background-position:13px 94px,-11px 133px}}
+@keyframes christmasSnow{from{background-position:0 0,0 0}to{background-position:0 76px,0 112px}}
 .christmasEditor{--christmas-ribbon:repeating-linear-gradient(135deg,#146044 0 8px,#ffedcb 8px 9px,#c12b42 9px 17px,#ffedcb 17px 18px)}
 .christmasEditor .costumeCategoryPicker>button,.christmasEditor .footer .createWithQuota,.christmasEditor .wardrobe .costumeHint{
  color:white;position:relative;background:#ac2036;
