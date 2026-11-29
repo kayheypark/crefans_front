@@ -6,4 +6,4 @@
 
 button.faceFrame{display:block;padding:0;border:0;background:transparent;cursor:zoom-in}.faceFrame:focus-visible{outline:2px solid #3266ee;outline-offset:4px;border-radius:50%}.fullPreview{position:relative;display:grid;place-items:center;margin:0 16px 20px;min-height:200px}.fullPreview img{display:block;width:100%;height:auto;max-height:calc(100dvh - 140px);object-fit:contain;border-radius:12px}.fullPreview p{font-size:13px;color:#8a94a4}
 
-dialog.generatorDialog{padding:0}.body.generatorBody{padding:0}
+dialog.generatorDialog{padding:0}dialog.generatorDialog>header{padding:20px 24px 0}.body.generatorBody{padding:0 24px 24px}@media(max-width:767px){dialog.generatorDialog>header{padding:16px 16px 0}.body.generatorBody{padding:0 16px max(24px,env(safe-area-inset-bottom,0px))}}
