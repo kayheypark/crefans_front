@@ -7515,3 +7515,7 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 
 ### 2026-11-29 크리스마스 랜딩 예시의 필터 카드
 운영 1c73654 기반. 다섯 결과의 빈 presets 배열로 의상만 표시되던 부분 수정. 예시 제작 지시의 정면 스탠딩 인물 구도를 카탈로그의 정면 서기(포즈)·눈높이 정면(구도)과 연결. 당시 선택 ID 기록이 아니므로 '이 사진처럼 만드는 프리셋'으로 안내. node --test --test-name-pattern='each Christmas|preset detail' tests/ai-photo-landing.test.cjs 및 git diff --check 종료 0. 로컬 렌더러에서 5개 예시를 각각 선택해 의상·포즈·구도 카드와 구도 상세, 체험 전달 배열 검증. 서버 반영 및 유료 생성 없음.
+
+## 의상 카테고리별 계약 상태
+
+- 2026-11-30T06:55+09:00 로컬 작업본 a39a79f 기반. 390px Chromium, 로컬 랜딩과 공개 API 대역으로 니케 체결 태그 숨김·오버워치 확인 중 목록 및 선택 태그 표시 확인. 사진 편집기와 검색 결과에도 상태 연결. GOV.UK Tag https://design-system.service.gov.uk/components/tag/ 확인, 비대화형 텍스트 상태 표시 적용. 전체 check:docs 종료 1, 기존 API 설명 누락과 계약 문서 불일치 등 보고. 세 저장소 tsc --noEmit --incremental false 종료 0. 운영 배포·실계약 데이터 변경 없음.

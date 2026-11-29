@@ -8,7 +8,7 @@ import type {CSSProperties, KeyboardEvent} from 'react';
 import {designTokens} from '@/lib/design/tokens';
 import s from './select.module.css';
 
-export type SelectOption = {value:string;label:string;badge?:string;disabled?:boolean;image?:string|null};
+export type SelectOption = {value:string;label:string;badge?:string;status?:string;disabled?:boolean;image?:string|null};
 type CommonProps = {
   options:SelectOption[];label:string;marquee?:boolean;searchable?:boolean;selectAll?:boolean;
   placeholder?:string;disabled?:boolean;readOnly?:boolean;error?:string;hint?:string;
@@ -135,12 +135,13 @@ export function SelectField(props:SelectFieldProps){
     if(activeId)document.getElementById(activeId)?.scrollIntoView({block:'nearest'});
   },[activeId]);
 
+  const status=!props.multiple&&selectedOptions[0]?.status;
   return <div ref={root} className={`${s.field} ${className}`} data-select="root" onBlur={event=>{if(open&&!root.current?.contains(event.relatedTarget as Node))close();}}>
     <label className={hideLabel?s.srOnly:s.label} htmlFor={fieldId}>{label}{required&&<span aria-hidden="true"> *</span>}</label>
     <button ref={trigger} id={fieldId} type="button" role="combobox" className={s.trigger} data-select="trigger"
       disabled={disabled} aria-readonly={readOnly||undefined} aria-required={required||undefined}
       aria-expanded={open} aria-controls={listId} aria-haspopup="listbox" aria-activedescendant={!searchable?activeId:undefined}
-      aria-invalid={!!error} aria-describedby={error||hint?`${fieldId}-help`:undefined}
+      aria-invalid={!!error} aria-describedby={[(error||hint)&&fieldId+'-help',status&&fieldId+'-status'].filter(Boolean).join(' ')||undefined}
       onClick={()=>open?close():show()} onKeyDown={keyDown}>
       {!props.multiple&&<OptionalImage src={selectedOptions[0]?.image||undefined} alt="" className={s.optionImage}/>}
       <span className={`${s.value} ${!selectedOptions.length?s.placeholder:''}`}>{props.marquee?<MarqueeText text={selectedOptions.length?selectedOptions.map(option=>option.label).join(', '):placeholder}/>:selectedOptions.length?selectedOptions.map(option=>option.label).join(', '):placeholder}</span>
@@ -148,6 +149,7 @@ export function SelectField(props:SelectFieldProps){
       {props.multiple&&selectedOptions.length>1&&<span className={s.count} aria-hidden="true">{selectedOptions.length}</span>}
       <svg className={s.chevron} data-open={open} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
     </button>
+    {status&&<small id={fieldId+'-status'} className={s.statusTag}>{status}</small>}
     {name&&(props.multiple?props.value:[props.value]).map((value,index)=><input key={`${value}-${index}`} type="hidden" name={name} value={value} disabled={disabled}/>)}
     {(error||hint)&&<small id={`${fieldId}-help`} className={error?s.error:s.hint}>{error||hint}</small>}
     {present&&<div ref={popup} {...{popover:'manual'}} className={s.popup} data-select="popup" data-open={open} aria-hidden={!open||undefined} style={{...position,visibility:position?'visible':'hidden'}} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();close(true);}}}>
@@ -158,7 +160,7 @@ export function SelectField(props:SelectFieldProps){
         {visible.map((option,index)=><div key={option.value} id={`${listId}-${index}`} className={s.option} role="option" aria-selected={selected.includes(option.value)} aria-disabled={option.disabled||undefined} data-active={active===option.value&&!option.disabled} onPointerMove={()=>{if(!option.disabled)setActive(option.value);}} onPointerDown={event=>event.preventDefault()} onClick={()=>choose(option)}>
           {props.multiple&&<span className={s.check} aria-hidden="true" data-checked={selected.includes(option.value)}>{selected.includes(option.value)&&<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m5 12 4 4L19 6"/></svg>}</span>}
           <OptionalImage src={option.image||undefined} alt="" className={s.optionImage}/>
-            <span>{props.marquee?<MarqueeText text={option.label}/>:option.label}</span>
+            <span>{props.marquee?<MarqueeText text={option.label}/>:option.label}{option.status&&<small className={s.statusTag}>{option.status}</small>}</span>
           {option.badge&&<small className={s.optionBadge}>{option.badge}</small>}
           {!props.multiple&&selected.includes(option.value)&&<svg className={s.selectedIcon} width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>}
         </div>)}

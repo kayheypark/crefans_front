@@ -8,6 +8,7 @@ import {SignupOfferDialog} from '@/components/crefans/SignupOfferDialog';
 import {useCurrentSignupHref} from '@/components/crefans/useCurrentLoginHref';
 import {Brand} from '@/components/crefans/Brand';
 import {ServiceFooter} from '@/components/crefans/ServiceFooter';
+import {useCostumeLicenseOptions} from '@/lib/crefans/use-costume-license-options';
 import {SelectField} from '@/components/ui/SelectField';
 import {AiPhotoCategoryIcon} from '@/components/crefans/studio/AiPhotoCategoryIcon';
 import {AiPhotoWardrobe,CostumeGender} from '@/components/crefans/studio/AiPhotoWardrobe';
@@ -15,7 +16,7 @@ import {AiPresetPager} from '@/components/crefans/studio/AiPresetPager';
 import e from '@/components/crefans/studio/ai-photo.module.css';
 import {aiPhotoKinds,aiPhotoPresetText} from '@/lib/crefans/ai-photo';
 import {AI_PHOTO_KEEP_ORIGINAL,aiPhotoPresetIsNew,aiPhotoMakeupGender,aiPhotoPresetImage,aiPhotoPresetMatches,aiPhotoPresetPage,aiPhotoPresetTitle,aiPhotoPresets,type AiPhotoBackgroundCategory,type AiPhotoPosePosture} from '@/lib/crefans/ai-photo-presets';
-import {costumePickerOptions,aiPhotoCostumeCategories,aiPhotoCostumes,type AiPhotoCostumeCategory,AI_PHOTO_COSTUME_HINT} from '@/lib/crefans/ai-photo-costumes';
+import {aiPhotoCostumeCategories,aiPhotoCostumes,type AiPhotoCostumeCategory,AI_PHOTO_COSTUME_HINT} from '@/lib/crefans/ai-photo-costumes';
 import {aiPhotoSortByUsage} from '@/lib/crefans/ai-photo-popularity';
 import type {AiPhotoKind} from '@/types/crefans-studio-management';
 import {designVariables} from '@/lib/design/tokens';
@@ -105,6 +106,7 @@ export function AiPhotoCompare({before,after,label}:{before:string;after:string;
 export type LandingChosen={kind:AiPhotoKind;title:string;image:string};
 export function LandingPresetBrowser({onPicked,onChoose,onTab}:{onPicked?:(picked:Record<string,string[]>)=>void;/** A card was newly selected (not unselected). */onChoose?:(card:LandingChosen)=>void;/** 2026-11-27: a different category tab was opened (analytics). */onTab?:(kind:AiPhotoKind)=>void}={}){
  useAiPhotoNewExpiry();
+ const costumeOptions=useCostumeLicenseOptions();
  const [kind,setKind]=useState<AiPhotoKind>('outfit'),[page,setPage]=useState(0),[query,setQuery]=useState(''),[costumeCategory,setCostumeCategory]=useState<AiPhotoCostumeCategory>('nikke');
  const [posture,setPosture]=useState<AiPhotoPosePosture>('standing'),[backgroundCategory,setBackgroundCategory]=useState<AiPhotoBackgroundCategory>('indoor'),[picked,setPickedState]=useState<Record<string,string[]>>({});
  useEffect(()=>{
@@ -146,7 +148,7 @@ export function LandingPresetBrowser({onPicked,onChoose,onTab}:{onPicked?:(picke
   <div className={e.presetSearch}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="프리셋 검색" placeholder={kind==='outfit'?'의상 이름·작품 검색':`${landingKinds.find(item=>item.value===kind)!.label} 프리셋 검색`} value={query} onChange={event=>search(event.target.value)}/>{query&&<button type="button" aria-label="검색어 지우기" onClick={()=>search('')}>×</button>}</div>
   {kind==='outfit'?<div role="tabpanel" aria-label="코스튬 프리셋" className={e.wardrobe}>
    <p className={e.costumeHint}>{AI_PHOTO_COSTUME_HINT}</p>
-      <AiPhotoWardrobe categoryPicker={<SelectField className={e.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{setCostumeCategory(value as AiPhotoCostumeCategory);search('');}} options={costumePickerOptions()}/>} key={`${costumeCategory}-${query}`} items={costumes} selectedPrompts={picked.outfit||[]} disabled={false} onPick={async value=>{const text=aiPhotoPresetText(value);if(!(picked.outfit||[]).includes(text)&&!await allowed(value))return;const costume=costumes.find(item=>item.prompt===value);if(costume&&!(picked.outfit||[]).includes(text))onChoose?.({kind:'outfit',title:costume.name,image:costume.image});setPicked(previous=>({...previous,outfit:(previous.outfit||[]).includes(text)?[]:[text]}));}}/>
+      <AiPhotoWardrobe searchStatuses={query.trim()?new Map(costumeOptions.map(option=>[option.value,option.status])):undefined} categoryPicker={<SelectField className={e.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{setCostumeCategory(value as AiPhotoCostumeCategory);search('');}} options={costumeOptions}/>} key={`${costumeCategory}-${query}`} items={costumes} selectedPrompts={picked.outfit||[]} disabled={false} onPick={async value=>{const text=aiPhotoPresetText(value);if(!(picked.outfit||[]).includes(text)&&!await allowed(value))return;const costume=costumes.find(item=>item.prompt===value);if(costume&&!(picked.outfit||[]).includes(text))onChoose?.({kind:'outfit',title:costume.name,image:costume.image});setPicked(previous=>({...previous,outfit:(previous.outfit||[]).includes(text)?[]:[text]}));}}/>
   </div>:<div role="tabpanel" aria-label={`${landingKinds.find(item=>item.value===kind)!.label} 프리셋`} className={e.presets}>
    <div className={e.presetHeading}><span>{query.trim()?`검색 결과 ${preset.total}개`:'프리셋'}</span><div className={e.presetNavigation}><button type="button" aria-label="이전 프리셋 페이지" disabled={preset.pages<=1} onClick={()=>setPage(preset.index-1)}>‹</button><span aria-live="polite">{preset.index+1} / {preset.pages}</span><button type="button" aria-label="다음 프리셋 페이지" disabled={preset.pages<=1} onClick={()=>setPage(preset.index+1)}>›</button></div></div>
    <AiPresetPager key={`${kind}-${query}`} onStep={step=>setPage(preset.index+step)} disabled={preset.pages<=1}><div className={e.photoPresetGrid}>{preset.examples.map(example=><button type="button" key={example} className={e.preset} aria-label={aiPhotoPresetTitle(kind,example)} aria-pressed={selected(example)} onClick={()=>pick(example)}>
