@@ -14,7 +14,7 @@ import landingStyles from '@/components/service/ai-photo-landing.module.css';
 import s from './shared-result.module.css';
 import editor from '@/components/crefans/studio/ai-photo.module.css';
 
-export default function SharedResult({image,presets,campaign,hasSessionCookie}:{hasSessionCookie:boolean;image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
+export default function SharedResult({image,presets,campaign,hasSessionCookie,christmas}:{christmas?:boolean;hasSessionCookie:boolean;image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
  const zoomDialog=useRef<HTMLDialogElement>(null);
  const [zoomOpen,setZoomOpen]=useState(false);
  const [remaining,setRemaining]=useState<number|null>(null);
@@ -49,8 +49,9 @@ export default function SharedResult({image,presets,campaign,hasSessionCookie}:{
   saveAiPhotoHandoff(presets.filter(item=>picked.includes(item.image)));
   reportFunnelStep('shared_result_create');
  }
- return <main className={s.page} style={designVariables as CSSProperties}><header><a href="/service/feed" aria-label="크레팬스 홈"><img src="/brand/crefans-logo.svg" alt="크레팬스"/></a></header>
+ return <main className={s.page} data-christmas={christmas||undefined} style={designVariables as CSSProperties}><header><a href="/service/feed" aria-label="크레팬스 홈"><img src="/brand/crefans-logo.svg" alt="크레팬스"/></a></header>
  <div className={s.heroFrame}>
+  {christmas&&<img className={s.winterBackdrop} src={image} alt="" aria-hidden="true"/>}
   <img className={s.hero} src={image} alt="공유된 AI 사진 편집 결과"/>
   <PhotoZoomButton label="결과 사진 크게 보기" onClick={()=>{zoomDialog.current?.showModal();setZoomOpen(true);}}/>
  </div>
