@@ -15,6 +15,7 @@ export async function uploadStudioMedia(original:File){
 const path='/studio/ai-photo/library';
 export const servicePhotoLibrary:PhotoLibraryModel={
  upload:uploadStudioMedia,
+ faceProfile:{get:()=>api('/studio/ai-photo/face-profile'),save:input=>api('/studio/ai-photo/face-profile',input)},
  list:({q,category,page})=>api(path+'?'+new URLSearchParams({q,category,page:String(page)})),
  save:input=>api(path,input),
  remove:id=>api(path,{id,remove:true}),
