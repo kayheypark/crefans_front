@@ -659,4 +659,5 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 }
 @media(prefers-reduced-motion:reduce){.christmasEditor .body{background-image:url("/brand/ai-photo/christmas-snowflakes-v1.svg");background-size:108px 124px}}
 
-.presetCaption .searchLicense{composes:statusTag from "../../ui/select.module.css";display:flex;width:fit-content;margin:2px auto 0;color:white;font-size:11px;font-weight:600}
+.searchLicense{composes:statusTag from "../../ui/select.module.css"}
+.presetCaption .searchLicense{display:flex;width:fit-content;margin:2px auto 0;color:white;font-size:11px;font-weight:600}
