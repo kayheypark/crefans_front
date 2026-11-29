@@ -7471,3 +7471,7 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-11-29 STANDARD 배지: 공용 StandardFaceBadge 파란 오버레이 추가. 적용중 표준얼굴/모든이력/표준사진인 입력칸·보관함선택/보관함 타일·선택트레이·상세·전체보기 표시. 일반사진에는서버 standardFace 식별자 없으면표시안함. StudioMedia optional boolean추가. 프론트5검사PASS(빈화면0/생성후1/이력2배지),tsc종료0,실컴포넌트390/540 렌더 가로넘침없음·390육안확인. 증거.local/face-correction/standard-badge-{tests.log,typecheck.log,visual.log}. CSS 모듈 공용badge class fixture보완. 기능/과금 변경없음. 개발배포예정/운영제외.
 
 2026-11-29 STANDARD 배지 개발 배포 완료: fronta37d02b/API971766b, devbox API20261129-130940/front20261129-131018 모두종료0·실패0. front6/6(일반타일0/표준타일1/활성1/이력2 포함),server8/8검사·Nestbuild/타입통과. 배포된API libraryAsset실함수로표준true/일반없음대조PASS,실front번들STANDARD·standardFace연결존재PASS,컨테이너정상. 로그 각 dev작업본.local/face-profile-release/badge-{tests.log,dev-front.log,dev-server.log,image-check.log,runtime.log}(구성별해당파일). source실컴포넌트390/540렌더/390육안확인,실회원브라우저/공급사호출없음. 운영배포0.
+
+## 2026-11-29 표준 얼굴 이력 삭제 UI·사본 분리 개발 준비
+사용자요구: 내얼굴(보관함)삭제가이력삭제로전파되면안됨/파일별도사본/이력전용삭제. 범위는생성된표준얼굴파일을분리(입력원본사진은기존보관함유지,삭제입력사진을되살리지않음). 삭제확인모달/취소·삭제하기,적용중삭제시적용해제 안내,실패시확인창내오류표시. 일반보관함삭제는이력API호출안함. faceProfile.remove JSON연결추가,표준얼굴선택/차감정책변경없음.
+검증:실컴포넌트대역7/7pass(삭제확인후선택이력만제거,현재얼굴서버상태반영,생성0),tsc종료0/CSS Modules pure검사통과. 서버원본파일제거후별도사본byte동일·이력재적용·이력삭제/권한/복사실패정리/보관함숨김이력보호13개+OpenAPI3개pass. 초기프론트검사는ReplaySafePhoto 컴포넌트와img중복집계때문에2로실패→실host img만비교해수정. 초기서버활성프로필대역이findFirst에배경행만돌려줘실패→실쿼리ID대응대역으로수정. 증거source .local/face-correction/history-{tests.log,typecheck.log,visual.log}. 개발통합·배포다음/운영제외/유료AI호출0.
