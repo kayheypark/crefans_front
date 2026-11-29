@@ -68,11 +68,11 @@ async function editTargetAfterUpload({guest,existing=[]}){
 }
 
 test('guest trial: after the sample is added, the photo the visitor uploads becomes the edit target',async()=>{
- const guest={authorId:'guest-a',backHref:'/service/feed',doneHref:'/service/try/done',notice:'notice',samplePhoto:{url:'/sample.webp',name:'sample.webp'},caption:async()=>({success:true,data:{title:'',body:'',source:'template'}})};
- assert.deepEqual(await editTargetAfterUpload({guest}),{target:'/api/v1/media/mine/file',uploaded:['sample.webp','mine.jpg']});
+ const guest={authorId:'guest-a',backHref:'/service/feed',doneHref:'/service/try/done',notice:'notice',samplePhotos:[{url:'/sample.webp',name:'sample.webp'},{url:'/male.webp',name:'male.webp'}],caption:async()=>({success:true,data:{title:'',body:'',source:'template'}})};
+ assert.deepEqual(await editTargetAfterUpload({guest}),{target:'/api/v1/media/mine/file',uploaded:['sample.webp','male.webp','mine.jpg']});
  // Same without the caption step (the editor's other layout).
  const {caption,...plain}=guest;void caption;
- assert.deepEqual(await editTargetAfterUpload({guest:plain}),{target:'/api/v1/media/mine/file',uploaded:['sample.webp','mine.jpg']});
+ assert.deepEqual(await editTargetAfterUpload({guest:plain}),{target:'/api/v1/media/mine/file',uploaded:['sample.webp','male.webp','mine.jpg']});
 });
 
 test('member editor is unchanged: uploading another photo keeps the first photo as the edit target',async()=>{
