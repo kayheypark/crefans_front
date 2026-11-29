@@ -5,3 +5,5 @@
 .historyEntry{margin:12px 0 16px}.historyEntry .historyCard{margin:0}.deleteHistory{display:block;margin:6px 0 0 auto;border:0;background:none;color:#8a94a4;font-size:11px;cursor:pointer;padding:6px}.deleteActions{display:flex;gap:10px;margin-top:20px}.deleteActions button{flex:1;padding:13px;border:1px solid #e0e5ee;border-radius:11px;background:white;cursor:pointer;font:inherit}.deleteActions button:last-child{background:#d92d20;border-color:#d92d20;color:white}
 
 button.faceFrame{display:block;padding:0;border:0;background:transparent;cursor:zoom-in}.faceFrame:focus-visible{outline:2px solid #3266ee;outline-offset:4px;border-radius:50%}.fullPreview{position:relative;display:grid;place-items:center;margin:0 16px 20px;min-height:200px}.fullPreview img{display:block;width:100%;height:auto;max-height:calc(100dvh - 140px);object-fit:contain;border-radius:12px}.fullPreview p{font-size:13px;color:#8a94a4}
+
+dialog.generatorDialog{padding:0}.body.generatorBody{padding:0}
