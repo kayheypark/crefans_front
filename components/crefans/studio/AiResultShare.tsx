@@ -55,13 +55,13 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,title}:
    <div><strong>{resultTitle}</strong><small>결과 사진과 문구를 한 카드로 공유해요.</small></div>
   </div>
   <div className={s.resultShareActions}>
-   {eligible&&<span id={rewardId} className={s.resultShareBubble}>공유하고 이용권 3장 받기</span>}
+   {eligible&&<span id={rewardId} className={s.resultShareBubble}>공유하고 이용권 1장 받기</span>}
    <button type="button" className={s.resultSharePrimary} disabled={!link||!kakaoReady||busy} aria-describedby={eligible?`${rewardId} ${termsId}`:undefined} onClick={()=>void send(true)}>{busy?'공유하는 중…':'카카오톡으로 결과 공유'}</button>
    {!kakaoReady&&<p className={s.resultShareTerms}>카카오톡 공유를 준비하지 못했어요. 결과 링크로 공유할 수 있어요.</p>}
    <button type="button" className={s.resultShareCopy} disabled={!link||busy} onClick={()=>void send()}>결과 링크 공유</button>
    <button type="button" className={s.resultShareCopy} disabled={!link} onClick={()=>void copy()}>링크 복사</button>
   </div>
-  {eligible&&<p className={s.resultShareTerms} id={termsId}>결과를 공유하거나 링크를 복사하면 이용권 3장을 바로 받을 수 있어요(하루 한 번).</p>}
+  {eligible&&<p className={s.resultShareTerms} id={termsId}>결과를 공유하거나 링크를 복사하면 이용권 1장을 바로 받을 수 있어요(하루 한 번).</p>}
   {notice&&<p className={s.resultShareTerms} role="status">{notice}</p>}
   {notice.startsWith('아래 링크')&&<input aria-label="복사할 체험 링크" className={s.resultShareLink} readOnly value={link} onFocus={event=>event.currentTarget.select()}/>}
  </Dialog>;
