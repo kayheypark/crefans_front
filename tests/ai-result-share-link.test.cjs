@@ -46,3 +46,5 @@ test('result link mode shares the selected result URL and never falls back to th
   assert.equal(share().props.disabled,true);assert.match(JSON.stringify(tree.toJSON()),/공유할 수 없는 결과/);
  }finally{if(tree)await act(async()=>tree.unmount());delete global.navigator;}
 });
+
+test('share incentive shows one ticket in both the bubble and the terms',async()=>{const {AiResultShare}=loadTypeScript('components/crefans/studio/AiResultShare.tsx',{'./ai-photo.module.css':{__esModule:true,default:styles},'./ReplaySafePhoto':{ReplaySafePhoto:props=>React.createElement('img',props)},'@/components/ui/Primitives':{Dialog:({children})=>React.createElement('section',null,children)},'@/lib/api/share-report':{reportShare(){}}});let tree;try{await act(async()=>{tree=create(React.createElement(AiResultShare,{item:{id:'result',url:'/synthetic',type:'image'},eligible:true,createLink:async()=>'/r/synthetic',onClose(){},onReport(){}}));});const text=JSON.stringify(tree.toJSON());assert.match(text,/공유하고 이용권 1장 받기/);assert.match(text,/이용권 1장을 바로 받을/);assert.doesNotMatch(text,/이용권 3장/);}finally{if(tree)await act(async()=>tree.unmount());}});
