@@ -1353,8 +1353,8 @@ test('Christmas costume keeps the editor theme across filter tabs until removed 
  const tab=label=>act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n).includes(label)).props.onClick());
  const firstCard=()=>act(async()=>r.root.findByProps({'aria-label':'코스프레 의상'}).findAllByType('button')[0].props.onClick());
  try{
-  assert.equal(themed(),false);
-  await group('christmas');assert.equal(themed(),true);
+  assert.equal(r.root.find(n=>typeof n.type==='function'&&n.props.label==='의상 카테고리').props.value,'christmas');
+  assert.equal(themed(),true);
   await firstCard();
   for(const label of ['메이크업','포즈','배경','옷']){await tab(label);assert.equal(themed(),true,label);}
   await firstCard();await tab('배경');assert.equal(themed(),false);
