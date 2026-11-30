@@ -41,3 +41,20 @@ test('miss feedback: −1 at the tap point and a red hit vignette for each penal
   await act(async()=>r.unmount());
  }finally{global.setInterval=old.interval;global.clearInterval=old.clear;Math.random=old.random;}
 });
+// 2026-11-30 user request: the heart game ends when the photo is ready, even below 30 hearts, so the result is not held back.
+test('heart game ends as soon as the photo is ready, below thirty hearts',async()=>{
+ const old={interval:global.setInterval,clear:global.clearInterval};let score=0,r;const active=[];
+ global.setInterval=()=>1;global.clearInterval=()=>{};
+ const props=generating=>({elapsed:1,score,generating,onCollect:delta=>{score+=delta},onGameActive:value=>active.push(value)});
+ try{await act(async()=>{r=create(React.createElement(AiPhotoWaiting,props(true)))});
+  await act(async()=>r.root.findAllByType('button').find(b=>b.children.includes('하트 모으기')).props.onClick());
+  await act(async()=>r.root.findAllByType('button').find(b=>b.children[0]==='이 게임 시작하기').props.onClick());
+  const pieces=()=>r.root.findAll(n=>n.type==='button'&&n.props['data-kind']);
+  await act(async()=>pieces().find(p=>p.props['data-kind']==='heart').props.onClick());assert.equal(score,1);assert.equal(active.at(-1),true);
+  await act(async()=>r.update(React.createElement(AiPhotoWaiting,props(false))));
+  assert.equal(active.at(-1),false,'the game reports it is over so the dialog shows the result');
+  assert.equal(pieces().length,0);assert.match(JSON.stringify(r.toJSON()),/사진이 완성됐어요/);
+  await act(async()=>r.root.findByProps({className:'heartPlayfield'}).props.onClick());assert.equal(score,1,'no penalty after the game ended');
+  await act(async()=>r.unmount());
+ }finally{global.setInterval=old.interval;global.clearInterval=old.clear;}
+});
