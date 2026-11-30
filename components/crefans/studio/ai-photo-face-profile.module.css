@@ -7,3 +7,14 @@
 button.faceFrame{display:block;padding:0;border:0;background:transparent;cursor:zoom-in}.faceFrame:focus-visible{outline:2px solid #3266ee;outline-offset:4px;border-radius:50%}.fullPreview{position:relative;display:grid;place-items:center;margin:0 16px 20px;min-height:200px}.fullPreview img{display:block;width:100%;height:auto;max-height:calc(100dvh - 140px);object-fit:contain;border-radius:12px}.fullPreview p{font-size:13px;color:#8a94a4}
 
 dialog.generatorDialog{padding:0}dialog.generatorDialog>header{padding:20px 24px 0}.body.generatorBody{padding:0 24px 24px}@media(max-width:767px){dialog.generatorDialog>header{padding:16px 16px 0}.body.generatorBody{padding:0 16px max(24px,env(safe-area-inset-bottom,0px))}}
+
+.generationWait{display:grid;justify-items:center;gap:12px;padding:18px 20px 24px;text-align:center}
+.faceOrbit{position:relative;display:grid;place-items:center;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#e3edff,transparent 72%)}
+.faceOrbit img{width:62px;height:62px;border-radius:18px}
+.faceOrbit::after{content:"";position:absolute;inset:4px;border:3px solid #e1eaff;border-top-color:#3567ed;border-right-color:#9eb9ff;border-radius:50%;animation:faceOrbit 2.4s linear infinite}
+@keyframes faceOrbit{to{transform:rotate(1turn)}}
+.generationWait strong{font-size:18px}
+.generationWait p{margin:0;font-size:14px;color:#515c72}
+.generationWait span{display:block;margin-top:6px;font-variant-numeric:tabular-nums}
+.generationWait button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#edf2ff;color:#224eaf;font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.faceOrbit::after{animation:none}}
