@@ -1,3 +1,9 @@
+## 2026-11-30 초세기 도전 하루 5회·공유 시 +3 운영 배포
+
+- 사용자 "운영에도 배포하라". 서버 prod 4d0f763(origin·github 일치) → devbox-release api timing-attempts-1130 12:33 KST OK, 이어서 프론트 prod 364720d(cde75f5+제목 수정 364720d) → front timing-attempts-1130 12:36 KST OK. 둘 다 뒷정리 완료.
+- 확인: 배포 이미지에 서버 ai-photo-timing(TIMING_SHARE_MAX)·프론트 "오늘 도전 끝" 포함, 운영 /service/try 200, 쿠키 없는 hearts 요청은 GUEST_SESSION_REQUIRED. 운영 데이터에 테스트 비회원을 만들지 않으려고 운영 실측(차감·공유 +3)은 미실행(개발에서 실측). 운영 카카오 키는 기존 그대로.
+- 미결 유지: 카카오 운영정책상 보상형 공유 허용 여부 직접 확인, 약관·처리방침 문구는 사용자 수기 개정.
+
 ## 2026-11-30 초세기 도전 화면 단계별 캡처·추가 안내 제목 수정·개발 카카오 공유 확인
 
 - 개발 화면 캡처(iPhone 13, 비회원): 게임 선택 → 남은 도전 5/5 → 첫 도전 후 4/5 → 5번 소진(오늘 도전 끝·공유 안내) → 결과 공유 창 → 공유 후 추가 안내. 실제 서버: 세션·하트 게임·timing-status/start/stop(5→0 차감 확인). 대역: AI 생성 작업은 브라우저에서 붙잡았다가 샘플 원본을 결과로 응답(유료 생성 없음), /media/result-shares와 timing-share 응답은 샘플이 진짜 AI 결과가 아니라 대역. 스크립트 scratchpad timing-shots/shots.cjs(세션 임시 폴더).
