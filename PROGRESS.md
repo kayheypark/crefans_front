@@ -1,3 +1,9 @@
+## 2026-11-30 라이선스 확인 중 안내로 의상 분류·페이지네이션 세로 정렬 어긋남 수정 (운영 배포 완료)
+
+- 사용자 제보(모바일 캡처): 블루 아카이브 선택 시 아래 '라이선스 확인 중'이 왼쪽 묶음 높이를 늘려 오른쪽 페이지네이션과 세로 중앙이 다름. ai-photo.module.css에서 .costumeCategoryBar 안의 상태 small을 선택칸 아래 absolute로 두고, 상태가 있을 때만 줄에 padding-bottom 20px 확보(편집기·체험·랜딩 공통 클래스).
+- 기능 2cdff60(기준 prod c5736b2), dev 251c0fe → deploy-dev 실패0(20261130-090842.log). prod 2cdff60 origin·github 일치, devbox-release front license-align-1130 --allow-prod-only 09:14 KST OK, 뒷정리 OK.
+- 검증(Playwright iPhone 13, 크리스마스 랜딩 블루 아카이브 선택): 선택칸·페이지네이션 중앙 차이 운영 수정 전 9.7px → 개발·운영 수정 후 0px. 상태 문구 하단 371px < 첫 카드 382px로 겹침 없음. 편집기·체험 화면 실측은 미실행(같은 CSS 클래스).
+
 ## 2026-11-30 푸터 AI 사진 편집 → 크리스마스 랜딩, 기존 랜딩 안내 후 이동 (운영 배포 완료)
 
 - 사용자 요청: 푸터·사이드바 공용 링크(ServiceLinks 'AI 사진 편집')를 /service/landing-ai-image-generation/christmas로. 기존 /service/landing-ai-image-generation은 ChristmasLandingNotice가 안내 2.5초 후 쿼리(utm 등) 유지해 location.replace, '바로 이동하기' 제공. 기존 페이지 메타데이터·JSON-LD·sitemap·내부 링크(/service/landing 302, /s 공유, LandingPage 등)는 그대로 두어 안내를 거쳐 이동(SEO 정리는 미결).
