@@ -9,30 +9,25 @@ type Reply={granted:boolean;reason?:string;attempts:AiTimingAttempts};
 export function AiFriendShare({code,title,onSent,onBack}:{code:string;title:string;onSent:(attempts:AiTimingAttempts)=>void;onBack:()=>void}){
  const [offset,setOffset]=useState(0),[refresh,setRefresh]=useState(0),[friends,setFriends]=useState<Friend[]>([]),[more,setMore]=useState(false);
  const [needsLogin,setNeedsLogin]=useState(false),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[notice,setNotice]=useState('');
- const [selected,setSelected]=useState<Friend|null>(null),popup=useRef<Window|null>(null),inFlight=useRef(false);
+ const [selected,setSelected]=useState<Friend|null>(null),[connecting,setConnecting]=useState(false),inFlight=useRef(false);
  useEffect(()=>{
   let active=true;
   setLoading(true);setSelected(null);setNotice('');setFriends([]);setMore(false);
   void platformRequest<{friends:Friend[];more:boolean}>('/media/friend-share/friends?offset='+offset).then(r=>{
    if(!active)return;
    setLoading(false);setNeedsLogin(!r.success&&r.errorCode==='FRIEND_LOGIN_REQUIRED');
-   if(r.success){setFriends(r.data.friends);setMore(r.data.more);if(!r.data.friends.length)setNotice('메시지를 받을 수 있는 친구가 없어요.');}
+   if(r.success){setConnecting(false);setFriends(r.data.friends);setMore(r.data.more);if(!r.data.friends.length)setNotice('메시지를 받을 수 있는 친구가 없어요.');}
    else setNotice(r.errorMessage);
   });
   return ()=>{active=false;};
  },[offset,refresh]);
  useEffect(()=>{
-  function connected(e:MessageEvent){
-   if(e.origin!==location.origin||!popup.current||e.source!==popup.current||e.data?.type!=='crefans-friend-connected')return;
-   popup.current=null;
-   if(e.data.cancelled)setNotice('카카오 연결을 취소했어요.');else setRefresh(n=>n+1);
-  }
-  window.addEventListener('message',connected);return ()=>window.removeEventListener('message',connected);
- },[]);
- function connect(){
-  popup.current=window.open('/api/v1/media/friend-share/connect','crefans_friend_oauth','popup,width=460,height=640');
-  setNotice(popup.current?'카카오 계정 연결 후 친구를 선택해 주세요.':'카카오 계정 연결을 위해 팝업을 허용해 주세요.');
- }
+  if(!connecting)return;
+  function check(){if(document.visibilityState==='visible')setRefresh(n=>n+1);}
+  window.addEventListener('focus',check);
+  document.addEventListener('visibilitychange',check);
+  return ()=>{window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',check);};
+ },[connecting]);
  async function send(){
   if(!selected||inFlight.current)return;
   inFlight.current=true;setSending(true);
@@ -45,7 +40,7 @@ export function AiFriendShare({code,title,onSent,onBack}:{code:string;title:stri
  }
  return <div className={s.resultShareActions+" ph-no-capture rr-block"}>
   {notice&&<p role="status">{notice}</p>}
-  {loading?<p>친구를 불러오는 중이에요.</p>:needsLogin?<><button type="button" onClick={connect}>카카오 계정 연결</button>{popup.current&&<button type="button" onClick={()=>setRefresh(n=>n+1)}>연결 상태 확인</button>}</>:<>
+  {loading?<p>친구를 불러오는 중이에요.</p>:needsLogin?<><a href="/api/v1/media/friend-share/connect" target="_blank" rel="noopener" className={s.resultSharePrimary} onClick={()=>setConnecting(true)}>{connecting?'카카오 연결 새 탭에서 다시 열기':'카카오 계정 연결'}</a>{connecting&&<button type="button" onClick={()=>setRefresh(n=>n+1)}>연결 상태 확인</button>}</>:<>
    {friends.length>0&&<label>받을 친구 <select disabled={sending} value={selected?.uuid||''} onChange={e=>setSelected(friends.find(f=>f.uuid===e.target.value)||null)}>
     <option value="">친구 선택</option>{friends.map(f=><option key={f.uuid} value={f.uuid}>{f.name}</option>)}
    </select></label>}
