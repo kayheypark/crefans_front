@@ -14,3 +14,29 @@ test('history deletion requires confirmation, removes only the chosen history, a
 test('deleting an inactive history keeps newly selected upload photos',async()=>{const f=fixture(),v=await open(f);try{await act(async()=>v.root.findByProps({'aria-label':'정면 사진 추가'}).props.onChange({currentTarget:{files:[new File(['x'],'face.jpg')],value:'x'}}));await act(async()=>button(v,'변경 이력 보기 ›').props.onClick());await act(async()=>v.root.findAllByType('button').find(b=>typeof b.props['aria-label']==='string'&&b.props['aria-label'].includes('이력에서 삭제')).props.onClick());await act(async()=>button(v,'삭제하기').props.onClick());await act(async()=>v.root.findByProps({title:'표준 얼굴 변경 이력'}).props.onClose());a.equal(v.root.findByProps({alt:'정면 등록 사진'}).props.src,'/face-f1');a.equal(f.sent.length,0);}finally{await act(async()=>v.unmount())}});
 
 test('generated standard thumbnail opens the same full-resolution image and closes without changing the profile',async()=>{const f=fixture();f.model.faceProfile.get=async()=>({success:true,data:{items:[],standard:{id:'ready',url:'/private-standard',type:'image',category:'face',title:'standard'},savedAt:null}});const v=await open(f);try{await act(async()=>v.root.findByProps({'aria-label':'표준 얼굴 전체보기',type:'button'}).props.onClick());const viewer=v.root.findByProps({title:'표준 얼굴 전체보기'});a.equal(viewer.props.open,true);a.equal(v.root.findByProps({alt:'표준 얼굴 전체보기'}).props.src,'/private-standard');await act(async()=>viewer.props.onClose());a.equal(v.root.findByProps({title:'표준 얼굴 전체보기'}).props.open,false);a.equal(v.root.findByProps({alt:'적용 중인 표준 얼굴'}).props.src,'/private-standard');a.equal(f.sent.length,0);a.equal(f.applied.length,0);}finally{await act(async()=>v.unmount())}});
+
+test('generation layer releases after a minute and reopening waits for the original request',async()=>{
+ const f=fixture();
+ f.model.faceProfile.get=async()=>({success:true,data:{items:[{id:'face',title:'정면',url:'/face',type:'image',category:'face'}]}});
+ let finish,calls=0;
+ f.model.faceProfile.generate=()=>{calls++;return new Promise(resolve=>{finish=resolve;});};
+ const v=await open(f);
+ const realNow=Date.now,realInterval=global.setInterval,realClear=global.clearInterval;
+ let now=1000,tick;
+ Date.now=()=>now;
+ global.setInterval=fn=>{tick=fn;return 123;};
+ global.clearInterval=id=>{if(id!==123)realClear(id);};
+ let reopened;
+ try{
+  await act(async()=>button(v,'표준 얼굴 생성하기').props.onClick());
+  a.ok(button(v,'기다리는 화면 접기'));
+  now+=39000;await act(async()=>tick());
+  a.ok(v.root.findAllByProps({role:'status'}).some(n=>n.props.children==='예상보다 조금 더 걸리고 있어요'));
+  now+=21000;await act(async()=>tick());
+  a.equal(button(v,'기다리는 화면 접기'),undefined);
+  await act(async()=>v.unmount());reopened=await open(f);
+  a.equal(button(reopened,'표준 얼굴 생성하기').props.disabled,true);
+  await act(async()=>finish({success:true,data:{}}));
+  a.equal(button(reopened,'표준 얼굴 생성하기').props.disabled,false);a.equal(calls,1);
+ }finally{if(reopened)await act(async()=>reopened.unmount());else await act(async()=>v.unmount());global.setInterval=realInterval;global.clearInterval=realClear;Date.now=realNow;}
+});
