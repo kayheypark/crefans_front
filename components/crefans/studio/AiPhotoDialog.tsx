@@ -492,7 +492,12 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  {/* 2026-11-20 user report: a modal says the share reward arrived. */}
  <CostumeLicenseAlert open={open&&licenseAlert} onClose={()=>setLicenseAlert(false)} onChristmas={()=>{setLicenseAlert(false);setCostumeCategory('christmas');searchPresets('');}}/>
  {/* 2026-11-30: after the (guest) share reward notice, if both arrived. */}
- <Dialog open={open&&!!timingBonus&&!shareRewardOpen} onClose={()=>setTimingBonus(null)} title={`도전 ${timingBonus?.shareBonus??3}번 추가!`}><div className={s.shareRewardDone}><p>공유해 줘서 고마워요. 초세기 도전이 늘었어요.<br/>오늘 남은 도전 {timingBonus?.remaining??0}번 · 공유 보너스는 하루 3번까지예요.</p></div><DialogActions><Action type="button" onClick={()=>setTimingBonus(null)}>확인</Action></DialogActions></Dialog>
+ <Dialog open={open&&!!timingBonus&&!shareRewardOpen} onClose={()=>setTimingBonus(null)} title={`도전 ${timingBonus?.shareBonus??3}번 추가!`}><div className={s.timingBonusReward}>
+  <div className={s.timingBonusArt}><Image src="/brand/ai-photo/timing-bonus-stopwatch.webp" alt="" width={128} height={128}/></div>
+  <p>공유해 줘서 고마워요. 초세기 도전이 늘었어요.</p>
+  <div className={s.timingBonusBalance}><span>오늘 남은 도전</span><strong>{timingBonus?.remaining??0}번</strong></div>
+  <small>공유 보너스는 하루 3번까지예요.</small>
+ </div><DialogActions><Action type="button" onClick={()=>setTimingBonus(null)}>확인</Action></DialogActions></Dialog>
  <Dialog open={open&&shopRewardOpen} onClose={()=>setShopRewardOpen(false)} title="이용권 3장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>의상 구경 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShopRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
  <Dialog open={open&&shareRewardOpen} onClose={()=>setShareRewardOpen(false)} title="이용권 1장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>공유해 줘서 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShareRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
  {open&&videoSource&&<Dialog open onClose={()=>setVideoSource(null)} title="사진을 동영상으로" fullscreenOnMobile><ResultVideoStudio source={videoSource.url} sourceId={videoSource.id} guest={noHearts} onChangePhoto={()=>setVideoSource(null)}/></Dialog>}
