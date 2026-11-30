@@ -158,6 +158,8 @@
 @media (prefers-reduced-motion:reduce){.costumeHint{animation:none}}
 .costumeCategoryBar .presetNavigation{margin-left:auto;flex-shrink:0}
 .costumeCategoryBar .costumeCategoryPicker{flex:1;min-width:0;max-width:180px;gap:0}
+/* 2026-11-30 user report: the license status under the picker made the left column taller, so the pager no longer lined up with the picker. The status sits below the row and the row reserves its space. */
+.costumeCategoryBar .costumeCategoryPicker{position:relative}.costumeCategoryBar .costumeCategoryPicker>small{position:absolute;top:100%;left:0;white-space:nowrap}.costumeCategoryBar:has(.costumeCategoryPicker>small){padding-bottom:20px}
 .costumeCategoryBar .costumeCategoryPicker>button{min-height:36px;padding:6px 10px;font-size:13px;background:var(--cf-color-surfaceSubtle);border-color:transparent;box-shadow:none}
 .wardrobeLayout{min-width:0}
 
