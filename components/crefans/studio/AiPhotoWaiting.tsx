@@ -37,13 +37,15 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
  useEffect(()=>()=>{missId.current=-1;},[]);
  const [finished,setFinished]=useState(score>=30);
  function changeScore(delta:number){if(liveScore.current>=30)return;const next=Math.max(0,Math.min(30,liveScore.current+delta));onCollect(next-liveScore.current);liveScore.current=next;if(next===30){setFinished(true);setPieces([]);}}
- useEffect(()=>{if(!showGame||(!choosing&&selectedGame!=='heart')||finished)return;const timer=setInterval(()=>{const id=nextId.current++,roll=Math.random(),piece=newPiece(id,game?.kinds[id-1]||(roll<.7?'heart':roll<.85?'candy':'moon'),0,Math.floor(caught.current/5));setPieces(previous=>[...previous.filter(item=>item.expires>Date.now()),piece]);},650);return()=>clearInterval(timer);},[finished,showGame,selectedGame,choosing]);
- useEffect(()=>{if(showGame&&!choosing&&selectedGame==='heart')notify.current?.(!finished);},[finished,showGame,choosing,selectedGame]);
- function collect(piece:Piece){if(liveScore.current>=30||piece.expires<=Date.now()||piece.burst||collected.current.has(piece.id))return;collected.current.add(piece.id);game?.onHit(piece.id);if(piece.kind==='heart')caught.current++;changeScore(piece.kind==='heart'?1:-1);if(piece.kind!=='heart')setFlash(value=>value+1);setPieces(previous=>previous.map(item=>item.id===piece.id?{...item,burst:true,expires:Date.now()+380}:item));}
+ // 2026-11-30 user request: the heart game ends as soon as the photo is ready, even below 30 hearts.
+ const ended=finished||!generating,live=useRef(true);live.current=!ended;
+ useEffect(()=>{if(!showGame||(!choosing&&selectedGame!=='heart')||ended)return;const timer=setInterval(()=>{const id=nextId.current++,roll=Math.random(),piece=newPiece(id,game?.kinds[id-1]||(roll<.7?'heart':roll<.85?'candy':'moon'),0,Math.floor(caught.current/5));setPieces(previous=>[...previous.filter(item=>item.expires>Date.now()),piece]);},650);return()=>clearInterval(timer);},[ended,showGame,selectedGame,choosing]);
+ useEffect(()=>{if(showGame&&!choosing&&selectedGame==='heart')notify.current?.(!ended);},[ended,showGame,choosing,selectedGame]);
+ function collect(piece:Piece){if(!live.current||liveScore.current>=30||piece.expires<=Date.now()||piece.burst||collected.current.has(piece.id))return;collected.current.add(piece.id);game?.onHit(piece.id);if(piece.kind==='heart')caught.current++;changeScore(piece.kind==='heart'?1:-1);if(piece.kind!=='heart')setFlash(value=>value+1);setPieces(previous=>previous.map(item=>item.id===piece.id?{...item,burst:true,expires:Date.now()+380}:item));}
 
  // 2026-11-21 user request: tapping empty space also shows a "−1" where the finger landed (it already cost a heart silently).
  function miss(event?:MouseEvent<HTMLDivElement>){
-  if(liveScore.current>=30)return;game?.onHit(0);changeScore(-1);setFlash(value=>value+1);
+  if(!live.current||liveScore.current>=30)return;game?.onHit(0);changeScore(-1);setFlash(value=>value+1);
   const box=event?.currentTarget?.getBoundingClientRect?.(),x=box&&event?event.clientX-box.left:undefined,y=box&&event?event.clientY-box.top:undefined;
   const id=++missId.current;setMisses(previous=>[...previous.slice(-4),{id,x:x??0,y:y??0}]);
   setTimeout(()=>{if(missId.current>=0)setMisses(previous=>previous.filter(item=>item.id!==id));},650);
@@ -69,7 +71,7 @@ export function AiPhotoWaiting({elapsed,typical,score,onCollect,game,generating=
     {/* eslint-disable-next-line @next/next/no-img-element -- existing generated mascot, decorative */}
     <img className={s.heartMascot} src="/brand/ai-photo/pose-mascot/pose-01-v1.webp" alt="" draggable={false}/>
     {misses.map(item=><b key={item.id} className={s.missMark} data-testid="heart-miss" aria-hidden="true" style={{left:item.x,top:item.y}}>−1</b>)}
-    {finished?<p className={s.heartFinished} role="status">하트 30개를 모았어요!<br/>사진이 완성될 때까지 잠시 기다려 주세요.</p>:pieces.map(piece=><button key={piece.id} type="button" className={s.collectHeart} data-kind={piece.kind} data-burst={piece.burst||undefined} aria-label={`${names[piece.kind]} ${piece.id}${piece.kind==='heart'?' 모으기':' 피하기 · 하트 1개 차감'}`} disabled={piece.burst} style={{top:`${8+piece.lane*30}%`,animationDelay:`${piece.delay}s`,animationDuration:`${piece.duration}s`,'--rest-left':`${8+piece.id%3*27}%`} as CSSProperties} onClick={event=>{event?.stopPropagation();collect(piece);}}>
+    {finished?<p className={s.heartFinished} role="status">하트 30개를 모았어요!<br/>사진이 완성될 때까지 잠시 기다려 주세요.</p>:!generating?<p className={s.heartFinished} role="status">사진이 완성됐어요!<br/>하트 {score}개를 모았어요.</p>:pieces.map(piece=><button key={piece.id} type="button" className={s.collectHeart} data-kind={piece.kind} data-burst={piece.burst||undefined} aria-label={`${names[piece.kind]} ${piece.id}${piece.kind==='heart'?' 모으기':' 피하기 · 하트 1개 차감'}`} disabled={piece.burst} style={{top:`${8+piece.lane*30}%`,animationDelay:`${piece.delay}s`,animationDuration:`${piece.duration}s`,'--rest-left':`${8+piece.id%3*27}%`} as CSSProperties} onClick={event=>{event?.stopPropagation();collect(piece);}}>
      {piece.burst?<span className={s.heartBurst} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3"><path d="M24 2v8m0 28v8M2 24h8m28 0h8M8 8l6 6m20 20 6 6M8 40l6-6m20-20 6-6"/></svg><b>{piece.kind==='heart'?'+1':'−1'}</b></span>:<Symbol kind={piece.kind}/>}
     </button>)}
    </div>
