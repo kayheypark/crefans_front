@@ -54,7 +54,7 @@ export function AiPhotoTimingGame({attempts,onActive,onResult,onTimingEvent,onCl
   </div>
   <button className={s.timingButton} type="button" disabled={holding||(!running&&(!canStart||exhausted))} onClick={play}>{running?'멈추기':holding?'기록 확인 중…':exhausted?'오늘 도전 끝':result||interrupted?'다시 도전':'시작하기'}</button>
   {onTimingEvent&&<AiTimingReward state={receipt?.awarded===5?'granted':result?.exact?'checking':'available'}/>}
-  <p className={s.waitingNote}>{!onTimingEvent?'연습 게임이에요. 이용권은 지급되지 않아요.':!attempts?'몇 번째 도전이든 정확히 성공하면 5장 · 하루 1회':exhausted?(attempts.sharesLeft?`오늘 도전 ${attempts.limit}번을 모두 썼어요. 결과 사진을 공유하면 ${attempts.shareBonus}번 더 도전할 수 있어요.`:'오늘 도전을 모두 썼어요. 내일 오전 9시에 다시 5번 도전할 수 있어요.'):`오늘 남은 도전 ${attempts.remaining}/${attempts.limit}번 · 정확히 성공하면 5장(하루 1회)`}</p>
+  <p className={s.waitingNote}>{!onTimingEvent?'연습 게임이에요. 이용권은 지급되지 않아요.':!attempts?'몇 번째 도전이든 정확히 성공하면 5장 · 하루 1회':exhausted?(attempts.sharesLeft?`오늘 도전 ${attempts.limit}번을 모두 썼어요. 카카오톡 친구에게 결과 사진을 보내면 ${attempts.shareBonus}번 더 도전할 수 있어요.`:'오늘 도전을 모두 썼어요. 내일 오전 9시에 다시 5번 도전할 수 있어요.'):`오늘 남은 도전 ${attempts.remaining}/${attempts.limit}번 · 정확히 성공하면 5장(하루 1회)`}</p>
   {won&&<AiTimingSuccessModal open={won} onClose={()=>setWon(false)} onClaim={onClaimTiming?()=>void claim():undefined} ready={!canStart} busy={claimBusy} receipt={receipt} error={claimError}/>}
  </section>;
 }

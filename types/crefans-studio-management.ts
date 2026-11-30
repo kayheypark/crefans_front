@@ -5,7 +5,7 @@ export type AiReviewReward={unit:'hearts'|'tickets';rating:number;comment:number
 export type AiReviewStatus={eligible:boolean;reward?:AiReviewReward};
 export type AiReviewResult={id:string;hearts:number;tickets:number;capped:boolean;wallet?:{hearts:number;credits:number}};
 export type AiReviewModel={status:()=>Promise<ApiResult<AiReviewStatus>>;submit:(input:AiReviewInput)=>Promise<ApiResult<AiReviewResult>>};
-export type AiHeartInput={action:'start'|'click'|'finish'|'timing-start'|'timing-stop'|'timing-cancel'|'timing-status'|'timing-share';id?:string;piece?:number;eventId?:string;elapsedMs?:number;mediaId?:string};
+export type AiHeartInput={action:'start'|'click'|'finish'|'timing-start'|'timing-stop'|'timing-cancel'|'timing-status';id?:string;piece?:number;eventId?:string;elapsedMs?:number;mediaId?:string};
 /** 2026-11-30: 10-second challenge attempts left today (5 a day, +3 per share of an own AI photo, 3 shares a day). */
 export type AiTimingAttempts={limit:number;used:number;remaining:number;shareBonus:number;sharesLeft:number};
 export type AiTimingSettlement={awarded:number;capped:boolean;exact:boolean;status:string;attempts?:AiTimingAttempts};

@@ -508,7 +508,7 @@ test('guest trial: with no vouchers left the share guide opens the AI result sha
   assert.equal(fab(tree).length,1,'fab');act(()=>fab(tree)[0].props.onClick());
   assert.equal(tree.root.findAll(n=>n.type==='button'&&n.props.children==='AI 사진 만들러 가기').length,0,'no dead-end button');
   act(()=>button(tree,'결과 사진 공유하기').props.onClick());
-  const sheet=tree.root.findAll(n=>n.type==='section'&&n.props['data-dialog']==='이 결과 공유하기');
+  const sheet=tree.root.findAll(n=>n.type==='section'&&n.props['data-dialog']==='친구에게 공유하기');
   assert.equal(sheet.length,1,'share sheet opens');
   assert.equal(tree.root.findAll(n=>n.type==='section'&&n.props['data-dialog']==='공유하고 이용권 3장 받기').length,0);
  }finally{act(()=>tree.unmount());probe.close();global.window=windowPrev;}
@@ -571,7 +571,7 @@ test('guest editor share button: shown only with an AI result, offers the share 
  const base={authorId:'guest-a',backHref:'/service/feed',doneHref:'/service/try/done',notice:'notice',shareReward:{refresh:async()=>{},claim:async()=>true}};
  const fetchPrev=global.fetch;global.fetch=async()=>({ok:true,blob:async()=>new Blob(['x'],{type:'image/webp'})});
  const windowPrev=global.window;global.window={...(windowPrev||{}),location:{origin:'https://crefans.com',href:'https://crefans.com/service/try',pathname:'/service/try'}};
- const shareButton=tree=>tree.root.findAllByType('button').filter(node=>node.children.includes('결과 공유'));
+ const shareButton=tree=>tree.root.findAllByType('button').filter(node=>node.children.includes('친구에게 공유하기'));
  let tree;
  try{
   store.set('crefans:guest-trial-draft',JSON.stringify({at:Date.now(),owner:'guest-a',media:[{id:'up1',type:'image',url:'/api/v1/media/up1/file'}],title:'',body:''}));
@@ -583,7 +583,7 @@ test('guest editor share button: shown only with an AI result, offers the share 
   assert.equal(shareButton(tree).length,1,'AI result → share button');
   assert.match(json(tree),/게시 대신 공유만 해도 이용권 3장/);
   await act(async()=>shareButton(tree)[0].props.onClick());
-  assert.match(json(tree),/이 결과 공유하기/,'the share sheet opens');
+  assert.match(json(tree),/친구에게 공유하기/,'the share sheet opens');
   await act(async()=>tree.unmount());
   await act(async()=>{tree=create(React.createElement(ContentEditorPage,{model,basePath:'/service/try',guest:{...base,shareReward:undefined}}));});
   assert.equal(shareButton(tree).length,1,'sharing stays available after the reward');assert.ok(!json(tree).includes('게시 대신 공유만 해도'));
