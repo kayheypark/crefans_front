@@ -1,3 +1,10 @@
+## 2026-11-30 홍보용 짧은 유입 링크 /go/<코드> (운영 배포 완료)
+
+- 사용자 요청 "유입 링크 숏 링크로 만들어서 잘 올려야": app/go/[code]/route.ts 고정 매핑, 302·no-store·noindex, 대소문자 무시, 모르는 코드는 /service/landing-ai-image-generation(utm 없음). xmas → /service/landing-ai-image-generation/christmas?utm_source=instagram&utm_medium=social&utm_campaign=christmas_carousel&utm_content=caption. 새 홍보 링크는 이 표에 코드를 추가.
+- 주의: Next route.ts는 GET/HEAD 등 규정 이름 외 export 불가 → 처음 SHORT_LINKS export로 개발 빌드 실패(tsc --noEmit은 통과, next build만 검사). 수정 후 통과.
+- 기능 df2e2e2+1b047a5(기준 prod 93e174f), dev 3a101a9+9ee8c86 → deploy-dev 실패0(20261130-095847.log). prod 1b047a5 origin·github 일치, devbox-release front go-links-1130 10:05 KST OK. 운영 curl: /go/xmas 302→위 주소, 최종 200; /go/zzz 302→AI 랜딩. tests/go-short-links.test.cjs 2/2, 매핑 제거 시 실패(대조).
+- 인스타 11/30 크리스마스 캐러셀 캡션의 긴 URL을 crefans.com/go/xmas로 수정(비즈니스 스위트 'Your post has been edited').
+
 ## 2026-11-30 하트 게임: 사진 완성 시 30개 전이라도 종료 (운영 배포 완료)
 
 - 사용자 제보(캡처: 하트 18개, '사진이 준비됐어요. 이번 게임을 마치면 보여드릴게요'): 하트 게임은 30개를 채울 때까지 onGameActive(true)를 유지해 결과가 붙잡혔음. AiPhotoWaiting에서 generating=false(사진 준비)면 하트 게임을 끝냄: 생성 중단·onGameActive(false)·클릭/빈칸 감점 무시·'사진이 완성됐어요! 하트 N개를 모았어요' 표시. 10초 맞추기는 변경 없음.
