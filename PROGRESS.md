@@ -1,3 +1,10 @@
+## 2026-11-30 라이선스 확인 중 의상 이용 차단 + 안내 알림 (운영 배포 완료)
+
+- 사용자 요청: 라이선스 확인 중 카테고리/프리셋 클릭 시 "현재 라이선스 확인 중이며 이용이 불가합니다" 안내와 함께 실제로 사용 불가, 크리스마스·일반 의상 권유 간단 알림. 기준은 서버 /guest/costume-licenses(운영 christmas·general, 개발 DB는 빈 목록이라 개발에선 전 카테고리 잠김).
+- useCostumeLicenseOptions → {options,isLocked}: 목록 로드 후 서명 목록 밖만 잠금(조회 실패 시 아무것도 잠그지 않음). 새 CostumeLicenseAlert(닫기 / 크리스마스 의상 보기). AiPhotoDialog: 카테고리 변경·의상 선택·랜딩 인계(handoff)·생성(generate) 시작 시 잠긴 의상이면 알림 후 중단. AiPhotoLanding 프리셋 브라우저: 카테고리 변경·의상 선택 차단, 기본 카테고리 nikke→christmas. 서버 생성 API 차단은 미구현(프론트 차단).
+- 기능 80151a5(기준 prod 1b047a5), dev a9713f8 → deploy-dev 실패0(20261130-111556.log). prod 80151a5 origin·github 일치, devbox-release front license-lock-1130 11:21 KST OK.
+- 검증: tests/costume-license-lock.test.cjs 4/4(원래 훅으로 되돌리면 2건 실패), typecheck 0. ai-photo-landing 5번 테스트는 기본 카테고리 변경으로 모더니아→산타걸로 수정. 관련 15개 테스트 파일 결과 prod 원본과 동일(기존 실패 유지, ai-photo-churn-fixes·guest-watermark는 원본에서도 멈춤). 운영 Playwright(iPhone 13, 크리스마스 랜딩): 기본 크리스마스, 블루 아카이브 선택 시 알림·카테고리 유지, '아스나' 검색 후 클릭 시 알림·미선택, 크리스마스 의상 보기로 닫힘, 산타걸 선택·만들기 안내 정상. 편집기(AiPhotoDialog) 실제 화면 확인은 미실행.
+
 ## 2026-11-30 홍보용 짧은 유입 링크 /go/<코드> (운영 배포 완료)
 
 - 사용자 요청 "유입 링크 숏 링크로 만들어서 잘 올려야": app/go/[code]/route.ts 고정 매핑, 302·no-store·noindex, 대소문자 무시, 모르는 코드는 /service/landing-ai-image-generation(utm 없음). xmas → /service/landing-ai-image-generation/christmas?utm_source=instagram&utm_medium=social&utm_campaign=christmas_carousel&utm_content=caption. 새 홍보 링크는 이 표에 코드를 추가.
