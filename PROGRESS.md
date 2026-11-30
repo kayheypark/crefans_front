@@ -1,3 +1,9 @@
+## 2026-11-30 하트 게임: 사진 완성 시 30개 전이라도 종료 (운영 배포 완료)
+
+- 사용자 제보(캡처: 하트 18개, '사진이 준비됐어요. 이번 게임을 마치면 보여드릴게요'): 하트 게임은 30개를 채울 때까지 onGameActive(true)를 유지해 결과가 붙잡혔음. AiPhotoWaiting에서 generating=false(사진 준비)면 하트 게임을 끝냄: 생성 중단·onGameActive(false)·클릭/빈칸 감점 무시·'사진이 완성됐어요! 하트 N개를 모았어요' 표시. 10초 맞추기는 변경 없음.
+- 기능 93e174f(기준 prod 2cdff60), dev f156995 → deploy-dev 실패0(20261130-094005.log). prod 93e174f origin·github 일치, devbox-release front heart-end-1130 --allow-prod-only 09:45 KST OK, 뒷정리 OK, 배포 이미지 정적 번들에 새 문구 확인.
+- 검증: 새 테스트(30개 미만에서 사진 준비 시 active=false·조각 0·감점 없음) 포함 heart/game-flow/timing 11/11, 원본 코드로 되돌리면 새 테스트 실패, typecheck 0. 실제 생성으로 화면 확인은 미실행(유료 생성).
+
 ## 2026-11-30 라이선스 확인 중 안내로 의상 분류·페이지네이션 세로 정렬 어긋남 수정 (운영 배포 완료)
 
 - 사용자 제보(모바일 캡처): 블루 아카이브 선택 시 아래 '라이선스 확인 중'이 왼쪽 묶음 높이를 늘려 오른쪽 페이지네이션과 세로 중앙이 다름. ai-photo.module.css에서 .costumeCategoryBar 안의 상태 small을 선택칸 아래 absolute로 두고, 상태가 있을 때만 줄에 padding-bottom 20px 확보(편집기·체험·랜딩 공통 클래스).
