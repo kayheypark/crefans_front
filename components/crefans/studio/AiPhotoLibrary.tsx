@@ -124,8 +124,9 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  }
  async function remove(){if(!savedMedia||saving)return;setOperation('remove');try{const r=await model.remove(savedMedia.id);if(!r.success)throw new Error(r.errorMessage||'삭제하지 못했어요.');attachment?.onUpdate(savedMedia.id);onChanged?.(savedMedia.id);setEditing(null);setPage(0);setRevision(v=>v+1);}catch(e){setError(e instanceof Error?e.message:'삭제하지 못했어요.');}finally{setOperation(null);}}
  const manageButton=(item:LibraryAsset)=><button type="button" className={s.tileManage} aria-label={`${item.title} 관리`} onClick={()=>edit(item)}>관리</button>;
+ const photoCaption=(item:LibraryAsset)=><span className={s.assetCaption}>{item.standardFace&&<StandardFaceBadge/>}{item.title}</span>;
  const tile=(item:PhotoAsset)=>{const on=isPicked(item);return <li key={item.id} className={s.tile}><button type="button" className={s.pick} aria-label={`${item.title} ${manage?'정보 보기':'선택'}`} aria-pressed={manage?undefined:on} disabled={loading||blocked(item)} onClick={()=>manage?edit(item):toggle(item)}>
-  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/>{item.standardFace&&<StandardFaceBadge/>}<span className={s.assetCaption}>{item.title}</span>{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{(attachment||manage)&&manageButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
+  {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}<img src={item.url} alt=""/>{photoCaption(item)}{!manage&&<span className={s.check} aria-hidden="true">{on?'✓':''}</span>}</button>{(attachment||manage)&&manageButton(item)}{onEditSource&&<button type="button" className={s.useSource} aria-label={`${item.title} 사진 편집하기`} disabled={loading} onClick={()=>onEditSource(item)}>편집하기</button>}{!attachment&&!manage&&<button type="button" className={s.edit} aria-label={`${item.title} 정보 수정`} onClick={()=>edit(item)}>•••</button>}</li>;};
  function switchMedia(next:''|'video'){
   if((next==='video')===videoList)return;
   setCategory(next);setQuery('');setSearchOpen(false);setPage(0);
@@ -167,9 +168,9 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
    {picked.length>0&&<ul className={s.tray} aria-label={attachment?'가져올 파일':'고른 사진'}>{picked.map(item=><li key={item.id}>
     {attachment?<button type="button" className={s.trayManage} aria-label={`${item.title} 관리`} onClick={()=>edit(item)}>
      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
-     {item.type==='video'?<LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>:<><img src={item.url} alt=""/>{item.standardFace&&<StandardFaceBadge/>}</>}
+     {item.type==='video'?<LibraryVideoThumbnail key={item.thumbnailUrl} src={item.thumbnailUrl}/>:<img src={item.url} alt=""/>}
      <span className={s.trayAction}>관리</span>
-     <span className={s.assetCaption}>{item.title}</span>
+     {photoCaption(item)}
     </button>:<>
      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated private media */}
      <img src={item.url} alt=""/>{item.standardFace&&<StandardFaceBadge/>}
