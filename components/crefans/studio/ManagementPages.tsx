@@ -354,6 +354,8 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
      {editorShare&&<AiResultShare key={editorShare.id} item={editorShare} eligible={!!guest?.shareReward} createLink={async()=>{const response=await platformRequest<{code:string}>('/media/result-shares',{mediaId:editorShare.id,presets:editorShare.aiSharePresets||[]});if(!response.success)throw Error(response.errorMessage||'공유 링크를 만들지 못했어요.');return new URL('/r/'+response.data.code,window.location.origin).href;}} onClose={()=>setEditorShare(null)} onReport={report=>{
       model.actions.reportShare?.(report);
       if(report.outcome==='done'){model.actions.trackAiPhoto?.('ai_result_shared',{mode:'editor'});
+       // 2026-11-30: a completed share also adds 10-second challenge attempts (server-bounded, silent here).
+       if(report.method==='native'||report.method==='copy'||report.method==='kakao')void model.actions.aiHeartGame?.({action:'timing-share',mediaId:editorShare.id}).catch(()=>{});
        if(guest?.shareReward&&(report.method==='native'||report.method==='copy'||report.method==='kakao'))void guest.shareReward.claim(editorShare.id).then(paid=>{if(paid){setEditorShare(null);setEditorShareRewarded(true);}});}
      }}/>}
      <Dialog open={editorShareRewarded} onClose={()=>setEditorShareRewarded(false)} title="이용권 1장을 받았어요!"><div className={ai.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>공유해 줘서 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setEditorShareRewarded(false)}>확인</Action></DialogActions></Dialog>
