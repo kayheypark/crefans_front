@@ -16,6 +16,21 @@ export function AiPhotoFaceProfile({model,onClose,onSaved}:{model:PhotoLibraryMo
  const [choosing,setChoosing]=useState(false),[candidates,setCandidates]=useState<PhotoAsset[]>([]),[hasMore,setHasMore]=useState(false),[page,setPage]=useState(0),[listing,setListing]=useState(false);
  const [historyOpen,setHistoryOpen]=useState(false),[history,setHistory]=useState<StandardFace[]>([]),[selected,setSelected]=useState(''),[deleting,setDeleting]=useState<StandardFace|null>(null),[preview,setPreview]=useState<PhotoAsset|null>(null),[previewFailed,setPreviewFailed]=useState(false);
  const [started,setStarted]=useState<number|null>(null),[elapsed,setElapsed]=useState(0),[minimized,setMinimized]=useState(false);
+ const [balance,setBalance]=useState<number|null>(null),[balanceFailed,setBalanceFailed]=useState(false),[balanceRevision,setBalanceRevision]=useState(0);
+ const generating=started!==null;
+ useEffect(()=>{
+  let active=true;
+  setBalance(null);setBalanceFailed(false);
+  if(!generating){
+   void Promise.resolve(pendingGeneration.get(model)).catch(()=>{}).then(()=>model.faceProfile!.quota()).then(result=>{
+    if(!active)return;
+    if(result.success&&Number.isFinite(result.data.remaining))setBalance(result.data.remaining);
+    else setBalanceFailed(true);
+   }).catch(()=>{if(active)setBalanceFailed(true);});
+  }
+  return()=>{active=false;};
+ },[model,generating,balanceRevision]);
+ const insufficient=balance!==null&&balance<1;
  const mounted=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  useEffect(()=>{
@@ -35,7 +50,7 @@ export function AiPhotoFaceProfile({model,onClose,onSaved}:{model:PhotoLibraryMo
  async function listFaces(next=0){if(listing||blocked||!loaded)return;setChoosing(true);setListing(true);setError('');try{const r=await model.list({q:'',category:'face',page:next});if(!r.success){setError(r.errorMessage||'보관함을 불러오지 못했어요.');return;}const items=r.data.items.filter((item):item is PhotoAsset=>item.type==='image'&&item.category==='face');setCandidates(previous=>next?[...previous,...items.filter(item=>!previous.some(old=>old.id===item.id))]:items);setHasMore(r.data.hasMore);setPage(next);}catch{setError('보관함을 불러오지 못했어요.');}finally{setListing(false);}}
  async function add(files:File[],slot:number){if(blocked||!loaded)return;const room=5-count;if(room<=0)return;setBusy(true);setError('');setNotice('');const added:PhotoAsset[]=[];try{for(const file of files.slice(0,room)){const uploaded=await model.upload(file);if(!uploaded.success)throw Error(uploaded.errorMessage||'사진을 올리지 못했어요.');const saved=await model.save({id:uploaded.data.id,title:`내 얼굴 ${count+added.length+1}`,category:'face'});if(!saved.success)throw Error(saved.errorMessage||'사진을 보관하지 못했어요.');if(saved.data.type!=='image')throw Error('사진만 등록할 수 있어요.');added.push(saved.data);}}catch(e){setError(e instanceof Error?e.message:'사진을 보관하지 못했어요.');}finally{setPhotos(old=>{const next=[...old];added.forEach((photo,i)=>{next[i===0?slot:next.indexOf(null)]=photo;});return next;});if(added.length)setAgreed(false);setBusy(false);}}
  async function generate(){
-  if(blocked||!loaded||!agreed||!count||pendingGeneration.has(model))return;
+  if(blocked||insufficient||!loaded||!agreed||!count||pendingGeneration.has(model))return;
   setElapsed(0);setMinimized(false);setStarted(Date.now());setBusy(true);setError('');setNotice('');
   try{
    const request=model.faceProfile!.generate({ids:photos.flatMap(p=>p?[p.id]:[]),slotIndices:photos.flatMap((p,i)=>p?[i]:[]),consent:true});
@@ -49,7 +64,7 @@ export function AiPhotoFaceProfile({model,onClose,onSaved}:{model:PhotoLibraryMo
    if(fresh.success){accept(fresh.data);setNotice('표준 얼굴을 생성했어요.');}
    else setError('생성은 완료됐지만 얼굴을 불러오지 못했어요. 다시 열어 확인해 주세요.');
   }catch{if(mounted.current)setError('생성 결과 확인이 지연되고 있어요. 다시 열어 확인해 주세요.');}
-  finally{pendingGeneration.delete(model);if(mounted.current){setStarted(null);setBusy(false);}}
+  finally{pendingGeneration.delete(model);if(mounted.current){setStarted(null);setBusy(false);setBalanceRevision(n=>n+1);}}
  }
  async function openHistory(){setHistoryOpen(true);setBusy(true);setError('');try{const r=await model.faceProfile!.history();if(r.success){setHistory(r.data.items);setSelected(profile?.standard?.id||'');}else setError(r.errorMessage||'이력을 불러오지 못했어요.');}catch{setError('이력을 불러오지 못했어요.');}finally{setBusy(false);}}
  async function apply(){if(!selected||blocked)return;setBusy(true);setError('');try{const r=await model.faceProfile!.apply(selected);if(r.success){accept(r.data);setHistoryOpen(false);setNotice('선택한 표준 얼굴을 적용했어요.');onSaved();}else setError(r.errorMessage||'적용하지 못했어요.');}catch{setError('적용하지 못했어요.');}finally{setBusy(false);}}
@@ -63,7 +78,7 @@ export function AiPhotoFaceProfile({model,onClose,onSaved}:{model:PhotoLibraryMo
  <button type="button" className={s.pickExisting} disabled={blocked||!loaded||listing} onClick={()=>void listFaces()}>보관함 얼굴 사진 선택 <span>›</span></button>
  {choosing&&<div className={s.existing}><div className={s.choices}>{candidates.map(photo=>{const selected=photos.some(item=>item?.id===photo.id);return <button key={photo.id} type="button" aria-label={`${photo.title} 등록에 선택`} aria-pressed={selected} disabled={blocked||(!selected&&count>=5)} onClick={()=>{setPhotos(previous=>selected?previous.map(item=>item?.id===photo.id?null:item):previous.map((item,i)=>i===previous.indexOf(null)?photo:item));if(!selected)setAgreed(false);}}><ReplaySafePhoto src={photo.url} alt=""/>{photo.standardFace&&<StandardFaceBadge/>}{selected&&<span>선택됨</span>}</button>;})}</div>{listing?<p role="status">불러오고 있어요…</p>:!candidates.length&&<p className={s.note}>얼굴 사진이 없어요.</p>}{hasMore&&<button type="button" disabled={listing||blocked} onClick={()=>void listFaces(page+1)}>더 보기</button>}</div>}
  <div className={s.cautions}><strong>유의사항</strong><label className={s.consent}><input type="checkbox" checked={agreed} disabled={blocked} onChange={event=>setAgreed(event.target.checked)}/>성인인 내 얼굴 사진의 AI 사용에 동의해요.</label><p>표준 얼굴 생성 시 이용권 1장이 사용돼요.<br/>별도 모델 훈련 없이 생성한 얼굴을 사진 편집에 사용해요.<br/>생성 및 보정할 때 적용 여부를 선택할 수 있어요.</p></div>
- <div className={s.actions}><button type="button" className={cta.button} disabled={blocked||!loaded||!count||!agreed} onClick={()=>void generate()}>{started!==null?'표준 얼굴을 만들고 있어요…':'표준 얼굴 생성하기'}</button></div>{profile?.standard&&<button type="button" className={s.clear} disabled={blocked} onClick={()=>void clear()}>적용 해제</button>}
+ <div className={s.actions}><button type="button" className={`${cta.button} ${s.generateWithCost}`} disabled={blocked||insufficient||!loaded||!count||!agreed} onClick={()=>void generate()}><span className={s.generationLabel}><span>{generating?'표준 얼굴 생성 중':'표준 얼굴 생성하기'}</span><small>AI 이용권 1장 사용</small></span><span className={s.ticketBalance}>{generating?'잔액 갱신 중':balance!==null?`남은 ${balance}장`:balanceFailed?'잔액 조회 실패':'잔액 확인 중'}</span></button></div>{profile?.standard&&<button type="button" className={s.clear} disabled={blocked} onClick={()=>void clear()}>적용 해제</button>}
  </>}{error&&<p role="alert" className={s.error}>{error}</p>}{notice&&<p role="status">{notice}</p>}</div></Dialog>{started!==null&&!minimized&&<Dialog open title="표준 얼굴 생성 중" persistent onClose={()=>setMinimized(true)}>
   <div className={s.generationWait}>
    <div className={s.faceOrbit} aria-hidden="true"><img src="/images/face-profile/standard-face-icon-v1.webp" alt=""/></div>
