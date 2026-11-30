@@ -4,7 +4,7 @@ import {NextResponse} from 'next/server';
 // Each code maps to a landing with its campaign tags; an unknown code opens the AI photo landing untagged.
 // Relative location: behind the proxy request.url carries the internal host. 302 so a changed target is never cached.
 const tagged=(path:string,tags:Record<string,string>)=>`${path}?${new URLSearchParams(tags)}`;
-export const SHORT_LINKS:Record<string,string>={
+const SHORT_LINKS:Record<string,string>={
  xmas:tagged('/service/landing-ai-image-generation/christmas',{utm_source:'instagram',utm_medium:'social',utm_campaign:'christmas_carousel',utm_content:'caption'}),
 };
 const FALLBACK='/service/landing-ai-image-generation';
