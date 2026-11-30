@@ -18,3 +18,8 @@ dialog.generatorDialog{padding:0}dialog.generatorDialog>header{padding:20px 24px
 .generationWait span{display:block;margin-top:6px;font-variant-numeric:tabular-nums}
 .generationWait button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#edf2ff;color:#224eaf;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.faceOrbit::after{animation:none}}
+
+.actions .generateWithCost{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:8px 12px}
+.generationLabel{display:grid;min-width:0;text-align:left;line-height:1.35}
+.generationLabel small{font-size:12px;font-weight:500}
+.ticketBalance{flex:none;margin-left:auto;padding:3px 8px;border-radius:999px;background:#ffffff26;font-size:12px;font-variant-numeric:tabular-nums}
