@@ -68,13 +68,14 @@ test('costume select bubble says exactly "니케, 체인소맨, 원신, 블루�
 
 // 2026-11-19 user request: picking any preset on the landing asks right away whether to try it.
 test('picking a preset opens the try-it dialog; unpicking does not; the dialog link carries the picks',async()=>{
+ // 2026-11-30: the preset browser opens on Christmas (Nikke is under license review), so a Christmas costume is picked.
  let tree;await act(async()=>{tree=create(React.createElement(page.default));});
  try{
   const dialog=()=>tree.root.findAll(n=>n.type==='section'&&n.props['data-dialog']);
   assert.equal(dialog().length,0);
-  const costume=()=>tree.root.find(n=>n.type==='button'&&n.props['aria-label']==='모더니아 코스튬');
+  const costume=()=>tree.root.find(n=>n.type==='button'&&n.props['aria-label']==='산타걸');
   await act(async()=>costume().props.onClick());
-  assert.equal(dialog().length,1);assert.equal(dialog()[0].props['data-dialog'],'이 코스튬으로 만들어볼까요?');assert.equal(dialog()[0].findByType('strong').props.children,'모더니아 코스튬');
+  assert.equal(dialog().length,1);assert.equal(dialog()[0].props['data-dialog'],'이 코스튬으로 만들어볼까요?');assert.equal(dialog()[0].findByType('strong').props.children,'산타걸');
   const more=dialog()[0].findAll(n=>n.type==='button').find(n=>n.props.children==='더 골라볼게요');await act(async()=>more.props.onClick());
   assert.equal(dialog().length,0,'closes');
   await act(async()=>costume().props.onClick());assert.equal(costume().props['aria-pressed'],false);assert.equal(dialog().length,0,'unpicking does not ask');
