@@ -7522,3 +7522,5 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 
 - 2026-11-30 라이선스 상태 디자인 비교. 로컬 모바일 Chromium의 동일한 의상 목록에서 회색 캡슐, 시계 아이콘, 라벤더 라인 3안을 렌더링하여 Downloads/crefans-preview/license-three.png로 캡처. 디자인 선택 대기.
 - 2안 선택. 카테고리 선택기와 목록에 시계 모양과 상태 텍스트 적용. 검색 카드의 어두운 캡션에서는 흰색으로 표시.
+
+- 2026-11-30 초세기 공유 보너스 모달 디자인. 기준 364720d8, 전용 투명 스톱워치 WebP 및 남은 횟수 행 적용. tsc --noEmit --incremental false 및 git diff --check 종료 0, webpinfo 384×384 alpha, 29,092바이트. 실제 공유 및 배포 미실행.
