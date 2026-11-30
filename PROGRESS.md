@@ -1,3 +1,10 @@
+## 2026-11-30 푸터 AI 사진 편집 → 크리스마스 랜딩, 기존 랜딩 안내 후 이동 (운영 배포 완료)
+
+- 사용자 요청: 푸터·사이드바 공용 링크(ServiceLinks 'AI 사진 편집')를 /service/landing-ai-image-generation/christmas로. 기존 /service/landing-ai-image-generation은 ChristmasLandingNotice가 안내 2.5초 후 쿼리(utm 등) 유지해 location.replace, '바로 이동하기' 제공. 기존 페이지 메타데이터·JSON-LD·sitemap·내부 링크(/service/landing 302, /s 공유, LandingPage 등)는 그대로 두어 안내를 거쳐 이동(SEO 정리는 미결).
+- 기능 7d66667(기준 prod a39a79f). dev ee49d42(cherry-pick) → deploy-dev.sh front 실패0(deploy-logs/20261130-085409.log). prod는 다른 세션 배포 a4f8103 위에 병합 c5736b2, devbox-release front xmas-redirect-1130 --allow-prod-only(prod 전용 변경은 이미 운영 중인 a4f8103분) 09:00 KST OK, 복구본 수거·finalize OK.
+- 검증: 새 테스트 3/3, 대조(쿼리 제거·링크 원복) 2건 실패, typecheck 0, crefans-account 4건 실패는 수정 전 prod와 동일. 개발·운영 모바일 Playwright: 안내 표시→약 2.7~2.9초 후 christmas?utm_source=qa_check… 이동, 푸터 링크 christmas 확인. 운영 확인 시 qa_check utm 방문 1건이 분석에 남음.
+- 주의: 실수로 github prod에 7d66667이 먼저 fast-forward 푸시됨(당시 github prod가 뒤처져 있어 손실 없음), 이후 c5736b2로 origin·github 일치.
+
 ## 2026-11-28 언어 변경 간단 확인 모달·개발 전용
 ## 2026-11-28 가입 이탈 분석 구조
 
