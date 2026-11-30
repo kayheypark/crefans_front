@@ -25,3 +25,19 @@ test('only explicit send of the selected Kakao friend can show the challenge awa
   assert.deepEqual(calls.at(-1).body,{uuid:friend.uuid,proof:friend.proof,code:'share',title:'결과'});
  }finally{if(tree)await act(async()=>tree.unmount());delete global.window;}
 });
+
+test('login retries open a fresh tab and returning refreshes the friend list without sending',async()=>{
+ const listeners={},calls=[];let signed=false,tree;
+ global.window={addEventListener:(k,f)=>listeners[k]=f,removeEventListener:k=>delete listeners[k]};
+ global.document={...global.window,visibilityState:'visible'};
+ const {AiFriendShare}=loadTypeScript('components/crefans/studio/AiFriendShare.tsx',{
+  '@/lib/api/platform':{platformRequest:async path=>{calls.push(path);return signed?{success:true,data:{friends:[],more:false}}:{success:false,errorCode:'FRIEND_LOGIN_REQUIRED'};}}
+ });
+ try{
+  await act(async()=>{tree=create(React.createElement(AiFriendShare,{onSent:()=>assert.fail('no reward for login')}));});
+  const link=()=>tree.root.findByType('a');
+  for(let i=0;i<2;i++){assert.equal(link().props.target,'_blank');assert.equal(link().props.rel,'noopener');assert.equal(link().props.href,'/api/v1/media/friend-share/connect');await act(async()=>link().props.onClick());}
+  signed=true;await act(async()=>listeners.visibilitychange());
+  assert.equal(tree.root.findAllByType('a').length,0);assert.equal(calls.length,2);assert.ok(calls.every(p=>p.includes('/friends?')));
+ }finally{if(tree)await act(async()=>tree.unmount());delete global.document;delete global.window;}
+});
