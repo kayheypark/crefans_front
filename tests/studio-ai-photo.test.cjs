@@ -1076,7 +1076,7 @@ test('share reward: a finished share or link copy claims the reward for that res
  try{
  const claims=[];const {r,click}=await open({shareReward:{refresh:async()=>{},claim:async id=>{claims.push(id);return claims.length===2;}}});
  await click('만들기');
- const trigger=r.root.findAll(n=>n.type==='button'&&text(n).includes('이 결과 공유하기'))[0];await act(async()=>trigger.props.onClick());
+ const trigger=r.root.findAll(n=>n.type==='button'&&text(n).includes('친구에게 공유하기'))[0];await act(async()=>trigger.props.onClick());
  const sheet=()=>r.root.findAll(n=>typeof n.props.onReport==='function'&&typeof n.props.prepare==='function')[0];
  await act(async()=>sheet().props.onReport({where:'ai_result',method:'download',outcome:'done'}));assert.deepEqual(claims,[],'saving the photo is not a share');
  await act(async()=>sheet().props.onReport({where:'ai_result',method:'native',outcome:'cancelled'}));assert.deepEqual(claims,[]);

@@ -198,7 +198,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [heartGame,setHeartGame]=useState<{id:string;kinds:('heart'|'candy'|'moon')[]}|null>(null);
  // 2026-11-30 user request: 10-second challenge attempts a day (server-counted); a share adds 3 (timingBonus opens the notice).
  const [timingAttempts,setTimingAttempts]=useState<AiTimingAttempts|null>(null),[timingBonus,setTimingBonus]=useState<AiTimingAttempts|null>(null);
- function grantTimingShare(mediaId:string){if(!onHeartGame)return;void onHeartGame({action:'timing-share',mediaId}).then(r=>{if(r.success&&r.data.attempts){setTimingAttempts(r.data.attempts);if(r.data.granted)setTimingBonus(r.data.attempts);}}).catch(()=>{});}
+
  const timingClaimReceipt=useRef<AiHeartResult|null>(null);
  const heartQueue=useRef(Promise.resolve()),gameEvent=useRef(0);
  function recordHeart(piece:number){if(!heartGame||!onHeartGame)return;const id=heartGame.id,eventId=String(++gameEvent.current);heartQueue.current=heartQueue.current.then(async()=>{await onHeartGame({action:'click',id,piece,eventId});}).catch(()=>{});}
@@ -434,7 +434,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
 
      {shareReward&&<span className={s.resultShareBubble}>공유하고 이용권 1장 받기</span>}
      <button type="button" className={s.resultShareTrigger} disabled={!sharedResult} onClick={()=>{if(sharedResult){onTrack?.('ai_result_share_clicked',{mode:cosplayOpen?'cosplay':'general'});setShareItem(sharedResult);}}}>
-      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>이 결과 공유하기
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>친구에게 공유하기
      </button>
     </div><div className={s.resultActions}><Action type="button" variant="secondary" disabled={!originalSource} onClick={()=>{if(originalSource){onTrack?.('ai_result_original',{mode:cosplayOpen?'cosplay':'general'});editResult(originalSource);}}}>원본으로</Action><Action type="button" variant="secondary" onClick={()=>{const item=results.find(result=>selected.includes(result.id));if(item){onTrack?.('ai_result_continue',{mode:cosplayOpen?'cosplay':'general'});editResult(item);}}} disabled={selected.length!==1}>계속 보정</Action><Action type="button" onClick={add} disabled={!selected.length}>사진 결정</Action></div>
      {shopLink?<CostumeShopCard shopLink={shopLink} bubble={shopReward?"혹시 진짜로 입어볼 생각도 있어요? (3장)":undefined} onClick={()=>{onTrack?.('costume_shop_clicked',{mode:cosplayOpen?'cosplay':'general',kind:shopLink.category});if(shopReward)void shopReward.claim().then(paid=>{if(paid)setShopRewardOpen(true);});}}/>:<CoupangFeedBanner/>}
@@ -472,18 +472,17 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  </Dialog>
 
  {library&&saveItem&&open&&<AiPhotoSaveToLibrary key={saveItem.id} media={saveItem} model={library} onClose={()=>setSaveItem(null)} onSaved={()=>{setSavedResults(previous=>new Set([...Array.from(previous),saveItem.id]));setSaveItem(null);}}/>}
- {noHearts&&<SignupOfferDialog open={open&&saveSignup} onClose={()=>setSaveSignup(false)} title="내 보관함은 회원 전용이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>사진을 보관하려면 회원가입해 주세요. 지금은 ‘이 결과 공유하기’로 사진을 저장할 수 있어요.</SignupOfferDialog>}
+ {noHearts&&<SignupOfferDialog open={open&&saveSignup} onClose={()=>setSaveSignup(false)} title="내 보관함은 회원 전용이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>사진을 보관하려면 회원가입해 주세요. 지금은 ‘친구에게 공유하기’로 사진을 저장할 수 있어요.</SignupOfferDialog>}
  {library&&stage==='results'?<AiPhotoLibrary open={open&&libraryOpen} model={library} manage onClose={()=>setLibraryOpen(false)}/>:library&&<AiPhotoLibrary open={open&&libraryOpen} model={library} selected={libraryAssets} onSelect={selectLibrary} onEditSource={pickLibrarySource} onChanged={id=>setLibraryAssets(items=>items.filter(item=>item.id!==id))} onClose={()=>setLibraryOpen(false)}/>}
- {open&&shareItem&&<AiResultShare title={sharedResultTitle} key={shareItem.id} createLink={async()=>{
+ {open&&shareItem&&<AiResultShare onFriendSent={attempts=>{setTimingAttempts(attempts);setTimingBonus(attempts);setShareItem(null);}} title={sharedResultTitle} key={shareItem.id} createLink={async()=>{
   const presets=resultSharePresets.current.get(shareItem.id)||shareItem.aiSharePresets||[];
-  const response=await platformRequest<{code:string}>('/media/result-shares',{mediaId:shareItem.id,presets,campaign:rememberEntrySource().utmCampaign});
+  const response=await platformRequest<{code:string;friendSharing:boolean;sharesLeft:number}>('/media/result-shares',{mediaId:shareItem.id,presets,campaign:rememberEntrySource().utmCampaign});
   if(!response.success)throw Error(response.errorMessage||'공유 링크를 만들지 못했어요.');
-  return new URL('/r/'+response.data.code,window.location.origin).href;
+  return {url:new URL('/r/'+response.data.code,window.location.origin).href,friendSharing:response.data.friendSharing,sharesLeft:response.data.sharesLeft};
  }} item={shareItem} eligible={!!shareReward} onClose={()=>setShareItem(null)} onReport={report=>{
   onShareReport?.(report);
   if(report.outcome==='done'){onTrack?.('ai_result_shared',{mode:cosplayOpen?'cosplay':'general'});
    // 2026-11-20 user decision: sharing (share sheet finished) or copying the link pays the reward at once; saving the photo does not.
-   if(report.method==='native'||report.method==='copy'||report.method==='kakao')grantTimingShare(shareItem.id);
    if(shareReward&&(report.method==='native'||report.method==='copy'||report.method==='kakao'))void shareReward.claim(shareItem.id).then(paid=>{if(paid){setShareItem(null);setShareRewardOpen(true);}});}
  }}/>}
  {/* 2026-11-20 user report: a modal says the share reward arrived. */}
@@ -493,7 +492,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   <div className={s.timingBonusArt}><Image src="/brand/ai-photo/timing-bonus-stopwatch.webp" alt="" width={128} height={128}/></div>
   <p>공유해 줘서 고마워요. 초세기 도전이 늘었어요.</p>
   <div className={s.timingBonusBalance}><span>오늘 남은 도전</span><strong>{timingBonus?.remaining??0}번</strong></div>
-  <small>공유 보너스는 하루 3번까지예요.</small>
+  <small>친구 공유 보너스는 하루 10번까지예요.</small>
  </div><DialogActions><Action type="button" onClick={()=>setTimingBonus(null)}>확인</Action></DialogActions></Dialog>
  <Dialog open={open&&shopRewardOpen} onClose={()=>setShopRewardOpen(false)} title="이용권 3장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>의상 구경 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShopRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
  <Dialog open={open&&shareRewardOpen} onClose={()=>setShareRewardOpen(false)} title="이용권 1장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>공유해 줘서 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShareRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>

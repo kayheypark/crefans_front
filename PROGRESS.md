@@ -7524,3 +7524,6 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 - 2안 선택. 카테고리 선택기와 목록에 시계 모양과 상태 텍스트 적용. 검색 카드의 어두운 캡션에서는 흰색으로 표시.
 
 - 2026-11-30 초세기 공유 보너스 모달 디자인. 기준 364720d8, 전용 투명 스톱워치 WebP 및 남은 횟수 행 적용. tsc --noEmit --incremental false 및 git diff --check 종료 0, webpinfo 384×384 alpha, 29,092바이트. 실제 공유 및 배포 미실행.
+- 2026-11-30 12:46 KST 운영 배포 완료. dev 6f0e5e42, prod c43a9a5d. 양쪽 모달·스타일·이미지 동일 확인 후 기존 브랜치 차이를 허용해 devbox-release.sh front timing-bonus-art-1130 --allow-prod-only 종료 0. /tmp/verify-crefans-bonus-art.py 종료 0. 실제 /service/try 번들에 이미지 참조와 남은 도전 표시 확인, 공개 WebP 29,092바이트가 원본 SHA-256 88f908c1dc73f904c9f059f71d1f345bc78357de0a08b1d7bd4285e031d275e9와 일치. 실계정 공유·횟수 지급 미실행.
+- 2026-11-30 친구 공유 개편(c43a9a5d 기준). 결과/작성 화면에 ‘친구에게 공유하기’, 카카오 로그인 → 카카오가 제공한 친구 선택 → 발송. 복사·선택·취소만으로 도전 추가를 요청하는 경로 삭제. 별도 공유 이용권 정책 유지. 한도 10회 및 사진별 1회 표시. 서버 작업본 crefans_server-friend-share와 함께 반영해야 한다.
+- 검증: tsc --noEmit --incremental false, git diff --check 종료 0. node --test tests/ai-friend-share.test.cjs tests/ai-photo-timing-attempts.test.cjs tests/ai-result-card.test.cjs tests/ai-result-share-link.test.cjs 종료 0 (12개). 기존 편집기 통합 검사에서는 기준 커밋에서도 발생하는 동일한 실패 8건을 관찰했으며 전체 통과 아님. check:docs는 기존 API 설명 누락·생성 계약 불일치 등으로 실패. 카카오 실제 승인·실전송·운영 배포 미검증.
