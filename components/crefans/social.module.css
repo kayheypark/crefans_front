@@ -10,6 +10,8 @@
 
 
 .post{padding:20px 0 8px;border-bottom:1px solid var(--cf-landing-line)}
+.feed .post[data-christmas]{background:#f7fafc url("/brand/ai-photo/christmas-snowfall-v2.svg") center top / 480px 560px repeat}
+@media(prefers-reduced-motion:reduce){.feed .post[data-christmas]{background-image:url("/brand/ai-photo/christmas-snowflakes-v1.svg");background-size:108px 124px}}
 .postHeading,.identity{display:flex;align-items:center;gap:10px}
 .postHeading{justify-content:space-between;margin-bottom:13px}
 .postHeading>.identity{margin-right:auto;flex:1}
