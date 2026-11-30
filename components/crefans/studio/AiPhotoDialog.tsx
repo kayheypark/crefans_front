@@ -34,6 +34,7 @@ import {CoupangFeedBanner} from '../CoupangFeedBanner';
 import {AiPhotoReview,defaultReviewDraft,type AiReviewDraft} from './AiPhotoReview';
 import {AiBodyAdjustments} from './AiBodyAdjustments';
 import {AiPhotoWardrobe,CostumeGender} from './AiPhotoWardrobe';
+import {CostumeLicenseAlert} from './CostumeLicenseAlert';
 import Icon from '../Icon';
 import type {ApiResult} from '@/types/crefans';
 import type {AiHeartInput,AiHeartResult,AiPhotoEditInput,AiPhotoEditResult,AiPhotoKind,AiPhotoTicketResult,AiReviewInput,AiReviewModel,AiReviewReward,StudioMedia} from '@/types/crefans-studio-management';
@@ -118,7 +119,8 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [ownBackgroundTab,setOwnBackgroundTab]=useState(false),[ownBackground,setOwnBackground]=useState<StudioMedia|null>(null),[uploadedBackgrounds,setUploadedBackgrounds]=useState<StudioMedia[]>([]),[backgroundUploading,setBackgroundUploading]=useState(false);
  const [posePosture,setPosePosture]=useState<AiPhotoPosePosture>('sitting');
  const [outfitPart,setOutfitPart]=useState<AiPhotoOutfitPart>('top');
- const costumeOptions=useCostumeLicenseOptions();
+ const {options:costumeOptions,isLocked:costumeLocked}=useCostumeLicenseOptions(),[licenseAlert,setLicenseAlert]=useState(false);
+ const lockedOutfit=(items:{kind:string;prompt:string}[])=>items.some(item=>item.kind==='outfit'&&costumeLocked(aiPhotoCostumes.find(costume=>aiPhotoPresetText(costume.prompt)===aiPhotoPresetText(item.prompt))?.category));
  const [costumeCategory,setCostumeCategory]=useState<AiPhotoCostumeCategory>('christmas');
  const costumes=aiPhotoSortByUsage('outfit',aiPhotoCostumes.filter(costume=>presetQuery.trim()?aiPhotoPresetMatches(presetQuery,aiPhotoCostumeAppearance(costume,targetGender).name,costume.name,costume.detail,aiPhotoCostumeCategories.find(category=>category.value===costume.category)!.label):costume.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew);
  const cosplay=kind==='outfit'&&cosplayOpen;
@@ -150,6 +152,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
   return false;
  }
  async function pickPreset(value:string){
+  if(value!==AI_PHOTO_KEEP_ORIGINAL&&!isPresetSelected(value)&&lockedOutfit([{kind,prompt:value}])){setLicenseAlert(true);return;}
   if(noHearts&&value!==AI_PHOTO_KEEP_ORIGINAL&&!isPresetSelected(value)&&!await allowedPresets([{kind,prompt:value}]))return;
   setLibraryAssets(items=>items.filter(item=>photoAssetKind(item.category)!==kind));if(kind==='background')setOwnBackground(null);if(value===AI_PHOTO_KEEP_ORIGINAL){applyPresets(selectedPresets.filter(item=>item.kind!==kind));return;}const part=kind==='outfit'?aiPhotoOutfitByPrompt(aiPhotoPresetText(value))?.part:undefined,multi=aiPhotoMultiSelectKinds.includes(kind);applyPresets([...selectedPresets.filter(item=>item.kind!==kind||(multi&&item.prompt!==aiPhotoPresetText(value))||(!!part&&!!aiPhotoOutfitByPrompt(item.prompt)&&aiPhotoOutfitByPrompt(item.prompt)!.part!==part)),...(isPresetSelected(value)?[]:[{kind,prompt:aiPhotoPresetText(value)}])]);}
  // 2026-11-19 이탈 분석: 편집창이 열릴 때마다 퍼널 단계를 남긴다(모델이 actor를 붙여 PostHog로 보냄).
@@ -159,7 +162,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  // 2026-11-17 user request: presets picked on the AI photo landing are applied the first time the editor opens.
  const handoffTried=useRef(false);
  useEffect(()=>{if(!open||handoffTried.current)return;handoffTried.current=true;const presets=takeAiPhotoHandoff();if(!presets.length)return;
-  void (async()=>{if(!await allowedPresets(presets))return;
+  void (async()=>{if(lockedOutfit(presets)){setLicenseAlert(true);return;}if(!await allowedPresets(presets))return;
   if(applyPresets(presets)){if(presets.some(item=>item.kind==='outfit'))setCosplayOpen(true);setKind(presets[0].kind);for(const item of presets)revealSelection(item.kind,presets);}})();
  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the first open
  },[open]);
@@ -265,6 +268,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const generating=useRef(false);
  async function generate(retryImproved=false){
   if(busy||generating.current)return;
+  if(lockedOutfit(selectedPresets)){setLicenseAlert(true);return;}
   generating.current=true;
   try{await runGenerate(retryImproved);}finally{generating.current=false;}
  }
@@ -390,7 +394,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
      {kind!=='body'&&!(kind==='background'&&ownBackgroundTab)&&<div className={s.presetSearch}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="프리셋 검색" placeholder={cosplay?'의상 이름·작품 검색':`${aiPhotoKinds.find(item=>item.value===kind)!.label} 프리셋 검색`} value={presetQuery} onChange={event=>searchPresets(event.target.value)} disabled={busy}/>{presetQuery&&<button type="button" aria-label="검색어 지우기" disabled={busy} onClick={()=>searchPresets('')}>×</button>}</div>}
      {kind==='outfit'&&cosplayOpen?<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.wardrobe}>
       <p className={s.costumeHint}>{AI_PHOTO_COSTUME_HINT}</p>
-      <AiPhotoWardrobe searchStatuses={presetQuery.trim()?new Map(costumeOptions.map(option=>[option.value,option.status])):undefined} targetGender={targetGender} categoryPicker={<SelectField className={s.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{setCostumeCategory(value as AiPhotoCostumeCategory);searchPresets('');}} options={costumeOptions} disabled={busy}/>} key={`${costumeCategory}-${presetQuery}-${revealed}`} items={costumes.filter(costume=>aiPhotoCostumeAvailable(costume,targetGender))} selectedPrompts={selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)} disabled={busy} onPick={pickPreset}/>
+      <AiPhotoWardrobe searchStatuses={presetQuery.trim()?new Map(costumeOptions.map(option=>[option.value,option.status])):undefined} targetGender={targetGender} categoryPicker={<SelectField className={s.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{if(costumeLocked(value)){setLicenseAlert(true);return;}setCostumeCategory(value as AiPhotoCostumeCategory);searchPresets('');}} options={costumeOptions} disabled={busy}/>} key={`${costumeCategory}-${presetQuery}-${revealed}`} items={costumes.filter(costume=>aiPhotoCostumeAvailable(costume,targetGender))} selectedPrompts={selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)} disabled={busy} onPick={pickPreset}/>
       {franchisePicked&&<p className={s.costumeNote} role="note" data-franchise-notice="true">{franchiseCostumeNotice}</p>}
      </div>:<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.presets}>
       {kind==='background'&&ownBackgroundTab?<div className={s.ownBackground}>
@@ -482,6 +486,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
    if(shareReward&&(report.method==='native'||report.method==='copy'||report.method==='kakao'))void shareReward.claim(shareItem.id).then(paid=>{if(paid){setShareItem(null);setShareRewardOpen(true);}});}
  }}/>}
  {/* 2026-11-20 user report: a modal says the share reward arrived. */}
+ <CostumeLicenseAlert open={open&&licenseAlert} onClose={()=>setLicenseAlert(false)} onChristmas={()=>{setLicenseAlert(false);setCostumeCategory('christmas');searchPresets('');}}/>
  <Dialog open={open&&shopRewardOpen} onClose={()=>setShopRewardOpen(false)} title="이용권 3장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>의상 구경 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShopRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
  <Dialog open={open&&shareRewardOpen} onClose={()=>setShareRewardOpen(false)} title="이용권 1장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>공유해 줘서 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShareRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
  {open&&videoSource&&<Dialog open onClose={()=>setVideoSource(null)} title="사진을 동영상으로" fullscreenOnMobile><ResultVideoStudio source={videoSource.url} sourceId={videoSource.id} guest={noHearts} onChangePhoto={()=>setVideoSource(null)}/></Dialog>}
