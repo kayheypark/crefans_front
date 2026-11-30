@@ -1,0 +1,14 @@
+// 2026-11-30 user request: 10-second challenge — 5 attempts a day, sharing an own AI photo adds 3 (3 shares a day).
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),React=require('react'),{create,act}=require('react-test-renderer'),{loadTypeScript}=require('./load-typescript.cjs');global.IS_REACT_ACT_ENVIRONMENT=true;
+const css={'./AiTimingSuccessModal':{AiTimingSuccessModal:()=>null},'./ai-photo.module.css':{__esModule:true,default:new Proxy({},{get:(_,k)=>String(k)})}};
+const {AiPhotoTimingGame}=loadTypeScript('components/crefans/studio/AiPhotoTimingGame.tsx',css);
+const text=node=>JSON.stringify(node.toJSON());
+global.document={hidden:false,addEventListener(){},removeEventListener(){}};global.requestAnimationFrame=()=>1;global.cancelAnimationFrame=()=>{};global.performance=global.performance||{now:()=>Date.now()};
+async function render(attempts){const events=[];let r;await act(async()=>{r=create(React.createElement(AiPhotoTimingGame,{attempts,onTimingEvent:action=>events.push(action),onClaimTiming:async()=>({awarded:0,capped:false,exact:false,status:'stopped'})}));});return{r,events,button:()=>r.root.findAll(n=>n.type==='button').find(b=>b.props.className==='timingButton')};}
+test('attempts left are shown and a start is allowed',async()=>{const {r,events,button}=await render({limit:5,used:3,remaining:2,shareBonus:3,sharesLeft:3});assert.match(text(r),/오늘 남은 도전 2\/5번/);assert.equal(button().props.disabled,false);await act(async()=>button().props.onClick());assert.deepEqual(events,['timing-start']);r.unmount();});
+test('no attempts left blocks the start and points to sharing',async()=>{const {r,events,button}=await render({limit:5,used:5,remaining:0,shareBonus:3,sharesLeft:3});assert.equal(button().props.disabled,true);assert.match(text(r),/오늘 도전 끝/);assert.match(text(r),/결과 사진을 공유하면 3번 더 도전할 수 있어요/);await act(async()=>button().props.onClick());assert.deepEqual(events,[]);r.unmount();});
+test('after the share bonuses are used up it says tomorrow 9 AM',async()=>{const {r}=await render({limit:14,used:14,remaining:0,shareBonus:3,sharesLeft:0});assert.match(text(r),/내일 오전 9시에 다시 5번 도전할 수 있어요/);r.unmount();});
+test('editor fetches attempts at game start, counts starts and grants on a completed share',()=>{const d=fs.readFileSync('components/crefans/studio/AiPhotoDialog.tsx','utf8'),m=fs.readFileSync('components/crefans/studio/ManagementPages.tsx','utf8');
+ assert.match(d,/onHeartGame\(\{action:'timing-status'\}\)/);assert.match(d,/if\(r\.success&&r\.data\.timing\?\.attempts\)setTimingAttempts/);
+ assert.match(d,/if\(report\.method==='native'\|\|report\.method==='copy'\|\|report\.method==='kakao'\)grantTimingShare\(shareItem\.id\)/);
+ assert.match(m,/aiHeartGame\?\.\(\{action:'timing-share',mediaId:editorShare\.id\}\)/);});

@@ -5,9 +5,11 @@ export type AiReviewReward={unit:'hearts'|'tickets';rating:number;comment:number
 export type AiReviewStatus={eligible:boolean;reward?:AiReviewReward};
 export type AiReviewResult={id:string;hearts:number;tickets:number;capped:boolean;wallet?:{hearts:number;credits:number}};
 export type AiReviewModel={status:()=>Promise<ApiResult<AiReviewStatus>>;submit:(input:AiReviewInput)=>Promise<ApiResult<AiReviewResult>>};
-export type AiHeartInput={action:'start'|'click'|'finish'|'timing-start'|'timing-stop'|'timing-cancel';id?:string;piece?:number;eventId?:string;elapsedMs?:number};
-export type AiTimingSettlement={awarded:number;capped:boolean;exact:boolean;status:string};
-export type AiHeartResult={timing?:AiTimingSettlement;remaining?:number;id?:string;kinds?:('heart'|'candy'|'moon')[];score?:number;hearts?:number;credits?:number;earned?:number;converted?:number;/** 2026-11-21 guest: credit paid for this game (0 or 0.5) and whether today's cap stopped it. */ticket?:number;capped?:boolean};
+export type AiHeartInput={action:'start'|'click'|'finish'|'timing-start'|'timing-stop'|'timing-cancel'|'timing-status'|'timing-share';id?:string;piece?:number;eventId?:string;elapsedMs?:number;mediaId?:string};
+/** 2026-11-30: 10-second challenge attempts left today (5 a day, +3 per share of an own AI photo, 3 shares a day). */
+export type AiTimingAttempts={limit:number;used:number;remaining:number;shareBonus:number;sharesLeft:number};
+export type AiTimingSettlement={awarded:number;capped:boolean;exact:boolean;status:string;attempts?:AiTimingAttempts};
+export type AiHeartResult={attempts?:AiTimingAttempts;granted?:boolean;timing?:AiTimingSettlement;remaining?:number;id?:string;kinds?:('heart'|'candy'|'moon')[];score?:number;hearts?:number;credits?:number;earned?:number;converted?:number;/** 2026-11-21 guest: credit paid for this game (0 or 0.5) and whether today's cap stopped it. */ticket?:number;capped?:boolean};
 import type {ShopModel} from './crefans-shop';
 import type {ShareReport} from '@/lib/api/share-report';
 export type {ShareReport};
