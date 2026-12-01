@@ -30,7 +30,6 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
  const [startingAuth,setStartingAuth]=useState(false),[checkingPortrait,setCheckingPortrait]=useState(false);
  const [verified,setVerified]=useState(false),[authLink,setAuthLink]=useState('');
- const authTab=useRef<Window|null>(null);
  const loginHref=useCurrentLoginHref('/service');
  const readVerification=()=>platformRequest<{available:boolean;verified:boolean}>('/studio/ai-photo/video/portrait/available');
  useEffect(()=>{
@@ -50,7 +49,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
    if(!live)return;
    if(r.success&&r.data.verified){
     setVerified(true);setAuthLink('');setConfirmPhoto(true);
-   }else if(authTab.current?.closed){setAuthLink('');}
+   }
   }
   const timer=setInterval(()=>void check(),2000);
   window.addEventListener('focus',check);
@@ -61,13 +60,10 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
   if(localCamera){setConfirmPhoto(true);return;}
   if(guest){location.assign(loginHref);return;}
   if(startingAuth)return;
-  const tab=!verified&&location.hostname==='crefans.com'&&paid!=null&&paid>=ticketCost?window.open('about:blank','_blank'):null;
-  if(tab)tab.opener=null;
-  authTab.current=tab;
   setStartingAuth(true);
   try{
    const {storageKey}=await videoRequest();
-   if(sessionStorage.getItem(storageKey)){tab?.close();void start();return;}
+   if(sessionStorage.getItem(storageKey)){void start();return;}
    const quota=await platformRequest<{paidRemaining:number}>('/studio/ai-photo/quota');
    const balance=quota.success?quota.data.paidRemaining:null;
    setPaid(balance);
@@ -77,12 +73,11 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
    const status=await readVerification();
    if(!status.success||!status.data.available)throw Error('얼굴 인증 상태를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.');
    setVerified(status.data.verified);
-   if(status.data.verified){tab?.close();setConfirmPhoto(true);return;}
+   if(status.data.verified){setConfirmPhoto(true);return;}
    const r=await platformRequest<{url:string}>('/studio/ai-photo/video/portrait/start',{});
    if(!r.success)throw Error(r.errorMessage||'얼굴 인증을 시작하지 못했어요.');
    setAuthLink(r.data.url);
-   if(tab&&!tab.closed)tab.location.replace(r.data.url);
-  }catch(e){tab?.close();setError(e instanceof Error?e.message:'얼굴 인증을 시작하지 못했어요.');setErrorOpen(true);}
+  }catch(e){setError(e instanceof Error?e.message:'얼굴 인증을 시작하지 못했어요.');setErrorOpen(true);}
   finally{setStartingAuth(false);}
  }
  const [average,setAverage]=useState<number|null>(null),[attaching,setAttaching]=useState(false);
@@ -214,7 +209,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" className={photo.createWithQuota} disabled={startingAuth||(!action&&keepFraming&&!prompt.trim())} onClick={()=>void makeVideo()}><span className={photo.createLabel}>{startingAuth?'인증 확인 중…':'영상 만들기'}</span><span className={photo.createQuota}>{guest?'0장 보유':paid===undefined?'잔액 확인 중':paid===null?'잔액 확인 불가':paid+'장 보유'}</span></Action>}
  {!busy&&!clip&&!guest&&paid!=null&&ticketCost>paid&&sourceId&&<p className={photo.methodShortage}>구매·구독 이용권이 {ticketCost-paid}장 더 필요해요.</p>}
  {guest&&!busy&&<SignupTicketBanner video onClick={()=>setSignupOpen(true)}/>}
- <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" className={`${s.consentDialog} ${s.authDialog}`} illustration={<img src="/brand/video-presets/consent-selfie-v1.webp" alt="" width={840} height={280}/>} onClose={()=>{authTab.current?.close();setAuthLink('');}}>
+ <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" className={`${s.consentDialog} ${s.authDialog}`} illustration={<img src="/brand/video-presets/consent-selfie-v1.webp" alt="" width={840} height={280}/>} onClose={()=>setAuthLink('')}>
   <div className={s.consentBody}>
    <p>BytePlus에서 얼굴 인증을 마치고 돌아오면 영상 만들기를 이어갈 수 있어요.</p>
    <p className={s.authMerchant}>인증 화면의 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>
