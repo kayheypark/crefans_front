@@ -13,7 +13,7 @@ export function trackVideoJob(id:string){
  if(!validJob(id))return;
  pending.add(id);
  try{localStorage.setItem(prefix+id,String(Date.now()));}catch{}
- window.dispatchEvent(new Event('video-job-tracked'));
+ window.dispatchEvent(new CustomEvent('video-job-tracked',{detail:id}));
 }
 export function videoNoticeDetails(href:string){
  const params=new URLSearchParams(href.split('?')[1]||'');
