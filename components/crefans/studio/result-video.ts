@@ -31,7 +31,7 @@ export function isLocalCamera(camera:CameraPreset|undefined):camera is LocalCame
  return camera==='zoom'||camera==='slide'||camera==='pull';
 }
 export const qualities=[
- {label:'빠르게',size:480},{label:'표준',size:720},{label:'고화질',size:1080}
+ {label:'빠르게',size:480,units:5},{label:'표준',size:720,units:10},{label:'고화질',size:1080,units:20}
 ] as const;
 
 // Development prototype: render camera movement locally. No provider request or credit charge.

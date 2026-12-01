@@ -22,7 +22,7 @@
 @media(max-width:767px){
  dialog[open]:has(>.studio),.page:has(>.studio){padding-bottom:0}
  dialog[open]:has(>.studio){--video-dialog-gutter:16px;padding-inline:var(--video-dialog-gutter)}
- dialog[open]>.studio>.footer{margin-inline:calc(-1 * var(--video-dialog-gutter));padding-inline:calc(var(--video-dialog-gutter) + 16px);background:var(--cf-color-surface,#fff)}
+ dialog[open]>.studio>.footer{margin-inline:calc(-1 * var(--video-dialog-gutter));padding-inline:var(--video-dialog-gutter);background:var(--cf-color-surface,#fff)}
  .studio>.footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }
 
@@ -74,3 +74,6 @@ dialog.reviewDialog{width:min(360px,calc(100vw - 32px));padding:20px;background:
 .reviewPrompt div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:6em;overflow:auto;margin-top:4px}
 .reviewDialog .reviewNote{margin:14px 0;line-height:1.5}
 .reviewDialog .reviewActions{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:14px}
+
+.studio .optionRow{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%;box-sizing:border-box}
+.studio .optionRow>button{min-width:0;padding-inline:4px}

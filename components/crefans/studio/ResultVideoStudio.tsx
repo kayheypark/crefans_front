@@ -30,7 +30,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  const {camera,prompt}=draft;
  const action=draft.action??undefined;
  const qualityHint=useMethodToast();
- const [size,setSize]=useState(720),[seconds,setSeconds]=useState(5);
+ const [size,setSize]=useState<typeof qualities[number]['size']>(720),[seconds,setSeconds]=useState(5);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
  const [startingAuth,setStartingAuth]=useState(false),[checkingPortrait,setCheckingPortrait]=useState(false);
  const [verified,setVerified]=useState(false),[authLink,setAuthLink]=useState('');
@@ -130,7 +130,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
  function reset(){setClip(null);setError('');setSaved(false);uploadId.current='';}
  const localCamera=isLocalCamera(camera)&&!action&&!prompt.trim();
- const costAt=(resolution:number)=>localCamera?0:seconds*(resolution===1080?10:resolution===720?2:1);
+ const costAt=(resolution:typeof size)=>localCamera?0:qualities.find(q=>q.size===resolution)!.units;
  const ticketCost=costAt(size);
  async function videoRequest(){
     const verifiedPortrait=location.hostname==='crefans.com'&&!guest;
@@ -223,13 +223,13 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  <img src={m.image??source} alt=""/><span className={photo.presetCaption}>{m.name}</span><span className={photo.presetCheck} aria-hidden="true">{(action===m.id||camera===m.id)?'✓':''}</span></button>)}</div>
  {action==='turn'&&<p className={s.note}>한 바퀴 턴은 발끝까지 보이는 전신 사진을 추천해요.</p>}
  {camera==='detail'&&<p className={s.note}>디테일 확대는 소품이나 의상 장식이 잘 보이는 사진을 추천해요.</p>}
- {!waveDemo&&<div className={photo.posePosture} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
+ {!waveDemo&&<div className={photo.posePosture+' '+s.optionRow} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
  {sourceId&&<AiPhotoPromptTools translationOnly value={prompt} onChange={value=>{reset();updateDraft({prompt:value});}} model={promptTools} member={!guest} signupHref={signupHref} disabled={busy} renderPrompt={controls=><div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" labelAction={controls} tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();updateDraft({prompt:event.target.value});}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}/>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
  {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
  {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
  </div>}<div className={photo.footer+' '+s.footer}>
- {!clip&&!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices}>{qualities.filter(q=>q.size!==1080).map(q=><label key={q.size}>
+ {!clip&&!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices+' '+s.optionRow}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onClick={()=>qualityHint.show(q.size+'p '+q.label+'로 영상을 만들어요.')} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.size}p</strong><small>{costAt(q.size)}장</small></span></label>)}</div>}
  {qualityHint.toast}
