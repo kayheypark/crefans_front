@@ -11,7 +11,7 @@ export const motions=[
  {id:'selfie-front',name:'셀카(전면카메라)',category:'카메라',image:'/brand/ai-photo/shoot-concept/shoot-01-v1.webp'},
  {id:'selfie-rear',name:'셀카(후면카메라)',category:'카메라',image:'/brand/ai-photo/shoot-concept/shoot-02-v1.webp'},
  {id:'photographer',name:'남이찍어줌',category:'카메라',image:'/brand/ai-photo/shoot-concept/shoot-03-v1.webp'},
- {id:'fixed',name:'고정 카메라',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-01-v1.webp'},
+ {id:'fixed',name:'고정 카메라',category:'카메라',image:'/brand/video-presets/fixed-tripod-v1.webp'},
  {id:'zoom',name:'클로즈업',category:'카메라',image:'/brand/video-presets/zoom.webp'},
  {id:'pull',name:'줌 아웃',category:'카메라',image:'/brand/video-presets/pull.webp'},
  {id:'slide',name:'가로 슬라이드',category:'카메라',image:'/brand/video-presets/slide.webp'},
