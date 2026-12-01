@@ -7608,3 +7608,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-12-01 별도 얼굴 인증 카드 제거. 영상 만들기 클릭 시 개발 인증 상태 조회 → 필요시 BytePlus 새 탭 → 복귀 후 서버 확인 → 기존 생성 동의 단계. 기기 내 카메라 효과는 기존 무료 동작 유지.
 검증: 개발 front 9f4b0802 / server 2f1a503, 모바일 390x844 Chrome. 화질 재클릭 좌표 중앙 오차 3px 미만·자동 닫힘, 영어 번역/원본 복원(번역 대역), 영상 만들기 클릭 실제 BytePlus 새 탭, 인증 완료 대역 후 생성 동의 전환. 촬영·영상 생성 미실행. /Users/ethan/.codex/visualizations/2026/12/01/video-verification/quality.png
 2026-12-01 영상 편집 모달의 자동 그리드 열이 언어 버튼의 최소 콘텐츠 폭으로 늘어나 390px 기기에서 내부 스크롤 폭 499px 재현. 단일 열 minmax(0,1fr) 적용 후 개발 화면 CSS 대조에서 320/390/430px 모두 모달 폭 일치, 언어 목록 자체 스크롤 유지.
+개발 배포 0abbdb42 실패 0. 배포본에서 CHECK=1 node /tmp/cf-overflow.cjs 종료 0. Chrome 모바일 320/390/430px, 마지막 언어 버튼 도달 및 영상 만들기 가시 폭 검증. 캡처 /Users/ethan/.codex/visualizations/2026/12/01/video-verification/fit.png.
+2026-12-01 개발 영상 완료 → 첨부하고 글쓰기(직접/사진 결과 편집 진입), 상호 안내, 인증 DB 저장 후 가입 완료 스타일 체크 및 2.5초 자동 닫기·수동 복귀 안내. 생성 중 전체 화면 네이티브 모달로 클릭·Esc 방지, 경과 시간·실측 평균 제공. tsc --noEmit --incremental false 및 콜백 JS 구문 통과.

@@ -3,7 +3,15 @@
   history.replaceState(null, '', location.pathname);
   const status = document.getElementById('status');
   const retry = document.getElementById('retry');
+  const heading = document.getElementById('heading');
+  const close = document.getElementById('close');
+  function returnToEditor() {
+    window.close();
+    status.textContent = '브라우저가 탭을 닫지 않으면 원래 영상 편집 탭으로 돌아가 주세요.';
+  }
+  close.onclick = returnToEditor;
   if (location.hostname !== 'www-dev.crefans.com' || params.get('resultCode') !== '10000' || !params.get('bytedToken')) {
+    heading.textContent = '얼굴 인증을 확인할 수 없어요';
     status.textContent = '인증 성공을 확인할 수 없어요. 영상 편집 탭에서 다시 시작해 주세요.';
     return;
   }
@@ -16,8 +24,13 @@
       });
       const result = await response.json();
       if (!response.ok || !result.success || !result.data?.verified) throw new Error();
-      status.textContent = '인증 결과를 저장했어요. 영상 편집 탭으로 돌아가 주세요.';
+      heading.textContent = '얼굴 인증이 완료됐어요';
+      document.getElementById('check').hidden = false;
+      close.hidden = false;
+      status.textContent = '인증 결과를 저장했어요. 잠시 후 이 창이 닫히고 영상 편집을 이어갈 수 있어요.';
+      window.setTimeout(returnToEditor, 2500);
     } catch {
+      heading.textContent = '인증 결과 저장을 다시 시도해 주세요';
       status.textContent = '인증 결과를 저장하지 못했어요. 로그인 상태를 확인하고 다시 시도해 주세요.';
       retry.hidden = false;
     }

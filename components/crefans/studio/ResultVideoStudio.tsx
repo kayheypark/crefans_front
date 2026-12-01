@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {platformRequest} from '@/lib/api/platform';
+import {VideoWaitLayer} from './VideoWaitLayer';
 import {useMethodToast} from './useMethodToast';
 import {AiPhotoPromptTools} from './AiPhotoPromptTools';
 import type {PromptToolsModel} from '@/types/crefans-prompt-tools';
@@ -17,7 +18,7 @@ import {designVariables} from '@/lib/design/tokens';
 import photo from './ai-photo.module.css';
 import s from './result-video.module.css';
 
-export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,promptTools}:{promptTools?:PromptToolsModel;source:string;sourceId?:string;guest?:boolean;onChangePhoto?:()=>void}){
+export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,promptTools,onAttach}:{onAttach?:(url:string,ext:string)=>Promise<void>;promptTools?:PromptToolsModel;source:string;sourceId?:string;guest?:boolean;onChangePhoto?:()=>void}){
  const [action,setAction]=useState<'wave'|'clap'|undefined>('wave');
  const [camera,setCamera]=useState<'zoom'|'slide'|'pull'>();
  const [prompt,setPrompt]=useState('');
@@ -73,6 +74,15 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
   }catch(e){tab?.close();setError(e instanceof Error?e.message:'얼굴 인증을 시작하지 못했어요.');setErrorOpen(true);}
   finally{setStartingAuth(false);}
  }
+ const [average,setAverage]=useState<number|null>(null),[attaching,setAttaching]=useState(false);
+ const attachLock=useRef(false);
+ async function finish(){
+  if(!clip||!onAttach||attachLock.current)return;
+  attachLock.current=true;setAttaching(true);
+  try{await onAttach(clip.url,clip.ext);}
+  catch(e){setError(e instanceof Error?e.message:'영상을 첨부하지 못했어요.');setErrorOpen(true);}
+  finally{attachLock.current=false;setAttaching(false);}
+ }
  const [confirmPhoto,setConfirmPhoto]=useState(false);
  const [errorOpen,setErrorOpen]=useState(false);
  const [watermark,setWatermark]=useState(true);
@@ -112,9 +122,9 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
       if(!ready)throw Error('사진을 확인 중이에요. 잠시 후 다시 시도해 주세요.');
       if(controller.signal.aborted)return;
      }
-     const submitted=await platformRequest<{job:string}>(path,{...settings,selfPhotoConfirmed:true});
+     const submitted=await platformRequest<{job:string;averageSeconds?:number|null}>(path,{...settings,selfPhotoConfirmed:true});
      if(!submitted.success)throw Error(submitted.errorMessage||'영상 요청에 실패했어요.');
-     pending=submitted.data.job;sessionStorage.setItem(storageKey,pending);
+     setAverage(submitted.data.averageSeconds??null);pending=submitted.data.job;sessionStorage.setItem(storageKey,pending);
     }
     for(let i=0;i<180;i++){
      if(controller.signal.aborted)return;
@@ -158,6 +168,9 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onClick={()=>qualityHint.show(q.size+'p '+q.label+'로 영상을 만들어요.')} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
  {qualityHint.toast}
+ {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
+ {busy&&<VideoWaitLayer source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
+ {clip&&onAttach&&<Action type="button" disabled={attaching} onClick={()=>void finish()}>{attaching?'영상 첨부 중…':'영상 첨부하고 글쓰기'}</Action>}
  {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={startingAuth||(!action&&!camera&&!prompt.trim())} onClick={()=>void makeVideo()}>{startingAuth?'인증 확인 중…':'영상 만들기'}</Action>}
  <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" onClose={()=>{authTab.current?.close();setAuthLink('');}}>
   <p>BytePlus에서 인증을 마치고 돌아오면 영상 만들기를 이어갈 수 있어요.</p>
