@@ -259,7 +259,6 @@ export function FeedEnd(){return <p className={s.feedEnd} role="status">모두 �
 export function FeedPage({model}:{model:ServiceViewModel}){
   const {data,basePath}=model;
   const member=model.mode==='live'&&model.signedIn;
-  const canCompose=member&&!!model.viewerId&&model.ownCreatorIds?.includes(model.viewerId);
   const [localCategory,setLocalCategory]=useState('전체');
   const category=model.feedCategory?.value??localCategory,selectCategory=model.feedCategory?.select??setLocalCategory;
   const [askConsent,setAskConsent]=useState(false),[agreed,setAgreed]=useState(false);
@@ -274,7 +273,7 @@ export function FeedPage({model}:{model:ServiceViewModel}){
   const posts=model.feedCategory||category==='전체'?data.posts:data.posts.filter(post=>data.creators.some(creator=>creator.id===post.creatorId&&creator.tags.includes(category)));
   return <div className={`${s.feed} ${!posts.length&&category==='전체'?s.emptyFeed:''}`}>
     {model.mode==='live'&&!room&&<GuestPostNotice/>}
-    {canCompose&&<Link className={s.feedCompose} href={`${basePath}/studio/content/new`}><Icon name="plus" width={20} height={20} aria-hidden="true"/>글쓰기</Link>}
+    {member&&<Link className={s.feedCompose} href={`${basePath}/studio/content/new`}><Icon name="plus" width={20} height={20} aria-hidden="true"/>글쓰기</Link>}
     <div className={s.feedToolbar}>
       <CreatorSearch href={`${basePath}/explore`}/>
       <ChipRow label="관심 카테고리" className={s.feedCategories}>
