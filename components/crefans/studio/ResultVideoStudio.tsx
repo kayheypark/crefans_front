@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {platformRequest} from '@/lib/api/platform';
+import {createPhotoGameGate} from '@/lib/crefans/ai-photo-game-gate';
 import {VideoWaitLayer} from './VideoWaitLayer';
 import {useMethodToast} from './useMethodToast';
 import {AiPhotoPromptTools} from './AiPhotoPromptTools';
@@ -91,14 +92,16 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  const panelId=useId();
  const categories=['인물 동작','카메라'] as const;
  const [category,setCategory]=useState<typeof categories[number]>('인물 동작');
+ const gameGate=useRef(createPhotoGameGate());
+ const [videoReady,setVideoReady]=useState(false);
  const job=useRef<AbortController|null>(null);
- useEffect(()=>()=>job.current?.abort(),[]);
+ useEffect(()=>()=>{job.current?.abort();gameGate.current.cancel();},[]);
  useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
  function reset(){setClip(null);setError('');}
  const localCamera=!!camera&&!action&&!prompt.trim();
  async function start(){
   if(job.current)return;
-  const controller=new AbortController();job.current=controller;reset();setProgress(0);
+  const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);reset();setProgress(0);
   try{
    if(sourceId&&!localCamera){
     const path=(guest?'/guest':'/studio')+'/ai-photo/video';
@@ -132,6 +135,8 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
      if(controller.signal.aborted)return;
      if(!check.success){if(check.errorCode==='VIDEO_NOT_FOUND')sessionStorage.removeItem(storageKey);throw Error(check.errorMessage||'영상 상태를 확인하지 못했어요.');}
      if(check.data.status==='done'&&check.data.url){
+      setVideoReady(true);await gameGate.current.wait();
+      if(controller.signal.aborted)return;
       setClip({url:check.data.url,ext:'mp4'});sessionStorage.removeItem(storageKey);return;
      }
      if(check.data.status==='failed'){sessionStorage.removeItem(storageKey);throw Error('영상 생성이 끝나지 않았어요. 다른 사진으로 시도해 주세요.');}
@@ -169,7 +174,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
  {qualityHint.toast}
  {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
- {busy&&<VideoWaitLayer source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
+ {busy&&<VideoWaitLayer arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
  {clip&&onAttach&&<Action type="button" disabled={attaching} onClick={()=>void finish()}>{attaching?'영상 첨부 중…':'영상 첨부하고 글쓰기'}</Action>}
  {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={startingAuth||(!action&&!camera&&!prompt.trim())} onClick={()=>void makeVideo()}>{startingAuth?'인증 확인 중…':'영상 만들기'}</Action>}
  <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" onClose={()=>{authTab.current?.close();setAuthLink('');}}>
