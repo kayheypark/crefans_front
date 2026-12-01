@@ -4,7 +4,7 @@ import {AI_PHOTO_PROMPT_MAX} from '@/lib/crefans/ai-photo';
 import {motions,type ActionPreset,type CameraPreset} from './result-video';
 
 type Draft={action:ActionPreset|null;camera:CameraPreset;prompt:string};
-const initial:Draft={action:'wave',camera:'original',prompt:''};
+const initial:Draft={action:null,camera:'original',prompt:''};
 
 function readDraft(key:string):Draft|null{
  try{
