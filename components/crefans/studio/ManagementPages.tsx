@@ -1,7 +1,8 @@
 'use client';
 import {platformRequest} from '@/lib/api/platform';
 import {fetchImageBlob} from '@/lib/browser/media-file';
-import {useRouter} from 'next/navigation';
+import {clearVideoPost,getVideoPost,storeVideoPost,videoJobId} from '@/lib/crefans/video-post-draft';
+import {useRouter,useSearchParams} from 'next/navigation';
 import {Toast} from '@/components/ui/Toast';
 import {useSnackbarMessage} from '@/components/ui/SnackbarProvider';
 import {clearGuestTrialDraft,loadGuestTrialDraft,memberDraftOwner,saveGuestTrialDraft} from '@/lib/crefans/guest-trial-draft';
@@ -257,6 +258,56 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     memberDraft.current=true;setMedia(draft.media);setCategory(draft.category);setTitle(draft.title);setBody(draft.body);setSampleNotice('체험에서 작성하던 내용을 이어서 불러왔어요.');
   // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when a new post opens
   },[draftOwner]);
+  const resumeJob=useSearchParams().get('resumeVideo')||'';
+  const videoJobs=useRef(new Set<string>()),restored=useRef(''),inserted=useRef('');
+  const [resumeUrl,setResumeUrl]=useState('');
+  const postSnapshot={owner:draftOwner||'',path:basePath+'/content/'+(content?content.id+'/edit':'new'),media,title,body,category:chosenCategory,access,commentsEnabled,tipsEnabled,scheduleEnabled,scheduledAt,savedId};
+  const snapshotRef=useRef(postSnapshot);
+  snapshotRef.current=postSnapshot;
+  useEffect(()=>{
+    if(guest||!draftOwner)return;
+    function remember(event:Event){
+      const job=(event as CustomEvent<string>).detail;
+      if(!videoJobId(job)||!storeVideoPost(job,snapshotRef.current))return;
+      videoJobs.current.add(job);
+      // These uploads belong to the resumable post beyond this editor's lifetime.
+      draftMedia.current=draftMedia.current.filter(url=>!snapshotRef.current.media.some(item=>item.url===url));
+    }
+    window.addEventListener('video-job-tracked',remember);
+    return ()=>window.removeEventListener('video-job-tracked',remember);
+  },[guest,draftOwner]);
+  useEffect(()=>{
+    if(guest||!draftOwner||!videoJobId(resumeJob))return;
+    let live=true;
+    async function restore(){
+      const r=await platformRequest<{status:string;url?:string}>('/studio/ai-photo/video?job='+encodeURIComponent(resumeJob));
+      if(!live)return;
+      if(!r.success||!r.data.url){setMediaError('완성된 영상을 불러오지 못했어요. 알림센터에서 다시 열어 주세요.');return;}
+      if(restored.current!==resumeJob){
+        const d=getVideoPost(resumeJob);
+        if(d&&d.owner===draftOwner&&d.path===location.pathname){
+          setMedia(d.media);setTitle(d.title);setBody(d.body);setCategory(d.category);setAccess(d.access);setCommentsEnabled(d.commentsEnabled);setTipsEnabled(d.tipsEnabled);setScheduleEnabled(d.scheduleEnabled);setScheduledAt(d.scheduledAt);setSavedId(d.savedId);
+        }
+        restored.current=resumeJob;
+      }
+      setResumeUrl(r.data.url);
+    }
+    void restore();return()=>{live=false;};
+  },[guest,draftOwner,resumeJob]);
+  useEffect(()=>{
+    if(!resumeUrl||inserted.current===resumeJob)return;
+    const id=resumeUrl.match(/^\/api\/v1\/media\/([0-9a-f-]{36})\/file$/)?.[1];
+    if(!id)return;
+    if(!media.some(item=>item.id===id)&&media.length>=mediaUploadMaxItems){setMediaError('첨부가 가득 찼어요. 파일 하나를 빼면 완성된 영상이 추가돼요.');return;}
+    inserted.current=resumeJob;videoJobs.current.add(resumeJob);
+    setMedia(previous=>previous.some(item=>item.id===id)?previous:[...previous,{id,url:resumeUrl,type:'video',aiGenerated:true}]);
+    setMediaError('');setCaptionReady(true);
+  },[resumeUrl,resumeJob,media]);
+  useEffect(()=>{
+    for(const job of Array.from(videoJobs.current)){
+      if(storeVideoPost(job,snapshotRef.current))draftMedia.current=draftMedia.current.filter(url=>!media.some(item=>item.url===url));
+    }
+  },[media,title,body,chosenCategory,access,commentsEnabled,tipsEnabled,scheduleEnabled,scheduledAt,savedId]);
   useEffect(()=>{const samples=guest?.samplePhotos;if(!samples?.length||content||sampleTried.current)return;sampleTried.current=true;
     void (async()=>{try{const files:File[]=[];for(const sample of samples){const blob=await fetchImageBlob(sample.url).catch(()=>null);if(blob)files.push(new File([blob],sample.name,{type:blob.type||'image/webp'}));}if(!files.length)return;const added=await upload(files);if(added.length){setSampleIds(added.map(item=>item.id));setSampleNotice('샘플 원본을 등록해드렸어요.');}}catch{/* the visitor can still upload a photo */}})();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the trial editor opens
@@ -324,7 +375,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     if(media.some(item=>item.failed)){setError('변환에 실패한 동영상을 지우고 다시 올려 주세요.');return;}if(nextStatus!=='draft'&&!body.trim()){setError('게시할 내용을 입력해주세요.');return;}
     const scheduled=scheduleEnabled&&scheduledAt?new Date(scheduledAt):null;
     if(nextStatus==='scheduled'&&(!scheduled||!Number.isFinite(scheduled.getTime())||scheduled.getTime()<=Date.parse(model.now))){setError('예약 시각을 현재보다 미래로 선택해주세요.');return;}
-    void task.run(()=>model.actions.saveContent({id:savedId,...(chosenCategory?{category:chosenCategory}:{}),title,body,media:publishableMedia.map(({id,type,url,aiGenerated,thumbnailUrl})=>({id,type,url,...(aiGenerated?{aiGenerated}:{}),...(thumbnailUrl?{thumbnailUrl}:{})})),commentsEnabled,tipsEnabled:memberMode?false:tipsEnabled,accessPlanId:accessPlanId||null,accessLevel,status:nextStatus,scheduledAt:nextStatus==='scheduled'?scheduled!.toISOString():null}),data=>{if(data.id)setSavedId(data.id);if(memberDraft.current){memberDraft.current=false;clearGuestTrialDraft();}
+    void task.run(()=>model.actions.saveContent({id:savedId,...(chosenCategory?{category:chosenCategory}:{}),title,body,media:publishableMedia.map(({id,type,url,aiGenerated,thumbnailUrl})=>({id,type,url,...(aiGenerated?{aiGenerated}:{}),...(thumbnailUrl?{thumbnailUrl}:{})})),commentsEnabled,tipsEnabled:memberMode?false:tipsEnabled,accessPlanId:accessPlanId||null,accessLevel,status:nextStatus,scheduledAt:nextStatus==='scheduled'?scheduled!.toISOString():null}),data=>{if(data.id)setSavedId(data.id);if(nextStatus!=='draft'){for(const job of Array.from(videoJobs.current))clearVideoPost(job);videoJobs.current.clear();}else if(data.id){for(const job of Array.from(videoJobs.current))storeVideoPost(job,{...snapshotRef.current,savedId:data.id});}if(memberDraft.current){memberDraft.current=false;clearGuestTrialDraft();}
       // Publishing, scheduling or saving a published post returns to the list; a draft save keeps editing (2026-11-01).
       if(nextStatus!=='draft'){if(guest)clearGuestTrialDraft();router.push(guest?guest.doneHref:`${basePath}/content`);return;}
       setScheduleEnabled(false);setScheduledAt('');});

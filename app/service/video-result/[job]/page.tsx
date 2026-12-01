@@ -4,6 +4,7 @@ import Link from 'next/link';
 import {useParams} from 'next/navigation';
 import {platformRequest} from '@/lib/api/platform';
 import {servicePhotoLibrary} from '@/lib/api/photo-library';
+import {videoPostHref} from '@/lib/crefans/video-post-draft';
 import Icon from '@/components/crefans/Icon';
 import {videoNoticeDetails} from '@/components/crefans/VideoJobNotice';
 import s from '@/components/crefans/video-job.module.css';
@@ -17,6 +18,8 @@ function Result({job}:{job:string}){
  const [saveState,setSaveState]=useState<'idle'|'saving'|'saved'>('idle');
  const [message,setMessage]=useState('');
  const saving=useRef(false);
+ const [editorHref,setEditorHref]=useState('');
+ useEffect(()=>setEditorHref(videoPostHref(job)),[job]);
  useEffect(()=>{
   let live=true,timer:ReturnType<typeof setTimeout>;
   async function load(){
@@ -47,8 +50,8 @@ function Result({job}:{job:string}){
    {result.url?<><video className={s.player} controls playsInline preload="metadata" src={result.url+'#t=0.001'} aria-label="완성된 영상"/>
     {result.summary&&<div className={s.details}>{result.summary.split(' · ').map(part=><span key={part}>{part}</span>)}</div>}
    </>:result.pending&&<p className={s.hint}>다른 화면을 둘러보셔도 돼요. 영상이 완성되면 알려드릴게요.</p>}
-   <div className={s.actions}>{mediaId&&<button className={s.primary} disabled={saveState!=='idle'} onClick={save}><Icon name={saveState==='saved'?'check':'folder'} width={20}/>{saveState==='saving'?'저장 중…':saveState==='saved'?'보관함에 저장됐어요':'내 보관함에 저장'}</button>}
-    <Link className={s.secondary} href="/service/feed">피드로 돌아가기</Link></div>
+   <div className={s.actions}>{mediaId&&editorHref&&<Link className={s.primary} href={editorHref}><Icon name="plus" width={20}/>이 영상으로 게시글 이어쓰기</Link>}{mediaId&&<button className={s.secondary} disabled={saveState!=='idle'} onClick={save}><Icon name={saveState==='saved'?'check':'folder'} width={20}/>{saveState==='saving'?'저장 중…':saveState==='saved'?'보관함에 저장됐어요':'내 보관함에 저장'}</button>}
+    {!mediaId&&<Link className={s.secondary} href="/service/feed">피드로 돌아가기</Link>}</div>
    {message&&<p role="alert" className={s.hint}>{message}</p>}
   </section></div></main>;
 }
