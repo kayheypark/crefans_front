@@ -2,6 +2,8 @@
 import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {platformRequest} from '@/lib/api/platform';
 import {createPhotoGameGate} from '@/lib/crefans/ai-photo-game-gate';
+import {SignupOfferDialog} from '../SignupOfferDialog';
+import {SignupTicketBanner} from './SignupTicketBanner';
 import {VideoWaitLayer} from './VideoWaitLayer';
 import {useMethodToast} from './useMethodToast';
 import {AiPhotoPromptTools} from './AiPhotoPromptTools';
@@ -99,7 +101,8 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
  function reset(){setClip(null);setError('');}
  const localCamera=isLocalCamera(camera)&&!action&&!prompt.trim();
- const ticketCost=localCamera?0:seconds*(size===1080?10:size===720?2:1);
+ const costAt=(resolution:number)=>localCamera?0:seconds*(resolution===1080?10:resolution===720?2:1);
+ const ticketCost=costAt(size);
  async function start(){
   if(job.current)return;
   const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);reset();setProgress(0);
@@ -155,9 +158,22 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
   finally{if(!controller.signal.aborted)setProgress(null);job.current=null;setCheckingPortrait(false);}
  }
  const busy=progress!==null;
+ const [signupOpen,setSignupOpen]=useState(false);
+ const [paid,setPaid]=useState<number|null|undefined>(undefined);
+ useEffect(()=>{
+  if(guest||busy)return;
+  let live=true,latest=0;
+  async function refresh(){
+   const request=++latest;
+   const res=await platformRequest<{paidRemaining:number}>('/studio/ai-photo/quota');
+   if(live&&request===latest)setPaid(res.success?res.data.paidRemaining:null);
+  }
+  void refresh();window.addEventListener('focus',refresh);
+  return ()=>{live=false;window.removeEventListener('focus',refresh);};
+ },[guest,busy]);
  const keepFraming=camera==='fixed'||camera==='original';
  const waveDemo=!sourceId&&action==='wave'&&keepFraming&&!prompt.trim();
- return <div className={s.studio} style={designVariables as CSSProperties}><div className={photo.previewFrame}>
+ return <div className={s.studio+' '+photo.videoControls} style={designVariables as CSSProperties}><div className={photo.previewFrame}>
   {waveDemo?<video className={photo.preview} controls playsInline preload="metadata" poster="/brand/ai-photo/pose-mascot/pose-01-v1.webp" src="/illustrations/landing/ai-photo/seedance-wave.mp4" aria-label="Seedance 2.5 마스코트 손 흔들기 예시"/>:clip?<video className={photo.preview} controls playsInline src={clip.url} aria-label="완성된 프리셋 영상"/>:<img className={photo.preview} src={source} alt="시작 사진"/>}
   {!clip&&!waveDemo&&<span className={s.film}>{busy?'영상 만드는 중':'시작 사진'}</span>}
  </div><div className={s.settings}>
@@ -175,20 +191,22 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  {sourceId&&<AiPhotoPromptTools translationOnly value={prompt} onChange={value=>{reset();setPrompt(value);}} model={promptTools} member={!guest} signupHref={signupHref} disabled={busy} renderPrompt={controls=><div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" labelAction={controls} tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}/>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
  {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
+ {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
  </div><div className={photo.footer+' '+s.footer}>
  {!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onClick={()=>qualityHint.show(q.size+'p '+q.label+'로 영상을 만들어요.')} onChange={()=>{reset();setSize(q.size);}}/>
- <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
+ <span><strong>{q.size}p</strong><small>{costAt(q.size)}장</small></span></label>)}</div>}
  {qualityHint.toast}
- {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
  {busy&&<VideoWaitLayer arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
  {clip&&onAttach&&<Action type="button" disabled={attaching} onClick={()=>void finish()}>{attaching?'영상 첨부 중…':'영상 첨부하고 글쓰기'}</Action>}
- {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={startingAuth||(!action&&keepFraming&&!prompt.trim())} onClick={()=>void makeVideo()}>{startingAuth?'인증 확인 중…':'영상 만들기 · '+ticketCost+'장'}</Action>}
+ {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" className={photo.createWithQuota} disabled={startingAuth||(!action&&keepFraming&&!prompt.trim())} onClick={()=>void makeVideo()}><span className={photo.createLabel}>{startingAuth?'인증 확인 중…':'영상 만들기'}</span><span className={photo.createQuota}>{guest?'0장 보유':paid===undefined?'잔액 확인 중':paid===null?'잔액 확인 불가':paid+'장 보유'}</span></Action>}
+ {!busy&&!clip&&!guest&&paid!=null&&ticketCost>paid&&sourceId&&<p className={photo.methodShortage}>구매·구독 이용권이 {ticketCost-paid}장 더 필요해요.</p>}
+ {guest&&!busy&&<SignupTicketBanner video onClick={()=>setSignupOpen(true)}/>}
  <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" onClose={()=>{authTab.current?.close();setAuthLink('');}}>
   <p>BytePlus에서 인증을 마치고 돌아오면 영상 만들기를 이어갈 수 있어요.</p>
   {authLink&&<ActionLink href={authLink} target="_blank" rel="noreferrer">인증 창 열기</ActionLink>}
  </Dialog>
- </div><Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?">
+ </div>{guest&&<SignupOfferDialog open={signupOpen} onClose={()=>setSignupOpen(false)} title="회원가입하면 AI 사진 매일 10장" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupHref}>무료 이용권은 AI 사진에 쓸 수 있어요. AI 영상은 구매·구독 이용권으로 만들어요.</SignupOfferDialog>}<Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?">
   <p>내가 나온 사진만 동영상으로 만들 수 있어요. 이 사진으로 영상을 만드는 데 동의하시나요?</p>
   <p>{localCamera?'기기에서 만들며 이용권은 차감되지 않아요.':`구매·구독 이용권 ${ticketCost}장을 사용해요. 생성에 실패하면 복구돼요.`}</p>
   <DialogActions><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>취소</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>네, 제 사진이에요</Action></DialogActions>

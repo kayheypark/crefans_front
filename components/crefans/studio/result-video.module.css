@@ -4,7 +4,7 @@
 .settings{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
 .film{position:absolute;left:10px;top:10px;padding:4px 9px;border-radius:20px;background:#171923b8;color:white;font-size:12px}
 .note{margin:0;font-size:13px;line-height:1.5;color:var(--cf-color-textSecondary)}
-.footer{position:sticky;bottom:0;z-index:4;display:grid;gap:8px;padding-inline:0}
+.footer{position:sticky;bottom:0;z-index:4;display:grid;gap:0;padding-inline:0}
 .status progress{display:block;width:100%;accent-color:var(--cf-color-accent)}
 .status{font-size:14px;color:var(--cf-color-textSecondary)}
 .page .studio{max-width:640px;margin-inline:auto}
