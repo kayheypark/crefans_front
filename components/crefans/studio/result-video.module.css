@@ -21,6 +21,8 @@
 
 @media(max-width:767px){
  dialog[open]:has(>.studio),.page:has(>.studio){padding-bottom:0}
+ dialog[open]:has(>.studio){--video-dialog-gutter:16px;padding-inline:var(--video-dialog-gutter)}
+ dialog[open]>.studio>.footer{margin-inline:calc(-1 * var(--video-dialog-gutter));padding-inline:calc(var(--video-dialog-gutter) + 16px);background:var(--cf-color-surface,#fff)}
  .studio>.footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }
 
