@@ -8,8 +8,3 @@
 .status progress{display:block;width:100%;accent-color:var(--cf-color-accent)}
 .status{font-size:14px;color:var(--cf-color-textSecondary)}
 .page .studio{max-width:640px;margin-inline:auto}
-
-.portrait{display:grid;gap:8px;border:1px solid #dce3f0;border-radius:16px;padding:16px;background:#f7f9fd}
-.portraitHeader{display:flex;align-items:center;justify-content:space-between;min-height:28px;font-size:16px}
-.restart{min-height:32px;padding:0 4px;border:0;background:transparent;color:var(--cf-color-textSecondary);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.portrait>a,.portrait>button{margin-top:4px;width:100%}
