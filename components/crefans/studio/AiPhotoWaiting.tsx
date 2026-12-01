@@ -25,7 +25,7 @@ function HitVignette({flash}:{flash:number}){
 }
 
 // Preview remains local. Signed-in games use server-issued kinds and report piece IDs; only server-verified points earn rewards.
-export function AiPhotoWaiting({timingAttempts,elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner,onGameActive,onGameSelected,onTimingResult,onTimingEvent,onClaimTiming}:{/** 2026-11-30: today's 10-second challenge attempts (null when unknown or a practice game). */timingAttempts?:AiTimingAttempts|null;/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */onClaimTiming?:AiTimingClaim;onTimingEvent?:AiTimingEvent;banner?:ReactNode;onGameSelected?:(game:'heart'|'timing')=>void;onTimingResult?:(record:AiTimingResult)=>void;onGameActive?:(active:boolean)=>void;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
+export function AiPhotoWaiting({video=false,timingAttempts,elapsed,typical,score,onCollect,game,generating=true,showGame=true,practiceOnly=false,note,banner,onGameActive,onGameSelected,onTimingResult,onTimingEvent,onClaimTiming}:{video?:boolean;/** 2026-11-30: today's 10-second challenge attempts (null when unknown or a practice game). */timingAttempts?:AiTimingAttempts|null;/** 2026-11-21: optional card under the game (signed-out member-benefit banner). */onClaimTiming?:AiTimingClaim;onTimingEvent?:AiTimingEvent;banner?:ReactNode;onGameSelected?:(game:'heart'|'timing')=>void;onTimingResult?:(record:AiTimingResult)=>void;onGameActive?:(active:boolean)=>void;generating?:boolean;note?:string;game?:{kinds:Kind[];onHit:(piece:number)=>void};elapsed:number;typical?:number|null;score:number;onCollect:(delta:number)=>void;showGame?:boolean;practiceOnly?:boolean}){
  const [selectedGame,setSelectedGame]=useState<'heart'|'timing'>('timing');
  const [choosing,setChoosing]=useState(true),[choiceSeconds,setChoiceSeconds]=useState(5),[choiceProgress,setChoiceProgress]=useState(0);
  const notify=useRef(onGameActive);notify.current=onGameActive;
@@ -39,7 +39,7 @@ export function AiPhotoWaiting({timingAttempts,elapsed,typical,score,onCollect,g
  const [finished,setFinished]=useState(score>=30);
  function changeScore(delta:number){if(liveScore.current>=30)return;const next=Math.max(0,Math.min(30,liveScore.current+delta));onCollect(next-liveScore.current);liveScore.current=next;if(next===30){setFinished(true);setPieces([]);}}
  // 2026-11-30 user request: the heart game ends as soon as the photo is ready, even below 30 hearts.
- const ended=finished||!generating,live=useRef(true);live.current=!ended;
+ const ended=finished||(!generating&&!video),live=useRef(true);live.current=!ended;
  useEffect(()=>{if(!showGame||(!choosing&&selectedGame!=='heart')||ended)return;const timer=setInterval(()=>{const id=nextId.current++,roll=Math.random(),piece=newPiece(id,game?.kinds[id-1]||(roll<.7?'heart':roll<.85?'candy':'moon'),0,Math.floor(caught.current/5));setPieces(previous=>[...previous.filter(item=>item.expires>Date.now()),piece]);},650);return()=>clearInterval(timer);},[ended,showGame,selectedGame,choosing]);
  useEffect(()=>{if(showGame&&!choosing&&selectedGame==='heart')notify.current?.(!ended);},[ended,showGame,choosing,selectedGame]);
  function collect(piece:Piece){if(!live.current||liveScore.current>=30||piece.expires<=Date.now()||piece.burst||collected.current.has(piece.id))return;collected.current.add(piece.id);game?.onHit(piece.id);if(piece.kind==='heart')caught.current++;changeScore(piece.kind==='heart'?1:-1);if(piece.kind!=='heart')setFlash(value=>value+1);setPieces(previous=>previous.map(item=>item.id===piece.id?{...item,burst:true,expires:Date.now()+380}:item));}
@@ -72,7 +72,7 @@ export function AiPhotoWaiting({timingAttempts,elapsed,typical,score,onCollect,g
     {/* eslint-disable-next-line @next/next/no-img-element -- existing generated mascot, decorative */}
     <img className={s.heartMascot} src="/brand/ai-photo/pose-mascot/pose-01-v1.webp" alt="" draggable={false}/>
     {misses.map(item=><b key={item.id} className={s.missMark} data-testid="heart-miss" aria-hidden="true" style={{left:item.x,top:item.y}}>−1</b>)}
-    {finished?<p className={s.heartFinished} role="status">하트 30개를 모았어요!<br/>사진이 완성될 때까지 잠시 기다려 주세요.</p>:!generating?<p className={s.heartFinished} role="status">사진이 완성됐어요!<br/>하트 {score}개를 모았어요.</p>:pieces.map(piece=><button key={piece.id} type="button" className={s.collectHeart} data-kind={piece.kind} data-burst={piece.burst||undefined} aria-label={`${names[piece.kind]} ${piece.id}${piece.kind==='heart'?' 모으기':' 피하기 · 하트 1개 차감'}`} disabled={piece.burst} style={{top:`${8+piece.lane*30}%`,animationDelay:`${piece.delay}s`,animationDuration:`${piece.duration}s`,'--rest-left':`${8+piece.id%3*27}%`} as CSSProperties} onClick={event=>{event?.stopPropagation();collect(piece);}}>
+    {finished?<p className={s.heartFinished} role="status">하트 30개를 모았어요!<br/>{video?'영상':'사진'}이 완성될 때까지 잠시 기다려 주세요.</p>:!generating?<p className={s.heartFinished} role="status">사진이 완성됐어요!<br/>하트 {score}개를 모았어요.</p>:pieces.map(piece=><button key={piece.id} type="button" className={s.collectHeart} data-kind={piece.kind} data-burst={piece.burst||undefined} aria-label={`${names[piece.kind]} ${piece.id}${piece.kind==='heart'?' 모으기':' 피하기 · 하트 1개 차감'}`} disabled={piece.burst} style={{top:`${8+piece.lane*30}%`,animationDelay:`${piece.delay}s`,animationDuration:`${piece.duration}s`,'--rest-left':`${8+piece.id%3*27}%`} as CSSProperties} onClick={event=>{event?.stopPropagation();collect(piece);}}>
      {piece.burst?<span className={s.heartBurst} aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="3"><path d="M24 2v8m0 28v8M2 24h8m28 0h8M8 8l6 6m20 20 6 6M8 40l6-6m20-20 6-6"/></svg><b>{piece.kind==='heart'?'+1':'−1'}</b></span>:<Symbol kind={piece.kind}/>}
     </button>)}
    </div>
@@ -80,8 +80,8 @@ export function AiPhotoWaiting({timingAttempts,elapsed,typical,score,onCollect,g
   {showGame&&!choosing&&selectedGame==='heart'&&<p className={s.waitingNote}>{note?note:practiceOnly?'체험 게임이에요. 하트는 적립되거나 이용권으로 바뀌지 않아요.':'게임은 사진 결과에 영향을 주지 않아요'}</p>}
   {banner}
   <div className={s.waitingStatus} role="status" aria-live="polite">
-   <div className={s.waitingTime} data-visible={generating} aria-hidden={!generating}><span>{elapsed}초 지남</span><p>{typical?`보통 약 ${typical}초 걸려요.`:'사진을 만드는 중이에요.'}</p></div>
-   <p className={s.photoReady} data-visible={!generating&&showGame} aria-hidden={generating||!showGame}><span aria-hidden="true">✓</span> 사진이 준비됐어요.<br/>이번 게임을 마치면 보여드릴게요.</p>
+   <div className={s.waitingTime} data-visible={generating} aria-hidden={!generating}><span>{elapsed}초 지남</span><p>{video?(typical?`최근 AI 영상 생성 평균 ${typical}초`:'영상을 만드는 중이에요.'):typical?`보통 약 ${typical}초 걸려요.`:'사진을 만드는 중이에요.'}</p></div>
+   <p className={s.photoReady} data-visible={!generating&&showGame} aria-hidden={generating||!showGame}><span aria-hidden="true">✓</span> {video?'영상':'사진'}이 준비됐어요.<br/>이번 게임을 마치면 보여드릴게요.</p>
   </div>
   <HitVignette flash={flash}/>
  </div>;
