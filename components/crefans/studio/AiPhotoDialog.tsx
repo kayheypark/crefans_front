@@ -80,7 +80,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
  const [libraryOpen,setLibraryOpen]=useState(false),[libraryAssets,setLibraryAssets]=useState<PhotoAsset[]>([]);
  const sourceOrigins=useRef(new Map<string,string>());
  // 2026-11-22 user request: presets used for each result, so editing that result tags those cards '이전 결과' (selection stays 원본 유지).
- const [useFaceProfile,setUseFaceProfile]=useState(false),[hasStandardFace,setHasStandardFace]=useState(false);
+ const [useFaceProfile,setUseFaceProfile]=useState(false),[faceStatus,setFaceStatus]=useState<'loading'|'ready'|'empty'|'error'>('loading'),[showFaceHint,setShowFaceHint]=useState(false);
 
  const resultPresets=useRef(new Map<string,AiPhotoPresetSelection[]>());
  const resultSharePresets=useRef(new Map<string,string[]>());
@@ -361,11 +361,24 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
   <AiPhotoPromptTools renderPrompt={controls=>(<div className={s.promptBrand}><TextAreaField label="커스텀 프롬프트" labelAction={controls} tooltip="다리가 붙어 보이거나 손 모양이 어색할 때, 바꾸고 싶은 부분을 구체적으로 적어 보세요. 예를 들어 “두 다리를 살짝 벌려 줘”처럼요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={customPrompt} onChange={event=>setCustom(event.target.value)} placeholder="붙어있는 다리를 자연스럽게 떼줘, 오른쪽에 있는 사람에게 적용해줘, 화장은 특별히 신경 써줘" disabled={busy}/></div>)} key={promptTools?.owner||(!noHearts?'member':'guest')} value={customPrompt} onChange={setCustom} model={promptTools} member={!noHearts} signupHref={signupLink} disabled={busy||!open}/>
  </div>;
 
- useEffect(()=>{if(noHearts){setUseFaceProfile(false);setHasStandardFace(false);return;}if(!open||!library?.faceProfile||libraryOpen)return;let live=true;void library.faceProfile.get().then(r=>{if(!live)return;const available=r.success&&!!r.data.standard;setHasStandardFace(available);if(!available)setUseFaceProfile(false);},()=>{if(live){setHasStandardFace(false);setUseFaceProfile(false);}});return()=>{live=false;};},[open,library,libraryOpen,noHearts]);
+ useEffect(()=>{
+  setShowFaceHint(false);setFaceStatus('loading');
+  if(noHearts){setUseFaceProfile(false);return;}
+  if(!open||!library?.faceProfile||libraryOpen)return;
+  let live=true;
+  void library.faceProfile.get().then(r=>{
+   if(!live)return;
+   const available=r.success&&!!r.data.standard;
+   setFaceStatus(available?'ready':r.success?'empty':'error');
+   if(!available)setUseFaceProfile(false);
+  },()=>{if(live){setFaceStatus('error');setUseFaceProfile(false);}});
+  return()=>{live=false;};
+ },[open,library,libraryOpen,noHearts]);
  return <><Dialog open={open} onClose={()=>{if(viewing){closeViewer();return;}if(busy)return;if(results.length){setCloseAsk(true);return;}onClose();}} title="AI 사진 편집" persistent fullscreenOnMobile className={[s.editor,stage==='edit'&&christmasTheme?s.christmasEditor:''].join(' ')}>
   {!sources.length?<div className={s.body}><PromptLayout variant="dialog" icon="/brand/featured-creators-v1.png" title="바꿀 사진을 먼저 올려 주세요" description="게시물에 사진을 올리면 AI로 옷·포즈·배경을 바꿀 수 있어요." actions={<><Action type="button" className={promptPrimary} onClick={onClose}>사진 올리러 가기</Action>{library&&<Action type="button" variant="secondary" onClick={()=>setLibraryOpen(true)}>내 보관함</Action>}</>}/></div>:!genderChosen?<div className={s.genderEntry}><h3>남성인가요, 여성인가요?</h3><div className={s.genderEntryChoices}>{(['male','female'] as const).map(value=><button key={value} type="button" onClick={()=>changeGender(value)}>{/* 2026-11-17 user request: Seedream-made flat character icons instead of ♂/♀ symbols. */}{/* eslint-disable-next-line @next/next/no-img-element -- small static icon */}<img src={`/brand/ai-photo/gender-${value}-v1.webp`} alt="" width={88} height={88}/>{value==='male'?'남성':'여성'}</button>)}</div></div>:<>
    <div ref={bodyRef} className={s.body} inert={viewing}>
-   {stage==='edit'&&!noHearts&&library?.faceProfile&&<div className={s.faceProfileToggle}><label><input type="checkbox" checked={useFaceProfile} disabled={busy||!hasStandardFace} onChange={event=>{setUseFaceProfile(event.target.checked);if(event.target.checked)setLibraryAssets(items=>items.filter(item=>item.category!=='face'));}}/><span>표준 얼굴 적용</span></label> <button type="button" disabled={busy} onClick={()=>setLibraryOpen(true)}>{hasStandardFace?'보관함에서 관리':'표준 얼굴 만들기'}<Icon name="chevron" width={14} height={14}/></button></div>}
+   {stage==='edit'&&!noHearts&&library?.faceProfile&&<div className={s.faceProfileToggle}><label><input type="checkbox" checked={useFaceProfile} disabled={busy} onChange={event=>{if(event.target.checked&&faceStatus!=='ready'){setShowFaceHint(true);return;}setUseFaceProfile(event.target.checked);if(event.target.checked)setLibraryAssets(items=>items.filter(item=>item.category!=='face'));}}/><span>표준 얼굴 적용</span></label> <button type="button" disabled={busy} onClick={()=>setLibraryOpen(true)}>{faceStatus==='empty'?'표준 얼굴 만들기':'보관함에서 관리'}<Icon name="chevron" width={14} height={14}/></button></div>}
+   {stage==='edit'&&!noHearts&&showFaceHint&&faceStatus!=='ready'&&<p className={s.faceApplyHint} role="status">{faceStatus==='empty'?'아직 표준 얼굴이 없어요. ‘표준 얼굴 만들기’를 눌러 보관함에서 먼저 만들어 주세요.':faceStatus==='loading'?'표준 얼굴을 확인하고 있어요.':'표준 얼굴을 불러오지 못했어요. 보관함에서 다시 확인해 주세요.'}</p>}
    {stage==='edit'&&<div className={s.sourceSection}>
      {sources.length>1&&<div className={s.sourceHeading}><button type="button" aria-expanded={sourcePicker} onClick={()=>setSourcePicker(!sourcePicker)}>사진 선택</button></div>}
      {sourcePicker&&<div className={s.sources} role="radiogroup" aria-label="편집할 이미지 고르기">{sources.map((item,index)=><button key={item.id} type="button" role="radio" aria-checked={item.id===sourceId} aria-label={`${index+1}번 사진`} className={s.source} onClick={()=>changeSource(item.id)}>
