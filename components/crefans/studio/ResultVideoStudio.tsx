@@ -24,7 +24,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  const [camera,setCamera]=useState<CameraPreset|undefined>('fixed');
  const [prompt,setPrompt]=useState('');
  const qualityHint=useMethodToast();
- const [size,setSize]=useState(480),[seconds,setSeconds]=useState(4);
+ const [size,setSize]=useState(720),[seconds,setSeconds]=useState(5);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
  const [startingAuth,setStartingAuth]=useState(false),[checkingPortrait,setCheckingPortrait]=useState(false);
  const [verified,setVerified]=useState(false),[authLink,setAuthLink]=useState('');
@@ -99,6 +99,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
  function reset(){setClip(null);setError('');}
  const localCamera=isLocalCamera(camera)&&!action&&!prompt.trim();
+ const ticketCost=localCamera?0:seconds*(size===1080?10:size===720?2:1);
  async function start(){
   if(job.current)return;
   const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);reset();setProgress(0);
@@ -125,7 +126,10 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
       if(!ready)throw Error('사진을 확인 중이에요. 잠시 후 다시 시도해 주세요.');
       if(controller.signal.aborted)return;
      }
-     const submitted=await platformRequest<{job:string;averageSeconds?:number|null}>(path,{...settings,selfPhotoConfirmed:true});
+     const requestKey=storageKey+'.request';
+     const clientJobId=sessionStorage.getItem(requestKey)||crypto.randomUUID();
+     sessionStorage.setItem(requestKey,clientJobId);
+     const submitted=await platformRequest<{job:string;averageSeconds?:number|null}>(path,{...settings,selfPhotoConfirmed:true,clientJobId,confirmedUnits:ticketCost});
      if(!submitted.success)throw Error(submitted.errorMessage||'영상 요청에 실패했어요.');
      setAverage(submitted.data.averageSeconds??null);pending=submitted.data.job;sessionStorage.setItem(storageKey,pending);
     }
@@ -133,13 +137,13 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
      if(controller.signal.aborted)return;
      const check=await platformRequest<{status:string;url?:string}>(path+'?job='+encodeURIComponent(pending));
      if(controller.signal.aborted)return;
-     if(!check.success){if(check.errorCode==='VIDEO_NOT_FOUND')sessionStorage.removeItem(storageKey);throw Error(check.errorMessage||'영상 상태를 확인하지 못했어요.');}
+     if(!check.success){if(check.errorCode==='VIDEO_NOT_FOUND'){sessionStorage.removeItem(storageKey);sessionStorage.removeItem(storageKey+'.request');}throw Error(check.errorMessage||'영상 상태를 확인하지 못했어요.');}
      if(check.data.status==='done'&&check.data.url){
       setVideoReady(true);await gameGate.current.wait();
       if(controller.signal.aborted)return;
-      setClip({url:check.data.url,ext:'mp4'});sessionStorage.removeItem(storageKey);return;
+      setClip({url:check.data.url,ext:'mp4'});sessionStorage.removeItem(storageKey);sessionStorage.removeItem(storageKey+'.request');return;
      }
-     if(check.data.status==='failed'){sessionStorage.removeItem(storageKey);throw Error('영상 생성이 끝나지 않았어요. 다른 사진으로 시도해 주세요.');}
+     if(check.data.status==='failed'){sessionStorage.removeItem(storageKey);sessionStorage.removeItem(storageKey+'.request');throw Error('영상 생성이 끝나지 않았어요. 다른 사진으로 시도해 주세요.');}
      await new Promise(resolve=>setTimeout(resolve,4000));
     }
     throw Error('아직 영상을 만들고 있어요. 같은 설정으로 다시 눌러 진행 상태를 확인해 주세요.');
@@ -178,13 +182,14 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
  {busy&&<VideoWaitLayer arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
  {clip&&onAttach&&<Action type="button" disabled={attaching} onClick={()=>void finish()}>{attaching?'영상 첨부 중…':'영상 첨부하고 글쓰기'}</Action>}
- {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={startingAuth||(!action&&(!camera||camera==='fixed')&&!prompt.trim())} onClick={()=>void makeVideo()}>{startingAuth?'인증 확인 중…':'영상 만들기'}</Action>}
+ {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={startingAuth||(!action&&(!camera||camera==='fixed')&&!prompt.trim())} onClick={()=>void makeVideo()}>{startingAuth?'인증 확인 중…':'영상 만들기 · '+ticketCost+'장'}</Action>}
  <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" onClose={()=>{authTab.current?.close();setAuthLink('');}}>
   <p>BytePlus에서 인증을 마치고 돌아오면 영상 만들기를 이어갈 수 있어요.</p>
   {authLink&&<ActionLink href={authLink} target="_blank" rel="noreferrer">인증 창 열기</ActionLink>}
  </Dialog>
  </div><Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?">
   <p>내가 나온 사진만 동영상으로 만들 수 있어요. 이 사진으로 영상을 만드는 데 동의하시나요?</p>
+  <p>{localCamera?'기기에서 만들며 이용권은 차감되지 않아요.':`구매·구독 이용권 ${ticketCost}장을 사용해요. 생성에 실패하면 복구돼요.`}</p>
   <DialogActions><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>취소</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>네, 제 사진이에요</Action></DialogActions>
  </Dialog><Dialog open={errorOpen} onClose={()=>setErrorOpen(false)} title="영상 생성 안내">
   <p>{error}</p>
