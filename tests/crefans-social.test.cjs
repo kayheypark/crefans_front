@@ -917,15 +917,15 @@ test('feed and detail put the post category and its flat icon before the title',
   }
 });
 
-test('only the signed-in creator gets the floating feed compose link, including on an empty feed',t=>{
+test('signed-in fans and creators get the floating feed compose link, including on an empty feed',t=>{
  const savedWindow=global.window;global.window={location:{href:'https://crefans.com/service/feed'},addEventListener(){},removeEventListener(){}};
  t.after(()=>{if(savedWindow===undefined)delete global.window;else global.window=savedWindow;});
- for(const [signedIn,owners,shown] of [[true,['me'],true],[true,[],false],[true,['other'],false],[false,['me'],false]]){
+ for(const [signedIn,owners,shown] of [[true,['me'],true],[true,[],true],[true,['other'],true],[false,['me'],false]]){
   const tree=mount(FeedPage,{model:model({viewerId:'me',signedIn,ownCreatorIds:owners})});
   try{
    const links=tree.root.findAllByType('a').filter(node=>node.children.includes('글쓰기'));
    assert.equal(links.length,shown?1:0);
-   if(shown)assert.equal(links[0].props.href,'/actual-service/studio/content/new');
+   if(shown){assert.equal(links[0].props.href,'/actual-service/studio/content/new');assert.equal(links[0].props.className,'feedCompose');}
   }finally{close(tree);}
  }
 });
