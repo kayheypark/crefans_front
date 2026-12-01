@@ -214,9 +214,12 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" className={photo.createWithQuota} disabled={startingAuth||(!action&&keepFraming&&!prompt.trim())} onClick={()=>void makeVideo()}><span className={photo.createLabel}>{startingAuth?'인증 확인 중…':'영상 만들기'}</span><span className={photo.createQuota}>{guest?'0장 보유':paid===undefined?'잔액 확인 중':paid===null?'잔액 확인 불가':paid+'장 보유'}</span></Action>}
  {!busy&&!clip&&!guest&&paid!=null&&ticketCost>paid&&sourceId&&<p className={photo.methodShortage}>구매·구독 이용권이 {ticketCost-paid}장 더 필요해요.</p>}
  {guest&&!busy&&<SignupTicketBanner video onClick={()=>setSignupOpen(true)}/>}
- <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" onClose={()=>{authTab.current?.close();setAuthLink('');}}>
-  <p>BytePlus에서 인증을 마치고 돌아오면 영상 만들기를 이어갈 수 있어요.</p>
-  {authLink&&<ActionLink href={authLink} target="_blank" rel="noreferrer">인증 창 열기</ActionLink>}
+ <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" className={`${s.consentDialog} ${s.authDialog}`} illustration={<img src="/brand/video-presets/consent-selfie-v1.webp" alt="" width={840} height={280}/>} onClose={()=>{authTab.current?.close();setAuthLink('');}}>
+  <div className={s.consentBody}>
+   <p>BytePlus에서 얼굴 인증을 마치고 돌아오면 영상 만들기를 이어갈 수 있어요.</p>
+   <p className={s.authMerchant}>인증 화면의 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>
+   {authLink&&<ActionLink href={authLink} target="_blank" rel="noreferrer">인증 창 열기</ActionLink>}
+  </div>
  </Dialog>
  </div>{guest&&<SignupOfferDialog open={signupOpen} onClose={()=>setSignupOpen(false)} title="회원가입하면 AI 사진 매일 10장" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupHref}>무료 이용권은 AI 사진에 쓸 수 있어요. AI 영상은 구매·구독 이용권으로 만들어요.</SignupOfferDialog>}<Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?" className={s.consentDialog} illustration={<img src="/brand/video-presets/consent-selfie-v1.webp" alt="" width={840} height={280}/>}>
   <div className={s.consentBody}>

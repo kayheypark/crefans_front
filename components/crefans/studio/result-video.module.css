@@ -36,3 +36,14 @@ dialog.consentDialog>header>button{background:#fffffff2;color:#293445;border-rad
 .consentCost strong{font-size:17px;color:#2159c9}
 .consentCost small{display:block;margin-top:5px;color:#546078;font-size:13px}
 .consentBody .consentActions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
+
+.authDialog>header{position:relative;isolation:isolate}
+.authDialog>header img{height:148px;object-fit:cover}
+.authDialog>header::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,23,45,.86),transparent 75%);pointer-events:none}
+.authDialog>header>h2{position:absolute;z-index:1;bottom:16px;left:20px;right:20px;width:auto;padding:0;color:white;font-size:clamp(19px,5vw,23px)}
+.authDialog>header>button{z-index:2}
+.authDialog{background:#fff}
+.authDialog .consentBody{padding-top:8px;background:#fff}
+.authDialog .consentBody>p:first-child{color:#344054}
+.authDialog .authMerchant{font-size:13px;color:#536078;margin-top:-6px}
+.authDialog .consentBody>a{min-height:48px;align-items:center;border-radius:10px;background:#2860df;color:#fff;font-weight:650;display:flex;justify-content:center;width:100%;box-sizing:border-box}
