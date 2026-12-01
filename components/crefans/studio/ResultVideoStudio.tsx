@@ -58,14 +58,22 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  },[authLink]);
  async function makeVideo(){
   if(!sourceId){void start();return;}
-  if(localCamera||location.hostname!=='www-dev.crefans.com'){setConfirmPhoto(true);return;}
+  if(localCamera){setConfirmPhoto(true);return;}
   if(guest){location.assign(loginHref);return;}
   if(startingAuth)return;
-  const tab=verified?null:window.open('about:blank','_blank');
+  const tab=!verified&&location.hostname==='www-dev.crefans.com'&&paid!=null&&paid>=ticketCost?window.open('about:blank','_blank'):null;
   if(tab)tab.opener=null;
   authTab.current=tab;
   setStartingAuth(true);
   try{
+   const {storageKey}=await videoRequest();
+   if(sessionStorage.getItem(storageKey)){tab?.close();void start();return;}
+   const quota=await platformRequest<{paidRemaining:number}>('/studio/ai-photo/quota');
+   const balance=quota.success?quota.data.paidRemaining:null;
+   setPaid(balance);
+   if(typeof balance!=='number'||!Number.isFinite(balance))throw Error('이용권 잔액을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.');
+   if(balance<ticketCost)throw Error(`구매·구독 이용권이 ${ticketCost-balance}장 더 필요해요. 현재 ${balance}장 보유 중이에요.`);
+   if(location.hostname!=='www-dev.crefans.com'){setConfirmPhoto(true);return;}
    const status=await readVerification();
    if(!status.success||!status.data.available)throw Error('얼굴 인증 상태를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.');
    setVerified(status.data.verified);
@@ -103,16 +111,20 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  const localCamera=isLocalCamera(camera)&&!action&&!prompt.trim();
  const costAt=(resolution:number)=>localCamera?0:seconds*(resolution===1080?10:resolution===720?2:1);
  const ticketCost=costAt(size);
+ async function videoRequest(){
+    const verifiedPortrait=location.hostname==='www-dev.crefans.com'&&!guest;
+    const settings={sourceId,...(verifiedPortrait?{verifiedPortrait:true}:{}),action,camera,prompt:prompt.trim(),size,seconds,watermark:guest||watermark};
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(settings)));
+    const storageKey='crefans.video.'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    return {verifiedPortrait,settings,storageKey};
+ }
  async function start(){
   if(job.current)return;
   const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);reset();setProgress(0);
   try{
    if(sourceId&&!localCamera){
     const path=(guest?'/guest':'/studio')+'/ai-photo/video';
-    const verifiedPortrait=location.hostname==='www-dev.crefans.com'&&!guest;
-    const settings={sourceId,...(verifiedPortrait?{verifiedPortrait:true}:{}),action,camera,prompt:prompt.trim(),size,seconds,watermark:guest||watermark};
-    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(settings)));
-    const storageKey='crefans.video.'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+    const {verifiedPortrait,settings,storageKey}=await videoRequest();
     let pending=sessionStorage.getItem(storageKey);
     if(!pending){
      if(verifiedPortrait){
