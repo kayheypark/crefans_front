@@ -60,14 +60,14 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
   return ()=>{live=false;clearInterval(timer);window.removeEventListener('focus',check);};
  },[authLink]);
  async function makeVideo(){
-  if(!sourceId){void start();return;}
+  if(!sourceId){setConfirmPhoto(true);return;}
   if(localCamera){setConfirmPhoto(true);return;}
   if(guest){location.assign(loginHref);return;}
   if(startingAuth)return;
   setStartingAuth(true);
   try{
    const {storageKey}=await videoRequest();
-   if(sessionStorage.getItem(storageKey)){void start();return;}
+   if(sessionStorage.getItem(storageKey)){void start(true);return;}
    const quota=await platformRequest<{paidRemaining:number}>('/studio/ai-photo/quota');
    const balance=quota.success?quota.data.paidRemaining:null;
    setPaid(balance);
@@ -139,7 +139,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
     const storageKey='crefans.video.'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
     return {verifiedPortrait,settings,storageKey};
  }
- async function start(){
+ async function start(resumeOnly=false){
   if(job.current)return;
   const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);reset();setProgress(0);
   try{
@@ -147,6 +147,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
     const path=(guest?'/guest':'/studio')+'/ai-photo/video';
     const {verifiedPortrait,settings,storageKey}=await videoRequest();
     let pending=sessionStorage.getItem(storageKey);
+    if(!pending&&resumeOnly){setConfirmPhoto(true);return;}
     if(!pending){
      if(verifiedPortrait){
       setCheckingPortrait(true);
@@ -248,14 +249,15 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
    {authLink&&<ActionLink href={authLink} target="_blank" rel="noreferrer">인증 창 열기</ActionLink>}
   </div>
  </Dialog>
- </div>{guest&&<SignupOfferDialog open={signupOpen} onClose={()=>setSignupOpen(false)} title="회원가입하면 AI 사진 매일 10장" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupHref}>무료 이용권은 AI 사진에 쓸 수 있어요. AI 영상은 구매·구독 이용권으로 만들어요.</SignupOfferDialog>}<Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?" className={s.consentDialog} illustration={<img src="/brand/video-presets/consent-selfie-v1.webp" alt="" width={840} height={280}/>}>
-  <div className={s.consentBody}>
-   <p>이 사진에 나온 사람이 나이며, 이 사진으로 영상을 만드는 데 동의하시나요?</p>
-   <div className={s.consentCost}><div><span>{localCamera?'기기에서 만들기':'구매·구독 이용권'}</span><strong>{ticketCost}장 사용</strong></div>
-    <small>{localCamera?'내 기기에서 무료로 만들어요.':'영상 생성에 실패하면 이용권이 복구돼요.'}</small>
-   </div>
-   <DialogActions className={s.consentActions}><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>취소</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>네, 제 사진이에요</Action></DialogActions>
+ </div>{guest&&<SignupOfferDialog open={signupOpen} onClose={()=>setSignupOpen(false)} title="회원가입하면 AI 사진 매일 10장" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupHref}>무료 이용권은 AI 사진에 쓸 수 있어요. AI 영상은 구매·구독 이용권으로 만들어요.</SignupOfferDialog>}<Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="영상을 만들까요?" className={s.reviewDialog}>
+  <div className={s.reviewSource}>
+   <img src={source} alt="영상에 사용할 시작 사진"/>
+   <div><strong>{[motions.find(m=>m.id===action)?.name,motions.find(m=>m.id===camera)?.name].filter(Boolean).join(' · ')}</strong>
+    <small>{seconds}초 · {size}p · {ticketCost?`이용권 ${ticketCost}장 사용`:'무료'}</small></div>
   </div>
+  {prompt.trim()&&<details className={s.reviewPrompt}><summary><img src="/brand/crefans-mark.svg" alt="" width={16} height={16}/>커스텀 프롬프트 보기<Icon name="chevron"/></summary><div>{prompt.trim()}</div></details>}
+  {sourceId&&<p className={s.reviewNote}>내 사진을 영상으로 만드는 데 동의해요.</p>}
+  <DialogActions className={s.reviewActions}><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>다시 선택</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>{sourceId?'동의하고 만들기':'영상 만들기'}</Action></DialogActions>
  </Dialog><Dialog open={errorOpen} onClose={()=>setErrorOpen(false)} title="영상 생성 안내">
   <p>{error}</p>
   <DialogActions>{onChangePhoto&&<Action type="button" variant="secondary" onClick={()=>{setErrorOpen(false);onChangePhoto();}}>다른 사진 선택</Action>}<Action type="button" onClick={()=>setErrorOpen(false)}>확인</Action></DialogActions>

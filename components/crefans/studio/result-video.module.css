@@ -56,3 +56,21 @@ dialog.consentDialog>header>button{background:#fffffff2;color:#293445;border-rad
 .resultActions>div{grid-template-columns:repeat(2,minmax(0,1fr))}
 .resultActions button{display:flex;align-items:center;justify-content:center;gap:6px}
 .resultActions svg{width:18px;height:18px;flex-shrink:0}
+
+dialog.reviewDialog{width:min(360px,calc(100vw - 32px));padding:20px;background:#fff;color:#202334;border-radius:18px}
+.reviewDialog>header{margin-bottom:16px}
+.reviewDialog>header h2{font-size:20px;letter-spacing:-.035em}
+.reviewSource{display:flex;align-items:center;gap:12px}
+.reviewSource img{width:56px;height:64px;object-fit:contain;border-radius:8px;background:#f3f4f6}
+.reviewSource strong,.reviewSource small{display:block}
+.reviewSource strong{font-size:15px}
+.reviewSource small,.reviewPrompt,.reviewDialog .reviewNote{color:#566070;font-size:13px}
+.reviewSource small{margin-top:4px}
+.reviewPrompt{margin-top:12px}
+.reviewPrompt summary{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px;list-style:none}
+.reviewPrompt summary::-webkit-details-marker{display:none}
+.reviewPrompt summary svg{width:16px;height:16px;margin-inline-start:auto;transform:rotate(90deg)}
+.reviewPrompt[open] summary svg{transform:rotate(-90deg)}
+.reviewPrompt div{white-space:pre-wrap;overflow-wrap:anywhere;max-height:6em;overflow:auto;margin-top:4px}
+.reviewDialog .reviewNote{margin:14px 0;line-height:1.5}
+.reviewDialog .reviewActions{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:14px}
