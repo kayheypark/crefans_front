@@ -1,6 +1,9 @@
 'use client';
 import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
 import {platformRequest} from '@/lib/api/platform';
+import {useMethodToast} from './useMethodToast';
+import {AiPhotoPromptTools} from './AiPhotoPromptTools';
+import type {PromptToolsModel} from '@/types/crefans-prompt-tools';
 import {motions,qualities,renderClip} from './result-video';
 import {Action,ActionLink} from '../ServiceUI';
 import {Checkbox} from '@/components/ui/Choice';
@@ -14,10 +17,11 @@ import {designVariables} from '@/lib/design/tokens';
 import photo from './ai-photo.module.css';
 import s from './result-video.module.css';
 
-export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{source:string;sourceId?:string;guest?:boolean;onChangePhoto?:()=>void}){
+export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,promptTools}:{promptTools?:PromptToolsModel;source:string;sourceId?:string;guest?:boolean;onChangePhoto?:()=>void}){
  const [action,setAction]=useState<'wave'|'clap'|undefined>('wave');
  const [camera,setCamera]=useState<'zoom'|'slide'|'pull'>();
  const [prompt,setPrompt]=useState('');
+ const qualityHint=useMethodToast();
  const [size,setSize]=useState(480),[seconds,setSeconds]=useState(4);
  const [progress,setProgress]=useState<number|null>(null),[clip,setClip]=useState<{url:string;ext:string}|null>(null),[error,setError]=useState('');
  const [portraitEnabled,setPortraitEnabled]=useState(false),[portraitUrl,setPortraitUrl]=useState(''),[startingAuth,setStartingAuth]=useState(false),[checkingPortrait,setCheckingPortrait]=useState(false);
@@ -113,7 +117,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  <div id={panelId} role="tabpanel" aria-labelledby={panelId+categories.indexOf(category)} className={photo.photoPresetGrid}>{motions.filter(m=>m.category===category).map(m=><button className={photo.preset} type="button" key={m.id} disabled={busy} aria-pressed={(action===m.id||camera===m.id)} onClick={()=>{reset();if(m.category==='인물 동작')setAction(action===m.id?undefined:m.id);else setCamera(camera===m.id?undefined:m.id);}}>
  <img src={'/brand/video-presets/'+m.id+'.webp'} alt=""/><span className={photo.presetCaption}>{m.name}</span><span className={photo.presetCheck} aria-hidden="true">{(action===m.id||camera===m.id)?'✓':''}</span></button>)}</div>
  {!waveDemo&&<div className={photo.posePosture} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
- {sourceId&&<div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}
+ {sourceId&&<AiPhotoPromptTools translationOnly value={prompt} onChange={value=>{reset();setPrompt(value);}} model={promptTools} member={!guest} signupHref={signupHref} disabled={busy} renderPrompt={controls=><div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" labelAction={controls} tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}/>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
  {portraitEnabled&&sourceId&&!localCamera&&<section className={s.portrait} aria-label="본인 얼굴 인증">
  <div className={s.portraitHeader}><strong>본인 얼굴 인증</strong>
@@ -126,9 +130,10 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
  </div><div className={photo.footer+' '+s.footer}>
  {!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
- <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onChange={()=>{reset();setSize(q.size);}}/>
+ <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onClick={()=>qualityHint.show(q.size+'p '+q.label+'로 영상을 만들어요.')} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
- {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={!action&&!camera&&!prompt.trim()} onClick={()=>sourceId?setConfirmPhoto(true):void start()}>{portraitUrl&&!localCamera?'인증한 얼굴로 영상 만들기':error?'다시 시도하기':seconds+'초 영상 만들기'}</Action>}
+ {qualityHint.toast}
+ {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={!action&&!camera&&!prompt.trim()} onClick={()=>sourceId?setConfirmPhoto(true):void start()}>{portraitUrl&&!localCamera?'영상 만들기':error?'다시 시도하기':seconds+'초 영상 만들기'}</Action>}
  </div><Dialog open={confirmPhoto} onClose={()=>setConfirmPhoto(false)} title="본인 사진인가요?">
   <p>내가 나온 사진만 동영상으로 만들 수 있어요. 이 사진으로 영상을 만드는 데 동의하시나요?</p>
   <DialogActions><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>취소</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>네, 제 사진이에요</Action></DialogActions>

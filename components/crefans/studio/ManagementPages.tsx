@@ -329,7 +329,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
         <button type="button" className={ai.source} key={photo.id} role="radio" aria-checked={photo.id===videoPhoto?.id} aria-label={`${index+1}번 사진`} onClick={()=>setVideoPhotoId(photo.id)}>
           <img src={photo.preview||photo.url} alt=""/>{photo.aiGenerated&&<span className={ai.ai}>AI</span>}
         </button>)}</div></details>}
-      {videoPhoto&&<ResultVideoStudio key={videoPhoto.id} source={videoPhoto.url} sourceId={videoPhoto.id} guest={!!guest} onChangePhoto={mediaRoom>0?()=>videoUploadRef.current?.click():undefined}/>}
+      {videoPhoto&&<ResultVideoStudio promptTools={model.promptTools} key={videoPhoto.id} source={videoPhoto.url} sourceId={videoPhoto.id} guest={!!guest} onChangePhoto={mediaRoom>0?()=>videoUploadRef.current?.click():undefined}/>}
     </Dialog>}
     <div className={s.editorLayout}><div className={s.editorColumn}>
     {/* A new post has no state until it is saved: show the badge only for saved posts (2026-11-01). */}

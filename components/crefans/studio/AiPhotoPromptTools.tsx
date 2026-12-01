@@ -13,8 +13,8 @@ import s from './prompt-tools.module.css';
 
 const languages:{value:PromptLanguage;label:string;flag:string}[]=[{value:'ja',label:'일본어',flag:'/flags/jp.svg'},{value:'zh',label:'중국어',flag:'/flags/cn.svg'},{value:'en',label:'영어',flag:'/flags/us.svg'},{value:'ko',label:'한국어',flag:'/flags/kr.svg'}];
 type Draft={id?:string;title:string;prompt:string};
-type Props={value:string;onChange:(value:string)=>void;model?:PromptToolsModel;member:boolean;signupHref:string;disabled?:boolean;renderPrompt?:(controls:ReactNode)=>ReactNode};
-export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disabled=false,renderPrompt}:Props){
+type Props={translationOnly?:boolean;value:string;onChange:(value:string)=>void;model?:PromptToolsModel;member:boolean;signupHref:string;disabled?:boolean;renderPrompt?:(controls:ReactNode)=>ReactNode};
+export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disabled=false,renderPrompt,translationOnly=false}:Props){
  const [requestedLanguage,setRequestedLanguage]=useState<PromptLanguage|null>(null);
  const [original,setOriginal]=useState<{source:string;translated:string}|null>(null);
  useEffect(()=>{if(!value)setOriginal(null);},[value]);
@@ -65,7 +65,7 @@ export function AiPhotoPromptTools({value,onChange,model,member,signupHref,disab
  return <div className={`${s.tools} ${renderPrompt?s.withPrompt:''}`}>
   {renderPrompt?renderPrompt(languageControls):languageControls}
   <small className={s.note}>언어를 바꿀 때 문장이 외부 AI에 전달돼요. 개인정보는 넣지 마세요.</small>
-  <button type="button" className={s.library} disabled={disabled} onClick={showLibrary}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="M8 12h8M8 16h6"/></svg>자주 쓰는 프롬프트<span aria-hidden="true">›</span></button>
+  {!translationOnly&&<button type="button" className={s.library} disabled={disabled} onClick={showLibrary}><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="M8 12h8M8 16h6"/></svg>자주 쓰는 프롬프트<span aria-hidden="true">›</span></button>}
   {!open&&error&&<p role="alert">{error}</p>}{!open&&notice&&<p role="status">{notice}</p>}
   {portal&&createPortal(<div style={designVariables as CSSProperties}><GuestWatermarkOffer feature="prompts" open={offer} onClose={()=>setOffer(false)} signupHref={signupHref}/>
   <Dialog open={!!requestedLanguage} title="언어 변경" onClose={()=>setRequestedLanguage(null)}><div className={s.body}><p>현재 입력한 내용을 {languages.find(item=>item.value===requestedLanguage)?.label}로 변경하시겠어요?</p><p>‘원본’을 누르면 번역 전 문장으로 돌아갈 수 있어요.</p><DialogActions><Action type="button" variant="secondary" onClick={()=>setRequestedLanguage(null)}>취소</Action><Action type="button" onClick={()=>{if(requestedLanguage){const language=requestedLanguage;setRequestedLanguage(null);void translate(language);}}}>변경하기</Action></DialogActions></div></Dialog>

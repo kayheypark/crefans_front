@@ -1,4 +1,5 @@
 "use client";
+import {useMethodToast} from './useMethodToast';
 import {ReplaySafePhoto} from './ReplaySafePhoto';
 import {aiPhotoGroupIsNew} from '@/lib/crefans/ai-photo-new';
 import {useAiPhotoNewExpiry} from '@/components/crefans/studio/useAiPhotoNewExpiry';
@@ -73,11 +74,6 @@ const buildPrompt=(presets:AiPhotoPromptPart[],custom:string,gender:'original'|'
 // Temporarily hidden at user request; keep the mask editor for later reactivation.
 const OUTFIT_DETAIL_ENABLED=false;
 
-// A manual popover stays in the browser's top layer above the scrolling editor.
-function showMethodHint(node:HTMLDivElement|null){
- if(node)node.showPopover?.();
-}
-
 export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,library,onCrop,onHeartGame,onReview,open,onClose,images,quota,room,onEdit,onAdd,onUseTicket,onShareReport,onTrack,shop,shopBasePath='/service/studio',noHearts=false,publishReward,shareReward,shopReward}:Props){
  useAiPhotoNewExpiry();
  const [libraryOpen,setLibraryOpen]=useState(false),[libraryAssets,setLibraryAssets]=useState<PhotoAsset[]>([]);
@@ -102,8 +98,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  const [shopOpen,setShopOpen]=useState(false);
  const [method,setMethod]=useState<(typeof aiPhotoGenerationMethods)[number]>(AI_PHOTO_DEFAULT_METHOD);
  // 2026-11-23 user request: on phones the method hint is hidden, so picking a method flashes it in the middle of the screen (2.2s: 1s was too short to read).
- const [methodToast,setMethodToast]=useState<{text:string;key:number}|null>(null);
- useEffect(()=>{if(!methodToast)return;const timer=setTimeout(()=>setMethodToast(null),2200);return()=>clearTimeout(timer);},[methodToast]);
+ const methodHint=useMethodToast();
  const [genderChosen,setGenderChosen]=useState(false);
  const libraryPresets=libraryAssets.map(item=>({kind:photoAssetKind(item.category),prompt:`참고 사진의 ${photoAssetLabel(item.category)} 적용`}));
  const prompt=buildPrompt([...selectedPresets,...libraryPresets],customPrompt,targetGender)||(useFaceProfile?'등록한 내 얼굴 사진의 얼굴 특징을 적용하고 요청하지 않은 부분은 유지해줘.':'')||(aspectRatio!=='original'?'Preserve the subject and appearance; adapt the composition to the requested image dimensions.':'');
@@ -451,11 +446,11 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
     {/* 2026-11-19 user request: no '생성 방식' title or '사진 1장당 이용권' caption; the group keeps its accessible name. */}
     <div role="radiogroup" aria-label="생성 방식" className={s.methodChoices}>
      {aiPhotoGenerationMethods.map(option=><label key={option.value}>
-      <input type="radio" name={`${panelId}-method`} value={option.value} checked={method.value===option.value} disabled={busy} onChange={()=>setMethod(option)} onClick={()=>setMethodToast({text:option.hint,key:Date.now()})} aria-label={`${option.label}, 이용권 ${option.cost}개`}/>
+      <input type="radio" name={`${panelId}-method`} value={option.value} checked={method.value===option.value} disabled={busy} onChange={()=>setMethod(option)} onClick={()=>methodHint.show(option.hint)} aria-label={`${option.label}, 이용권 ${option.cost}개`}/>
       <span><strong>{option.label}</strong><small>{option.cost}개</small></span>
      </label>)}
     </div>
-    {methodToast&&<div key={methodToast.key} ref={showMethodHint} popover="manual" className={s.methodToast} aria-hidden="true">{methodToast.text}</div>}
+    {methodHint.toast}
     <p className={s.methodHint} role="status">{method.hint.split(/(?<=\.) /).map(part=><span key={part}>{part}</span>)}</p>
     {/* 2026-11-23 user decision: guests see the watermark box checked; it cannot be cleared (clearing opens the signup offer). */}
     <Action type="button" className={s.createWithQuota} aria-label="만들기" aria-describedby={shortage>0?`${panelId}-remaining ${panelId}-shortage`:`${panelId}-remaining`} onClick={()=>{if(!source){void generate();return;}setSourceConfirm('ask');}} disabled={busy}>
@@ -499,7 +494,7 @@ export function AiPhotoDialog({promptTools,preferSourceId,onUploadBackground,lib
  </div><DialogActions><Action type="button" onClick={()=>setTimingBonus(null)}>확인</Action></DialogActions></Dialog>
  <Dialog open={open&&shopRewardOpen} onClose={()=>setShopRewardOpen(false)} title="이용권 3장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>의상 구경 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShopRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
  <Dialog open={open&&shareRewardOpen} onClose={()=>setShareRewardOpen(false)} title="이용권 1장을 받았어요!"><div className={s.shareRewardDone}>{/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}<img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/><p>공유해 줘서 고마워요.<br/>받은 이용권으로 사진을 더 만들어 보세요.</p></div><DialogActions><Action type="button" onClick={()=>setShareRewardOpen(false)}>계속 만들기</Action></DialogActions></Dialog>
- {open&&videoSource&&<Dialog open onClose={()=>setVideoSource(null)} title="사진을 동영상으로" fullscreenOnMobile><ResultVideoStudio source={videoSource.url} sourceId={videoSource.id} guest={noHearts} onChangePhoto={()=>setVideoSource(null)}/></Dialog>}
+ {open&&videoSource&&<Dialog open onClose={()=>setVideoSource(null)} title="사진을 동영상으로" fullscreenOnMobile><ResultVideoStudio promptTools={promptTools} source={videoSource.url} sourceId={videoSource.id} guest={noHearts} onChangePhoto={()=>setVideoSource(null)}/></Dialog>}
  {open&&cropItem&&onCrop&&<AiPhotoCrop key={cropItem.id} item={cropItem} onClose={()=>setCropItem(null)} onApply={async crop=>{const r=await onCrop({sourceId:cropItem.id,...crop});if(!r.success)throw new Error(r.errorMessage||'사진을 저장하지 못했어요.');const next={...r.data,aiGenerated:true};sourceOrigins.current.set(next.id,sourceOrigins.current.get(cropItem.id)||sourceId);resultPresets.current.set(next.id,resultPresets.current.get(cropItem.id)||[]);resultSharePresets.current.set(next.id,resultSharePresets.current.get(cropItem.id)||cropItem.aiSharePresets||[]);setResults(items=>items.map(item=>item.id===cropItem.id?next:item));setSelected(ids=>ids.map(id=>id===cropItem.id?next.id:id));setCropItem(null);}}/>}
  {publishReward&&<Dialog open={open&&publishOffer} onClose={()=>setPublishOffer(false)} title={`게시하고 이용권 ${publishReward.credits}장 받기`} className={s.publishOffer}
    illustration={<div className={s.publishOfferArt}><Image src="/illustrations/try/guest-ticket-v1.webp" alt="" width={112} height={112}/></div>}>
