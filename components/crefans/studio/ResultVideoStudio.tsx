@@ -5,6 +5,8 @@ import {createPhotoGameGate} from '@/lib/crefans/ai-photo-game-gate';
 import {SignupOfferDialog} from '../SignupOfferDialog';
 import {SignupTicketBanner} from './SignupTicketBanner';
 import {VideoWaitLayer} from './VideoWaitLayer';
+import Icon from '../Icon';
+import {servicePhotoLibrary} from '@/lib/api/photo-library';
 import {Toast} from '@/components/ui/Toast';
 import {useVideoDraft} from './useVideoDraft';
 import {useMethodToast} from './useMethodToast';
@@ -84,6 +86,28 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  }
  const [average,setAverage]=useState<number|null>(null),[attaching,setAttaching]=useState(false);
  const attachLock=useRef(false);
+ const [saving,setSaving]=useState(false),[saved,setSaved]=useState(false);
+ const uploadId=useRef('');
+ const resultHeading=useRef<HTMLHeadingElement>(null);
+ useEffect(()=>{if(clip&&onAttach)resultHeading.current?.focus();},[clip,onAttach]);
+ async function saveVideo(){
+  if(!clip||saved||attachLock.current)return;
+  attachLock.current=true;setSaving(true);
+  try{
+   let id=clip.url.match(/^\/api\/v1\/media\/([0-9a-f-]{36})\/file$/)?.[1]||uploadId.current;
+   if(!id){
+    if(!clip.url.startsWith('blob:'))throw Error('영상 파일을 확인할 수 없어요.');
+    const blob=await (await fetch(clip.url)).blob();
+    const upload=await servicePhotoLibrary.upload(new File([blob],'crefans-motion.'+clip.ext,{type:blob.type}));
+    if(!upload.success)throw Error(upload.errorMessage);
+    id=uploadId.current=upload.data.id;
+   }
+   const result=await servicePhotoLibrary.save({id,category:'video',title:resultTitle});
+   if(!result.success)throw Error(result.errorMessage);
+   setSaved(true);setNotice('영상을 내 보관함에 넣었어요.');
+  }catch(e){setNotice(e instanceof Error&&e.message?e.message:'보관함에 저장하지 못했어요. 다시 시도해 주세요.');}
+  finally{attachLock.current=false;setSaving(false);}
+ }
  async function finish(){
   if(!clip||!onAttach||attachLock.current)return;
   attachLock.current=true;setAttaching(true);
@@ -104,7 +128,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  const job=useRef<AbortController|null>(null);
  useEffect(()=>()=>{job.current?.abort();gameGate.current.cancel();},[]);
  useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
- function reset(){setClip(null);setError('');}
+ function reset(){setClip(null);setError('');setSaved(false);uploadId.current='';}
  const localCamera=isLocalCamera(camera)&&!action&&!prompt.trim();
  const costAt=(resolution:number)=>localCamera?0:seconds*(resolution===1080?10:resolution===720?2:1);
  const ticketCost=costAt(size);
@@ -181,11 +205,13 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
   return ()=>{live=false;window.removeEventListener('focus',refresh);};
  },[guest,busy]);
  const keepFraming=camera==='fixed'||camera==='original';
+ const resultTitle=(motions.find(m=>m.id===(action||camera))?.name||'AI 영상')+' · '+seconds+'초 · '+size+'p';
+ const resultMode=!!clip&&!!onAttach;
  const waveDemo=!sourceId&&action==='wave'&&keepFraming&&!prompt.trim();
  return <div className={s.studio+' '+photo.videoControls} style={designVariables as CSSProperties}><Toast message={notice} onClose={()=>setNotice('')}/><div className={photo.previewFrame}>
   {waveDemo?<video className={photo.preview} controls playsInline preload="metadata" poster="/brand/ai-photo/pose-mascot/pose-01-v1.webp" src="/illustrations/landing/ai-photo/seedance-wave.mp4" aria-label="Seedance 2.5 마스코트 손 흔들기 예시"/>:clip?<video className={photo.preview} controls playsInline src={clip.url} aria-label="완성된 프리셋 영상"/>:<img className={photo.preview} src={source} alt="시작 사진"/>}
   {!clip&&!waveDemo&&<span className={s.film}>{busy?'영상 만드는 중':'시작 사진'}</span>}
- </div><div className={s.settings}>
+ </div>{resultMode?<div className={s.resultSummary}><h2 ref={resultHeading} tabIndex={-1}>영상이 완성됐어요</h2><p>{resultTitle}</p></div>:<div className={s.settings}>
  <div className={photo.tabs} role="tablist" aria-label="움직임 카테고리">{categories.map((name,index)=><button key={name} type="button" role="tab" id={panelId+index} aria-selected={category===name} aria-controls={panelId} tabIndex={category===name?0:-1} disabled={busy} onClick={()=>setCategory(name)} onKeyDown={event=>{
   const next=event.key==='Home'?0:event.key==='End'?1:['ArrowLeft','ArrowRight'].includes(event.key)?1-index:null;
   if(next===null)return;
@@ -201,14 +227,18 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
  {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
  {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
- </div><div className={photo.footer+' '+s.footer}>
- {!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
+ </div>}<div className={photo.footer+' '+s.footer}>
+ {!clip&&!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onClick={()=>qualityHint.show(q.size+'p '+q.label+'로 영상을 만들어요.')} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.size}p</strong><small>{costAt(q.size)}장</small></span></label>)}</div>}
  {qualityHint.toast}
  {busy&&<VideoWaitLayer arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
- {clip&&onAttach&&<Action type="button" disabled={attaching} onClick={()=>void finish()}>{attaching?'영상 첨부 중…':'영상 첨부하고 글쓰기'}</Action>}
- {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" className={photo.createWithQuota} disabled={startingAuth||(!action&&keepFraming&&!prompt.trim())} onClick={()=>void makeVideo()}><span className={photo.createLabel}>{startingAuth?'인증 확인 중…':'영상 만들기'}</span><span className={photo.createQuota}>{guest?'0장 보유':paid===undefined?'잔액 확인 중':paid===null?'잔액 확인 불가':paid+'장 보유'}</span></Action>}
+ {resultMode&&<div className={s.resultActions}>
+  <Action type="button" disabled={attaching||saving} onClick={()=>void finish()}><Icon name="check"/>{attaching?'첨부 중…':'이 영상 확정'}</Action>
+  <div><Action type="button" variant="secondary" disabled={attaching||saving} onClick={()=>{reset();setNotice('');}}><Icon name="refresh"/>또 만들기</Action>
+  <Action type="button" variant="secondary" disabled={attaching||saving||saved} onClick={()=>void saveVideo()}><Icon name={saved?'check':'folder'}/>{saving?'저장 중…':saved?'보관함에 저장됨':'보관함에 넣기'}</Action></div>
+ </div>}
+ {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:resultMode?null:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" className={photo.createWithQuota} disabled={startingAuth||(!action&&keepFraming&&!prompt.trim())} onClick={()=>void makeVideo()}><span className={photo.createLabel}>{startingAuth?'인증 확인 중…':'영상 만들기'}</span><span className={photo.createQuota}>{guest?'0장 보유':paid===undefined?'잔액 확인 중':paid===null?'잔액 확인 불가':paid+'장 보유'}</span></Action>}
  {!busy&&!clip&&!guest&&paid!=null&&ticketCost>paid&&sourceId&&<p className={photo.methodShortage}>구매·구독 이용권이 {ticketCost-paid}장 더 필요해요.</p>}
  {guest&&!busy&&<SignupTicketBanner video onClick={()=>setSignupOpen(true)}/>}
  <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" className={`${s.consentDialog} ${s.authDialog}`} illustration={<img src="/brand/video-presets/consent-selfie-v1.webp" alt="" width={840} height={280}/>} onClose={()=>setAuthLink('')}>
