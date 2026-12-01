@@ -604,6 +604,7 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 
 .timingWinArt>b{max-width:150px;white-space:nowrap;font-size:20px}
 
+.faceApplyHint{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#eff4ff;color:#29487e;font-size:13px;line-height:1.5}
 .faceProfileToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;margin-bottom:8px}
 .faceProfileToggle label,.faceProfileToggle button,.sourceVideoAction{display:inline-flex;align-items:center;min-height:44px;gap:8px;font:inherit}
 .faceProfileToggle label{font-size:14px;font-weight:650;cursor:pointer}.faceProfileToggle input{flex:none;width:18px;height:18px;margin:0;accent-color:#2861ed}
