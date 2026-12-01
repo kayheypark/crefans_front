@@ -121,6 +121,7 @@
 
 .notification{display:flex;gap:15px;align-items:center;text-decoration:none;color:var(--cf-color-textSecondary);padding:20px 13px;min-height:88px}
 .notification[data-unread=true]{background:var(--cf-color-warningSoft)}
+.notification[data-video=true][data-unread=true]{background:#f1f5ff}.notification[data-video=true] .unreadDot{background:#3167ee}
 .notificationText{display:grid;gap:7px;flex:1;min-width:0;font-size:max(13px,var(--cf-mobile-font-min,0px));line-height:1.7;overflow-wrap:anywhere}
 .notificationText small{font-size:max(11px,var(--cf-mobile-font-min,0px));color:var(--cf-color-textMuted)}
 .notificationTicket{display:block;flex:none;object-fit:contain}

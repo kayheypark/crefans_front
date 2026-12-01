@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {AiPhotoWaiting} from './AiPhotoWaiting';
 import s from './result-video.module.css';
 
-export function VideoWaitLayer({phase,average,source,arcade,ready,onActive,onView}:{arcade:boolean;ready:boolean;onActive:(active:boolean)=>void;onView:()=>void;phase:string;average:number|null;source:string}){
+export function VideoWaitLayer({phase,average,source,arcade,ready,onActive,onView,onLeave}:{onLeave?:()=>void;arcade:boolean;ready:boolean;onActive:(active:boolean)=>void;onView:()=>void;phase:string;average:number|null;source:string}){
  const [score,setScore]=useState(0);
  const dialog=useRef<HTMLDialogElement>(null);
  const [seconds,setSeconds]=useState(0);
@@ -15,7 +15,7 @@ export function VideoWaitLayer({phase,average,source,arcade,ready,onActive,onVie
   return ()=>{clearInterval(timer);layer.close();};
  },[]);
  return <dialog ref={dialog} aria-label="영상 생성 중" className={s.waitLayer} onCancel={e=>e.preventDefault()}>
-  {arcade?<div className={s.videoArcade}><h2>{ready?'영상이 준비됐어요':phase}</h2>
+  {arcade?<div className={s.videoArcade}>{onLeave&&<button type="button" className={s.viewVideo} onClick={onLeave}>게임 닫고 둘러보기</button>}<h2>{ready?'영상이 준비됐어요':phase}</h2>
    <AiPhotoWaiting video practiceOnly generating={!ready} elapsed={seconds} typical={average} score={score} onCollect={delta=>setScore(n=>n+delta)} onGameActive={onActive}/>
    <button type="button" className={s.viewVideo} style={{visibility:ready?'visible':'hidden'}} disabled={!ready} onClick={onView}>완성된 영상 보기</button>
   </div>:<div className={s.waitContent}><div className={s.waitFrame}><img src={source} alt=""/><i/></div>

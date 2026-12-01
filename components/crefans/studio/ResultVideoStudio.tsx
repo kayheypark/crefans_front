@@ -4,6 +4,7 @@ import {platformRequest} from '@/lib/api/platform';
 import {createPhotoGameGate} from '@/lib/crefans/ai-photo-game-gate';
 import {SignupOfferDialog} from '../SignupOfferDialog';
 import {SignupTicketBanner} from './SignupTicketBanner';
+import {trackVideoJob} from '../VideoJobNotice';
 import {VideoWaitLayer} from './VideoWaitLayer';
 import Icon from '../Icon';
 import {servicePhotoLibrary} from '@/lib/api/photo-library';
@@ -132,6 +133,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  const categories=['인물 동작','카메라'] as const;
  const [category,setCategory]=useState<typeof categories[number]>('인물 동작');
  const gameGate=useRef(createPhotoGameGate());
+ const [accepted,setAccepted]=useState(false),[playWhileWaiting,setPlayWhileWaiting]=useState(false);
  const [videoReady,setVideoReady]=useState(false);
  const job=useRef<AbortController|null>(null);
  useEffect(()=>()=>{job.current?.abort();gameGate.current.cancel();},[]);
@@ -150,7 +152,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  }
  async function start(resumeOnly=false){
   if(job.current)return;
-  const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);reset();setProgress(0);
+  const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);setAccepted(false);setPlayWhileWaiting(false);reset();setProgress(0);
   try{
    if(sourceId&&!localCamera){
     const path=(guest?'/guest':'/studio')+'/ai-photo/video';
@@ -179,6 +181,9 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
      if(!submitted.success)throw Error(submitted.errorMessage||'영상 요청에 실패했어요.');
      setAverage(submitted.data.averageSeconds??null);pending=submitted.data.job;sessionStorage.setItem(storageKey,pending);
     }
+    trackVideoJob(pending);
+    if(controller.signal.aborted)return;
+    setAccepted(true);setNotice('영상을 만들고 있어요. 완성되면 알려드릴게요.');
     for(let i=0;i<180;i++){
      if(controller.signal.aborted)return;
      const check=await platformRequest<{status:string;url?:string}>(path+'?job='+encodeURIComponent(pending));
@@ -242,7 +247,8 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onClick={()=>qualityHint.show(q.size+'p '+q.label+'로 영상을 만들어요.')} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.size}p</strong><small>{costAt(q.size)===undefined?'가격 확인 중':costAt(q.size)+'장'}</small></span></label>)}</div>}
  {qualityHint.toast}
- {busy&&<VideoWaitLayer arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
+ {busy&&accepted&&<div className={s.resultActions}><ActionLink href="/service/feed">피드 둘러보기</ActionLink><Action type="button" variant="secondary" onClick={()=>setPlayWhileWaiting(true)}>기다리며 게임하기</Action></div>}
+ {busy&&(!accepted||playWhileWaiting)&&<VideoWaitLayer onLeave={accepted?()=>{gameGate.current.cancel();setPlayWhileWaiting(false);}:undefined} arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
  {resultMode&&<div className={s.resultActions}>
   <Action type="button" disabled={attaching||saving} onClick={()=>void finish()}><Icon name="check"/>{attaching?'첨부 중…':'이 영상 확정'}</Action>
   <div><Action type="button" variant="secondary" disabled={attaching||saving} onClick={()=>{reset();setNotice('');}}><Icon name="refresh"/>또 만들기</Action>
