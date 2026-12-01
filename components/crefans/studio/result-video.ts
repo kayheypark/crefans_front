@@ -1,17 +1,37 @@
 export const motions=[
- {id:'wave',name:'손 흔들기',category:'인물 동작'},
- {id:'clap',name:'박수치기',category:'인물 동작'},
- {id:'zoom',name:'클로즈업',category:'카메라'},
- {id:'slide',name:'가로 슬라이드',category:'카메라'},
- {id:'pull',name:'줌 아웃',category:'카메라'},
+ {id:'wave',name:'손 흔들기',category:'인물 동작',image:'/brand/video-presets/wave.webp'},
+ {id:'nod',name:'고개 끄덕이기',category:'인물 동작',image:'/brand/ai-photo/pose-mascot/pose-05-v1.webp'},
+ {id:'look-back',name:'어깨 너머 보기',category:'인물 동작',image:'/brand/ai-photo/pose-mascot/pose-02-v1.webp'},
+ {id:'wink',name:'윙크하기',category:'인물 동작',image:'/brand/ai-photo/expression-mascot/expression-07-v1.webp'},
+ {id:'finger-heart',name:'손가락 하트',category:'인물 동작',image:'/brand/ai-photo/pose-mascot/pose-11-v1.webp'},
+ {id:'peace',name:'브이 포즈',category:'인물 동작',image:'/brand/ai-photo/pose-mascot/pose-06-v1.webp'},
+ {id:'bow',name:'가볍게 목례',category:'인물 동작',image:'/brand/ai-photo/pose-mascot/pose-03-v1.webp'},
+ {id:'clap',name:'박수치기',category:'인물 동작',image:'/brand/video-presets/clap.webp'},
+ {id:'turn',name:'한 바퀴 턴',category:'인물 동작',image:'/brand/ai-photo/pose-mascot/pose-19-v1.webp'},
+ {id:'fixed',name:'고정 카메라',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-01-v1.webp'},
+ {id:'zoom',name:'클로즈업',category:'카메라',image:'/brand/video-presets/zoom.webp'},
+ {id:'pull',name:'줌 아웃',category:'카메라',image:'/brand/video-presets/pull.webp'},
+ {id:'slide',name:'가로 슬라이드',category:'카메라',image:'/brand/video-presets/slide.webp'},
+ {id:'tilt-up',name:'얼굴로 틸트업',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-04-v1.webp'},
+ {id:'tilt-down',name:'의상으로 틸트다운',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-05-v1.webp'},
+ {id:'detail',name:'디테일 확대',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-09-v1.webp'},
+ {id:'diagonal',name:'대각선 접근',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-03-v1.webp'},
+ {id:'low',name:'로우앵글',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-02-v1.webp'},
+ {id:'orbit',name:'반원 오빗',category:'카메라',image:'/brand/ai-photo/camera-mascot/camera-07-v1.webp'},
 ] as const;
 export type Motion=typeof motions[number]['id'];
+export type ActionPreset=Extract<typeof motions[number],{category:'인물 동작'}>['id'];
+export type CameraPreset=Extract<typeof motions[number],{category:'카메라'}>['id'];
+type LocalCamera='zoom'|'slide'|'pull';
+export function isLocalCamera(camera:CameraPreset|undefined):camera is LocalCamera{
+ return camera==='zoom'||camera==='slide'||camera==='pull';
+}
 export const qualities=[
  {label:'빠르게',size:480},{label:'표준',size:720},{label:'고화질',size:1080}
 ] as const;
 
 // Development prototype: render camera movement locally. No provider request or credit charge.
-export async function renderClip(src:string,motion:Exclude<Motion,'wave'|'clap'>,size:number,seconds:number,signal:AbortSignal,onProgress:(n:number)=>void,watermark:boolean){
+export async function renderClip(src:string,motion:LocalCamera,size:number,seconds:number,signal:AbortSignal,onProgress:(n:number)=>void,watermark:boolean){
  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)throw Error('이 브라우저는 영상 저장을 지원하지 않아요. 최신 Safari 또는 Chrome에서 열어 주세요.');
  const mime=['video/mp4','video/webm;codecs=vp9','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
  if(!mime)throw Error('이 브라우저에서 저장할 수 있는 영상 형식이 없어요.');

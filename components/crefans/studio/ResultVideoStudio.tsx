@@ -6,7 +6,7 @@ import {VideoWaitLayer} from './VideoWaitLayer';
 import {useMethodToast} from './useMethodToast';
 import {AiPhotoPromptTools} from './AiPhotoPromptTools';
 import type {PromptToolsModel} from '@/types/crefans-prompt-tools';
-import {motions,qualities,renderClip} from './result-video';
+import {motions,qualities,renderClip,isLocalCamera,type ActionPreset,type CameraPreset} from './result-video';
 import {Action,ActionLink} from '../ServiceUI';
 import {Checkbox} from '@/components/ui/Choice';
 import {GuestWatermarkOffer,GuestWatermarkOption,GUEST_WATERMARK_COPY} from './GuestWatermark';
@@ -20,8 +20,8 @@ import photo from './ai-photo.module.css';
 import s from './result-video.module.css';
 
 export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,promptTools,onAttach}:{onAttach?:(url:string,ext:string)=>Promise<void>;promptTools?:PromptToolsModel;source:string;sourceId?:string;guest?:boolean;onChangePhoto?:()=>void}){
- const [action,setAction]=useState<'wave'|'clap'|undefined>('wave');
- const [camera,setCamera]=useState<'zoom'|'slide'|'pull'>();
+ const [action,setAction]=useState<ActionPreset|undefined>('wave');
+ const [camera,setCamera]=useState<CameraPreset|undefined>('fixed');
  const [prompt,setPrompt]=useState('');
  const qualityHint=useMethodToast();
  const [size,setSize]=useState(480),[seconds,setSeconds]=useState(4);
@@ -98,7 +98,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  useEffect(()=>()=>{job.current?.abort();gameGate.current.cancel();},[]);
  useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
  function reset(){setClip(null);setError('');}
- const localCamera=!!camera&&!action&&!prompt.trim();
+ const localCamera=isLocalCamera(camera)&&!action&&!prompt.trim();
  async function start(){
   if(job.current)return;
   const controller=new AbortController();job.current=controller;gameGate.current.cancel();setVideoReady(false);reset();setProgress(0);
@@ -144,14 +144,14 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
     }
     throw Error('아직 영상을 만들고 있어요. 같은 설정으로 다시 눌러 진행 상태를 확인해 주세요.');
    }
-   if(action||!camera||prompt.trim())return;
+   if(!localCamera)return;
    const blob=await renderClip(source,camera,size,seconds,controller.signal,setProgress,guest||watermark);
    if(!controller.signal.aborted)setClip({url:URL.createObjectURL(blob),ext:blob.type.includes('mp4')?'mp4':'webm'});
   }catch(e){if(!controller.signal.aborted){setError(e instanceof Error&&e.message?e.message:'영상을 만들지 못했어요.');setErrorOpen(true);}}
   finally{if(!controller.signal.aborted)setProgress(null);job.current=null;setCheckingPortrait(false);}
  }
  const busy=progress!==null;
- const waveDemo=!sourceId&&action==='wave'&&!camera&&!prompt.trim();
+ const waveDemo=!sourceId&&action==='wave'&&(!camera||camera==='fixed')&&!prompt.trim();
  return <div className={s.studio} style={designVariables as CSSProperties}><div className={photo.previewFrame}>
   {waveDemo?<video className={photo.preview} controls playsInline preload="metadata" poster="/brand/ai-photo/pose-mascot/pose-01-v1.webp" src="/illustrations/landing/ai-photo/seedance-wave.mp4" aria-label="Seedance 2.5 마스코트 손 흔들기 예시"/>:clip?<video className={photo.preview} controls playsInline src={clip.url} aria-label="완성된 프리셋 영상"/>:<img className={photo.preview} src={source} alt="시작 사진"/>}
   {!clip&&!waveDemo&&<span className={s.film}>{busy?'영상 만드는 중':'시작 사진'}</span>}
@@ -163,7 +163,9 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  }}>
  <AiPhotoCategoryIcon kind={index===0?'pose':'camera'}/><span>{name}</span></button>)}</div>
  <div id={panelId} role="tabpanel" aria-labelledby={panelId+categories.indexOf(category)} className={photo.photoPresetGrid}>{motions.filter(m=>m.category===category).map(m=><button className={photo.preset} type="button" key={m.id} disabled={busy} aria-pressed={(action===m.id||camera===m.id)} onClick={()=>{reset();if(m.category==='인물 동작')setAction(action===m.id?undefined:m.id);else setCamera(camera===m.id?undefined:m.id);}}>
- <img src={'/brand/video-presets/'+m.id+'.webp'} alt=""/><span className={photo.presetCaption}>{m.name}</span><span className={photo.presetCheck} aria-hidden="true">{(action===m.id||camera===m.id)?'✓':''}</span></button>)}</div>
+ <img src={m.image} alt=""/><span className={photo.presetCaption}>{m.name}</span><span className={photo.presetCheck} aria-hidden="true">{(action===m.id||camera===m.id)?'✓':''}</span></button>)}</div>
+ {action==='turn'&&<p className={s.note}>한 바퀴 턴은 발끝까지 보이는 전신 사진을 추천해요.</p>}
+ {camera==='detail'&&<p className={s.note}>디테일 확대는 소품이나 의상 장식이 잘 보이는 사진을 추천해요.</p>}
  {!waveDemo&&<div className={photo.posePosture} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
  {sourceId&&<AiPhotoPromptTools translationOnly value={prompt} onChange={value=>{reset();setPrompt(value);}} model={promptTools} member={!guest} signupHref={signupHref} disabled={busy} renderPrompt={controls=><div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" labelAction={controls} tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}/>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
@@ -176,7 +178,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto,pro
  {!busy&&!clip&&sourceId&&!guest&&!localCamera&&!verified&&<p className={s.note}>얼굴 인증 화면에 표시되는 ‘좋아하는일해야지’는 크레팬스의 상호예요.</p>}
  {busy&&<VideoWaitLayer arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
  {clip&&onAttach&&<Action type="button" disabled={attaching} onClick={()=>void finish()}>{attaching?'영상 첨부 중…':'영상 첨부하고 글쓰기'}</Action>}
- {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={startingAuth||(!action&&!camera&&!prompt.trim())} onClick={()=>void makeVideo()}>{startingAuth?'인증 확인 중…':'영상 만들기'}</Action>}
+ {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={startingAuth||(!action&&(!camera||camera==='fixed')&&!prompt.trim())} onClick={()=>void makeVideo()}>{startingAuth?'인증 확인 중…':'영상 만들기'}</Action>}
  <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" onClose={()=>{authTab.current?.close();setAuthLink('');}}>
   <p>BytePlus에서 인증을 마치고 돌아오면 영상 만들기를 이어갈 수 있어요.</p>
   {authLink&&<ActionLink href={authLink} target="_blank" rel="noreferrer">인증 창 열기</ActionLink>}
