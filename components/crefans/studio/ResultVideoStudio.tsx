@@ -125,7 +125,7 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  </section>}
  {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
  </div><div className={photo.footer+' '+s.footer}>
- {!waveDemo&&<div role="radiogroup" aria-label="생성 방식" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
+ {!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onChange={()=>{reset();setSize(q.size);}}/>
  <span><strong>{q.label}</strong><small>{q.size}p</small></span></label>)}</div>}
  {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&(action||!camera)?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" disabled={!action&&!camera&&!prompt.trim()} onClick={()=>sourceId?setConfirmPhoto(true):void start()}>{portraitUrl&&!localCamera?'인증한 얼굴로 영상 만들기':error?'다시 시도하기':seconds+'초 영상 만들기'}</Action>}

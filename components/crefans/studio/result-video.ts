@@ -7,7 +7,7 @@ export const motions=[
 ] as const;
 export type Motion=typeof motions[number]['id'];
 export const qualities=[
- {label:'빠르게',size:480},{label:'표준',size:720}
+ {label:'빠르게',size:480},{label:'표준',size:720},{label:'고화질',size:1080}
 ] as const;
 
 // Development prototype: render camera movement locally. No provider request or credit charge.

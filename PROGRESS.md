@@ -7601,3 +7601,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-12-01 개발 모바일 UI 실제 캡처. 개발 회원 로그인 HTTP 201, 작성 화면에서 샘플 사진 업로드 후 인증 시작 및 BytePlus 새 탭까지 확인. 증거 /Users/ethan/.codex/visualizations/2026/12/01/portrait-flow/01.png ~ 04.png. 카메라 촬영 및 영상 생성 미실행.
 2026-12-01 개발 프론트 79446331 배포 검사 실패 0. 모바일 Chrome 390x844에서 얼굴 인증 안내 카드, 주 버튼 및 다시 시작 배치 확인. 주 버튼으로 BytePlus 동의 페이지 실제 진입. 증거 /Users/ethan/.codex/visualizations/2026/12/01/portrait-ui/card.png. 촬영 미실행.
 2026-12-01 개발 인증 완료 콜백이 로그인 세션으로 서버에 결과 확인·저장을 요청. 공급사 그룹 확인에 성공한 경우만 저장 완료 안내. 얼굴 촬영 원본 미수신. node --check public/dev-portrait-complete.js 통과.
+개발 배포 5a85a496. www-dev 콜백 JS 실제 응답 및 저장소 파일 cmp 일치, 배포 검사 실패 0.
+2026-12-01 개발 영상 편집 화질에 고화질 1080p 추가. 480p 기본, 720p 유지. 개발에서만 배포 및 캡처 예정.
