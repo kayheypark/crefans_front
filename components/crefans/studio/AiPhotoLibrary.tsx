@@ -36,7 +36,7 @@ function LibraryVideoThumbnail({src}:{src?:string}){
   {hasImage?<img src={src} alt="" loading="lazy" onError={()=>setFailed(true)}/>:<MediaTypeIcon type="video" size={20}/>}
  </span>;
 }
-type AttachmentPicker={selected:LibraryAsset[];excluded:ReadonlySet<string>;limit:number;onToggle:(item:LibraryAsset)=>void;onUpdate:(id:string,item?:LibraryAsset)=>void;onConfirm:()=>void};
+type AttachmentPicker={photosOnly?:boolean;selected:LibraryAsset[];excluded:ReadonlySet<string>;limit:number;onToggle:(item:LibraryAsset)=>void;onUpdate:(id:string,item?:LibraryAsset)=>void;onConfirm:()=>void};
 type Props={open:boolean;model:PhotoLibraryModel;onClose:()=>void}&(
  {manage?:never;attachment?:never;selected:PhotoAsset[];onSelect:(item:PhotoAsset)=>void;onEditSource?:(item:PhotoAsset)=>void;onChanged:(id:string)=>void}
  |{manage?:never;attachment:AttachmentPicker;selected?:never;onSelect?:never;onEditSource?:never;onChanged?:never}
@@ -46,7 +46,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
  const [faceProfileOpen,setFaceProfileOpen]=useState(false);
  const picked=attachment?.selected??selected??[];
  const isPicked=(item:LibraryAsset)=>picked.some(value=>value.id===item.id);
- const blocked=(item:LibraryAsset)=>!!attachment&&(!!item.processing||!!item.failed||attachment.excluded.has(item.id)||(!isPicked(item)&&picked.length>=attachment.limit));
+ const blocked=(item:LibraryAsset)=>!!attachment&&((attachment.photosOnly&&item.type!=='image')||!!item.processing||!!item.failed||attachment.excluded.has(item.id)||(!isPicked(item)&&picked.length>=attachment.limit));
  function toggle(item:LibraryAsset){
   if(attachment){if(!blocked(item))attachment.onToggle(item);}
   else if(item.category!=='video')onSelect?.(item);
@@ -140,7 +140,7 @@ export function AiPhotoLibrary({open,model,selected,onSelect,onEditSource,onChan
   <div className={s.toolbar}>
    <div className={s.mediaTabs} role="group" aria-label="보관함 종류">
     <button type="button" aria-pressed={!videoList} onClick={()=>switchMedia('')}>사진{photoCount!==null&&<span> {photoCount}</span>}</button>
-    <button type="button" aria-pressed={videoList} onClick={()=>switchMedia('video')}>동영상{videoCount!==null&&<span> {videoCount}</span>}</button>
+    {!attachment?.photosOnly&&<button type="button" aria-pressed={videoList} onClick={()=>switchMedia('video')}>동영상{videoCount!==null&&<span> {videoCount}</span>}</button>}
    </div>
    <button type="button" className={s.iconButton} aria-label={videoList?'동영상 검색':'사진 검색'} aria-expanded={searchOpen||!!query} onClick={()=>setSearchOpen(value=>!value)}><Icon name="search" width={18} height={18}/></button><button type="button" className={s.uploadButton} onClick={()=>edit('new')}>업로드</button></div>
   {listMode&&!videoList&&<div className={s.listHead}>{category&&<button type="button" className={s.back} aria-label="분류별 보기로 돌아가기" onClick={()=>{setCategory('');setPage(0);}}><Icon name="chevron" width={18} height={18}/></button>}<h3>{category?photoAssetLabel(category as PhotoAssetCategory):'검색 결과'} <span>{countText(total,page*24+items.length,hasMore)}</span></h3></div>}
