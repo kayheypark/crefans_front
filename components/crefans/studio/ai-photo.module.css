@@ -604,7 +604,12 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 
 .timingWinArt>b{max-width:150px;white-space:nowrap;font-size:20px}
 
-.faceProfileToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 0}.faceProfileToggle button{border:1px solid var(--border,#e2e4eb);background:var(--surface,#fff);color:var(--brand,#2461e8);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}
+.faceProfileToggle{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px;margin-bottom:8px}
+.faceProfileToggle label,.faceProfileToggle button,.sourceVideoAction{display:inline-flex;align-items:center;min-height:44px;gap:8px;font:inherit}
+.faceProfileToggle label{font-size:14px;font-weight:650;cursor:pointer}.faceProfileToggle input{flex:none;width:18px;height:18px;margin:0;accent-color:#2861ed}
+.faceProfileToggle button{border:0;background:transparent;color:var(--brand,#2461e8);font-size:13px;padding:0 4px;gap:2px;cursor:pointer}
+.sourceVideoAction{box-sizing:border-box;width:100%;margin-top:8px;padding:0 12px;border:1px solid var(--border,#dfe3eb);border-radius:12px;background:white;color:var(--cf-color-text);font-size:14px;font-weight:650;cursor:pointer}
+.sourceVideoAction svg:first-child{color:#315fd9}.sourceVideoAction svg:last-child{margin-left:auto}.sourceVideoAction:disabled{opacity:.55;cursor:default}
 
 /* Keep arcade controls in the visual viewport, including mobile browser bars. */
 
