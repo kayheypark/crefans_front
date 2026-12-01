@@ -23,3 +23,16 @@
  dialog[open]:has(>.studio),.page:has(>.studio){padding-bottom:0}
  .studio>.footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }
+
+dialog.consentDialog{width:min(400px,calc(100vw - 32px));padding:0;border-radius:20px}
+dialog.consentDialog>header{display:block;text-align:left;margin:0}
+dialog.consentDialog>header img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover}
+dialog.consentDialog>header>h2{box-sizing:border-box;padding:20px 20px 0;font-size:23px}
+dialog.consentDialog>header>button{background:#fffffff2;color:#293445;border-radius:50%}
+.consentBody{padding:0 20px 20px;color:#192234}
+.consentBody p{margin:10px 0 17px;font-size:15px;line-height:1.55;color:#4b5565;word-break:keep-all}
+.consentCost{padding:13px;border-radius:12px;background:#f0f5ff}
+.consentCost>div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.consentCost strong{font-size:17px;color:#2159c9}
+.consentCost small{display:block;margin-top:5px;color:#546078;font-size:13px}
+.consentBody .consentActions{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
