@@ -115,10 +115,14 @@ export function ResultVideoStudio({source,sourceId,guest=false,onChangePhoto}:{s
  {!waveDemo&&<div className={photo.posePosture} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
  {sourceId&&<div className={photo.promptBrand}><TextAreaField label="커스텀 프롬프트" tooltip="움직일 사람과 동작의 속도, 카메라 방향을 구체적으로 적어 보세요." rows={3} showCount maxLength={AI_PHOTO_PROMPT_MAX} value={prompt} onChange={event=>{reset();setPrompt(event.target.value);}} placeholder="오른쪽 사람만 천천히 손을 흔들고, 카메라는 조금씩 가까워지게 해줘" disabled={busy}/></div>}
  <p className={s.note}>{waveDemo?'Seedance 2.5로 만든 5초 손 흔들기 영상이에요.':localCamera?'카메라 움직임은 기기에서 무료로 만들어요.':sourceId?'선택한 사진을 Seedance에 보내 무음 영상을 만들어요.':'샘플에서는 카메라 움직임을 미리 볼 수 있어요. 내 사진을 올리면 인물 동작도 만들 수 있어요.'}</p>
- {portraitEnabled&&sourceId&&!localCamera&&<div>
- <Action type="button" variant="secondary" disabled={busy||startingAuth} onClick={()=>void beginAuth()}>{portraitUrl?'얼굴 인증 다시 시작':'본인 얼굴 인증 시작'}</Action>
- {portraitUrl&&<p><a href={portraitUrl} target="_blank" rel="noreferrer">BytePlus에서 얼굴 인증하기</a></p>}
- </div>}
+ {portraitEnabled&&sourceId&&!localCamera&&<section className={s.portrait} aria-label="본인 얼굴 인증">
+ <div className={s.portraitHeader}><strong>본인 얼굴 인증</strong>
+ {portraitUrl&&<button type="button" className={s.restart} disabled={busy||startingAuth} onClick={()=>void beginAuth()}>다시 시작</button>}
+ </div>
+ <p className={s.note}>BytePlus 인증 화면이 새 탭에서 열려요.</p>
+ {portraitUrl?<ActionLink href={portraitUrl} target="_blank" rel="noreferrer">얼굴 인증 계속하기 ↗</ActionLink>:
+ <Action type="button" disabled={busy||startingAuth} onClick={()=>void beginAuth()}>{startingAuth?'인증 준비 중…':'본인 얼굴 인증 시작'}</Action>}
+ </section>}
  {sourceId&&(guest?<GuestWatermarkOption disabled={busy} onTryClear={()=>setWatermarkOffer(true)}/>:<div className={photo.watermarkOption}><Checkbox label={GUEST_WATERMARK_COPY.label} checked={watermark} disabled={busy} onChange={value=>{reset();setWatermark(value);}}/></div>)}
  </div><div className={photo.footer+' '+s.footer}>
  {!waveDemo&&<div role="radiogroup" aria-label="생성 방식" className={photo.methodChoices}>{qualities.map(q=><label key={q.size}>
