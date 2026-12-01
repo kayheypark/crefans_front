@@ -27,27 +27,46 @@ export function VideoNoticeThumb({href}:{href:string}){
 }
 export function VideoJobNotice(){
  const [queue,setQueue]=useState<Notice[]>([]);
+ const [creating,setCreating]=useState<string[]>([]);
+ const completed=useRef(new Set<string>());
  const notice=queue[0],surface=useRef<HTMLDivElement>(null);
  useEffect(()=>{
   let live=true,busy=false;
+  function remove(id:string){
+   pending.delete(id);completed.current.delete(id);
+   setCreating(ids=>ids.filter(x=>x!==id));setQueue(q=>q.filter(n=>n.id!==id));
+  }
+  function tracked(event:Event){
+   const id=(event as CustomEvent<string>).detail;
+   if(validJob(id)&&!completed.current.has(id))setCreating(ids=>ids.includes(id)?ids:[...ids,id]);
+   void check();
+  }
+  function storage(event:StorageEvent){
+   if(!event.key?.startsWith(prefix))return;
+   if(event.newValue===null)remove(event.key.slice(prefix.length));
+   else void check();
+  }
   async function check(){
    if(!live||busy||document.hidden)return;
    busy=true;
    try{
     try{for(const key of Object.keys(localStorage))if(key.startsWith(prefix)){
-     if(Date.now()-Number(localStorage.getItem(key))>86400000*2)localStorage.removeItem(key);
-     else if(validJob(key.slice(prefix.length)))pending.add(key.slice(prefix.length));
+     if(localStorage.getItem(key)!=='finished'&&Date.now()-Number(localStorage.getItem(key))>86400000*2)localStorage.removeItem(key);
+     else if(validJob(key.slice(prefix.length))&&!completed.current.has(key.slice(prefix.length)))pending.add(key.slice(prefix.length));
     }}catch{}
     for(const id of Array.from(pending)){
      const r=await platformRequest<{status:string;noticeHref?:string}>('/studio/ai-photo/video?job='+id);
      if(!live)return;
+     if(!pending.has(id))continue;
      if(!r.success){
-      if(['VIDEO_NOT_FOUND','VIDEO_NOT_ALLOWED'].includes(r.errorCode||'')){pending.delete(id);try{localStorage.removeItem(prefix+id);}catch{}}
+      if(['VIDEO_NOT_FOUND','VIDEO_NOT_ALLOWED'].includes(r.errorCode||'')){remove(id);try{localStorage.removeItem(prefix+id);}catch{}}
       continue;
      }
-     if(!['done','failed'].includes(r.data.status))continue;
-     pending.delete(id);
-     try{localStorage.removeItem(prefix+id);
+     if(!['done','failed'].includes(r.data.status)){
+      setCreating(ids=>ids.includes(id)?ids:[...ids,id]);continue;
+     }
+     pending.delete(id);completed.current.add(id);setCreating(ids=>ids.filter(x=>x!==id));
+     try{localStorage.setItem(prefix+id,'finished');
       for(const key of Object.keys(sessionStorage))if(key.startsWith('crefans.video.')&&sessionStorage.getItem(key)===id){sessionStorage.removeItem(key);sessionStorage.removeItem(key+'.request');}
      }catch{}
      const href=r.data.noticeHref||'/service/video-result/'+id;
@@ -58,15 +77,22 @@ export function VideoJobNotice(){
    }finally{busy=false;}
   }
   void check();const timer=setInterval(check,5000);
-  window.addEventListener('video-job-tracked',check);document.addEventListener('visibilitychange',check);
-  return()=>{live=false;clearInterval(timer);window.removeEventListener('video-job-tracked',check);document.removeEventListener('visibilitychange',check);};
+  window.addEventListener('storage',storage);window.addEventListener('video-job-tracked',tracked);document.addEventListener('visibilitychange',check);
+  return()=>{live=false;clearInterval(timer);window.removeEventListener('storage',storage);window.removeEventListener('video-job-tracked',tracked);document.removeEventListener('visibilitychange',check);};
  },[]);
+ const visible=!!notice||creating.length>0;
  useEffect(()=>{
-  if(!notice)return;
+  if(!visible)return;
   const el=surface.current;el?.showPopover?.();
-  const timer=setTimeout(()=>setQueue(q=>q.slice(1)),5000);
-  return()=>{clearTimeout(timer);el?.hidePopover?.();};
- },[notice]);
- if(!notice)return null;
- return <div ref={surface} popover="manual" className={s.toast} role="status"><VideoNoticeThumb href={notice.href}/><div className={s.copy}><strong>{notice.text}</strong><small>{videoNoticeDetails(notice.href).summary}</small></div><Link className={s.view} href={notice.href} onClick={()=>setQueue(q=>q.slice(1))}>보기</Link><button className={s.close} aria-label="알림 닫기" onClick={()=>setQueue(q=>q.slice(1))}>×</button></div>;
+  return()=>el?.hidePopover?.();
+ },[visible,notice?.id]);
+ function dismiss(id:string){
+  try{localStorage.removeItem(prefix+id);}catch{}
+  completed.current.delete(id);pending.delete(id);setQueue(q=>q.filter(n=>n.id!==id));
+ }
+ if(!visible)return null;
+ return <div ref={surface} popover="manual" className={s.toast} role="status">
+  {notice?<><VideoNoticeThumb href={notice.href}/><div className={s.copy}><strong>{notice.text}</strong><small>{videoNoticeDetails(notice.href).summary}</small></div><Link className={s.view} href={notice.href}>보기</Link><button type="button" className={s.close} aria-label="알림 닫기" onClick={()=>dismiss(notice.id)}>닫기</button></>:null}
+  {creating.length>0&&<div className={s.progress}><span aria-hidden="true"/>{creating.length===1?'영상을 만들고 있어요':`영상 ${creating.length}개를 만들고 있어요`}</div>}
+ </div>;
 }
