@@ -26,6 +26,8 @@ import {designVariables} from '@/lib/design/tokens';
 import photo from './ai-photo.module.css';
 import s from './result-video.module.css';
 
+const presetCards=[{id:null,name:'원본 유지',category:'인물 동작',image:null} as const,...motions];
+
 type VideoPrices=Record<480|720|1080,number>;
 type VideoQuota={paidRemaining:number;videoPrices:VideoPrices};
 function readPrices(data:VideoQuota):VideoPrices|null{
@@ -233,8 +235,12 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
   event.preventDefault();setCategory(categories[next]);event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=tab]')[next]?.focus();
  }}>
  <AiPhotoCategoryIcon kind={index===0?'pose':'camera'}/><span>{name}</span></button>)}</div>
- <div id={panelId} role="tabpanel" aria-labelledby={panelId+categories.indexOf(category)} className={photo.photoPresetGrid}>{motions.filter(m=>m.category===category).map(m=><button className={photo.preset} type="button" key={m.id} disabled={busy} aria-pressed={(action===m.id||camera===m.id)} onClick={()=>{reset();if(m.category==='인물 동작')updateDraft({action:action===m.id?null:m.id});else updateDraft({camera:camera===m.id?'original':m.id});}}>
- <img src={m.image??source} alt=""/><span className={photo.presetCaption}>{m.name}</span><span className={photo.presetCheck} aria-hidden="true">{(action===m.id||camera===m.id)?'✓':''}</span></button>)}</div>
+ <div id={panelId} role="tabpanel" aria-labelledby={panelId+categories.indexOf(category)} className={photo.photoPresetGrid}>{presetCards.filter(m=>m.category===category).map(m=>{
+  const selected=m.category==='인물 동작'?draft.action===m.id:camera===m.id;
+  return <button className={photo.preset} type="button" key={m.id??'original-action'} disabled={busy} aria-pressed={selected} onClick={()=>{reset();if(m.category==='인물 동작')updateDraft({action:selected?null:m.id});else updateDraft({camera:selected?'original':m.id});}}>
+   <img src={m.image??source} alt=""/><span className={photo.presetCaption}>{m.name}</span><span className={photo.presetCheck} aria-hidden="true">{selected?'✓':''}</span></button>;
+ })}</div>
+ {sourceId&&!action&&keepFraming&&!prompt.trim()&&<p className={s.note}>영상에 넣을 동작이나 카메라 움직임을 고르거나, 프롬프트를 입력해 주세요.</p>}
  {action==='turn'&&<p className={s.note}>한 바퀴 턴은 발끝까지 보이는 전신 사진을 추천해요.</p>}
  {camera==='detail'&&<p className={s.note}>디테일 확대는 소품이나 의상 장식이 잘 보이는 사진을 추천해요.</p>}
  {!waveDemo&&<div className={photo.posePosture+' '+s.optionRow} role="group" aria-label="영상 길이">{[4,5,8].map(n=><button type="button" key={n} disabled={busy} aria-pressed={seconds===n} onClick={()=>{reset();setSeconds(n);}}>{n}초</button>)}</div>}
