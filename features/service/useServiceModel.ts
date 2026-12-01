@@ -77,6 +77,14 @@ export function useServiceModel(){
   const timer=setInterval(async()=>{if(++tries>PROCESSING_POLL_LIMIT)return clearInterval(timer);const post=await api<any>(`/posts/${encodeURIComponent(processingPostId)}`);if(!live||!post.success)return;
    setState((previous:any)=>previous?.data?.posts?{...previous,data:{...previous.data,posts:previous.data.posts.map((p:any)=>p.id===processingPostId?post.data.post:p)}}:previous);},PROCESSING_POLL_MS);
   return()=>{live=false;clearInterval(timer);};},[processingPostId]);
+ useEffect(()=>{
+  if(!state.signedIn)return;
+  const updated=(event:Event)=>{
+   const item=(event as CustomEvent<{id:string;href:string;text:string}>).detail;
+   setState((prev:any)=>({...prev,read:prev.read.filter((id:string)=>id!==item.id),data:{...prev.data,notifications:[{...item,creatorId:null,type:'AI 영상',time:new Date().toISOString()},...prev.data.notifications.filter((n:any)=>n.id!==item.id)]}}));
+  };
+  window.addEventListener('video-job-finished',updated);return()=>window.removeEventListener('video-job-finished',updated);
+ },[state.signedIn]);
  // The keep-alive outlives route changes, so it must call the latest refresh (current pathname), not the one from sign-in.
  const refreshRef=useRef(refresh);refreshRef.current=refresh;
  useEffect(()=>{if(!state.signedIn)return;const keepAlive=()=>{if(document.visibilityState==='visible')void api('/session').then(r=>{if(!r.success&&r.errorCode==='UNAUTHORIZED')void refreshRef.current();});};const timer=setInterval(keepAlive,300000);document.addEventListener('visibilitychange',keepAlive);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',keepAlive);};},[state.signedIn]);

@@ -1,3 +1,4 @@
+import {VideoJobNotice} from '@/components/crefans/VideoJobNotice';
 import type { Metadata, Viewport } from "next";
 import PresentationProviders from "@/components/providers/PresentationProviders";
 import StyledComponentsRegistry from "@/lib/AntdRegistry";
@@ -93,7 +94,7 @@ export default function RootLayout({
         )}
         <StyledComponentsRegistry>
           <PresentationProviders>
-              <ApplicationProviders>
+              <ApplicationProviders><VideoJobNotice/>
                 <Suspense fallback={<DelayedSpinner />}>{children}</Suspense>
               </ApplicationProviders>
             </PresentationProviders>
