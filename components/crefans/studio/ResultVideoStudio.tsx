@@ -25,6 +25,11 @@ import {designVariables} from '@/lib/design/tokens';
 import photo from './ai-photo.module.css';
 import s from './result-video.module.css';
 
+type VideoPrices=Record<480|720|1080,number>;
+type VideoQuota={paidRemaining:number;videoPrices:VideoPrices};
+function readPrices(data:VideoQuota):VideoPrices|null{
+ return qualities.every(q=>Number.isSafeInteger(data.videoPrices?.[q.size])&&data.videoPrices[q.size]>0)?data.videoPrices:null;
+}
 export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChangePhoto,promptTools,onAttach}:{onAttach?:(url:string,ext:string)=>Promise<void>;promptTools?:PromptToolsModel;source:string;sourceId?:string;draftOwner?:string;guest?:boolean;onChangePhoto?:()=>void}){
  const {draft,updateDraft,notice,setNotice}=useVideoDraft(draftOwner||(sourceId?'photo.'+sourceId:undefined));
  const {camera,prompt}=draft;
@@ -68,11 +73,14 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
   try{
    const {storageKey}=await videoRequest();
    if(sessionStorage.getItem(storageKey)){void start(true);return;}
-   const quota=await platformRequest<{paidRemaining:number}>('/studio/ai-photo/quota');
+   const quota=await platformRequest<VideoQuota>('/studio/ai-photo/quota');
    const balance=quota.success?quota.data.paidRemaining:null;
    setPaid(balance);
    if(typeof balance!=='number'||!Number.isFinite(balance))throw Error('이용권 잔액을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.');
-   if(balance<ticketCost)throw Error(`구매·구독 이용권이 ${ticketCost-balance}장 더 필요해요. 현재 ${balance}장 보유 중이에요.`);
+   const latestPrices=quota.success?readPrices(quota.data):null;
+   setPrices(latestPrices);
+   if(!latestPrices)throw Error('영상 가격을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
+   if(balance<latestPrices[size])throw Error(`구매·구독 이용권이 ${latestPrices[size]-balance}장 더 필요해요. 현재 ${balance}장 보유 중이에요.`);
    if(location.hostname!=='crefans.com'){setConfirmPhoto(true);return;}
    const status=await readVerification();
    if(!status.success||!status.data.available)throw Error('얼굴 인증 상태를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.');
@@ -130,7 +138,8 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  useEffect(()=>()=>{if(clip?.url.startsWith('blob:'))URL.revokeObjectURL(clip.url);},[clip]);
  function reset(){setClip(null);setError('');setSaved(false);uploadId.current='';}
  const localCamera=isLocalCamera(camera)&&!action&&!prompt.trim();
- const costAt=(resolution:typeof size)=>localCamera?0:qualities.find(q=>q.size===resolution)!.units;
+ const [prices,setPrices]=useState<VideoPrices|null>(null);
+ const costAt=(resolution:typeof size)=>localCamera?0:prices?.[resolution];
  const ticketCost=costAt(size);
  async function videoRequest(){
     const verifiedPortrait=location.hostname==='crefans.com'&&!guest;
@@ -195,16 +204,16 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  const [signupOpen,setSignupOpen]=useState(false);
  const [paid,setPaid]=useState<number|null|undefined>(undefined);
  useEffect(()=>{
-  if(guest||busy)return;
+  if(guest||busy||confirmPhoto)return;
   let live=true,latest=0;
   async function refresh(){
    const request=++latest;
-   const res=await platformRequest<{paidRemaining:number}>('/studio/ai-photo/quota');
-   if(live&&request===latest)setPaid(res.success?res.data.paidRemaining:null);
+   const res=await platformRequest<VideoQuota>('/studio/ai-photo/quota');
+   if(live&&request===latest){setPaid(res.success?res.data.paidRemaining:null);setPrices(res.success?readPrices(res.data):null); }
   }
   void refresh();window.addEventListener('focus',refresh);
   return ()=>{live=false;window.removeEventListener('focus',refresh);};
- },[guest,busy]);
+ },[guest,busy,confirmPhoto]);
  const keepFraming=camera==='fixed'||camera==='original';
  const resultTitle=(motions.find(m=>m.id===(action||camera))?.name||'AI 영상')+' · '+seconds+'초 · '+size+'p';
  const resultMode=!!clip&&!!onAttach;
@@ -231,7 +240,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  </div>}<div className={photo.footer+' '+s.footer}>
  {!clip&&!waveDemo&&<div role="radiogroup" aria-label="영상 화질" className={photo.methodChoices+' '+s.optionRow}>{qualities.map(q=><label key={q.size}>
  <input type="radio" name={panelId+'-quality'} checked={size===q.size} disabled={busy} onClick={()=>qualityHint.show(q.size+'p '+q.label+'로 영상을 만들어요.')} onChange={()=>{reset();setSize(q.size);}}/>
- <span><strong>{q.size}p</strong><small>{costAt(q.size)}장</small></span></label>)}</div>}
+ <span><strong>{q.size}p</strong><small>{costAt(q.size)===undefined?'가격 확인 중':costAt(q.size)+'장'}</small></span></label>)}</div>}
  {qualityHint.toast}
  {busy&&<VideoWaitLayer arcade={!!sourceId&&!localCamera} ready={videoReady} onActive={gameGate.current.setActive} onView={gameGate.current.cancel} source={source} average={localCamera?null:average} phase={checkingPortrait?'본인 인증과 사진을 확인하고 있어요':localCamera?'카메라 움직임을 담고 있어요':'사진을 영상으로 만들고 있어요'}/>}
  {resultMode&&<div className={s.resultActions}>
@@ -240,7 +249,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
   <Action type="button" variant="secondary" disabled={attaching||saving||saved} onClick={()=>void saveVideo()}><Icon name={saved?'check':'folder'}/>{saving?'저장 중…':saved?'보관함에 저장됨':'보관함에 넣기'}</Action></div>
  </div>}
  {busy?<div className={s.status} role="status">{checkingPortrait?'본인 인증과 사진 일치를 확인하고 있어요…':!localCamera?'AI가 영상을 만들고 있어요…':'영상 만드는 중 · '+progress+'%'}<progress max={100} value={!localCamera?undefined:progress}/></div>:resultMode?null:clip?<ActionLink href={clip.url} target={!localCamera?'_blank':undefined} rel="noreferrer" download={!localCamera?undefined:'crefans-motion.'+clip.ext}>{!localCamera?'원본 영상 열기':'영상 저장하기 ↓'}</ActionLink>:!sourceId&&!localCamera?<ActionLink href="/service/landing-ai-image-generation">내 사진으로 체험하기</ActionLink>:<Action type="button" className={photo.createWithQuota} disabled={startingAuth||(!action&&keepFraming&&!prompt.trim())} onClick={()=>void makeVideo()}><span className={photo.createLabel}>{startingAuth?'인증 확인 중…':'영상 만들기'}</span><span className={photo.createQuota}>{guest?'0장 보유':paid===undefined?'잔액 확인 중':paid===null?'잔액 확인 불가':paid+'장 보유'}</span></Action>}
- {!busy&&!clip&&!guest&&paid!=null&&ticketCost>paid&&sourceId&&<p className={photo.methodShortage}>구매·구독 이용권이 {ticketCost-paid}장 더 필요해요.</p>}
+ {!busy&&!clip&&!guest&&paid!=null&&ticketCost!==undefined&&ticketCost>paid&&sourceId&&<p className={photo.methodShortage}>구매·구독 이용권이 {ticketCost-paid}장 더 필요해요.</p>}
  {guest&&!busy&&<SignupTicketBanner video onClick={()=>setSignupOpen(true)}/>}
  <Dialog open={!!authLink} title="얼굴 인증을 완료해 주세요" className={`${s.consentDialog} ${s.authDialog}`} illustration={<img src="/brand/video-presets/consent-selfie-v1.webp" alt="" width={840} height={280}/>} onClose={()=>setAuthLink('')}>
   <div className={s.consentBody}>
@@ -253,11 +262,11 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
   <div className={s.reviewSource}>
    <img src={source} alt="영상에 사용할 시작 사진"/>
    <div><strong>{[motions.find(m=>m.id===action)?.name,motions.find(m=>m.id===camera)?.name].filter(Boolean).join(' · ')}</strong>
-    <small>{seconds}초 · {size}p · {ticketCost?`이용권 ${ticketCost}장 사용`:'무료'}</small></div>
+    <small>{seconds}초 · {size}p · {localCamera?'무료':ticketCost===undefined?'가격 확인 중':`이용권 ${ticketCost}장 사용`}</small></div>
   </div>
   {prompt.trim()&&<details className={s.reviewPrompt}><summary><img src="/brand/crefans-mark.svg" alt="" width={16} height={16}/>커스텀 프롬프트 보기<Icon name="chevron"/></summary><div>{prompt.trim()}</div></details>}
   {sourceId&&<p className={s.reviewNote}>내 사진을 영상으로 만드는 데 동의해요.</p>}
-  <DialogActions className={s.reviewActions}><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>다시 선택</Action><Action type="button" onClick={()=>{setConfirmPhoto(false);void start();}}>{sourceId?'동의하고 만들기':'영상 만들기'}</Action></DialogActions>
+  <DialogActions className={s.reviewActions}><Action type="button" variant="secondary" onClick={()=>setConfirmPhoto(false)}>다시 선택</Action><Action type="button" disabled={ticketCost===undefined} onClick={()=>{setConfirmPhoto(false);void start();}}>{sourceId?'동의하고 만들기':'영상 만들기'}</Action></DialogActions>
  </Dialog><Dialog open={errorOpen} onClose={()=>setErrorOpen(false)} title="영상 생성 안내">
   <p>{error}</p>
   <DialogActions>{onChangePhoto&&<Action type="button" variant="secondary" onClick={()=>{setErrorOpen(false);onChangePhoto();}}>다른 사진 선택</Action>}<Action type="button" onClick={()=>setErrorOpen(false)}>확인</Action></DialogActions>
