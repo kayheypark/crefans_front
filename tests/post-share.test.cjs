@@ -63,3 +63,18 @@ test('image sharing exposes only the public post resolver, never sender-authenti
  assert.equal(browser.postShareImage('https://crefans.com','/preview','x','/illustrations/a.png'),'https://crefans.com/illustrations/a.png');
  for(const unsafe of ['https://evil.example/image','/api/v1/media/private/file',undefined])assert.equal(browser.postShareImage('https://crefans.com','/preview','x',unsafe),'https://crefans.com/brand/share/default-post-v1.jpg');
 });
+
+test('result share opens the official picker with its receipt and the selected result card',()=>{
+ const previous=global.window,sent=[];
+ global.window={Kakao:{isInitialized:()=>true,Share:{sendDefault:data=>sent.push(data)}}};
+ try{
+  const {shareResultToKakao}=loadTypeScript('lib/browser/post-share.ts');
+  const url='https://crefans.com/r/'+'a'.repeat(32);
+  shareResultToKakao({url,title:'크리스마스 코스튬'},'opaque-intent');
+  const card=sent[0];
+  assert.deepEqual(card.serverCallbackArgs,{cf_intent:'opaque-intent'});
+  assert.equal(card.content.imageUrl,'https://crefans.com/api/v1/media/result-shares/'+'a'.repeat(32)+'/preview.jpg');
+  assert.equal(card.buttons[0].link.mobileWebUrl,url);
+  assert.equal(card.buttons[0].title,'결과 보기');
+ }finally{global.window=previous;}
+});
