@@ -7632,3 +7632,7 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-12-02 개발 배포 완료. server a7c53d3 / front 28a0519b. devbox deploy-dev.sh server, front 종료 0. .local/karina/live.py 종료 0: 개발 API·worker 여성 원본포즈 베이스 null, 마네킹 및 www-dev 공개 카드 SHA-256 c04c0f57ea6033d6e4382595d60d44c0d61c5f8281d7df3da090edc25b533beb, 남성 요청 거절. 운영 배포 없음.
 
 2026-12-02 카리나 산타걸 무대 의상 수정(a4c6e2). 의상 디테일 발췌로 전신 카드 제작, 네크라인만 흰 퍼·버건디 세로 절개 V허리·좁은 상완 셔링·2단 프릴·검정 레이스업 롱부츠. 추가 Seedream 4회/4출력; 최초 4회 포함 총 8회. .local/karina-v3/ 영수증 및 review.json, comparison.jpg. 두 가상 성인 착용 검사에서 지우 머리색과 구도 변화로 1차 모델 미승인. 마네킹 사용, 부츠는 카드만 육안 확인. 서버 테스트 9개, 프런트 1개 및 실제 선택 페이로드 상세 5항목 검사 통과. 프런트 기존 선택 문장 유지·v3 카드, 서버 ID 유지. 개발 전용.
+
+2026-12-02 개발 배포 front 5ce84c37, server cc4163e 종료 0. .local/karina-v3/live.py 및 live-front.py 종료 0: API와 worker 마네킹 SHA-256과 공개 v3 카드 일치, 여성 1차 모델 미선택·남성 거절 및 개발 번들의 디테일 지시문 확인.
+
+2026-12-02 카리나 산타걸 생성 지시에 양쪽 어깨 위 노출, 원본·투명 어깨끈 제거 및 위팔 셔링 밴드만 유지 명시. 선택 페이로드 4항목 및 의상 ID 검증 통과. Seedream 추가 호출 0회.
