@@ -10,5 +10,5 @@ test('top-level category order stays fixed regardless of which kind has NEW pres
  const landing=fs.readFileSync('components/service/AiPhotoLanding.tsx','utf8');
  const editor=fs.readFileSync('components/crefans/studio/AiPhotoDialog.tsx','utf8');
  assert.match(landing,/\{landingKinds\.map\(item=>/);
- assert.match(editor,/const editorKinds=AI_PHOTO_BODY_OPEN\?aiPhotoKinds:aiPhotoKinds\.filter/);
+ assert.match(editor,/const editorKinds=AI_PHOTO_BODY_OPEN&&targetGender==='female'\?aiPhotoKinds:aiPhotoKinds\.filter/);
 });

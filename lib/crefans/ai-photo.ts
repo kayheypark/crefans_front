@@ -20,9 +20,7 @@ export const AI_PHOTO_PROMPT_MAX=2000;
 // ('내 사진'); the server sends that photo as a background reference (environment and lighting only, never its people).
 export const AI_PHOTO_OWN_BACKGROUND_PROMPT='배경을 내가 고른 배경 사진 속 장소로 바꿔줘. 그 사진 속 사람이나 글자는 넣지 마.';
 export const aiPhotoPresetText=(value:string)=>value.replace(' 내 얼굴·나이·체형·피부색과 배경은 그대로 유지해줘.','').trim();
-// 2026-11-20 user decision: the body correction tab is hidden until the clothing/neckline problem is solved (a bigger bust
-// opened a V in a closed hoodie in dev tests). Set to true to reopen it; the body code stays in place.
-export const AI_PHOTO_BODY_OPEN=false;
+export const AI_PHOTO_BODY_OPEN=true;
 export const aiPhotoKindIsNew=(kind:AiPhotoKind)=>aiPhotoGroupIsNew(kind);
 export const aiPhotoKinds:{value:AiPhotoKind;label:string;placeholder:string}[]=[
  {value:'outfit',label:'옷',placeholder:'옷을 흰색 세일러 교복 코스튬으로'},
@@ -65,7 +63,11 @@ export function aiPhotoBodyStrength(value:number){return Number((Math.abs(value)
 export function aiPhotoBodyPrompt(key:string,level:number){
  if(!level)return '';
  const option=aiPhotoBodyOptions[key]?.[level-1];
- if(key==='chest'&&option)return `가슴 크기를 ${option} 정도로 보이게 자연스럽게 보정해줘. ${KEEP_CLOTHES}`;
+ if(key==='chest'&&option){
+  const scale=['작게','조금 작게','중간 크기로','중간보다 약간 크게','크게','한층 크게','가장 크게'][level-1];
+  if(level>=5)return `목표는 ${option}이야. 가슴을 원본보다 ${scale} 보정해줘. 흉곽과 어깨 너비는 유지하고 가슴 자체의 앞쪽 볼륨과 옆 윤곽을 풍성하게 해줘. 현재 옷의 재단에 맞게 천의 입체감과 자연스러운 중앙 음영에 반영해줘. 얼굴·허리·포즈·촬영 구도는 유지해줘. 옷의 목선과 가림은 선택한 의상 그대로 유지해줘.`;
+  return `선택한 목표는 ${option}이야. 가슴 크기를 체격에 비해 ${scale} 표현해줘. 이미 목표 크기라면 그대로 유지해줘. 다른 신체 비율과 포즈는 유지해줘. ${KEEP_CLOTHES}`;
+ }
  if(key==='hip'&&option)return `힙 크기를 의류 ${option} 사이즈 정도의 볼륨으로 보이게 자연스럽게 보정해줘. ${KEEP_CLOTHES}`;
  const amount=Math.abs(level)<=1?'조금':'좀 더',direction=level>0?'크게':'작게';
  const strength=Number.isInteger(level)?'':` 보정 강도는 최대 100 중 ${aiPhotoBodyStrength(level)}로 적용해줘.`;
