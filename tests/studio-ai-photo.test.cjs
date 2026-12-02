@@ -342,7 +342,7 @@ test('gender is composed internally without appearing in or changing the custom 
 
 
 test('body controls retain independent adjustments and keep custom input',BODY_SKIP,async()=>{
- const {r,click,calls}=await open();await act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n)==='신체 보정').props.onClick());const field=()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}),range=label=>r.root.find(n=>n.type==='input'&&n.props['aria-label']===label);await act(async()=>field().props.onChange({target:{value:'자연스럽게'}}));
+ const {r,click,calls}=await open();await act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n).endsWith('신체 보정')).props.onClick());const field=()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}),range=label=>r.root.find(n=>n.type==='input'&&n.props['aria-label']===label);await act(async()=>field().props.onChange({target:{value:'자연스럽게'}}));
  assert.equal(r.root.findAllByProps({'aria-label':'프리셋 검색'}).length,0);assert.equal(r.root.findAllByProps({'aria-label':'프리셋 페이지'}).length,0);assert.equal(range('키 비율').props.step,'any');
  // 2026-11-20 user decision: chest is a cup (원본 유지·A–E컵), hip a size (원본 유지·S–XXL); height stays a slider.
  const group=label=>r.root.find(n=>n.props.role==='group'&&n.props['aria-label']===label),pick=async(label,option)=>act(async()=>group(label).findAll(n=>n.type==='button'&&n.props.children===option)[0].props.onClick());
@@ -535,7 +535,7 @@ test('general wardrobe fits nine cards and sends the Dongtan knit reference when
 test('body is female only and switching gender clears the selection',BODY_SKIP,async()=>{
  const {r,click}=await open();
  const tabs=()=>r.root.findAll(n=>n.type==='button'&&n.props.role==='tab');
- const body=()=>tabs().find(n=>text(n)==='신체 보정');
+ const body=()=>tabs().find(n=>text(n).endsWith('신체 보정'));
  await act(async()=>body().props.onClick());await click('F컵');await click('남성');
  assert.equal(body(),undefined);assert.match(text(tabs().find(n=>n.props['aria-selected'])), /옷$/);
  await click('여성');await act(async()=>body().props.onClick());
@@ -661,7 +661,7 @@ test('waiting hearts never change requests; failure and success remove game, ret
 test('body continuous range keeps intermediate values, snaps near anchors and keyboard escapes snaps',BODY_SKIP,async()=>{
  for(const [input,expected] of [[.37,.37],[.95,1],[1.06,1],[1.2,1.2],[-.94,-1],[.05,0],[-1.95,-2],[1.95,2]])assert.equal(rules.aiPhotoBodySnap(input),expected);
  assert.notEqual(rules.aiPhotoBodyPrompt('height',.37),rules.aiPhotoBodyPrompt('height',.67));assert.match(rules.aiPhotoBodyPrompt('height',.37),/18.5/);
- const {r,click,calls}=await open();await act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n)==='신체 보정').props.onClick());const range=()=>r.root.find(n=>n.type==='input'&&n.props['aria-label']==='키 비율');
+ const {r,click,calls}=await open();await act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n).endsWith('신체 보정')).props.onClick());const range=()=>r.root.find(n=>n.type==='input'&&n.props['aria-label']==='키 비율');
  await act(async()=>range().props.onChange({target:{value:'.37'}}));assert.equal(range().props.value,.37);assert.match(range().props['aria-valuetext'],/18.5/);
  await act(async()=>range().props.onChange({target:{value:'.95'}}));assert.equal(range().props.value,1);
  let prevented=false;await act(async()=>range().props.onKeyDown({key:'ArrowRight',preventDefault(){prevented=true;}}));assert.ok(prevented);assert.equal(range().props.value,1.02);
