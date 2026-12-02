@@ -65,6 +65,7 @@ export function aiPhotoBodyPrompt(key:string,level:number){
  const option=aiPhotoBodyOptions[key]?.[level-1];
  if(key==='chest'&&option){
   const scale=['작게','조금 작게','중간 크기로','중간보다 약간 크게','크게','한층 크게','가장 크게'][level-1];
+  if(level>=5)return `목표는 ${option}이야. 가슴을 원본보다 ${scale} 보정해줘. 흉곽과 어깨 너비는 유지하고 가슴 자체의 앞쪽 볼륨과 옆 윤곽을 풍성하게 해줘. 현재 옷의 재단에 맞게 천의 입체감과 자연스러운 중앙 음영에 반영해줘. 얼굴·허리·포즈·촬영 구도는 유지해줘. 옷의 목선과 가림은 선택한 의상 그대로 유지해줘.`;
   return `선택한 목표는 ${option}이야. 가슴 크기를 체격에 비해 ${scale} 표현해줘. 이미 목표 크기라면 그대로 유지해줘. 다른 신체 비율과 포즈는 유지해줘. ${KEEP_CLOTHES}`;
  }
  if(key==='hip'&&option)return `힙 크기를 의류 ${option} 사이즈 정도의 볼륨으로 보이게 자연스럽게 보정해줘. ${KEEP_CLOTHES}`;
