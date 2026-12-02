@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {loadTypeScript}=require('./load-typescript.cjs');
-const now=Date.parse('2026-11-28T03:00:00Z'),addedAt=new Date(now).toISOString();
+const now=Date.parse('2026-12-18T03:00:00Z'),addedAt=new Date(now).toISOString();
 const releases=['costume','outfit','makeup','contacts','skin','expression','pose','background','camera','lens','body'].map(kind=>({kind,key:'fresh',category:'fresh-group',active:true,addedAt}));
 const N=loadTypeScript('lib/crefans/ai-photo-new.ts',{'./ai-photo-releases':{aiPhotoPresetReleases:releases}});
 test('NEW lasts exactly seven elapsed days; absent, malformed and future dates are not NEW',()=>{
@@ -8,6 +8,12 @@ test('NEW lasts exactly seven elapsed days; absent, malformed and future dates a
  assert.equal(N.aiPhotoAddedIsNew(addedAt,now+N.AI_PHOTO_NEW_MS-1),true);
  assert.equal(N.aiPhotoAddedIsNew(addedAt,now+N.AI_PHOTO_NEW_MS),false);
  for(const date of [null,undefined,'bad',new Date(now+1).toISOString()])assert.equal(N.aiPhotoAddedIsNew(date,now),false);
+});
+test('body category release marks only the tab for seven days',()=>{
+ const start=Date.parse(N.AI_PHOTO_BODY_RELEASED_AT);
+ assert.equal(N.aiPhotoGroupIsNew('body',undefined,start),true);
+ assert.equal(N.aiPhotoGroupIsNew('body','old-group',start),false);
+ assert.equal(N.aiPhotoGroupIsNew('body',undefined,start+N.AI_PHOTO_NEW_MS),false);
 });
 test('all kinds propagate NEW through parent, subgroup and select options, and expire together',()=>{
  for(const {kind} of releases){
