@@ -16,8 +16,8 @@ test('only explicit send of the selected Kakao friend can show the challenge awa
  });
  try{
   await act(async()=>{tree=create(React.createElement(AiFriendShare,{code:'share',title:'결과',onSent:v=>awards.push(v),onBack(){}}));});
-  const send=()=>tree.root.findAllByType('button').find(b=>b.props.children==='선택한 친구에게 보내기');
-  assert.equal(send().props.disabled,true);
+  const send=(name=friend.name+'에게 보내기')=>tree.root.findAllByType('button').find(b=>b.props.children===name);
+  assert.equal(send('선택한 친구에게 보내기').props.disabled,true);
   await act(async()=>tree.root.findByType('select').props.onChange({target:{value:friend.uuid}}));
   assert.equal(calls.length,1);
   await act(async()=>send().props.onClick());assert.equal(awards.length,0);
