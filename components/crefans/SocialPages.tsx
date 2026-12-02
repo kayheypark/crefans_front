@@ -1,4 +1,5 @@
 'use client';
+import type {ServiceNotice} from '@/types/crefans-common';
 import {VideoNoticeThumb,videoNoticeDetails} from './VideoJobNotice';
 import {CoupangFeedBanner} from './CoupangFeedBanner';
 import {MemberFeedBanner} from './MemberFeedBanner';
@@ -257,7 +258,7 @@ function PostOverlay({post:initialPost,model,inline,initialIndex,context,open,on
 export function FeedEnd(){return <p className={s.feedEnd} role="status">모두 확인했습니다</p>;}
 
 /** Live category pages come from the model; complete preview collections can be filtered locally. */
-export function FeedPage({model}:{model:ServiceViewModel}){
+export function FeedPage({model,latestNotice}:{model:ServiceViewModel;latestNotice?:ServiceNotice}){
   const {data,basePath}=model;
   const member=model.mode==='live'&&model.signedIn;
   const [localCategory,setLocalCategory]=useState('전체');
@@ -273,6 +274,9 @@ export function FeedPage({model}:{model:ServiceViewModel}){
   }
   const posts=model.feedCategory||category==='전체'?data.posts:data.posts.filter(post=>data.creators.some(creator=>creator.id===post.creatorId&&creator.tags.includes(category)));
   return <div className={`${s.feed} ${!posts.length&&category==='전체'?s.emptyFeed:''}`}>
+    {latestNotice&&<Link className={s.noticeStrip} href={`${basePath}/notices/${encodeURIComponent(latestNotice.id)}`}>
+      <b>공지</b><span>{latestNotice.title}</span><Icon name="chevron" width={16} height={16} aria-hidden="true"/>
+    </Link>}
     {model.mode==='live'&&!room&&<GuestPostNotice/>}
     {member&&<Link className={s.feedCompose} href={`${basePath}/studio/content/new`}><Icon name="plus" width={20} height={20} aria-hidden="true"/>글쓰기</Link>}
     <div className={s.feedToolbar}>
