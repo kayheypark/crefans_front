@@ -49,7 +49,7 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
    <img src={item.url} alt="공유할 AI 결과 사진"/>
    <div><strong>{resultTitle}</strong><small>결과 사진과 문구를 한 카드로 공유해요.</small></div>
   </div>
-  {choosing?<AiFriendShare code={new URL(link).pathname.split('/').pop()!} title={resultTitle} onBack={()=>setChoosing(false)} onSent={attempts=>{
+  {choosing?<AiFriendShare code={new URL(link).pathname.split('/').pop()!} title={resultTitle} rewardHint={eligible && <span className={s.resultShareBubble}>공유하고 이용권 1장 받기</span>} onBack={()=>setChoosing(false)} onSent={attempts=>{
    setChoosing(false);setShare(r=>r&&({...r,sharesLeft:attempts.sharesLeft}));setNotice('친구에게 전송했어요. 도전 3회를 받았어요.');
    onReport({where:'ai_result',method:'kakao',outcome:'done'});onFriendSent?.(attempts);
   }}/>:<div className={s.resultShareActions}>
