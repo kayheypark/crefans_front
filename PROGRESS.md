@@ -7544,3 +7544,7 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 2026-12-02 결과 친구 공유 버튼 진한 핑크, 비보상 상태에도 공유 안내 말풍선, 쿠팡 말풍선과 꼬리 #111. Chrome 계산 색상 4개 일치·공유 테스트 4/4. 운영 미배포.
 
 2026-12-02 15:59 KST 운영 프런트 67249860 (share-pink-1202) 배포 종료 0. 공유 관련 node 테스트 6/6. python3 /tmp/verify-share-pink-1202.py 종료 0, 운영 /service/try 번들 55개에서 공유 안내 문구·핑크 버튼·검정 쿠팡 말풍선 확인. 실계정 메시지 발송 미실행.
+
+2026-12-02 결과·공유창 말풍선의 친구 1:1 공유 보상을 도전 3회와 비회원 당일 AI 이용권 1장으로 구분. 기준 df5c680a, 로컬 미커밋. ai-result-share-link 테스트 4/4, git diff --check 통과. Chrome 390×780, /tmp/cf-share-roles.cjs로 SDK·API 대역 및 샘플 사진을 사용해 비회원 4단계, 회원 3단계, 비회원 기수령 1장 캡처. Pictures/crefans-share-roles. 실전송·배포 미실행.
+
+2026-12-02 공유창의 중복 보상 설명을 사진당 횟수와 오늘 남은 공유 횟수 한 줄로 축약. df5c680a 기준 로컬 수정, git diff --check 및 공유 링크 테스트 4/4 통과. 운영 미배포.

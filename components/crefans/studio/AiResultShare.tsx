@@ -8,6 +8,11 @@ import {prepareKakaoShare,shareResultToKakao} from '@/lib/browser/post-share';
 import type {AiTimingAttempts} from '@/types/crefans-studio-management';
 import {shareTitleForPresets} from '@/lib/crefans/shared-result';
 
+export function friendShareBubble(ticketAvailable:boolean,attemptsAvailable:boolean){
+ if(attemptsAvailable)return ticketAvailable?'친구에게 1:1로 보내면 10초 맞추기 3회 + AI 이용권 1장':'친구에게 1:1로 보내면 10초 맞추기 3회';
+ return ticketAvailable?'공유하고 이용권 1장 받기':'카카오톡으로 결과 보내기';
+}
+
 export function AiResultShare({item,eligible,createLink,onReport,onClose,onFriendSent,title}:{item:StudioMedia;title?:string;eligible:boolean;createLink:()=>Promise<{url:string;friendSharing:boolean;sharesLeft:number}>;onFriendSent?:(attempts:AiTimingAttempts)=>void;onReport:(report:ShareReport)=>void;onClose:()=>void}){
  const [intent,setIntent]=useState('');
  const [waiting,setWaiting]=useState(false);
@@ -98,14 +103,11 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
    <div><strong>{resultTitle}</strong><small>결과 사진과 문구를 한 카드로 공유해요.</small></div>
   </div>
   <div className={s.resultShareActions}>
-   {eligible&&<span id={rewardId} className={s.resultShareBubble}>공유하고 이용권 1장 받기</span>}
+   <span id={rewardId} className={s.resultShareBubble}>{friendShareBubble(eligible,!!share?.friendSharing&&share.sharesLeft>0)}</span>
    <button type="button" className={s.resultSharePrimary} disabled={!intent||!share?.sharesLeft||busy} aria-describedby={eligible?`${rewardId} ${termsId}`:undefined} onClick={()=>void kakao()}>카카오톡으로 친구에게 보내기</button>
    {setupError&&<button type="button" className={s.resultShareCopy} onClick={()=>setRetry(n=>n+1)}>카카오톡 공유 다시 연결</button>}
    {share&&<div className={s.resultShareTerms} aria-live="polite">
-    {share.friendSharing?<><strong>오늘 남은 공유 횟수 ({share.sharesLeft}/10)</strong><br/>
-     {share.sharesLeft>0?'친구와 1:1로 공유하면 아케이드 10초 맞추기 도전 3회 추가!':'오늘 공유 보상을 모두 받았어요.'}
-     <br/>사진당 1회 · 나에게 보내기·오픈채팅·링크 복사 제외
-    </>:'현재 친구 공유 보너스를 확인할 수 없어요.'}
+    {share.friendSharing?<span>사진당 1회 · 오늘 남은 공유 {share.sharesLeft}/10회</span>:'현재 친구 공유 보너스를 확인할 수 없어요.'}
    </div>}
    <button type="button" className={s.resultShareCopy} disabled={!link||busy} onClick={()=>void send()}>결과 링크 공유</button>
    <button type="button" className={s.resultShareCopy} disabled={!link} onClick={()=>void copy()}>링크 복사</button>
