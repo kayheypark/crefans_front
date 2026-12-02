@@ -60,7 +60,8 @@ export function NoticesPage({model,basePath}:{model:CommonModel;basePath:string}
 export function NoticeDetailPage({id,model,basePath}:{id:string;model:CommonModel;basePath:string}){
   const notice=model.notices.find(item=>item.id===id);
   if(!notice)return <section className={s.page}><BackButton className={s.back} href={`${basePath}/notices`} label="공지사항 목록으로"/><Empty title="공지사항을 찾을 수 없어요" illustration={false}/></section>;
-  return <article className={s.page}><BackButton className={s.back} href={`${basePath}/notices`} label="공지사항 목록으로"/><header className={s.documentHead}><h1>{notice.title}</h1><small>{notice.date}</small></header><div className={s.documentBody}>{notice.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div><CommonNavigation basePath={basePath}/></article>;
+  const shopNotice=notice.category==='상점'||notice.title.trimStart().startsWith('[상점]');
+  return <article className={s.page}><BackButton className={s.back} href={`${basePath}/notices`} label="공지사항 목록으로"/><header className={s.documentHead}><h1>{notice.title}</h1><small>{notice.date}</small></header><div className={s.documentBody}>{notice.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}{shopNotice&&<ActionLink href={`${basePath}/studio/shop`}>상점 바로가기</ActionLink>}</div><CommonNavigation basePath={basePath}/></article>;
 }
 export function LegalPage({kind,model,basePath}:{kind:LegalKind;model:CommonModel;basePath:string}){
   const document=model.legal[kind],[version,setVersion]=useState('');
