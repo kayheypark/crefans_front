@@ -1,14 +1,20 @@
 'use client';
-import {useEffect,useId,useState} from 'react';
+import {useEffect,useId,useState,useRef} from 'react';
 import {Dialog} from '@/components/ui/Primitives';
 import type {StudioMedia,ShareReport} from '@/types/crefans-studio-management';
 import s from './ai-photo.module.css';
-import {AiFriendShare} from './AiFriendShare';
+import {platformRequest} from '@/lib/api/platform';
+import {prepareKakaoShare,shareResultToKakao} from '@/lib/browser/post-share';
 import type {AiTimingAttempts} from '@/types/crefans-studio-management';
 import {shareTitleForPresets} from '@/lib/crefans/shared-result';
 
 export function AiResultShare({item,eligible,createLink,onReport,onClose,onFriendSent,title}:{item:StudioMedia;title?:string;eligible:boolean;createLink:()=>Promise<{url:string;friendSharing:boolean;sharesLeft:number}>;onFriendSent?:(attempts:AiTimingAttempts)=>void;onReport:(report:ShareReport)=>void;onClose:()=>void}){
- const [choosing,setChoosing]=useState(false);
+ const [intent,setIntent]=useState('');
+ const [waiting,setWaiting]=useState(false);
+ const [retry,setRetry]=useState(0);
+ const [setupError,setSetupError]=useState(false);
+ const callbacks=useRef({onReport,onFriendSent});
+ callbacks.current={onReport,onFriendSent};
  const resultTitle=title||shareTitleForPresets(item.aiSharePresets||[]);
  const [share,setShare]=useState<{url:string;friendSharing:boolean;sharesLeft:number}|null>(null);
  const link=share?.url||'';
@@ -22,6 +28,48 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
   // The parent mounts a fresh sheet for each selected result; its file cache survives.
   // eslint-disable-next-line react-hooks/exhaustive-deps
  },[item,eligible]);
+
+ useEffect(()=>{
+  if(!link||!share?.friendSharing)return;
+  let active=true,timer:ReturnType<typeof setTimeout>;
+  setIntent('');setSetupError(false);
+  async function prepare(){
+   const code=new URL(link).pathname.split('/').pop();
+   const [,reply]=await Promise.all([prepareKakaoShare(),platformRequest<{intent:string;expires:number}>('/media/friend-share/intent',{code})]);
+   if(!active)return;
+   if(!reply.success)throw Error(reply.errorMessage);
+   setIntent(reply.data.intent);
+   timer=setTimeout(()=>{setWaiting(false);setRetry(n=>n+1);},Math.max(0,reply.data.expires-Date.now()));
+  }
+  prepare().catch(()=>{if(active)setSetupError(true);});
+  return ()=>{active=false;clearTimeout(timer);};
+ },[link,share?.friendSharing,retry]);
+
+ useEffect(()=>{
+  if(!waiting||!intent)return;
+  let active=true,polling=false,n=0;
+  async function check(){
+   if(!active||polling||document.hidden)return;
+   polling=true;
+   try{
+    const r=await platformRequest<{status:string;attempts:AiTimingAttempts}>('/media/friend-share/status',{intent});
+    if(!active)return;
+    if(r.success&&r.data.status!=='waiting'){
+     active=false;setWaiting(false);setShare(prev=>prev&&({...prev,sharesLeft:r.data.attempts.sharesLeft}));
+     setNotice(r.data.status==='granted'?'친구에게 전송했어요. 도전 3회를 받았어요.':'전송됐어요. 이번 공유의 추가 도전 보상은 이미 사용했어요.');
+     callbacks.current.onReport({where:'ai_result',method:'kakao',outcome:'done'});
+     if(r.data.status==='granted')callbacks.current.onFriendSent?.(r.data.attempts);
+    }else if(++n>=20){setWaiting(false);setNotice('전송 완료가 확인되면 보상이 반영돼요.');}
+   }finally{polling=false;}
+  }
+  const timer=setInterval(()=>void check(),3000);
+  window.addEventListener('focus',check);
+  return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',check);};
+ },[waiting,intent]);
+ async function kakao(){
+  try{await shareResultToKakao({title:resultTitle,url:link},intent);setNotice('카카오톡에서 받을 친구를 선택해 주세요.');setWaiting(true);}
+  catch{setNotice('카카오톡 공유 화면을 열지 못했어요. 다시 시도해 주세요.');}
+ }
 
  async function copy(){
   try{await navigator.clipboard.writeText(link);setNotice('링크를 복사했어요.');onReport({where:'ai_result',method:'copy',outcome:'done'});}
@@ -49,16 +97,14 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
    <img src={item.url} alt="공유할 AI 결과 사진"/>
    <div><strong>{resultTitle}</strong><small>결과 사진과 문구를 한 카드로 공유해요.</small></div>
   </div>
-  {choosing?<AiFriendShare code={new URL(link).pathname.split('/').pop()!} title={resultTitle} rewardHint={eligible && <span className={s.resultShareBubble}>공유하고 이용권 1장 받기</span>} onBack={()=>setChoosing(false)} onSent={attempts=>{
-   setChoosing(false);setShare(r=>r&&({...r,sharesLeft:attempts.sharesLeft}));setNotice('친구에게 전송했어요. 도전 3회를 받았어요.');
-   onReport({where:'ai_result',method:'kakao',outcome:'done'});onFriendSent?.(attempts);
-  }}/>:<div className={s.resultShareActions}>
+  <div className={s.resultShareActions}>
    {eligible&&<span id={rewardId} className={s.resultShareBubble}>공유하고 이용권 1장 받기</span>}
-   <button type="button" className={s.resultSharePrimary} disabled={!share?.friendSharing||!share.sharesLeft||busy} aria-describedby={eligible?`${rewardId} ${termsId}`:undefined} onClick={()=>setChoosing(true)}>친구에게 공유하기</button>
+   <button type="button" className={s.resultSharePrimary} disabled={!intent||!share?.sharesLeft||busy} aria-describedby={eligible?`${rewardId} ${termsId}`:undefined} onClick={()=>void kakao()}>카카오톡으로 친구에게 보내기</button>
+   {setupError&&<button type="button" className={s.resultShareCopy} onClick={()=>setRetry(n=>n+1)}>카카오톡 공유 다시 연결</button>}
    {share&&<p className={s.resultShareTerms}>{!share.sharesLeft?'오늘 친구 공유 기회 10번을 모두 사용했어요.':share.friendSharing?'카카오톡 친구와의 1:1 대화에 전송하면 도전 3회를 받아요. 하루 최대 10번, 사진당 1번이에요. 나에게 보내기·오픈채팅·링크 복사는 제외돼요.':'현재 친구 공유 보너스를 확인할 수 없어요.'}</p>}
    <button type="button" className={s.resultShareCopy} disabled={!link||busy} onClick={()=>void send()}>결과 링크 공유</button>
    <button type="button" className={s.resultShareCopy} disabled={!link} onClick={()=>void copy()}>링크 복사</button>
-  </div>}
+  </div>
   {eligible&&<p className={s.resultShareTerms} id={termsId}>결과를 공유하거나 링크를 복사하면 이용권 1장을 바로 받을 수 있어요(하루 한 번).</p>}
   {notice&&<p className={s.resultShareTerms} role="status">{notice}</p>}
   {notice.startsWith('아래 링크')&&<input aria-label="복사할 체험 링크" className={s.resultShareLink} readOnly value={link} onFocus={event=>event.currentTarget.select()}/>}

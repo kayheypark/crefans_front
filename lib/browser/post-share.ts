@@ -16,7 +16,7 @@ export function kakaoShareTemplate(data:PostShareData,imageUrl=new URL('/brand/s
  return {objectType:'feed' as const,content:{title:Array.from(data.title).slice(0,200).join(''),imageUrl,imageWidth:1200,imageHeight:630,link},buttons:[{title:'게시물 보기',link}]};
 }
 
-type KakaoSDK={init:(key:string)=>void;isInitialized:()=>boolean;Share:{sendDefault:(data:ReturnType<typeof kakaoShareTemplate>)=>void|Promise<unknown>}};
+type KakaoSDK={init:(key:string)=>void;isInitialized:()=>boolean;Share:{sendDefault:(data:ReturnType<typeof kakaoShareTemplate> & {serverCallbackArgs?:{cf_intent:string}})=>void|Promise<unknown>}};
 declare global {interface Window {Kakao?:KakaoSDK}}
 export const kakaoJavaScriptKey=process.env.NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY?.trim()||'';
 // Official SDK release and SRI published on 2026-10-19. Load only when a share layer opens.
@@ -43,4 +43,12 @@ export function prepareKakaoShare(key=kakaoJavaScriptKey):Promise<void>{
 export function shareToKakao(data:PostShareData,imageUrl?:string){
   if(!window.Kakao?.isInitialized())throw new Error('KAKAO_UNAVAILABLE');
   return window.Kakao.Share.sendDefault(kakaoShareTemplate(data,imageUrl));
+}
+
+export function shareResultToKakao(data:PostShareData,intent:string){
+ if(!window.Kakao?.isInitialized())throw new Error('KAKAO_UNAVAILABLE');
+ const result=new URL(data.url);
+ const code=result.pathname.split('/').pop();
+ const card=kakaoShareTemplate(data,new URL('/api/v1/media/result-shares/'+code+'/preview.jpg',result).href);
+ return window.Kakao.Share.sendDefault({...card,buttons:[{title:'결과 보기',link:card.content.link}],serverCallbackArgs:{cf_intent:intent}});
 }
