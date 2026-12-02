@@ -444,7 +444,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
       <button type="button" className={s.resultLibraryTrigger} disabled={!sharedResult} onClick={()=>{if(!sharedResult)return;if(savedResults.has(sharedResult.id)){setLibraryOpen(true);return;}if(library)setSaveItem(sharedResult);else setSaveSignup(true);}}>{sharedResult&&savedResults.has(sharedResult.id)?'내 보관함 열기':'내 보관함에 추가'}</button>
      </div>}
 
-     {shareReward&&<span className={s.resultShareBubble}>공유하고 이용권 1장 받기</span>}
+     <span className={s.resultShareBubble}>{shareReward?'공유하고 이용권 1장 받기':'카카오톡으로 결과 보내기'}</span>
      <button type="button" className={s.resultShareTrigger} disabled={!sharedResult} onClick={()=>{if(sharedResult){onTrack?.('ai_result_share_clicked',{mode:cosplayOpen?'cosplay':'general'});setShareItem(sharedResult);}}}>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/></svg>친구에게 공유하기
      </button>
