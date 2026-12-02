@@ -532,15 +532,15 @@ test('general wardrobe fits nine cards and sends the Dongtan knit reference when
  await click('남성');await click('여성');await act(async()=>r.root.findByProps({'aria-label':'프리셋 검색'}).props.onChange({target:{value:'눈 밑 점'}}));assert.equal(r.root.findByProps({'aria-label':'눈 밑 점'}).props['aria-pressed'],false,'switching to male clears a women-only look');
  });
 
-test('male body: four flat icons and ranges without photos, independent selection and gender reset',BODY_SKIP,async()=>{
- const {r,click,calls}=await open();await click('남성');await act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n)==='신체 보정').props.onClick());
- const sliders=()=>r.root.findAll(n=>n.type==='input'&&n.props.type==='range'),range=label=>sliders().find(n=>n.props['aria-label']===label);
- const labels=['상체 근육','하체 근육','어깨 너비','키 비율'];assert.deepEqual(sliders().map(n=>n.props['aria-label']),labels);
- assert.equal(r.root.findAll(n=>n.type==='img'&&String(n.props.src).includes('/presets/body-')).length,0);assert.equal(r.root.findAllByProps({'aria-label':'프리셋 검색'}).length,0);
- await act(async()=>range('상체 근육').props.onChange({target:{value:'-2'}}));await act(async()=>range('하체 근육').props.onChange({target:{value:'2'}}));assert.equal(range('상체 근육').props.value,-2);
- await act(async()=>range('어깨 너비').props.onChange({target:{value:'-1'}}));assert.equal(range('하체 근육').props.value,2);await act(async()=>range('어깨 너비').props.onChange({target:{value:'0'}}));
- await act(async()=>range('상체 근육').props.onChange({target:{value:'1'}}));await click('여성');assert.deepEqual(sliders().map(n=>n.props['aria-label']),['키 비율']);assert.equal(r.root.findAll(n=>n.props.role==='group'&&(n.props['aria-label']==='가슴 크기'||n.props['aria-label']==='힙 크기')).length,2);await click('남성');assert.ok(sliders().every(n=>n.props.value===0));
- assert.equal(calls.length,0);await act(async()=>range('하체 근육').props.onChange({target:{value:'-2'}}));await click('만들기');assert.equal(calls.length,1);assert.equal(calls[0].kind,'body');assert.match(calls[0].prompt,/허벅지·종아리의 하체 근육 볼륨을 좀 더 슬림하게/);assert.match(calls[0].prompt,/옷과 포즈는 유지/);assert.doesNotMatch(calls[0].prompt,/가슴 크기|힙 크기/);
+test('body is female only and switching gender clears the selection',BODY_SKIP,async()=>{
+ const {r,click}=await open();
+ const tabs=()=>r.root.findAll(n=>n.type==='button'&&n.props.role==='tab');
+ const body=()=>tabs().find(n=>text(n)==='신체 보정');
+ await act(async()=>body().props.onClick());await click('F컵');await click('남성');
+ assert.equal(body(),undefined);assert.match(text(tabs().find(n=>n.props['aria-selected'])), /옷$/);
+ await click('여성');await act(async()=>body().props.onClick());
+ const group=r.root.find(n=>n.props.role==='group'&&n.props['aria-label']==='가슴 크기');
+ assert.equal(group.find(n=>n.type==='button'&&n.props['aria-pressed']).props.children,'원본 유지');
 });
 test('male body prompts and generated assets cover four categories and five levels',async()=>{
  const sharp=require('sharp'),fs=require('node:fs');

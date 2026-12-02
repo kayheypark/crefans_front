@@ -47,7 +47,7 @@ import Image from 'next/image';
 import {Dialog,TextAreaField} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import {aiPhotoSelectionLabels,type AiPhotoCaptionContext} from '@/lib/crefans/ai-photo-labels';
-import {AI_PHOTO_BODY_OPEN,AI_PHOTO_DEFAULT_METHOD,AI_PHOTO_PROMPT_MAX,aiPhotoGenerationMethods,aiPhotoKinds,aiPhotoProblem,aiPhotoPresetText,aiPhotoBodyControls,aiPhotoMaleBodyControls,updateAiPhotoBodySelection,buildAiPhotoPrompt,type AiPhotoPresetSelection,type AiPhotoPromptPart,AI_PHOTO_OWN_BACKGROUND_PROMPT} from '@/lib/crefans/ai-photo';
+import {AI_PHOTO_BODY_OPEN,AI_PHOTO_DEFAULT_METHOD,AI_PHOTO_PROMPT_MAX,aiPhotoGenerationMethods,aiPhotoKinds,aiPhotoProblem,aiPhotoPresetText,aiPhotoBodyControls,updateAiPhotoBodySelection,buildAiPhotoPrompt,type AiPhotoPresetSelection,type AiPhotoPromptPart,AI_PHOTO_OWN_BACKGROUND_PROMPT} from '@/lib/crefans/ai-photo';
 import {Action,ActionLink} from '../ServiceUI';
 import {useCurrentSignupHref} from '../useCurrentLoginHref';
 import {aiPhotoBackgroundId} from '@/lib/crefans/ai-photo-backgrounds';
@@ -104,7 +104,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
  const libraryPresets=libraryAssets.map(item=>({kind:photoAssetKind(item.category),prompt:`참고 사진의 ${photoAssetLabel(item.category)} 적용`}));
  const prompt=buildPrompt([...selectedPresets,...libraryPresets],customPrompt,targetGender)||(useFaceProfile?'표준 얼굴의 얼굴 특징을 적용하고 요청하지 않은 부분은 유지해줘.':'')||(aspectRatio!=='original'?'Preserve the subject and appearance; adapt the composition to the requested image dimensions.':'');
  const editKinds=Array.from(new Set([...selectedPresets.map(item=>item.kind),...libraryAssets.map(item=>photoAssetKind(item.category)),...(useFaceProfile?['face' as const]:[]),...(customPrompt.trim()?[kind]:[])]));
- function changeGender(value:'original'|'female'|'male'){if(buildPrompt(selectedPresets,customPrompt,value).length>AI_PHOTO_PROMPT_MAX){setError('선택한 프리셋과 커스텀 프롬프트가 너무 길어요. 내용을 줄여 주세요.');return;}if((targetGender==='male')!==(value==='male'))setBodySelection({});setTargetGender(value);setGenderChosen(true);setPresetPages({});setSelectedPresets(previous=>previous.filter(item=>(item.kind!=='outfit'||aiPhotoCostumeAvailable(aiPhotoCostumes.find(costume=>aiPhotoPresetText(costume.prompt)===item.prompt)||{id:''},value))&&(item.kind!=='body'||(targetGender==='male')===(value==='male'))&&(item.kind!=='makeup'||value==='original'||aiPhotoMakeupGender(item.prompt)===value)&&(value==='original'||aiPhotoOutfitByPrompt(item.prompt)?.gender!==(value==='male'?'female':'male'))));setError('');}
+ function changeGender(value:'original'|'female'|'male'){if(buildPrompt(selectedPresets,customPrompt,value).length>AI_PHOTO_PROMPT_MAX){setError('선택한 프리셋과 커스텀 프롬프트가 너무 길어요. 내용을 줄여 주세요.');return;}if(value!=='female'){setBodySelection({});if(kind==='body')changeKind('outfit');}setTargetGender(value);setGenderChosen(true);setPresetPages({});setSelectedPresets(previous=>previous.filter(item=>(item.kind!=='outfit'||aiPhotoCostumeAvailable(aiPhotoCostumes.find(costume=>aiPhotoPresetText(costume.prompt)===item.prompt)||{id:''},value))&&(item.kind!=='body'||value==='female')&&(item.kind!=='makeup'||value==='original'||aiPhotoMakeupGender(item.prompt)===value)&&(value==='original'||aiPhotoOutfitByPrompt(item.prompt)?.gender!==(value==='male'?'female':'male'))));setError('');}
  const [workingSources,setWorkingSources]=useState<StudioMedia[]>([]);
  const sources=[...images,...workingSources.filter(item=>!images.some(original=>original.id===item.id))],hasOutfit=editKinds.includes('outfit');
  const [cosplayOpen,setCosplayOpen]=useState(true);
@@ -210,7 +210,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
  useEffect(()=>()=>gameGate.current.cancel(),[]);
  const [doneLayer,setDoneLayer]=useState(0),tapLockUntil=useRef(0);
  function collectHeart(delta:number){heartScoreRef.current=Math.max(0,Math.min(30,heartScoreRef.current+delta));setHeartScore(heartScoreRef.current);}
- const editorKinds=AI_PHOTO_BODY_OPEN?aiPhotoKinds:aiPhotoKinds.filter(item=>item.value!=='body');
+ const editorKinds=AI_PHOTO_BODY_OPEN&&targetGender==='female'?aiPhotoKinds:aiPhotoKinds.filter(item=>item.value!=='body');
  const [shopLink,setShopLink]=useState<ReturnType<typeof costumeShopLink>>(null);
  const [stage,setStage]=useState<'edit'|'results'>('edit'),[closeAsk,setCloseAsk]=useState(false),[review,setReview]=useState<null|{done?:string;reward?:AiReviewReward}>(null),[reviewDraft,setReviewDraft]=useState<AiReviewDraft>(defaultReviewDraft),[resumed,setResumed]=useState(false),[signupNudge,setSignupNudge]=useState(false),[sourcePicker,setSourcePicker]=useState(false),[sourceConfirm,setSourceConfirm]=useState<null|'ask'|'pick'>(null),[changeUpload,setChangeUpload]=useState(false);
  // Keep the same waiting subtree until the review is saved, even if the image arrives first.
@@ -249,7 +249,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
    label:aiPhotoKinds.find(option=>option.value===item.kind)!.label,
    value:item.prompt===AI_PHOTO_OWN_BACKGROUND_PROMPT?'내 사진':aiPhotoSelectionLabels([item],[],targetGender)[0]
   })),
-  ...Object.entries(bodySelection).map(([key,level])=>({label:(targetGender==='male'?aiPhotoMaleBodyControls:aiPhotoBodyControls).find(control=>control.key===key)?.label,value:String(level)})),
+  ...Object.entries(bodySelection).map(([key,level])=>({label:aiPhotoBodyControls.find(control=>control.key===key)?.label,value:String(level)})),
   ...libraryAssets.map(asset=>({label:photoAssetLabel(asset.category),value:asset.title})),
   ...(aspectRatio==='original'?[]:[{label:'비율',value:aspectRatio}]),
   ...(targetGender==='original'?[]:[{label:'생성 인물',value:targetGender==='male'?'남성':'여성'}]),
@@ -416,7 +416,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
         <img src={item.preview||item.url} alt=""/></button>)}
         {onUploadBackground&&<label className={s.ownBackgroundUpload} aria-disabled={busy||backgroundUploading}><input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||backgroundUploading} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file)void uploadOwnBackground(file);}}/><span aria-hidden="true">+</span><small>{backgroundUploading?'올리는 중…':'배경 사진 올리기'}</small></label>}
        </div>
-      </div>:kind==='body'?<AiBodyAdjustments controls={targetGender==='male'?aiPhotoMaleBodyControls:aiPhotoBodyControls} selection={bodySelection} onChange={changeBody} disabled={busy}/>:<>
+      </div>:kind==='body'?<AiBodyAdjustments controls={aiPhotoBodyControls} selection={bodySelection} onChange={changeBody} disabled={busy}/>:<>
       <div className={s.presetHeading}><span>{presetQuery.trim()?`검색 결과 ${preset.total}개`:'프리셋'}</span><div className={s.presetNavigation}><button type="button" aria-label="이전 프리셋 페이지" disabled={busy||preset.pages<=1} onClick={()=>stepPreset(-1)}>‹</button><span aria-live="polite">{preset.index+1} / {preset.pages}</span><button type="button" aria-label="다음 프리셋 페이지" disabled={busy||preset.pages<=1} onClick={()=>stepPreset(1)}>›</button></div></div>
       <AiPresetPager key={`${kind}-${presetQuery}`} onStep={stepPreset} disabled={busy||preset.pages<=1}><div className={s.photoPresetGrid}>{preset.examples.map(example=><button type="button" key={example} className={s.preset} aria-label={aiPhotoPresetTitle(kind,example,targetGender)} aria-pressed={isPresetSelected(example)} onClick={()=>pickPreset(example)} disabled={busy}>
        {/* eslint-disable-next-line @next/next/no-img-element -- static preset illustration or example photograph */}
