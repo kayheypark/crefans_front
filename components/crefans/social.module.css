@@ -311,3 +311,9 @@ dialog.roomDialog>header{align-items:flex-start;gap:14px;text-align:left;margin-
 
 .feedCompose{position:fixed;right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:25;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;border-radius:999px;background:var(--cf-service-brand,#2861eb);color:white;text-decoration:none;font-weight:700;box-shadow:0 4px 16px #14244730}
 @media(max-width:767px){.feedCompose{right:max(16px,env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}}
+
+.noticeStrip{display:flex;align-items:center;gap:10px;min-height:42px;margin-bottom:14px;padding:6px 14px;background:#b71967;color:white;font-size:14px;font-weight:600;text-decoration:none}
+.noticeStrip b{flex:none;border-radius:5px;padding:2px 7px;background:white;color:#a9135c;font-size:12px}
+.noticeStrip span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.noticeStrip svg{flex:none}
+@media(max-width:767px){.noticeStrip{margin:-20px -16px 14px}}
