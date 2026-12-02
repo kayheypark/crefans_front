@@ -7642,3 +7642,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 검증: node --test 신체 보정·탭 순서 선택 테스트 6/6, git diff --check 종료 0.
 
 2026-12-02 생성 인물 여성에만 신체 보정 탭 노출. 남성 전환 시 체형 값·선택 해제 및 옷 탭 복귀. 성별 전환·선택·요청 및 탭 순서 테스트 5/5. Chrome 390×844에서 여성 신체 보정과 남성 포즈·구도 인접 확인. ~/Pictures/crefans-body-category/comparison.png. 로컬 검증, 미배포.
+
+2026-12-02 개발 프런트 a3543d93 배포, devbox 스모크 실패 0건. 성별 표시·전환 등 선택 테스트 5/5. /tmp/cf-body-dev-live.py 개발 번들 새 문구 있음·운영 번들 없음 각각 종료 0. 운영 배포·유료 생성 미실행.
