@@ -349,7 +349,7 @@ test('body controls retain independent adjustments and keep custom input',BODY_S
  assert.deepEqual(group('가슴 크기').findAllByType('button').map(n=>n.props.children),['원본 유지','A컵','B컵','C컵','D컵','E컵','F컵','G컵']);assert.deepEqual(group('힙 크기').findAllByType('button').map(n=>n.props.children),['원본 유지','S','M','L','XL','XXL','XXXL']);
  assert.equal(r.root.findAll(n=>n.type==='input'&&(n.props['aria-label']==='가슴 크기'||n.props['aria-label']==='힙 크기')).length,0,'no chest/hip sliders');
  await pick('가슴 크기','D컵');await pick('힙 크기','M');await act(async()=>range('키 비율').props.onChange({target:{value:'2'}}));await act(async()=>range('키 비율').props.onChange({target:{value:'0'}}));assert.equal(field().props.value,'자연스럽게');
- const pressed=label=>group(label).findAll(n=>n.type==='button'&&n.props['aria-pressed']===true).map(n=>n.props.children);assert.deepEqual(pressed('가슴 크기'),['D컵']);assert.deepEqual(pressed('힙 크기'),['M']);assert.equal(range('키 비율').props.value,0);await click('만들기');assert.equal(calls[0].kind,'body');assert.match(calls[0].prompt,/가슴 크기를 D컵 정도로 보이게/);assert.match(calls[0].prompt,/원본에서 보이지 않던 쇄골 아래 피부는 보이지 않게/);assert.match(calls[0].prompt,/힙 크기를 의류 M 사이즈 정도의 볼륨으로/);assert.equal(calls[0].bodyIds,undefined,'2026-11-20: prompt only, no reference images');const {aiPhotoBodyPrompt}=loadTypeScript('lib/crefans/ai-photo.ts');assert.ok(!calls[0].prompt.includes(aiPhotoBodyPrompt('height',2)));assert.ok(calls[0].prompt.endsWith('자연스럽게'));
+ const pressed=label=>group(label).findAll(n=>n.type==='button'&&n.props['aria-pressed']===true).map(n=>n.props.children);assert.deepEqual(pressed('가슴 크기'),['D컵']);assert.deepEqual(pressed('힙 크기'),['M']);assert.equal(range('키 비율').props.value,0);await click('만들기');assert.equal(calls[0].kind,'body');assert.match(calls[0].prompt,/목표는 D컵이야. 가슴 크기를 체격에 비해 중간보다 약간 크게/);assert.match(calls[0].prompt,/원본에서 보이지 않던 쇄골 아래 피부는 보이지 않게/);assert.match(calls[0].prompt,/힙 크기를 의류 M 사이즈 정도의 볼륨으로/);assert.equal(calls[0].bodyIds,undefined,'2026-11-20: prompt only, no reference images');const {aiPhotoBodyPrompt}=loadTypeScript('lib/crefans/ai-photo.ts');assert.ok(!calls[0].prompt.includes(aiPhotoBodyPrompt('height',2)));assert.ok(calls[0].prompt.endsWith('자연스럽게'));
 });
 
 
@@ -1088,10 +1088,9 @@ test('share reward: a finished share or link copy claims the reward for that res
  }finally{if(!hadWindow)delete global.window;}
 });
 
-// 2026-11-20 user decision: the body correction tab is hidden until it is fixed; flip AI_PHOTO_BODY_OPEN to reopen it.
-test('the body correction tab is hidden while AI_PHOTO_BODY_OPEN is false',async()=>{
+test('the editor shows the body correction tab alongside pose',async()=>{
  const {r}=await open();const tabs=r.root.findAll(n=>n.type==='button'&&n.props.role==='tab').map(n=>text(n));
- assert.ok(tabs.length>=6);assert.ok(!tabs.some(t=>t.includes('신체 보정')),tabs.join(','));assert.ok(tabs.some(t=>t.includes('포즈')));
+ assert.ok(tabs.length>=6);assert.ok(tabs.some(t=>t.includes('신체 보정')),tabs.join(','));assert.ok(tabs.some(t=>t.includes('포즈')));
 });
 // 2026-11-20 user request: the publish-reward offer waits until the visitor has seen the result — 2 seconds after the result screen
 // (or the edit screen they went back to) is showing; a screen change restarts the 2 seconds.
