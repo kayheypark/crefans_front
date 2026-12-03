@@ -28,27 +28,29 @@ export default function InicisIdentityPage() {
     const query = new URLSearchParams(location.search);
     if (query.has('identityVerificationId') || query.has('code')) {
       finish(data.identityVerificationId, !query.get('code') && query.get('identityVerificationId') === data.identityVerificationId);
+    } else if (data.identityVerificationId.startsWith('kcp')) {
+      void start(data);
     } else setRequest(data);
   }, []);
 
-  async function start() {
-    if (!request || busy.current) return;
+  async function start(data: IdentityRequest) {
+    if (busy.current) return;
     busy.current = true;
     setMessage('인증창을 열고 있어요.');
     try {
       const response = await requestIdentityVerification({
-        ...request, redirectUrl: location.origin + location.pathname,
-        ...(request.identityVerificationId.startsWith('kcp') ? {} : {bypass: {inicisUnified: {flgFixedUser: 'N'}} as const}),
+        ...data, ...(data.identityVerificationId.startsWith('kcp') ? {windowType:{pc:'REDIRECTION',mobile:'REDIRECTION'} as const} : {}), redirectUrl: location.origin + location.pathname,
+        ...(data.identityVerificationId.startsWith('kcp') ? {} : {bypass: {inicisUnified: {flgFixedUser: 'N'}} as const}),
       });
-      if (response) finish(request.identityVerificationId, !response.code && response.identityVerificationId === request.identityVerificationId);
-    } catch { finish(request.identityVerificationId, false); }
+      if (response) finish(data.identityVerificationId, !response.code && response.identityVerificationId === data.identityVerificationId);
+    } catch { finish(data.identityVerificationId, false); }
   }
 
   return <main className={styles.page}>
     <h1>휴대폰 본인확인</h1>
     {(request || devStart) && <p>이용 중인 통신사를 선택하고 본인확인을 진행해 주세요.</p>}
     {devStart && <Action type="button" onClick={async()=>{setDevStart(false);try{const result=await verifyIdentity('signup');setMessage(result.success?'본인확인이 완료됐어요.':result.errorMessage);}finally{setDevStart(true);}}}>개발 본인확인 시작하기</Action>}
-    {request && <Action type="button" onClick={start}>본인확인 시작하기</Action>}
+    {request && <Action type="button" onClick={()=>void start(request)}>본인확인 시작하기</Action>}
     <p role="status">{message}</p>
   </main>;
 }
