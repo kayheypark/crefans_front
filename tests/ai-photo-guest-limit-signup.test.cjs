@@ -49,3 +49,22 @@ test('server-confirmed closure bonus shows the daily banner and signup CTA once'
   assert.equal(edits,1);
  }finally{await act(async()=>r.unmount());}
 });
+
+test('guest edit survives signup and opens with the same prompt, without generating',async()=>{
+ const storage=new Map();global.sessionStorage={getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+ const {readSignupEdit,bindSignupEdit}=loadTypeScript('lib/crefans/signup-photo-edit.ts');
+ const props={open:true,onClose(){},images:[{id:'p1',type:'image',url:'/p1.png'}],quota:{remaining:5,limit:10},room:9,onEdit(){throw Error('unexpected generation');},onAdd(){}};
+ let r;
+ try{
+  await act(async()=>{r=create(el(AiPhotoDialog,{...props,noHearts:true,videoDraftOwner:'guest.example'}));});
+  await act(async()=>r.root.find(n=>n.type==='button'&&text(n)==='여성').props.onClick());
+  const entry=()=>r.root.find(n=>n.type==='textarea');
+  await act(async()=>entry().props.onChange({target:{value:'배경은 눈 내리는 밤'}}));
+  const draft=readSignupEdit();assert.equal(draft.customPrompt,'배경은 눈 내리는 밤');
+  bindSignupEdit(draft,{memberId:'me',sourceId:'p1'});
+  assert.equal(readSignupEdit('member.other'),null);
+  await act(async()=>r.unmount());
+  await act(async()=>{r=create(el(AiPhotoDialog,{...props,resumeEdit:readSignupEdit('member.me')}));});
+  assert.equal(entry().props.value,'배경은 눈 내리는 밤');
+ }finally{if(r)await act(async()=>r.unmount());delete global.sessionStorage;}
+});
