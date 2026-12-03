@@ -36,7 +36,7 @@ export default function InicisIdentityPage() {
   async function start(data: IdentityRequest) {
     if (busy.current) return;
     busy.current = true;
-    setMessage('인증창을 열고 있어요.');
+    if (!data.identityVerificationId.startsWith('kcp')) setMessage('인증창을 열고 있어요.');
     try {
       const response = await requestIdentityVerification({
         ...data, ...(data.identityVerificationId.startsWith('kcp') ? {windowType:{pc:'REDIRECTION',mobile:'REDIRECTION'} as const} : {}), redirectUrl: location.origin + location.pathname,
@@ -46,8 +46,10 @@ export default function InicisIdentityPage() {
     } catch { finish(data.identityVerificationId, false); }
   }
 
+  if (!request && !devStart && !message) return null;
+
   return <main className={styles.page}>
-    <h1>휴대폰 본인확인</h1>
+    {(request || devStart) && <h1>휴대폰 본인확인</h1>}
     {(request || devStart) && <p>이용 중인 통신사를 선택하고 본인확인을 진행해 주세요.</p>}
     {devStart && <Action type="button" onClick={async()=>{setDevStart(false);try{const result=await verifyIdentity('signup');setMessage(result.success?'본인확인이 완료됐어요.':result.errorMessage);}finally{setDevStart(true);}}}>개발 본인확인 시작하기</Action>}
     {request && <Action type="button" onClick={()=>void start(request)}>본인확인 시작하기</Action>}
