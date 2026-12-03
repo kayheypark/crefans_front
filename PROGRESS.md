@@ -7565,3 +7565,8 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 - 구독 상품 목록에 결제 시점부터 다음 결제 예정 시각 직전까지 사용할 수 있고 잔여 이용권은 이월되지 않는다고 표시한다. 내 구독·해지 예약에는 API의 결제 회차 시각을, 구독 구매 내역에는 해당 주문의 저장된 만료 시각을 한국 시간으로 표시한다. 결제 재시도는 다음 정기결제와 구분한다. 횟수형 구매 내역은 종전 표시를 유지한다.
 - 대상은 components/crefans/studio/ShopPage.tsx와 tests/shop-subscription.test.cjs. 기준 origin/prod c4772d3e에서 조회한 운영 공개 상품 API는 구독 3종의 안내가 구매 후 30일이고 구독 판매 기능은 꺼져 있었다. 신규 판매 전환이나 실카드 결제는 이 프론트 변경 범위에 포함되지 않는다.
 - 검증: 같은 package-lock의 의존성으로 npm run typecheck 종료 0. 미국 로스앤젤레스 시간대에서 상점 구독·탭·라우트 테스트 9/9 통과. 기존 화면에 새 검사를 적용한 대조군은 구매 전 안내, 구독 상세, 구매 내역 세 항목에서 실패했다. npm run check:docs는 수정 전후 기존 문서 목록·참조 경로 오류로 종료 1. 배포 전.
+
+### 2026-12-03 상점 이용권 구매 유형 구분
+- 상점 목록, 개별 상품 확인 모달, 결제창과 구매 완료 화면, 구독 상태, 구매 내역에 '개별 구매'와 '월 구독'을 구분해 표시한다. 개별 상품의 기간은 서버에서 받은 값(현재 운영 상품은 결제 후 365일)을, 월 구독은 결제 회차를 사용한다. 서로 종류가 다른 주문을 합산하지 않고 주문별 잔여 수량과 저장된 한국 시간 만료 시각을 표시한다.
+- 미사용분이 있는 만료 주문은 '기간 만료 · 미사용 N장'으로 표시하며 개별 구매 미사용분 환불은 유지한다. 운영 지급은 기존 method 또는 environment 값으로 구분한다. 운영 지급과 그 밖의 무상 지급을 개별 구매로 표시하거나 구매 환불을 제시하지 않는다.
+- 근거: lib/crefans/shop-order.ts, types/crefans-shop.ts, components/crefans/studio/ShopPage.tsx, components/service/ShopPayment.tsx. npm run typecheck 통과. TZ=America/Los_Angeles node --test tests/shop-subscription.test.cjs tests/shop-routes.test.cjs tests/shop-ads-tabs.test.cjs 11/11. 변경 전 UI 대조 시 5건 실패. 실결제·배포는 실행하지 않았다.

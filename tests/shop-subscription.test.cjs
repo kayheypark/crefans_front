@@ -8,8 +8,8 @@ const mocks={'../ServiceUI':ui,'@/components/ui/Primitives':{Dialog:({open,title
 const {ShopPage}=loadTypeScript('components/crefans/studio/ShopPage.tsx',mocks);
 const {submitPaymentWindow}=loadTypeScript('lib/crefans/payment-window.ts');
 const ok=data=>({success:true,data,errorMessage:null,errorCode:null});
-const pack={id:'p1',name:'AI 사진 10회권',description:'',benefit:'AI 사진 10회 생성',amount:1000,validityLabel:'구매 후 30일',terms:'',termsVersion:'v1',onSale:true,version:1};
-const plan={...pack,id:'m1',name:'월 30회 구독',kind:'subscription',kindLabel:'AI 이용권 구독형',amount:3000,quantity:30,unitPrice:100,validityDays:30,version:2};
+const pack={id:'p1',name:'AI 사진 10회권',description:'',benefit:'AI 사진 10회 생성',amount:1000,validityLabel:'결제 완료 후 365일',terms:'',termsVersion:'v1',onSale:true,version:1};
+const plan={...pack,id:'m1',name:'월 30회 구독',kind:'subscription',kindLabel:'월 구독',amount:3000,quantity:30,unitPrice:100,validityDays:30,version:2};
 const model=patch=>({products:[pack,plan],orders:[],loading:false,error:'',refresh:async()=>{},purchase:async()=>({success:false}),refund:async()=>({success:false}),subscriptions:{available:true,items:[]},...patch});
 const flat=t=>words(t.toJSON()).replace(/\s+/g,'');
 const buttons=t=>t.root.findAll(n=>n.type==='button');const byText=(t,s)=>buttons(t).find(b=>words(b.props.children).trim()===s);
@@ -19,11 +19,11 @@ test('subscription plans sit in their own section; the 횟수형 list keeps only
  const t=render(model());
  try{
   const text=words(t.toJSON());
-  assert.ok(text.indexOf('AI 이용권 횟수형')<text.indexOf('AI 이용권 구독형'));assert.match(text,/AI 이용권 구독형/);assert.match(text,/AI 이용권 횟수형/);assert.match(flat(t),/월3,000원/);assert.match(flat(t),/매달이용권30개/);assert.match(flat(t),/1개100원/);
+  assert.ok(text.indexOf('AI 이용권 개별 구매')<text.indexOf('AI 이용권 월 구독'));assert.match(text,/AI 이용권 월 구독/);assert.match(text,/AI 이용권 개별 구매/);assert.match(flat(t),/월3,000원/);assert.match(flat(t),/매달이용권30장/);assert.match(flat(t),/1개100원/);
   assert.equal(buttons(t).filter(b=>/ 상품 안내$/.test(b.props['aria-label']||'')).length,1,'only packs are purchasable');assert.ok(opener(t,pack.name));assert.equal(opener(t,plan.name),undefined);assert.match(text,/이용불가/);assert.match(text,/결제 시점부터 다음 결제 예정 시각 직전까지/);assert.match(text,/남은 이용권은 이월되지 않아요/);
  }finally{act(()=>t.unmount());}
  const old=render(model({subscriptions:null}));
- try{const text=words(old.toJSON());assert.doesNotMatch(text,/구독형/,'older server: section hidden');assert.doesNotMatch(text,/월 30회 구독/);}finally{act(()=>old.unmount());}
+ try{const text=words(old.toJSON());assert.doesNotMatch(text,/월 구독/,'older server: section hidden');assert.doesNotMatch(text,/월 30회 구독/);}finally{act(()=>old.unmount());}
 });
 
 test('products sorted by actual price within each section, subscription actions unavailable',()=>{
@@ -38,7 +38,7 @@ test('my subscription card: status, card, period, next charge, remaining, cancel
  const t=render(model({subscriptions:{available:true,items:[item,{...item,id:'old',status:'ended',statusLabel:'구독 종료'}]},refundSubscription:async id=>{done.push(['refund',id]);return ok({...item,status:'refunded'});},cancelSubscription:async id=>{done.push(['cancel',id]);return ok(item);}}));
  try{
   const text=words(t.toJSON());
-  assert.match(text,/구독 중/);assert.match(text,/신한카드 1234/);assert.match(flat(t),/이용기간\(한국시간\)2026\.11\.1612:00:00~2026\.12\.1612:00:00/);assert.match(flat(t),/다음결제예정2026\.12\.1612:00:00/);assert.match(flat(t),/남은이용권0\.5개/);assert.doesNotMatch(text,/구독 종료/,'ended subscriptions are not listed');
+  assert.match(text,/구독 중/);assert.match(text,/신한카드 1234/);assert.match(flat(t),/이용기간\(한국시간\)2026\.11\.1612:00:00~2026\.12\.1612:00:00/);assert.match(flat(t),/다음결제예정2026\.12\.1612:00:00/);assert.match(flat(t),/월구독잔여0\.5장/);assert.doesNotMatch(text,/구독 종료/,'ended subscriptions are not listed');
   act(()=>byText(t,'남은 이용권 환불').props.onClick());assert.equal(done.length,0,'refund waits for confirmation');
   assert.match(flat(t),/남은이용권0\.5개×1개209원=104원을결제한카드로환불/);
   await act(async()=>{await byText(t,'환불 요청').props.onClick();});assert.deepEqual(done,[['refund','sub1']]);
@@ -59,16 +59,59 @@ test('submitPaymentWindow builds a hidden POST form with the given action and fi
  assert.throws(()=>submitPaymentWindow({action:'http://evil.example/',fields:{}},doc));
 });
 
-test('purchase history: subscription orders point to 구독 관리 instead of the single refund button (field missing → unchanged)',()=>{
- const order={id:'o1',name:'월 30회 구독',amount:3000,benefit:'AI 사진 30회 생성',createdAt:'2026-11-16T06:00:00.000Z',quantity:30,remaining:12,expiresAt:'2027-02-27T16:12:45.000Z',status:'paid',statusLabel:'결제 완료',method:'card'};
- const t=render(model({orders:[{...order,subscription:true},{...order,id:'o2',name:'AI 사진 10회권'}]}));
+test('mixed history keeps each paid order’s source, original expiration, balance and refund route',ctx=>{
+ ctx.mock.method(Date,'now',()=>Date.parse('2026-12-01T04:00:00Z'));
+ const order={id:'s',name:'이전 구독 상품',amount:3000,benefit:'이용권 30장',createdAt:'2026-11-16T06:00:00Z',quantity:30,remaining:12,expiresAt:'2027-02-27T16:12:45Z',status:'paid',statusLabel:'구매 완료',method:'card'};
+ const t=render(model({orders:[
+  {...order,subscription:true},
+  {...order,id:'p',name:'판매 종료된 개별 상품',remaining:3,expiresAt:'2027-11-15T16:20:00Z'},
+  {...order,id:'expired',remaining:2,expiresAt:'2026-11-28T08:30:00Z'},
+  {...order,id:'given',method:'admin_grant',amount:0,statusLabel:'운영 지급'},
+  {...order,id:'legacy',method:undefined,environment:'admin',amount:0,statusLabel:'구매 완료'},
+ ]}));
  try{
   act(()=>byText(t,'구매 내역').props.onClick());
-  assert.equal(buttons(t).filter(b=>words(b.props.children).trim()==='잔여 이용권 환불').length,1,'only the pack order keeps the refund button');
-  assert.match(flat(t),/구독관리에서환불할수있어요/);
   const rows=t.root.findAllByType('article').map(row=>words(row).replace(/\s+/g,''));
-  assert.match(rows[0],/2027\.02\.2801:12:45만료\(한국시간\)/);assert.match(rows[1],/2027\.02\.28까지/);
+  assert.match(rows[0],/월구독·구매완료.*잔여12장.*2027\.02\.2801:12:45만료/);
+  assert.match(rows[0],/구독관리에서환불할수있어요/);
+  assert.match(rows[1],/개별구매·구매완료.*잔여3장.*2027\.11\.1601:20:00만료/);assert.match(rows[1],/잔여이용권환불/);
+  assert.match(rows[2],/기간만료·미사용2장/);assert.match(rows[2],/잔여이용권환불/);
+  for(const row of rows.slice(3)){assert.match(row,/운영지급/);assert.doesNotMatch(row,/개별구매|월구독|잔여이용권환불|구매완료|구매상품/);}
  }finally{act(()=>t.unmount());}
+});
+
+test('individual purchase confirmation uses each product’s validity, without applying it to monthly tickets',()=>{
+ const short={...pack,id:'short',name:'기간 한정 이용권',validityLabel:'결제 완료 후 30일'};
+ const t=render(model({products:[short,plan,pack]}));
+ try{
+  for(const product of [pack,short]){
+   act(()=>opener(t,product.name).props.onClick());
+   const dialog=t.root.findByProps({role:'dialog'});
+   assert.equal(dialog.props['aria-label'],'이용권 개별 구매 확인');
+   assert.ok(words(dialog).includes(product.validityLabel));
+   act(()=>byText(t,'닫기').props.onClick());
+  }
+  const monthly=t.root.findByProps({'aria-label':'AI 이용권 월 구독'});
+  assert.match(words(monthly),/다음 결제 예정 시각 직전까지/);assert.doesNotMatch(words(monthly),/365일|30일/);
+ }finally{act(()=>t.unmount());}
+});
+
+test('payment screen identifies the order before payment and on completion',()=>{
+ let order={id:'prepared',name:'10장 상품',amount:2200,benefit:'AI 이용권 10장',status:'pending',statusLabel:'결제 대기'};
+ const {ShopPayment}=loadTypeScript('components/service/ShopPayment.tsx',{
+  '@/features/service/useShopPayment':{useShopPayment:()=>({order})},
+  '@/components/crefans/ServiceUI':{...ui,ActionLink:({children})=>el('a',null,children)},
+  '@/components/crefans/GuardPage':{GuardPage:({title,description})=>el('section',null,title,description)},
+  '@/components/crefans/BankTransfer':{BankTransferInstructions:()=>null},
+ });
+ const render=()=>require('react-dom/server').renderToStaticMarkup(el(ShopPayment));
+ assert.match(render(),/개별 구매 · AI 이용권 10장/);
+ const previous=global.window;global.window={opener:null};
+ try{
+  order={...order,status:'paid'};assert.match(render(),/개별 구매 · AI 이용권 10장/);
+  order={...order,subscription:true};assert.match(render(),/월 구독 · AI 이용권 10장/);
+  order={...order,subscription:undefined,environment:'admin',amount:0};const receipt=render();assert.match(receipt,/운영 지급 · AI 이용권 10장/);assert.doesNotMatch(receipt,/구매가 완료|개별 구매/);
+ }finally{if(previous===undefined)delete global.window;else global.window=previous;}
 });
 
 test('rows follow the 광고상품 list: reference price (highest 횟수형 1회 단가 × count) crossed out with the discount rate; the base pack shows none',()=>{
