@@ -480,7 +480,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
  </Dialog>
 
  {library&&saveItem&&open&&<AiPhotoSaveToLibrary key={saveItem.id} media={saveItem} model={library} onClose={()=>setSaveItem(null)} onSaved={()=>{setSavedResults(previous=>new Set([...Array.from(previous),saveItem.id]));setSaveItem(null);}}/>}
- {noHearts&&<SignupOfferDialog open={open&&saveSignup} onClose={()=>setSaveSignup(false)} title="내 보관함은 회원 전용이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>사진을 보관하려면 회원가입해 주세요. 지금은 ‘친구에게 공유하기’로 사진을 저장할 수 있어요.</SignupOfferDialog>}
+ {noHearts&&<SignupOfferDialog open={open&&saveSignup} onClose={()=>setSaveSignup(false)} title="가입하고 이 사진 보관하기" art="/illustrations/try/guest-ticket-v1.webp" signupHref={sharedResult?`${signupLink}${signupLink.includes('?')?'&':'?'}savePhoto=${encodeURIComponent(sharedResult.id)}`:signupLink}>가입이 끝나면 지금 선택한 사진을 내 보관함에 저장해요.</SignupOfferDialog>}
  {library&&stage==='results'?<AiPhotoLibrary open={open&&libraryOpen} model={library} manage onClose={()=>setLibraryOpen(false)}/>:library&&<AiPhotoLibrary open={open&&libraryOpen} model={library} selected={libraryAssets} onSelect={selectLibrary} onEditSource={pickLibrarySource} onChanged={id=>setLibraryAssets(items=>items.filter(item=>item.id!==id))} onClose={()=>setLibraryOpen(false)}/>}
  {open&&shareItem&&<AiResultShare onFriendSent={attempts=>{setTimingAttempts(attempts);setTimingBonus(attempts);setShareItem(null);}} title={sharedResultTitle} key={shareItem.id} createLink={async()=>{
   const presets=resultSharePresets.current.get(shareItem.id)||shareItem.aiSharePresets||[];

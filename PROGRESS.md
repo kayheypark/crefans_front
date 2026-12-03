@@ -7669,3 +7669,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-12-03 KCP 가입 버튼에서 인증 팝업 한 개를 열고 바로 PASS로 이동. 복귀 시도/상태를 서버와 대조 후 폼에 인증한 실명과 전화번호를 읽기 전용으로 표시. SDK redirectUrl/windowType 공식 안내 https://developers.portone.io/sdk/ko/v2-sdk/identity-verification-request. 기존 인증 공급자 경로 보존.
 
 2026-12-03 KCP 자동 이동 시 최초 HTML 및 SDK 준비 중에는 중간 화면 제목·문구·버튼을 렌더링하지 않음. 세션 만료 시 복구 안내 유지.
+
+2026-12-03 · 비회원 결과 사진 ‘가입하고 이 사진 보관하기’. 가입 링크에서 선택한 결과 한 장만 지정하고 서버는 실가입 트랜잭션에서 cf_guest 소유·생성 완료 사진만 신규 회원 보관함에 편입한다. 사진 확인 불가 시 가입은 계속하며 완료 페이지에서 저장 결과를 구분한다. 기존 전체 게시물 연동 동의는 별도. 격리 MySQL 가입 통합검사 5건 통과(쿠키 없음·타인·재사용 포함). 실사용자 가입/PASS 청구 테스트는 미실행.
