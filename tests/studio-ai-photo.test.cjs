@@ -1317,7 +1317,7 @@ test('generated photo can be saved without deciding the post, then its library c
 test('guest result offers signup for library storage without claiming a save',async()=>{
  const {r,click}=await open({noHearts:true});
  await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'따뜻한 배경'}}));await click('만들기');
- await click('내 보관함에 추가');const offer=r.root.findByProps({'aria-label':'가입하고 이 사진 보관하기'});assert.ok(offer.findAll(n=>n.type==='a'&&new URL(n.props.href,'https://crefans.com').searchParams.get('savePhoto')==='a1').length);assert.doesNotMatch(text(r.toJSON()),/내 보관함에 추가했어요/);await act(async()=>r.unmount());
+ await click('내 보관함에 추가');const offer=r.root.findByProps({'aria-label':'이 사진을 내 보관함에 담을까요?'});assert.ok(offer.findAll(n=>n.type==='a'&&new URL(n.props.href,'https://crefans.com').searchParams.get('savePhoto')==='a1').length);assert.doesNotMatch(text(r.toJSON()),/내 보관함에 추가했어요/);await act(async()=>r.unmount());
 });
 
 test('custom prompt language conversion flows into the normal generation request without changing presets',async()=>{
