@@ -174,6 +174,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
   if(location.posture)setPosePosture(location.posture);if(location.backgroundCategory)setBackgroundCategory(location.backgroundCategory);}
  const [strokes,setStrokes]=useState<MaskStroke[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
  // 2026-11-17: when the image server refuses the result (try not used up), the notice offers to try again.
+ const [closureOffer,setClosureOffer]=useState(false);
  const [retryable,setRetryable]=useState(false),[signupOffer,setSignupOffer]=useState(false);
  // 2026-11-27 이탈 분석 수정안 3: the same request refused by the image server twice in a row (OUTPUT_MATERIAL_BLOCKED 5연속,
  // PROVIDER_OUTPUT_BLOCKED 4연속 sessions) stops offering 네(같은 요청 다시) and asks to change the options instead.
@@ -305,7 +306,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
    const blockRun=outputBlocked?(outputBlockRun.current?.key===requestKey?outputBlockRun.current.count+1:1):0;
    outputBlockRun.current=outputBlocked?{key:requestKey,count:blockRun}:null;
    if(!result.success&&outputBlocked&&blockRun>=2){setRetryable(false);setInputBlocked('');setOutputBlockedAgain(true);setError(`${(result.errorMessage||'').replace(/\s*다시 시도해 볼까요\?\s*$/,'')} 같은 조합으로 연속해서 막혔어요. 의상이나 요청을 바꿔 보세요.`.trim());setStage(results.length?'results':'edit');return;}
-   if(!result.success){if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
+   if(!result.success){if(noHearts&&result.errorCode==='GUEST_CLOSURE_SIGNUP_BONUS'){setClosureOffer(true);setStage(results.length?'results':'edit');return;}if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
    const sharePresets=inheritedSharePresets(resultSharePresets.current.get(source.id)||source.aiSharePresets||[],selectedPresets);
    const made=result.data.images.map(item=>({...item,aiGenerated:true,aiSharePresets:sharePresets}));for(const item of made){sourceOrigins.current.set(item.id,sourceOrigins.current.get(source.id)||source.id);resultPresets.current.set(item.id,selectedPresets);resultSharePresets.current.set(item.id,sharePresets);}
    setShopLink(costumeShopLink(selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt),targetGender));
@@ -564,6 +565,16 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
     <Action type="button" variant="secondary" onClick={()=>setChangeUpload(false)}>취소</Action>
     <Action type="button" onClick={()=>{setChangeUpload(false);onClose();}}>사진 올리러 가기</Action>
    </div>
+  </div>
+ </Dialog>
+ <Dialog open={open&&closureOffer} onClose={()=>setClosureOffer(false)} title="비회원 체험 마감" className={s.closureOffer} persistent>
+  <div className={s.closureArt}><Image src="/brand/ai-photo/share-ticket-v1.webp" width={112} height={112} alt=""/></div>
+  <div className={s.closureBody}>
+   <h3>지금 가입하면<br/><strong>AI 이용권 3장</strong>을 드려요</h3>
+   <p>오늘 비회원 체험이 마감됐어요.</p>
+   <SignupTicketBanner onClick={()=>window.location.assign(signupLink)}/>
+   <ActionLink href={signupLink}>무료 가입하고 3장 더 받기</ActionLink>
+   <small>비회원 체험은 매일 오전 9시에 다시 열려요.</small>
   </div>
  </Dialog>
  <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setOutputBlockedAgain(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>

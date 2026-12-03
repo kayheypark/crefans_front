@@ -15,7 +15,7 @@ async function failWith(errorCode,{noHearts=true}={}){
  await act(async()=>{r=create(el(AiPhotoDialog,{open:true,onClose(){},images:[{id:'p1',type:'image',url:'/p1.png'}],quota:{remaining:5,limit:10},room:9,onEdit,onAdd(){},noHearts}));});
  const click=async name=>act(async()=>{r.root.find(n=>n.type==='button'&&(text(n).includes(name)||String(n.props['aria-label']||'').includes(name))).props.onClick();});
  await click('여성');await click('만들기');await click('이 사진으로 만들기');
- const notice=r.root.find(n=>n.props?.role==='dialog'&&n.props['aria-label']==='AI 사진 편집 안내');
+ const notice=r.root.find(n=>n.props?.role==='dialog'&&n.props['aria-label']===(errorCode==='GUEST_CLOSURE_SIGNUP_BONUS'?'비회원 체험 마감':'AI 사진 편집 안내'));
  const signup=notice.findAll(n=>n.type==='a'&&text(n)==='회원가입');
  return {r,edits,notice,signup};
 }
@@ -37,5 +37,15 @@ test('member editor: GUEST_IP_LIMIT never appears there, and a member error keep
  try{
   assert.equal(signup.length,0,'members are not asked to sign up');
   assert.equal(notice.findAll(n=>n.type==='button'&&text(n)==='확인').length,1);
+ }finally{await act(async()=>r.unmount());}
+});
+
+test('server-confirmed closure bonus shows the daily banner and signup CTA once',async()=>{
+ const {r,edits,notice}=await failWith('GUEST_CLOSURE_SIGNUP_BONUS');
+ try{
+  assert.match(text(notice),/매일 10장 무료/);
+  const cta=notice.find(n=>n.type==='a'&&text(n)==='무료 가입하고 3장 더 받기');
+  assert.match(cta.props.href,/signup/);
+  assert.equal(edits,1);
  }finally{await act(async()=>r.unmount());}
 });
