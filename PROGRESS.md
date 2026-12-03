@@ -7667,3 +7667,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-12-03 KCP 가입 전환 변경 6d637626 반영. 개발 테스트 및 운영 검증 상태는 KCP 전환 기록 참고.
 
 2026-12-03 KCP 가입 버튼에서 인증 팝업 한 개를 열고 바로 PASS로 이동. 복귀 시도/상태를 서버와 대조 후 폼에 인증한 실명과 전화번호를 읽기 전용으로 표시. SDK redirectUrl/windowType 공식 안내 https://developers.portone.io/sdk/ko/v2-sdk/identity-verification-request. 기존 인증 공급자 경로 보존.
+
+2026-12-03 KCP 자동 이동 시 최초 HTML 및 SDK 준비 중에는 중간 화면 제목·문구·버튼을 렌더링하지 않음. 세션 만료 시 복구 안내 유지.
