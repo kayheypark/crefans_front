@@ -140,8 +140,8 @@ async function signupEmail(tree,email,code='123456'){
   change(field(tree,'닉네임'),'새 이름');
   change(field(tree,'비밀번호 확인'),'test-passwor');assert.match(text(tree),/서로 일치하지 않습니다/);change(field(tree,'비밀번호 확인'),'test-password');
   assert.equal(submitButton().props.disabled,true);
-  act(()=>button('휴대폰 본인인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,1);
-  await act(async()=>button('PASS 앱으로 인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='PASS 본인인증').length,0);
+  act(()=>button('휴대폰 본인인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='휴대폰 본인인증').length,1);
+  await act(async()=>button('인증창 열기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='휴대폰 본인인증').length,0);
   assert.equal(field(tree,'이름').props.readOnly,true);assert.equal(field(tree,'이름').props.value,'테스트');assert.equal(submitButton().props.disabled,false);advanceSignup(tree);
   act(()=>button('이전').props.onClick());assert.equal(field(tree,'닉네임').props.value,'새 이름');advanceSignup(tree);
   assert.equal(tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox').length,4);
