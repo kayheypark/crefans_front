@@ -102,6 +102,14 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
     setSubmitted(false);
     setStep(next);
   }
+  const previousIdentityRequirement=useRef(identityRequired);
+  useEffect(()=>{
+    if(identityRequired&&!previousIdentityRequirement.current){
+      setPhoneOpen(false);
+      if(emailVerified){setSubmitted(false);setStep(1);}
+    }
+    previousIdentityRequirement.current=identityRequired;
+  },[identityRequired,emailVerified]);
   const lastStep=useRef(step);
   useEffect(()=>{
     if(lastStep.current!==step)stepTitle.current?.focus();

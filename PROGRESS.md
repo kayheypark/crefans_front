@@ -7577,3 +7577,5 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 - 검증: components/crefans/studio/ShopPage.tsx 및 tests/shop-subscription.test.cjs. 같은 상품의 새 90일과 기구매 365일 주문, 별도 30일 상품, 구독 회차, 카드·무통장 주문 payload, 조건 변경 두 오류의 재동의를 확인했다. TZ=America/Los_Angeles node --test tests/shop-subscription.test.cjs tests/shop-routes.test.cjs tests/shop-ads-tabs.test.cjs 14/14 통과. 기존 UI 대조군은 변경 조건 2건 실패. npm run typecheck, git diff --check 통과. 운영 결제·데이터 변경·배포 미실행.
 
 2026-12-03 KCP 가입 전환 변경 6ea3f60 반영. 개발 테스트 및 운영 검증 상태는 KCP 전환 기록 참고.
+
+2026-12-03 KCP 가입 전환 변경 6d637626 반영. 개발 테스트 및 운영 검증 상태는 KCP 전환 기록 참고.
