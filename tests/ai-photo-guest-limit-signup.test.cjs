@@ -40,11 +40,12 @@ test('member editor: GUEST_IP_LIMIT never appears there, and a member error keep
  }finally{await act(async()=>r.unmount());}
 });
 
-test('server-confirmed closure bonus shows the daily banner and signup CTA once',async()=>{
+test('server-confirmed closure bonus shows the reward bubble and one resume signup CTA',async()=>{
  const {r,edits,notice}=await failWith('GUEST_CLOSURE_SIGNUP_BONUS');
  try{
-  assert.match(text(notice),/매일 10장 무료/);
-  const cta=notice.find(n=>n.type==='a'&&text(n)==='무료 가입하고 3장 더 받기');
+  assert.match(text(notice),/지금 당신에게만 보이는 혜택기본 10장 \+ 가입보상 3장/);
+  assert.equal(notice.findAll(n=>n.type==='a').length,1);
+  const cta=notice.find(n=>n.type==='a'&&text(n)==='10초 가입하고 이어서 만들기');
   assert.match(cta.props.href,/signup/);
   assert.equal(edits,1);
  }finally{await act(async()=>r.unmount());}
