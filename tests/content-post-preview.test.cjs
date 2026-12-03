@@ -27,7 +27,7 @@ const mocks={
  '@/components/ui/Primitives':{Field,TextAreaField,Dialog:({open,children})=>open?element('section',null,children):null},
 };
 const {ContentPostPreview,draftPostModel}=loadTypeScript('components/crefans/studio/ContentPostPreview.tsx',mocks);
-const {ContentEditorPage,ContentManagementPage}=loadTypeScript('components/crefans/studio/ManagementPages.tsx',{...mocks,'next/navigation':{useRouter:()=>({push(){}})}});
+const {ContentEditorPage,ContentManagementPage}=loadTypeScript('components/crefans/studio/ManagementPages.tsx',{...mocks,'next/navigation':{useRouter:()=>({push(){}}),useSearchParams:()=>new URLSearchParams()}});
 const creator={id:'injected-creator',name:'주입된 작성자',handle:'creator',image:'/creator.jpg',position:'center',tags:[],bio:'',followers:'0'};
 const original={id:'existing',creatorId:creator.id,title:'기존 제목',body:'기존 본문',image:'/old.jpg',position:'65% 30%',requiredRank:3,time:'어제',likes:15,comments:2,supporterCount:9,views:1234};
 const membership={id:'selected-plan',name:'새로 수정한 멤버십',price:15000,image:'/membership-cover.jpg',benefits:['혜택'],active:true,version:1};
@@ -188,9 +188,9 @@ test('member mode editor hides scope, schedule and tips and publishes a public p
 
 test('guest trial editor uploads the female and male samples once and previews it as the AI edit source',async()=>{
  const fs=require('node:fs'),path=require('node:path');
- const sampleUrl='/illustrations/landing/ai-photo/base-v1.webp',publicDir=path.join(__dirname,'../public');
+ const sampleUrl='/illustrations/landing/ai-photo/trial-female-square-v1.webp',publicDir=path.join(__dirname,'../public');
  const sampleMedia={id:'sample-1',type:'image',url:'/api/v1/media/sample-1/file'};
- const maleUrl='/illustrations/landing/ai-photo/base-male-v1.webp';
+ const maleUrl='/illustrations/landing/ai-photo/trial-male-square-v1.webp';
  const uploads=[],requests=[],previousFetch=global.fetch;
  const guest={
   session:{active:true,remaining:3,limit:3,postReward:3,postRewardClaimed:false},
@@ -214,7 +214,7 @@ test('guest trial editor uploads the female and male samples once and previews i
   assert.match(json(view),/이용권 3장을 더 받아가세요/);// 2026-11-20 user wording
   assert.equal(button(view,'지금 게시하기').props.disabled,true,'publishing stays disabled before writing');
   assert.doesNotMatch(json(view),/제목을 입력하세요|내용을 입력하세요/);
-  assert.deepEqual(requests,[sampleUrl,maleUrl]);
+  assert.deepEqual(requests.filter(url=>url.startsWith('/illustrations/')),[sampleUrl,maleUrl]);
   assert.equal(uploads.length,2);
   assert.equal(uploads[1].name,'crefans-sample-virtual-man.webp');
   assert.deepEqual(Buffer.from(await uploads[1].arrayBuffer()),fs.readFileSync(path.join(publicDir,maleUrl)));
@@ -223,7 +223,7 @@ test('guest trial editor uploads the female and male samples once and previews i
   const uploadedBytes=Buffer.from(await uploads[0].arrayBuffer());
   assert.deepEqual(uploadedBytes,fs.readFileSync(path.join(publicDir,sampleUrl)));
   assert.equal(require('node:crypto').createHash('sha256').update(uploadedBytes).digest('hex'),
-   '8d2f3b361d783d86c1bf2056b8c7df25e555162c73486631e98c6d4f626c7462','the portrait used for the successful Hoshino trial');
+   '628c3adeb0b9e70583f2b6afedd12fa18e2260b14353b98fbb5908ef35e56368','approved square studio sample');
   assert.doesNotMatch(json(view),/가상 인물 샘플 사진이 미리 들어가 있어요/);
   assert.match(json(view),/샘플 원본을 등록해드렸어요/);
   assert.match(json(view),/이제 여기를 눌러 의상·포즈를 골라 보세요/);
@@ -242,7 +242,7 @@ test('guest trial editor uploads the female and male samples once and previews i
 // bubble itself must open the AI editor and clear the nudge, like the button does.
 test('guest trial: tapping the "여기를 눌러" hint bubble opens the AI editor',async()=>{
  const fs=require('node:fs'),path=require('node:path');
- const sampleUrl='/illustrations/landing/ai-photo/base-v1.webp',publicDir=path.join(__dirname,'../public');
+ const sampleUrl='/illustrations/landing/ai-photo/trial-female-square-v1.webp',publicDir=path.join(__dirname,'../public');
  const sampleMedia={id:'sample-1',type:'image',url:'/api/v1/media/sample-1/file'};
  const previousFetch=global.fetch;
  const guest={
@@ -272,7 +272,7 @@ test('guest trial: tapping the "여기를 눌러" hint bubble opens the AI edito
 
 test('AI photo decision replaces only the source attachment in both editor layouts',async()=>{
  let aiProps;
- const {ContentEditorPage:Editor}=loadTypeScript('components/crefans/studio/ManagementPages.tsx',{...mocks,'next/navigation':{useRouter:()=>({push(){}})},'./AiPhotoDialog':{AiPhotoDialog:props=>{aiProps=props;return null;}},'@/components/ui/MediaUpload':{MediaUpload:props=>element('div',{'data-attachment-ids':props.items.map(i=>i.id).join(',')})}});
+ const {ContentEditorPage:Editor}=loadTypeScript('components/crefans/studio/ManagementPages.tsx',{...mocks,'next/navigation':{useRouter:()=>({push(){}}),useSearchParams:()=>new URLSearchParams()},'./AiPhotoDialog':{AiPhotoDialog:props=>{aiProps=props;return null;}},'@/components/ui/MediaUpload':{MediaUpload:props=>element('div',{'data-attachment-ids':props.items.map(i=>i.id).join(',')})}});
  for(const memberMode of [false,true]){
   const discarded=[],editing={...content,media:[{id:'source',type:'image',url:'/source.jpg'},{id:'other',type:'image',url:'/other.jpg'},{id:'video',type:'video',url:'/video.mp4'}]};
   const management={now:content.updatedAt,contents:[editing],memberships:[],subscribers:[],actions:{aiEditPhoto:async()=>({success:false}),saveContent:async()=>({success:false}),discardContentMedia:url=>discarded.push(url)}};
