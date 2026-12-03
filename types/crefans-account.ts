@@ -38,7 +38,7 @@ export type AccountModel={
     /** 2026-11-16 phone-number check at signup (after the email code). Optional: the preview has none. */
     signupPhone?:import('./crefans-events').PhoneCheckModel;
     /** PASS 본인인증. The mock resolves immediately; live wiring opens the PASS flow. */
-    verifyIdentity:()=>Promise<ApiResult<{message:string;verifiedName?:string}>>;
+    verifyIdentity:()=>Promise<ApiResult<{message:string;verifiedName?:string;verifiedPhone?:string}>>;
     login:(input:{email:string;password:string;remember:boolean})=>Promise<AccountActionResult>;
     /** handle: the one public user name (2026-10-31) — also the creator profile address. */
     updateProfile:(input:{name:string;bio:string;handle?:string})=>Promise<AccountActionResult>;

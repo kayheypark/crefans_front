@@ -119,7 +119,7 @@ async function signupEmail(tree,email,code='123456'){
   const data=model(),calls=[],codes=[];data.account.agreements=loadTypeScript('components/preview/service/legal-fixtures.ts').previewAgreements;data.accountActions.signup=async input=>{calls.push(input);return failure('이 이메일로 가입할 수 없습니다.');};
   data.accountActions.requestSignupCode=async email=>{codes.push(email);return {success:true,data:{message:'코드 전송'},errorMessage:null,errorCode:null};};
   data.accountActions.verifySignupCode=async input=>input.code==='000000'?{success:true,data:{message:'이메일 인증 완료'},errorMessage:null,errorCode:null}:failure('코드 불일치');
-  data.accountActions.verifyIdentity=async()=>({success:true,data:{message:'PASS 완료',verifiedName:'테스트'},errorMessage:null,errorCode:null});
+  data.accountActions.verifyIdentity=async()=>({success:true,data:{message:'PASS 완료',verifiedName:'테스트',verifiedPhone:'01000000000'},errorMessage:null,errorCode:null});
   const tree=mount(pages.SignupPage,data);
   const button=name=>tree.root.findAllByType('button').find(node=>node.children.includes(name));
   const submitButton=()=>tree.root.findAllByType('button').find(node=>node.props.type==='submit');
@@ -142,7 +142,7 @@ async function signupEmail(tree,email,code='123456'){
   assert.equal(submitButton().props.disabled,true);
   act(()=>button('휴대폰 본인인증하기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='휴대폰 본인인증').length,1);
   await act(async()=>button('인증창 열기').props.onClick());assert.equal(tree.root.findAll(node=>node.props['data-dialog']==='휴대폰 본인인증').length,0);
-  assert.equal(field(tree,'이름').props.readOnly,true);assert.equal(field(tree,'이름').props.value,'테스트');assert.equal(submitButton().props.disabled,false);advanceSignup(tree);
+  assert.equal(field(tree,'이름').props.readOnly,true);assert.equal(field(tree,'이름').props.value,'테스트');assert.equal(field(tree,'휴대폰 번호').props.value,'010-0000-0000');assert.equal(field(tree,'휴대폰 번호').props.readOnly,true);assert.equal(submitButton().props.disabled,false);advanceSignup(tree);
   act(()=>button('이전').props.onClick());assert.equal(field(tree,'닉네임').props.value,'새 이름');advanceSignup(tree);
   assert.equal(tree.root.findAllByType('input').filter(n=>n.props.type==='checkbox').length,4);
   acceptTermsAndPrivacy(tree);
