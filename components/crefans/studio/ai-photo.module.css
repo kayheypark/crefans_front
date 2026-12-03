@@ -687,7 +687,7 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 
 .publishOfferArt .signupPhotoPreview{width:100%;height:clamp(128px,22dvh,192px);object-fit:contain;background:#f5f3f7;border-radius:16px}
 
-.closureOffer{position:fixed;overflow:hidden}
+dialog.closureOffer{position:fixed;padding:0;overflow:auto}
 .closureOffer>header{position:absolute;inset:8px 8px auto auto;z-index:1;padding:0;background:transparent;border:0}
 .closureOffer>header h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .closureOffer>header button{background:var(--cf-color-surface);border-radius:50%}
@@ -695,7 +695,10 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 .closureArt img{height:104px;width:auto;object-fit:contain;mix-blend-mode:multiply}
 .closureBody{display:grid;gap:10px;padding:20px 24px 24px;text-align:left}
 .closureBody h3{font-size:25px;line-height:1.25;margin:0;letter-spacing:-.04em}
-.closureBody h3 strong{color:#654bc4}
-.closureBody p,.closureBody small{margin:0;color:var(--cf-color-textSecondary)}
-.closureBody small{text-align:center}.closureBody .signupNudge{margin:2px 0 0}
+.closureBody p{margin:0;color:var(--cf-color-textSecondary)}
+.closureReward{position:relative;justify-self:center;margin-top:10px;padding:9px 17px;background:#151518;color:white;border-radius:14px;text-align:center}
+.closureReward span,.closureReward strong{display:block}
+.closureReward span{font-size:12px;color:#eee}
+.closureReward strong{margin-top:3px;font-size:15px}
+.closureReward::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#151518}
 @media(max-height:560px){.closureOffer{overflow-y:auto}.closureArt{height:72px}.closureArt img{height:68px}}

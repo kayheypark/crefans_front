@@ -586,11 +586,10 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  <Dialog open={open&&closureOffer} onClose={()=>setClosureOffer(false)} title="비회원 체험 마감" className={s.closureOffer} persistent>
   <div className={s.closureArt}><Image src="/brand/ai-photo/share-ticket-v1.webp" width={112} height={112} alt=""/></div>
   <div className={s.closureBody}>
-   <h3>지금 가입하면<br/><strong>AI 이용권 3장</strong>을 드려요</h3>
-   <p>오늘 비회원 체험이 마감됐어요.</p>
-   <SignupTicketBanner onClick={()=>window.location.assign(signupLink)}/>
-   <ActionLink href={signupLink}>무료 가입하고 3장 더 받기</ActionLink>
-   <small>비회원 체험은 매일 오전 9시에 다시 열려요.</small>
+   <h3>오늘 무료 체험이 마감됐어요</h3>
+   <p>무료 체험은 <strong>오전 9시</strong>에 다시 열려요.<br/>지금 가입하면 이 사진으로 바로 이어갈 수 있어요.</p>
+   <div className={s.closureReward}><span>지금 당신에게만 보이는 혜택</span><strong>기본 10장 + 가입보상 3장</strong></div>
+   <ActionLink href={signupLink}>10초 가입하고 이어서 만들기</ActionLink>
   </div>
  </Dialog>
  <Dialog open={open&&!!error} onClose={()=>{setError('');setRetryable(false);setOutputBlockedAgain(false);setSignupOffer(false);setInputBlocked('');}} title="AI 사진 편집 안내" persistent className={inputBlocked?s.inputBlocked:''}>
