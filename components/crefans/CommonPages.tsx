@@ -58,7 +58,7 @@ export function NoticesPage({model,basePath}:{model:CommonModel;basePath:string}
   return <section className={s.page}><PageTitle>공지사항</PageTitle><label className={s.search}><Icon name="search" width={18} height={18}/><input value={query} onChange={event=>setQuery(event.target.value)} aria-label="공지사항 검색" placeholder="공지 제목을 검색해 보세요"/></label><div className={s.noticeList}>{filtered.map(notice=><Link href={`${basePath}/notices/${notice.id}`} key={notice.id}><div>{notice.pinned&&<span className={s.badge}>중요</span>}<h2>{notice.title}</h2><small>{notice.date}</small></div><Icon name="chevron" width={18} height={18}/></Link>)}</div>{!filtered.length&&<Empty title={query?'검색 결과가 없어요':'등록된 공지가 없어요'}/>}<CommonNavigation basePath={basePath}/></section>;
 }
 export function NoticeDetailPage({id,model,basePath}:{id:string;model:CommonModel;basePath:string}){
-  const notice=model.notices.find(item=>item.id===id);
+  const notice=model.notices.find(item=>item.id===id)??(model.bannerNotice?.id===id?model.bannerNotice:undefined);
   if(!notice)return <section className={s.page}><BackButton className={s.back} href={`${basePath}/notices`} label="공지사항 목록으로"/><Empty title="공지사항을 찾을 수 없어요" illustration={false}/></section>;
   const shopNotice=notice.category==='상점'||notice.title.trimStart().startsWith('[상점]');
   return <article className={s.page}><BackButton className={s.back} href={`${basePath}/notices`} label="공지사항 목록으로"/><header className={s.documentHead}><h1>{notice.title}</h1><small>{notice.date}</small></header><div className={s.documentBody}>{notice.paragraphs.map((paragraph,index)=><p key={index}>{paragraph}</p>)}</div>{shopNotice&&<ActionLink href={`${basePath}/studio/shop`}>상점 바로가기</ActionLink>}<CommonNavigation basePath={basePath}/></article>;
