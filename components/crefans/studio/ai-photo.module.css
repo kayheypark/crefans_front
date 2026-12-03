@@ -441,7 +441,7 @@
 @keyframes donePop{0%{transform:scale(.86)}38%{transform:scale(1.03)}44.4%{transform:scale(1)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.doneLayer,.doneCard{animation:none}}
 /* 2026-11-21 user request: persistent member-benefit strip for signed-out visitors, under 만들기. */
-.footer .signupNudge{
+.footer .signupNudge,.closureBody .signupNudge{
  display:flex;align-items:center;gap:10px;width:100%;min-height:60px;margin-top:8px;padding:7px 14px;
  border:1px solid #625398;border-radius:12px;background:linear-gradient(108deg,#302348,#352956 67%,#453567);color:#fff;
  text-align:left;cursor:pointer;box-shadow:0 3px 9px #30234824;
@@ -686,3 +686,16 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 .friendPickerField::after{content:'';position:absolute;right:18px;top:calc(50% - 5px);width:7px;height:7px;border:solid #686777;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
 
 .publishOfferArt .signupPhotoPreview{width:100%;height:clamp(128px,22dvh,192px);object-fit:contain;background:#f5f3f7;border-radius:16px}
+
+.closureOffer{position:fixed;overflow:hidden}
+.closureOffer>header{position:absolute;inset:8px 8px auto auto;z-index:1;padding:0;background:transparent;border:0}
+.closureOffer>header h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.closureOffer>header button{background:var(--cf-color-surface);border-radius:50%}
+.closureArt{display:grid;place-items:center;background:#f4f0ff;height:114px}
+.closureArt img{height:104px;width:auto;object-fit:contain;mix-blend-mode:multiply}
+.closureBody{display:grid;gap:10px;padding:20px 24px 24px;text-align:left}
+.closureBody h3{font-size:25px;line-height:1.25;margin:0;letter-spacing:-.04em}
+.closureBody h3 strong{color:#654bc4}
+.closureBody p,.closureBody small{margin:0;color:var(--cf-color-textSecondary)}
+.closureBody small{text-align:center}.closureBody .signupNudge{margin:2px 0 0}
+@media(max-height:560px){.closureOffer{overflow-y:auto}.closureArt{height:72px}.closureArt img{height:68px}}
