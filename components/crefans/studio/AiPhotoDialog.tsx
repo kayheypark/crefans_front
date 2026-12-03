@@ -364,7 +364,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  // 2026-11-22 user request: a library photo can be the edit target itself, and the one last chosen opens as the target on every entry.
  function pickLibrarySource(item:PhotoAsset){setWorkingSources(previous=>previous.some(value=>value.id===item.id)?previous:[...previous,item]);changeSource(item.id);setLibraryAssets(items=>items.filter(value=>value.id!==item.id));setLibraryOpen(false);setStage('edit');void library?.rememberSource?.(item.id);}
  const recentSourceAsked=useRef(false);
- useEffect(()=>{if(!open){recentSourceAsked.current=false;return;}if(recentSourceAsked.current||!library?.recentSource)return;recentSourceAsked.current=true;let live=true;
+ useEffect(()=>{if(!open){recentSourceAsked.current=false;return;}if(resumeEdit||recentSourceAsked.current||!library?.recentSource)return;recentSourceAsked.current=true;let live=true;
   void library.recentSource().then(r=>{const item=r.success?r.data.item:null;if(!live||!item)return;setWorkingSources(previous=>previous.some(value=>value.id===item.id)?previous:[...previous,item]);changeSource(item.id);}).catch(()=>{});
   return()=>{live=false;};
  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening
