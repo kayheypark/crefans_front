@@ -3,13 +3,15 @@ import {useShopPayment} from '@/features/service/useShopPayment';
 import {GuardPage} from '@/components/crefans/GuardPage';
 import {Action,ActionLink,PageTitle} from '@/components/crefans/ServiceUI';
 import {BankTransferInstructions} from '@/components/crefans/BankTransfer';
+import {shopOrderKind,shopOrderLabels} from '@/lib/crefans/shop-order';
 import s from './ShopPayment.module.css';
 
 export function ShopPayment(){
  const m=useShopPayment(),o=m.order;
+ const kind=o?shopOrderKind(o):null,label=kind?shopOrderLabels[kind]:'';
  if(o?.status==='paid')return <GuardPage
-  title="구매가 완료됐어요"
-  description={<>{o.benefit}가 지급되었어요.<br/>결제 금액 {o.amount.toLocaleString('ko-KR')}원 (VAT 포함)</>}
+  title={kind==='grant'||kind==='admin'?'이용권이 지급됐어요':'구매가 완료됐어요'}
+  description={<>{label} · {o.benefit}{o.amount>0&&<><br/>결제 금액 {o.amount.toLocaleString('ko-KR')}원 (VAT 포함)</>}</>}
   primary={{href:'/service/studio/shop',label:'상점으로 이동'}}
   secondary={window.opener?{label:'편집 탭으로 돌아가기',onClick:()=>{window.opener?.focus();window.close();}}:undefined}
  />;
@@ -19,7 +21,7 @@ export function ShopPayment(){
   {m.transfer&&<BankTransferInstructions transfer={m.transfer}/>}
   {o&&<div className={s.summary}>
    <div className={s.heading}><h2>{o.name}</h2><span>{o.statusLabel}</span></div>
-   <p>{o.benefit}</p>
+   <p>{label} · {o.benefit}</p>
    <div className={s.total}><span>결제 금액 <small>(VAT 포함)</small></span><strong>{o.amount.toLocaleString('ko-KR')}원</strong></div>
   </div>}
   {pending&&m.needsName&&<label className={s.field}>구매자 이름<input autoComplete="name" maxLength={50} value={m.buyerName} onChange={e=>m.setBuyerName(e.target.value)}/></label>}
