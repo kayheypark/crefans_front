@@ -8,7 +8,7 @@ const mocks={'../ServiceUI':ui,'@/components/ui/Primitives':{Dialog:({open,title
 const {ShopPage}=loadTypeScript('components/crefans/studio/ShopPage.tsx',mocks);
 const {submitPaymentWindow}=loadTypeScript('lib/crefans/payment-window.ts');
 const ok=data=>({success:true,data,errorMessage:null,errorCode:null});
-const pack={id:'p1',name:'AI 사진 10회권',description:'',benefit:'AI 사진 10회 생성',amount:1000,validityLabel:'결제 완료 후 365일',terms:'',termsVersion:'v1',onSale:true,version:1};
+const pack={id:'p1',name:'AI 사진 10회권',description:'',benefit:'AI 사진 10회 생성',amount:1000,validityLabel:'결제 완료 후 90일',terms:'',termsVersion:'v1',onSale:true,version:1};
 const plan={...pack,id:'m1',name:'월 30회 구독',kind:'subscription',kindLabel:'월 구독',amount:3000,quantity:30,unitPrice:100,validityDays:30,version:2};
 const model=patch=>({products:[pack,plan],orders:[],loading:false,error:'',refresh:async()=>{},purchase:async()=>({success:false}),refund:async()=>({success:false}),subscriptions:{available:true,items:[]},...patch});
 const flat=t=>words(t.toJSON()).replace(/\s+/g,'');
@@ -62,9 +62,9 @@ test('submitPaymentWindow builds a hidden POST form with the given action and fi
 test('mixed history keeps each paid order’s source, original expiration, balance and refund route',ctx=>{
  ctx.mock.method(Date,'now',()=>Date.parse('2026-12-01T04:00:00Z'));
  const order={id:'s',name:'이전 구독 상품',amount:3000,benefit:'이용권 30장',createdAt:'2026-11-16T06:00:00Z',quantity:30,remaining:12,expiresAt:'2027-02-27T16:12:45Z',status:'paid',statusLabel:'구매 완료',method:'card'};
- const t=render(model({orders:[
+ const t=render(model({products:[pack,plan],orders:[
   {...order,subscription:true},
-  {...order,id:'p',name:'판매 종료된 개별 상품',remaining:3,expiresAt:'2027-11-15T16:20:00Z'},
+  {...order,id:'p',name:pack.name,remaining:3,createdAt:'2026-11-15T16:20:00Z',paidAt:'2026-11-15T16:20:00Z',expiresAt:'2027-11-15T16:20:00Z'},
   {...order,id:'expired',remaining:2,expiresAt:'2026-11-28T08:30:00Z'},
   {...order,id:'given',method:'admin_grant',amount:0,statusLabel:'운영 지급'},
   {...order,id:'legacy',method:undefined,environment:'admin',amount:0,statusLabel:'구매 완료'},
@@ -92,8 +92,53 @@ test('individual purchase confirmation uses each product’s validity, without a
    act(()=>byText(t,'닫기').props.onClick());
   }
   const monthly=t.root.findByProps({'aria-label':'AI 이용권 월 구독'});
-  assert.match(words(monthly),/다음 결제 예정 시각 직전까지/);assert.doesNotMatch(words(monthly),/365일|30일/);
+  assert.match(words(monthly),/다음 결제 예정 시각 직전까지/);assert.doesNotMatch(words(monthly),/365일|90일|30일/);
  }finally{act(()=>t.unmount());}
+});
+
+for(const errorCode of ['PRODUCT_CHANGED','PAYMENT_TERMS_REQUIRED']){
+ test(`a rejected 365-day offer (${errorCode}) requires new consent for the 90-day pack`,async()=>{
+  const old={...pack,validityLabel:'결제 완료 후 365일',version:1,termsVersion:'old'};
+  const current={...pack,validityLabel:'결제 완료 후 90일',version:2,termsVersion:'new'};
+  const sent=[];
+  const checkout=product=>model({products:[product],paymentMethods:{card:true,bankTransfer:false},
+   purchase:async offer=>{sent.push([offer.version,offer.termsVersion]);return offer===old?
+    {success:false,data:null,errorMessage:'상품 조건을 다시 확인해 주세요.',errorCode}:ok({message:'주문을 만들었어요.'});},
+   refresh:async()=>{tree.update(el(ShopPage,{model:checkout(current),basePath:'/service/studio'}));},
+  });
+  const tree=render(checkout(old));
+  const agree=()=>tree.root.findByProps({type:'checkbox'}).props.onChange({target:{checked:true}});
+  const pay=()=>byText(tree,'1,000원 결제하기');
+  try{
+   act(()=>opener(tree,old.name).props.onClick());assert.match(words(tree.root.findByProps({role:'dialog'})),/365일/);
+   act(agree);await act(async()=>{await pay().props.onClick();});
+   assert.equal(tree.root.findAllByProps({role:'dialog'}).length,0);assert.deepEqual(sent,[[1,'old']]);
+   act(()=>opener(tree,current.name).props.onClick());assert.match(words(tree.root.findByProps({role:'dialog'})),/90일/);
+   assert.equal(pay().props.disabled,true);
+   act(agree);await act(async()=>{await pay().props.onClick();});
+   assert.deepEqual(sent,[[1,'old'],[2,'new']]);
+  }finally{act(()=>tree.unmount());}
+ });
+}
+
+test('card and bank-transfer order requests carry the product and terms versions the member saw',async()=>{
+ const requests=[];
+ const {useShopModel}=loadTypeScript('features/service/useShopModel.ts',{
+  '@/lib/api/platform':{platformRequest:async(path,body)=>{requests.push([path,body]);return {success:false,errorCode:'PRODUCT_CHANGED',errorMessage:'상품 조건이 변경되었습니다.'};}},
+  './usePaymentMethods':{usePaymentMethods:()=>({})},
+ });
+ let shop,tree;
+ function Harness(){shop=useShopModel(false);return null;}
+ const previous=global.window;global.window={matchMedia:()=>({matches:true}),addEventListener(){},removeEventListener(){}};
+ try{
+  act(()=>{tree=create(el(Harness));});
+  const shown={...pack,version:4,termsVersion:'accepted-365'};
+  await shop.purchase(shown);
+  await shop.purchase(shown,{method:'bank_transfer'});
+  assert.deepEqual(requests.map(([path,body])=>[path,body.version,body.termsVersion,body.method]),[
+   ['/studio/shop/orders',4,'accepted-365',undefined],['/studio/shop/orders',4,'accepted-365','bank_transfer'],
+  ]);
+ }finally{if(tree)act(()=>tree.unmount());if(previous===undefined)delete global.window;else global.window=previous;}
 });
 
 test('payment screen identifies the order before payment and on completion',()=>{
