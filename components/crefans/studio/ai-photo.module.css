@@ -684,3 +684,5 @@ dialog.compactConfirm{padding:22px 20px 20px;width:min(420px,calc(100vw - 32px))
 .friendPickerField select{appearance:none;width:100%;height:48px;box-sizing:border-box;padding:0 40px 0 14px;border:1px solid #dcdce4;border-radius:12px;background:white;color:#292737;font:inherit;font-size:16px;text-overflow:ellipsis}
 .friendPickerField select:focus-visible{outline:2px solid #bd1966;outline-offset:2px}
 .friendPickerField::after{content:'';position:absolute;right:18px;top:calc(50% - 5px);width:7px;height:7px;border:solid #686777;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+
+.publishOfferArt .signupPhotoPreview{width:100%;height:clamp(128px,22dvh,192px);object-fit:contain;background:#f5f3f7;border-radius:16px}
