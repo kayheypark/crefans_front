@@ -1,4 +1,5 @@
 "use client";
+import {writeSignupEdit,editMedia,type SignupEdit} from '@/lib/crefans/signup-photo-edit';
 import {useMethodToast} from './useMethodToast';
 import {ReplaySafePhoto} from './ReplaySafePhoto';
 import {aiPhotoGroupIsNew} from '@/lib/crefans/ai-photo-new';
@@ -64,7 +65,7 @@ import {GuestWatermarkOffer,GuestWatermarkOption} from './GuestWatermark';
 const PUBLISH_OFFER_DELAY_MS=2000;
 // 2026-11-21 user decision: guests earn 0.5 credit for 30 hearts, at most 3 a day (server guest-policy).
 const GUEST_HEART_NOTE='하트 30개를 모으면 체험 이용권 0.5장을 드려요 (하루 최대 3장)';
-type Props={videoDraftOwner?:string;onAttachVideo?:(url:string,ext:string)=>Promise<void>;promptTools?:PromptToolsModel;/** 2026-11-23 user decision: signed-out trial — the photo the visitor just uploaded; it becomes the edit target once it is in images. */preferSourceId?:string;/** 2026-11-22: signed-out trial — opening the Coupang costume link pays 3 credits once a day; true when paid now. */shopReward?:{claim:()=>Promise<boolean>};shareReward?:{refresh:()=>Promise<void>;/** 2026-11-20: pays the share reward for this result; true when it was paid now. */claim:(mediaId:string)=>Promise<boolean>};publishReward?:{credits:number;onWrite:()=>void};/** Signed-out trial: local game only; no balance or reward conversion. */noHearts?:boolean;/** 2026-11-19: share-button report and funnel steps, supplied by the page model. */onShareReport?:(report:ShareReport)=>void;onTrack?:(step:AiPhotoFunnelStep,props:{mode:string;kind?:string;reason?:AiPhotoBlockReason})=>void;library?:PhotoLibraryModel;onCrop?:(input:AiPhotoCropInput)=>Promise<ApiResult<StudioMedia>>;onHeartGame?:(input:AiHeartInput)=>Promise<ApiResult<AiHeartResult>>;/** 2026-11-21: review instead of the game on a repeat generation. */onReview?:AiReviewModel;shop?:ShopModel;shopBasePath?:string;open:boolean;onClose:()=>void;images:StudioMedia[];quota:{hearts?:number;rewardRemaining?:number;paidRemaining?:number;remaining:number;limit:number;typicalSeconds?:number|null;resetTickets?:{count:number;nextExpiresAt:string|null}};room:number;
+type Props={resumeEdit?:SignupEdit;videoDraftOwner?:string;onAttachVideo?:(url:string,ext:string)=>Promise<void>;promptTools?:PromptToolsModel;/** 2026-11-23 user decision: signed-out trial — the photo the visitor just uploaded; it becomes the edit target once it is in images. */preferSourceId?:string;/** 2026-11-22: signed-out trial — opening the Coupang costume link pays 3 credits once a day; true when paid now. */shopReward?:{claim:()=>Promise<boolean>};shareReward?:{refresh:()=>Promise<void>;/** 2026-11-20: pays the share reward for this result; true when it was paid now. */claim:(mediaId:string)=>Promise<boolean>};publishReward?:{credits:number;onWrite:()=>void};/** Signed-out trial: local game only; no balance or reward conversion. */noHearts?:boolean;/** 2026-11-19: share-button report and funnel steps, supplied by the page model. */onShareReport?:(report:ShareReport)=>void;onTrack?:(step:AiPhotoFunnelStep,props:{mode:string;kind?:string;reason?:AiPhotoBlockReason})=>void;library?:PhotoLibraryModel;onCrop?:(input:AiPhotoCropInput)=>Promise<ApiResult<StudioMedia>>;onHeartGame?:(input:AiHeartInput)=>Promise<ApiResult<AiHeartResult>>;/** 2026-11-21: review instead of the game on a repeat generation. */onReview?:AiReviewModel;shop?:ShopModel;shopBasePath?:string;open:boolean;onClose:()=>void;images:StudioMedia[];quota:{hearts?:number;rewardRemaining?:number;paidRemaining?:number;remaining:number;limit:number;typicalSeconds?:number|null;resetTickets?:{count:number;nextExpiresAt:string|null}};room:number;
  onUseTicket?:()=>Promise<ApiResult<AiPhotoTicketResult>>;
  onEdit:(input:AiPhotoEditInput)=>Promise<ApiResult<AiPhotoEditResult>>;/** 2026-11-20: upload a place photo to use as the background ('내 사진'). */onUploadBackground?:(file:File)=>Promise<ApiResult<StudioMedia>>;onAdd:(images:StudioMedia[],context?:AiPhotoCaptionContext,replaceSourceIds?:string[])=>void};
 
@@ -75,7 +76,7 @@ const buildPrompt=(presets:AiPhotoPromptPart[],custom:string,gender:'original'|'
 // Temporarily hidden at user request; keep the mask editor for later reactivation.
 const OUTFIT_DETAIL_ENABLED=false;
 
-export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferSourceId,onUploadBackground,library,onCrop,onHeartGame,onReview,open,onClose,images,quota,room,onEdit,onAdd,onUseTicket,onShareReport,onTrack,shop,shopBasePath='/service/studio',noHearts=false,publishReward,shareReward,shopReward}:Props){
+export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTools,preferSourceId,onUploadBackground,library,onCrop,onHeartGame,onReview,open,onClose,images,quota,room,onEdit,onAdd,onUseTicket,onShareReport,onTrack,shop,shopBasePath='/service/studio',noHearts=false,publishReward,shareReward,shopReward}:Props){
  useAiPhotoNewExpiry();
  const [libraryOpen,setLibraryOpen]=useState(false),[libraryAssets,setLibraryAssets]=useState<PhotoAsset[]>([]);
  const sourceOrigins=useRef(new Map<string,string>());
@@ -157,7 +158,7 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
  },[open]);
  // 2026-11-17 user request: presets picked on the AI photo landing are applied the first time the editor opens.
  const handoffTried=useRef(false);
- useEffect(()=>{if(!open||handoffTried.current)return;handoffTried.current=true;const presets=takeAiPhotoHandoff();if(!presets.length)return;
+ useEffect(()=>{if(!open||resumeEdit||handoffTried.current)return;handoffTried.current=true;const presets=takeAiPhotoHandoff();if(!presets.length)return;
   void (async()=>{if(lockedOutfit(presets)){setLicenseAlert(true);return;}if(!await allowedPresets(presets))return;
   if(applyPresets(presets)){if(presets.some(item=>item.kind==='outfit'))setCosplayOpen(true);setKind(presets[0].kind);for(const item of presets)revealSelection(item.kind,presets);}})();
  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on the first open
@@ -258,6 +259,21 @@ export function AiPhotoDialog({videoDraftOwner,onAttachVideo,promptTools,preferS
  ].filter(item=>item.value):[];
  const source=sources.find(item=>item.id===sourceId),originalSource=sources.find(item=>item.id===(sourceOrigins.current.get(sourceId)||sourceId)),typical=quota.typicalSeconds;
  // The edit target is an AI result of this session (계속 보정), so 원본으로 has somewhere to go back to.
+ const restoredEdit=useRef<SignupEdit|null>(null);
+ useEffect(()=>{
+  if(!open||!resumeEdit||resumeEdit===restoredEdit.current||!images.some(item=>item.id===resumeEdit.sourceId))return;
+  restoredEdit.current=resumeEdit;
+  const d=resumeEdit;
+  setSourceId(d.sourceId);setKind(d.kind);setSelectedPresets(d.selectedPresets.filter(p=>d.backgroundId||p.prompt!==AI_PHOTO_OWN_BACKGROUND_PROMPT));
+  setCustomPrompt(d.customPrompt);setBodySelection(d.bodySelection);setTargetGender(d.targetGender);setGenderChosen(d.genderChosen);
+  setAspectRatio(d.aspectRatio);setMethod(d.method);setCosplayOpen(d.cosplayOpen);setCostumeCategory(d.costumeCategory);
+  setBackgroundCategory(d.backgroundCategory);setPosePosture(d.posePosture);setOutfitPart(d.outfitPart);
+  if(d.backgroundId){const bg=editMedia(d.backgroundId);setUploadedBackgrounds([bg]);setOwnBackground(bg);setOwnBackgroundTab(true);}
+ },[open,resumeEdit,images]);
+ useEffect(()=>{
+  if(open&&sourceId&&noHearts&&videoDraftOwner?.startsWith('guest.'))
+   writeSignupEdit({owner:videoDraftOwner,sourceId,backgroundId:ownBackground?.id,kind,selectedPresets,customPrompt,bodySelection,targetGender,genderChosen,aspectRatio,method,cosplayOpen,costumeCategory,backgroundCategory,posePosture,outfitPart});
+ },[open,sourceId,noHearts,videoDraftOwner,ownBackground,kind,selectedPresets,customPrompt,bodySelection,targetGender,genderChosen,aspectRatio,method,cosplayOpen,costumeCategory,backgroundCategory,posePosture,outfitPart]);
  const unsafeFromResult=!!source?.aiGenerated&&!!originalSource&&originalSource.id!==source.id;
  function changeSource(id:string){setSourceId(id);setStrokes([]);setDetailedOutfit(false);setSourcePicker(false);setError('');}
  // 2026-11-23 user decision: like the member's recent-source pick, a newly uploaded trial photo is selected once (not the sample).
