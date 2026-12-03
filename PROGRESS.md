@@ -7656,3 +7656,8 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - 상점 목록, 개별 상품 확인 모달, 결제창과 구매 완료 화면, 구독 상태, 구매 내역에 '개별 구매'와 '월 구독'을 구분해 표시한다. 개별 상품의 기간은 서버에서 받은 값(현재 운영 상품은 결제 후 365일)을, 월 구독은 결제 회차를 사용한다. 서로 종류가 다른 주문을 합산하지 않고 주문별 잔여 수량과 저장된 한국 시간 만료 시각을 표시한다.
 - 미사용분이 있는 만료 주문은 '기간 만료 · 미사용 N장'으로 표시하며 개별 구매 미사용분 환불은 유지한다. 운영 지급은 기존 method 또는 environment 값으로 구분한다. 운영 지급과 그 밖의 무상 지급을 개별 구매로 표시하거나 구매 환불을 제시하지 않는다.
 - 근거: lib/crefans/shop-order.ts, types/crefans-shop.ts, components/crefans/studio/ShopPage.tsx, components/service/ShopPayment.tsx. npm run typecheck 통과. TZ=America/Los_Angeles node --test tests/shop-subscription.test.cjs tests/shop-routes.test.cjs tests/shop-ads-tabs.test.cjs 11/11. 변경 전 UI 대조 시 5건 실패. 실결제·배포는 실행하지 않았다.
+
+### 2026-12-03 개별 구매 이용권의 신규 90일 조건 확인
+- 상점과 개별 구매 확인창은 서버 상품의 유효기간을 그대로 표시한다. 개별 구매의 새 정책은 최대 90일이며, 현재 365일 판매 상품은 90일로 전환한다. 이미 주문으로 저장된 이용권은 주문의 만료 시각을 표시한다. 월 구독의 이용기간은 별도 결제 회차 기준을 따른다.
+- 주문 생성 시 카드·무통장 모두 사용자가 본 상품 버전과 구매조건 버전을 전달한다. 구버전 상품/조건이 거절되면 이전 확인창을 닫고 동의 상태를 초기화한 뒤 목록을 다시 불러온다. 새 조건을 열고 다시 동의한 뒤에만 재주문할 수 있다.
+- 검증: components/crefans/studio/ShopPage.tsx 및 tests/shop-subscription.test.cjs. 같은 상품의 새 90일과 기구매 365일 주문, 별도 30일 상품, 구독 회차, 카드·무통장 주문 payload, 조건 변경 두 오류의 재동의를 확인했다. TZ=America/Los_Angeles node --test tests/shop-subscription.test.cjs tests/shop-routes.test.cjs tests/shop-ads-tabs.test.cjs 14/14 통과. 기존 UI 대조군은 변경 조건 2건 실패. npm run typecheck, git diff --check 통과. 운영 결제·데이터 변경·배포 미실행.
