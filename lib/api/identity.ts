@@ -18,6 +18,7 @@ export async function verifyIdentity(purpose:'signup'|'withdrawal-pin'):Promise<
  else{popup.close();return{success:false,data:null,errorMessage:'본인확인을 시작할 수 없어요.',errorCode:'IDENTITY_INCOMPLETE'};}
  const expiresAt=Date.now()+600000;
  let foregroundCheck=false;
+ let nextProviderCheck=Date.now()+12000;
  const onReturn=()=>{if(document.visibilityState==='visible')foregroundCheck=true;};
  window.addEventListener('focus',onReturn);
  document.addEventListener('visibilitychange',onReturn);
@@ -30,7 +31,9 @@ export async function verifyIdentity(purpose:'signup'|'withdrawal-pin'):Promise<
      if(marker)localStorage.removeItem(resultKey);
      if(marker==='failed')break;
      confirmed=marker==='complete';
-     if(!confirmed&&!popup.closed&&!foregroundCheck)continue;
+     const due=portOne?.identityVerificationId.startsWith('kcp') && document.visibilityState==='visible' && Date.now()>=nextProviderCheck;
+     if(!confirmed&&!popup.closed&&!foregroundCheck&&!due)continue;
+     nextProviderCheck=Date.now()+12000;
      foregroundCheck=false;
    }
    const result=await api<{status:string;proof:string|null;message:string;verifiedName?:string;verifiedPhone?:string}>('/identity/status',{attemptId:start.data.attemptId,state:start.data.state,...(portOne?{complete:true}:{})});
