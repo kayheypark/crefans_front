@@ -7681,3 +7681,7 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-12-04 비회원 AI 사진 편집 초안을 같은 탭에서 가입한 회원에게 연결. 가입 완료 화면 → 이어서 작성하기. 운영과 동일 코드에서 서버/프론트 tsc 통과, 격리 DB 가입 컨트롤러로 쿠키 없음·다른 브라우저·원본/배경 이전·재사용 거절 및 기존 선택 보관 검증.
 
 2026-12-04 마감 보상 모달을 승인 시안으로 변경. 핑크 이용권 헤더, 검정 혜택 말풍선, 단일 10초 가입하고 이어서 만들기 CTA. 기존 가입 경로 유지. 10초는 요청 카피, 실측 아님. node --test tests/ai-photo-guest-limit-signup.test.cjs 5건 및 tsc --noEmit 통과.
+
+## 2026-12-04 비회원 사진 워터마크 해제 가입 안내
+- 운영 기준 6356cf40. GuestWatermark.tsx의 사진 해제 모달은 기존 마감 모달 헤더 스타일과 가입 후 이어서 작성하기 CTA, 워터마크 유지 버튼을 사용. 일반 가입 링크와 기존 회원 귀속 편집 초안 사용. 보상 신청 및 생성 요청 없음. 전체 마감으로 이미 획득한 자격과 영상·프롬프트 모달은 별도.
+- Node 22.23.4, node --test --test-name-pattern='guest editor:|member editor:|guest edit survives|server-confirmed closure' tests/ai-photo-{guest-watermark,guest-limit-signup}.test.cjs: 6/6 통과. 전체 파일 실행은 기존 guest request hook 검사에서 대기하여 종료. git diff --check 통과. 모바일 디자인 미리보기 /Users/ethan/.codex/visualizations/2026/12/04/guest-personal-limit/watermark-modal.png. 배포·PASS 실가입은 미실행.

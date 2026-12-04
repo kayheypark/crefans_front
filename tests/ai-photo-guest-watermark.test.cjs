@@ -34,8 +34,10 @@ test('guest editor: trying to clear the box keeps it checked and opens the signu
   assert.equal(boxes()[0].props.checked,true,'still checked after the attempt');
   assert.equal(offer().length,1,'signup offer opened');
   const body=text(offer()[0]);
-  for(const line of['워터마크 없는 사진은','회원만 만들 수 있어요','매일 10장','가입해도 지금 만든 사진과 쓰던 글은 그대로 이어져요.'])assert.ok(body.includes(line),line);
-  const signup=offer()[0].findAll(n=>n.type==='a'&&text(n)==='회원가입하고 워터마크 빼기');
+  assert.match(body,/워터마크 없이 만들까요/);
+  assert.match(body,/지금 고른 사진과 편집 설정/);
+  assert.doesNotMatch(body,/보상|마감|이용권|무료 체험|\d+장/);
+  const signup=offer()[0].findAll(n=>n.type==='a'&&text(n)==='10초 가입하고 이어서 작성하기');
   assert.equal(signup.length,1);assert.match(String(signup[0].props.href),/signup/);
   await act(async()=>{offer()[0].find(n=>n.type==='button'&&text(n)==='워터마크 넣은 채로 계속하기').props.onClick();});
   assert.equal(offer().length,0,'closed');assert.equal(boxes()[0].props.checked,true);
