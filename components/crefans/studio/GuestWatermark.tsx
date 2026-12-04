@@ -33,6 +33,15 @@ export function GuestWatermarkOption({onTryClear,disabled}:{onTryClear:()=>void;
 }
 
 export function GuestWatermarkOffer({open,onClose,signupHref,video=false,feature='watermark'}:{open:boolean;onClose:()=>void;signupHref:string;video?:boolean;feature?:'watermark'|'prompts'}){
+ if(feature==='watermark'&&!video)return <Dialog open={open} onClose={onClose} title="워터마크 해제" className={s.closureOffer}>
+  <div className={s.closureArt}><Image src="/brand/ai-photo/share-ticket-v1.webp" width={112} height={112} alt=""/></div>
+  <div className={s.closureBody}>
+   <h3>워터마크 없이 만들까요?</h3>
+   <p>가입하면 지금 고른 사진과 편집 설정으로 워터마크 없이 이어서 만들 수 있어요.</p>
+   <ActionLink href={signupHref}>10초 가입하고 이어서 작성하기</ActionLink>
+   <Action type="button" variant="secondary" onClick={onClose}>워터마크 넣은 채로 계속하기</Action>
+  </div>
+ </Dialog>;
  const c=feature==='prompts'?GUEST_PROMPT_COPY:GUEST_WATERMARK_COPY;
  return <Dialog open={open} onClose={onClose} title={c.title} className={`${s.publishOffer} ${s.watermarkOffer}`}>
   <div className={s.publishOfferBody}>
