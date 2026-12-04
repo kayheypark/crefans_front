@@ -7599,3 +7599,7 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 ## 2026-12-04 비회원 사진 워터마크 해제 가입 안내
 - 운영 기준 6356cf40. GuestWatermark.tsx의 사진 해제 모달은 기존 마감 모달 헤더 스타일과 가입 후 이어서 작성하기 CTA, 워터마크 유지 버튼을 사용. 일반 가입 링크와 기존 회원 귀속 편집 초안 사용. 보상 신청 및 생성 요청 없음. 전체 마감으로 이미 획득한 자격과 영상·프롬프트 모달은 별도.
 - Node 22.23.4, node --test --test-name-pattern='guest editor:|member editor:|guest edit survives|server-confirmed closure' tests/ai-photo-{guest-watermark,guest-limit-signup}.test.cjs: 6/6 통과. 전체 파일 실행은 기존 guest request hook 검사에서 대기하여 종료. git diff --check 통과. 모바일 디자인 미리보기 /Users/ethan/.codex/visualizations/2026/12/04/guest-personal-limit/watermark-modal.png. 배포·PASS 실가입은 미실행.
+
+## 2026-12-04 비회원 기본 이용권과 마감 가입 보상
+- 전체 생성 한도 옆에 개인 기본 지급 장수 설정 추가. 기본 3장. 서버는 저장된 설정을 개인 잔여량과 신규 마감 제안에 적용하고 제안 금액을 DB에 보존해 가입 지급·알림·편집 재개 문구와 일치시킨다. 0이면 신규 보상 없음. 기존 제안은 3장으로 호환. 운영 미배포. API 배포 시 guest_closure_reward_amount 마이그레이션 선행.
+- Node 22.23.4 tsc --noEmit --incremental false 3개 저장소 exit 0. devbox 격리 MySQL에 마이그레이션 적용 후 기본값 3, 잘못된 값·무권한 거절, 7장 지급 설정 및 잔여량, 0으로 변경한 뒤 기존 7장 유지·신규 제안 없음, 동시 가입 청구 1회 지급과 알림 1건 확인(exit 0). 프론트 마감 보상·편집 재개 회귀 2건 통과. 전체 check:docs는 기존 인벤토리와 분리 작업본의 교차 링크 오류로 실패.

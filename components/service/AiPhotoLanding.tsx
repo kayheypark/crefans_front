@@ -178,7 +178,7 @@ export default function AiPhotoLanding({christmas=false}:{christmas?:boolean}={}
     <p className={s.selfieNote}>셀카 한 장이면 돼요 · 의상 없어도 OK</p>
     <p className={s.lead}>원하는 <strong>코스튬과 메이크업, 포즈와 배경</strong>을 고르면 AI가 사진을 새로 만들어요. <strong>원본 사진은 그대로</strong> 두고, 마음에 드는 결과만 골라 게시해요.</p>
     <div className={s.actions}><Link className={s.primary} href={TRY} onClick={()=>{trackLandingCta('hero');handoff();}}>로그인 없이 0원 체험</Link><a className={s.secondary} href="#ai-photo-kinds">프리셋 둘러보기</a></div>
-    <p className={s.small}>로그인 없이 <strong>매일 체험 이용권 3장</strong>을 쓰고, 게시하거나 공유하면 1장씩 더 받아요.</p>
+    <p className={s.small}>로그인 없이 <strong>매일 체험 이용권</strong>을 쓰고, 게시하거나 공유하면 1장씩 더 받아요.</p>
    </div>
    <div className={s.heroDemo}>
     <AiPhotoCompare before={christmas?"/illustrations/landing/ai-photo/santa-makeup-model-v1.webp":"/illustrations/landing/ai-photo/base-v1.webp"} after={current.image} label={current.label}/>

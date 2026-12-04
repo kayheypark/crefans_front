@@ -9,7 +9,7 @@ const text=node=>typeof node==='string'?node:(Array.isArray(node)?node:node?.chi
 const {AiPhotoDialog}=loadTypeScript('components/crefans/studio/AiPhotoDialog.tsx',{'next/link':({href,children,...props})=>el('a',{href,...props},children),'./ShopPage':{ShopPage:()=>el('div',null,'상점')},'./AiPhotoMask':{AiPhotoMask:props=>el('div',{'data-mask-editor':true,...props}),buildAiMask:async()=>new Blob(['m'],{type:'image/png'})},'./ai-photo.module.css':{__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})},'@/components/ui/Primitives':{Chip:({children,...props})=>el('button',props,children),Dialog:({open,children,title,onClose})=>open?el('section',{role:'dialog','aria-label':title,onClose},children):null,TextAreaField:({label,...props})=>el('textarea',{'aria-label':label,...props}),Field:({label,...props})=>el('input',{'aria-label':label,label,...props})}});
 
 async function failWith(errorCode,{noHearts=true}={}){
- const message='이 네트워크에서는 오늘 체험 횟수를 모두 썼어요. 회원가입하면 계속 이용할 수 있어요.';
+ const message=errorCode==='GUEST_CLOSURE_SIGNUP_BONUS'?'기본 10장 + 가입보상 7장':'이 네트워크에서는 오늘 체험 횟수를 모두 썼어요. 회원가입하면 계속 이용할 수 있어요.';
  let edits=0,r;
  const onEdit=async()=>{edits++;return{success:false,data:null,errorMessage:message,errorCode};};
  await act(async()=>{r=create(el(AiPhotoDialog,{open:true,onClose(){},images:[{id:'p1',type:'image',url:'/p1.png'}],quota:{remaining:5,limit:10},room:9,onEdit,onAdd(){},noHearts}));});
@@ -43,7 +43,7 @@ test('member editor: GUEST_IP_LIMIT never appears there, and a member error keep
 test('server-confirmed closure bonus shows the reward bubble and one resume signup CTA',async()=>{
  const {r,edits,notice}=await failWith('GUEST_CLOSURE_SIGNUP_BONUS');
  try{
-  assert.match(text(notice),/지금 당신에게만 보이는 혜택기본 10장 \+ 가입보상 3장/);
+  assert.match(text(notice),/지금 당신에게만 보이는 혜택기본 10장 \+ 가입보상 7장/);
   assert.equal(notice.findAll(n=>n.type==='a').length,1);
   const cta=notice.find(n=>n.type==='a'&&text(n)==='10초 가입하고 이어서 만들기');
   assert.match(cta.props.href,/signup/);
