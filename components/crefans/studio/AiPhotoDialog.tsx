@@ -175,7 +175,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   if(location.posture)setPosePosture(location.posture);if(location.backgroundCategory)setBackgroundCategory(location.backgroundCategory);}
  const [strokes,setStrokes]=useState<MaskStroke[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
  // 2026-11-17: when the image server refuses the result (try not used up), the notice offers to try again.
- const [closureOffer,setClosureOffer]=useState(false);
+ const [closureOffer,setClosureOffer]=useState('');
  const [retryable,setRetryable]=useState(false),[signupOffer,setSignupOffer]=useState(false);
  // 2026-11-27 이탈 분석 수정안 3: the same request refused by the image server twice in a row (OUTPUT_MATERIAL_BLOCKED 5연속,
  // PROVIDER_OUTPUT_BLOCKED 4연속 sessions) stops offering 네(같은 요청 다시) and asks to change the options instead.
@@ -322,7 +322,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
    const blockRun=outputBlocked?(outputBlockRun.current?.key===requestKey?outputBlockRun.current.count+1:1):0;
    outputBlockRun.current=outputBlocked?{key:requestKey,count:blockRun}:null;
    if(!result.success&&outputBlocked&&blockRun>=2){setRetryable(false);setInputBlocked('');setOutputBlockedAgain(true);setError(`${(result.errorMessage||'').replace(/\s*다시 시도해 볼까요\?\s*$/,'')} 같은 조합으로 연속해서 막혔어요. 의상이나 요청을 바꿔 보세요.`.trim());setStage(results.length?'results':'edit');return;}
-   if(!result.success){if(noHearts&&result.errorCode==='GUEST_CLOSURE_SIGNUP_BONUS'){setClosureOffer(true);setStage(results.length?'results':'edit');return;}if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
+   if(!result.success){if(noHearts&&result.errorCode==='GUEST_CLOSURE_SIGNUP_BONUS'){setClosureOffer(result.errorMessage || '가입 후 보상이 지급돼요.');setStage(results.length?'results':'edit');return;}if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
    const sharePresets=inheritedSharePresets(resultSharePresets.current.get(source.id)||source.aiSharePresets||[],selectedPresets);
    const made=result.data.images.map(item=>({...item,aiGenerated:true,aiSharePresets:sharePresets}));for(const item of made){sourceOrigins.current.set(item.id,sourceOrigins.current.get(source.id)||source.id);resultPresets.current.set(item.id,selectedPresets);resultSharePresets.current.set(item.id,sharePresets);}
    setShopLink(costumeShopLink(selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt),targetGender));
@@ -541,7 +541,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  <Dialog open={open&&shopOpen} onClose={()=>setShopOpen(false)} title="AI 이용권 구매" fullscreenOnMobile>{shop&&<ShopPage model={shop} basePath={shopBasePath}/>}</Dialog>
  {noHearts&&<SignupOfferDialog open={open&&memberPreset} onClose={()=>setMemberPreset(false)} title="회원 전용 프리셋이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>회원가입하면 이 프리셋으로 사진을 만들 수 있어요.</SignupOfferDialog>}
  {noHearts&&<SignupOfferDialog open={open&&signupNudge} onClose={()=>setSignupNudge(false)} title="회원가입하면 매일 10장" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>
-  비회원은 기본 하루 3장이지만<br/>회원은 <strong>매일 10장</strong>을 무료로 만들 수 있어요.<br/><small>매일 오전 9시(한국 시간)에 다시 채워져요.</small>
+  회원은 <strong>매일 10장</strong>을 무료로 만들 수 있어요.<br/><small>매일 오전 9시(한국 시간)에 다시 채워져요.</small>
  </SignupOfferDialog>}
  {noHearts&&<GuestWatermarkOffer open={open&&watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupLink}/>}
  {/* 2026-11-21 user request: closing with made photos says they stay (until the page is left) so nobody closes by mistake or thinks they are gone. */}
@@ -583,12 +583,12 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
    </div>
   </div>
  </Dialog>
- <Dialog open={open&&closureOffer} onClose={()=>setClosureOffer(false)} title="비회원 체험 마감" className={s.closureOffer} persistent>
+ <Dialog open={open&&!!closureOffer} onClose={()=>setClosureOffer('')} title="비회원 체험 마감" className={s.closureOffer} persistent>
   <div className={s.closureArt}><Image src="/brand/ai-photo/share-ticket-v1.webp" width={112} height={112} alt=""/></div>
   <div className={s.closureBody}>
    <h3>오늘 무료 체험이 마감됐어요</h3>
    <p>무료 체험은 <strong>오전 9시</strong>에 다시 열려요.<br/>지금 가입하면 이 사진으로 바로 이어갈 수 있어요.</p>
-   <div className={s.closureReward}><span>지금 당신에게만 보이는 혜택</span><strong>기본 10장 + 가입보상 3장</strong></div>
+   <div className={s.closureReward}><span>지금 당신에게만 보이는 혜택</span><strong>{closureOffer}</strong></div>
    <ActionLink href={signupLink}>10초 가입하고 이어서 만들기</ActionLink>
   </div>
  </Dialog>
@@ -622,6 +622,6 @@ export async function toPng(blob:Blob){
 function SignupWaitBanner(){
  return <aside className={s.signupWait} aria-label="회원 혜택">
   <Image src="/illustrations/try/guest-ticket-v1.webp" alt="" width={56} height={56}/>
-  <div><p className={s.signupWaitTitle}>회원은 <strong>매일 10장</strong> 무료</p><p className={s.signupWaitText}>비회원은 하루 3장 · 매일 오전 9시 충전<br/>사진이 완성되면 가입해 보세요.</p></div>
+  <div><p className={s.signupWaitTitle}>회원은 <strong>매일 10장</strong> 무료</p><p className={s.signupWaitText}>비회원 이용권은 매일 오전 9시 충전<br/>사진이 완성되면 가입해 보세요.</p></div>
  </aside>;
 }
