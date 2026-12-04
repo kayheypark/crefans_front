@@ -7615,3 +7615,4 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 
 ## 2026-12-04 사진 편집 썸네일 상시 표시
 - AiPhotoDialog에서 선택 버튼과 접힘 상태를 제거. 빈 화면은 유지하고 원본·편집 중 사진의 기존 라디오 선택과 미리보기 전환 사용. 선택·생성 대상·빈 화면 집중 테스트 5건 통과. 관련 두 파일 전체는 90/134 통과(전체 그린 아님). 운영 태그 photo-thumbnails-1204.
+- 운영 웹 6adde6da 배포 exit 0. 390px Chrome, /service/try, 세션·업로드 대역으로 샘플 두 장이 바로 보이고 2번 선택 시 원본 미리보기 변경 및 1번 재선택 확인. /tmp/photo-thumb-browser.cjs exit 0. 전체 검사에서 기준과 차이나던 3건은 단독 재실행 모두 통과. 캡처 ~/Pictures/crefans-photo-thumbnails-mobile.png.
