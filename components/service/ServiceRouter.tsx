@@ -35,7 +35,7 @@ import type {LegalKind} from '@/types/crefans-common';
 import s from '@/components/crefans/service.module.css';
 
 
-export default function ServiceRouter({segments,fallback}:{segments:string[];fallback?:ReactNode}){
+export default function ServiceRouter({segments,fallback,visibleIds=[]}:{segments:string[];visibleIds?:string[];fallback?:ReactNode}){
  const {model,common,loading,error,refresh,publicProfile,actionNotice,dismissFeedback,guestClaim}=useService(),query=useSearchParams(),router=useRouter(),[screen,id]=segments,basePath=model.basePath;
  const feedback=actionNotice||(error?{message:error,loginRequired:false}:null);
  // Loading rule: a page change shows nothing for the first second, then the shared spinner (no '불러오는 중…' text on every tab tap).
@@ -55,7 +55,7 @@ export default function ServiceRouter({segments,fallback}:{segments:string[];fal
   case 'login':return <LoginPage model={model} next={query.get('next')} navigate={path=>router.replace(path)}/>;
   case 'beans':return id==='referral'?<BeanReferralPage/>:id==='referral-history'?<ReferralHistoryPage/>:id==='withdraw'?<BeanWithdrawContainer signedIn={model.signedIn} basePath={basePath}/>:id==='charges'||id==='history'||id==='tips'?<BeanHistoryPage key={id} kind={id}/>:id==='charge'?<BeanChargePage/>:id?<BeanPaymentResult success={id==='success'}/>:<BeanWalletPage/>;
   case 'feed':return <FeedPage model={model} latestNotice={common?.bannerNotice??undefined} creatorNotice={common?.creatorHomeBanner??undefined}/>;
-  case 'try':return <GuestTrialPage model={model} done={id==='done'}/>;
+  case 'try':return <GuestTrialPage model={model} done={id==='done'} showPromotion={visibleIds.includes('promotion-beans')}/>;
   case 'post':return <PostDetailPage model={model} id={id} forceLocked={query.get('locked')==='1'}/>;
   case 'messages':return <MessagesPage model={model} startWith={query.get('to')||undefined}/>;
   case 'notifications':return <NotificationsPage model={model}/>;
@@ -66,7 +66,7 @@ export default function ServiceRouter({segments,fallback}:{segments:string[];fal
   case 'following':return query.get('profile')?<ProfileConnectionsPage key={query.get('profile')+'following'} id={query.get('profile')!} kind="following" basePath={basePath} load={loadProfileConnections}/>:<FollowingPage model={model}/>;
   case 'followers':return query.get('profile')?<ProfileConnectionsPage key={query.get('profile')+'followers'} id={query.get('profile')!} kind="followers" basePath={basePath} load={loadProfileConnections}/>:<FollowersPage model={model}/>;
   case 'payment-methods':return common?<PaymentMethodsPage model={common} basePath={basePath}/>:null;
-  case 'events':return id==='founding-badge'?<FoundingBadgeEventDetail key={model.account.email} event={serviceEvents.find(event=>event.id===id)} basePath={basePath} signedIn={model.signedIn} actions={model.foundingBadge}/>:id==='promotion-beans'?<PromotionEventDetail key={model.account.email} event={serviceEvents.find(event=>event.id===id)} basePath={basePath}/>:id?<EventDetailPage event={serviceEvents.find(event=>event.id===id)} basePath={basePath}/>:<EventsPage events={serviceEvents} basePath={basePath}/>;
+  case 'events':return id==='founding-badge'?<FoundingBadgeEventDetail key={model.account.email} event={serviceEvents.find(event=>event.id===id)} basePath={basePath} signedIn={model.signedIn} actions={model.foundingBadge}/>:id==='promotion-beans'?<PromotionEventDetail key={model.account.email} event={serviceEvents.find(event=>event.id===id)} basePath={basePath}/>:id?<EventDetailPage event={serviceEvents.find(event=>event.id===id)} basePath={basePath}/>:<EventsPage events={serviceEvents.filter(event=>visibleIds.includes(event.id))} basePath={basePath}/>;
   case 'notices':return !common?null:id?<NoticeDetailPage id={id} model={common} basePath={basePath}/>:<NoticesPage model={common} basePath={basePath}/>;
   case 'legal':return common&&<LegalPage kind={id as LegalKind} model={common} basePath={basePath}/>;
   case 'reset-password':return common&&<PasswordResetPage model={common} basePath={basePath}/>;
