@@ -61,7 +61,7 @@ export default function ServiceRouter({segments,fallback,visibleIds=[]}:{segment
   case 'notifications':return <NotificationsPage model={model}/>;
   case 'me':return <MyProfilePage model={model}/>;
   case 'subscriptions':return <SubscriptionsPage model={model}/>;
-  case 'settings':return <SettingsPage model={model} badgeSettings={<FoundingBadgeSettings key={model.viewer.handle} signedIn={model.signedIn} actions={model.foundingBadge} basePath={basePath}/>}/>;
+  case 'settings':return <SettingsPage model={model} badgeSettings={<FoundingBadgeSettings showEvent={visibleIds.includes('founding-badge')} key={model.viewer.handle} signedIn={model.signedIn} actions={model.foundingBadge} basePath={basePath}/>}/>;
   case 'support':return <><SupportPage model={model}/><CommonNavigation basePath={basePath}/></>;
   case 'following':return query.get('profile')?<ProfileConnectionsPage key={query.get('profile')+'following'} id={query.get('profile')!} kind="following" basePath={basePath} load={loadProfileConnections}/>:<FollowingPage model={model}/>;
   case 'followers':return query.get('profile')?<ProfileConnectionsPage key={query.get('profile')+'followers'} id={query.get('profile')!} kind="followers" basePath={basePath} load={loadProfileConnections}/>:<FollowersPage model={model}/>;

@@ -15,7 +15,7 @@ export default async function Page(props:{params:Promise<{screen:string[]}>}){
  const [screen,id]=params.screen,detail=['creator','membership','post','legal','checkout','billing','payment','member'].includes(screen);
  const valid=titles[screen]&&(detail?params.screen.length===2:screen==='beans'?params.screen.length===1||params.screen.length===2&&['referral','referral-history','charge','success','fail','charges','history','tips','withdraw'].includes(id):['notices','events'].includes(screen)?params.screen.length<=2:screen==='signup'||screen==='try'?params.screen.length===1||id==='complete'&&screen==='signup'&&params.screen.length===2||id==='done'&&screen==='try'&&params.screen.length===2:params.screen.length===1)&&(!(screen==='legal')||['terms','privacy','policy'].includes(id));
  if(screen==='events'&&id==='beta-first'&&params.screen.length===2)redirect('/service/events');
- const ids=screen==='events'||(screen==='try'&&id==='done')?await visibleEventIds():[];
+ const ids=screen==='events'?await visibleEventIds():screen==='settings'||(screen==='try'&&id==='done')?await visibleEventIds().catch(()=>[]):[];
  if(screen==='events'&&id&&!ids.includes(id))notFound();
  if(!valid||(screen==='events'&&id&&!serviceEvents.some(event=>event.id===id)))notFound();
  const {jsonLd,post}=await serviceSeo(screen,id,'');
