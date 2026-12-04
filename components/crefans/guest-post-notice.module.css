@@ -7,6 +7,10 @@ dialog.notice{box-sizing:border-box;width:min(382px,calc(100vw - 32px));padding:
 .hero img{width:min(32%,96px);height:auto;mix-blend-mode:multiply}
 .copy{margin:17px 2px;color:#505666;font-size:15px;line-height:1.58;word-break:keep-all}
 .copy p{margin:0 0 10px}
+.copy h4{margin:0 0 6px;color:#202332;font-size:16px;line-height:1.45}
+.copy .monitor{border-top:1px solid #e5e7ed;padding-top:12px;margin-top:12px}
+.copy .warning{color:#b42332;font-weight:700;white-space:normal}
+.copy .report{font-size:14px;color:#565d6d}
 .copy strong{color:#292f42;white-space:nowrap}
 .ok,.snooze{display:block;width:100%;border:0;font:inherit;cursor:pointer}
 .ok{min-height:46px;background:#2962eb;color:white;font-weight:700;border-radius:11px}

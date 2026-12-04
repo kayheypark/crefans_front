@@ -7631,3 +7631,6 @@ F12에 더해 Windows/Linux Ctrl+Shift+I/J/C, Mac Cmd+Option+I/J/C와 Cmd+Shift+
 
 ### 2026-12-04 비회원 서비스 초대
 0장·결과 사진 없음에서도 +1 버튼 → 크레팬스 AI 체험 링크 카카오 공유. 인증된 전송 결과를 조회해 이용권을 갱신하고 카카오 친구 결과 공유도 같은 하루 지급 한도를 사용한다.
+
+### 2026-12-04 커뮤니티 운영 안내 모달 디자인
+GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를 병합. 등록 제한과 노출 차단만 #b42332로 강조. 기준 6a2c930f, 미커밋 디자인 변경. node /tmp/guest-notice-red.cjs (exit 0): 운영 피드 모달에 로컬 컴포넌트 본문/CSS를 렌더링한 Chrome 미리보기 320·390px에서 가로 넘침 없음, 두 강조색 및 하단 버튼 가시성 검사. 캡처 ~/Pictures/crefans-community-notice-red.png. 운영 배포 전.

@@ -26,8 +26,10 @@ export function GuestPostNotice(){
    <Image src="/brand/ai-photo/unsafe-input-v1.webp" alt="" width={96} height={96}/>
   </div>
   <div className={s.copy}>
-   <p>크레팬스는 게시물을 지속적으로 모니터링하고, 운영정책을 위반한 게시물의 노출을 차단합니다.</p>
-   <p>이용 중 부적절한 게시물을 발견하면 게시물의 <strong>더보기(···) → 신고</strong>를 눌러 주세요. 운영팀이 확인하겠습니다.</p>
+   <h4>본인이 나온 원본 사진을 올려 주세요</h4>
+   <p>민감한 내용이 담겨 있거나 다른 사람의 사진 또는 스크린샷으로 보이는 경우에는 <strong className={s.warning}>게시글 등록이 제한</strong>될 수 있어요.</p>
+   <p className={s.monitor}>크레팬스는 게시물을 지속적으로 모니터링하며, 운영정책을 위반한 게시물은 <strong className={s.warning}>노출을 차단</strong>해요.</p>
+   <p className={s.report}>부적절한 게시물은 <strong>더보기(···) → 신고</strong>로 알려 주세요. 운영팀이 확인할게요.</p>
   </div>
   <button className={s.ok} type="button" onClick={()=>setOpen(false)}>확인했어요</button>
   <button className={s.snooze} type="button" onClick={snooze}>{snoozeMinutes}분 동안 보지 않기</button>
