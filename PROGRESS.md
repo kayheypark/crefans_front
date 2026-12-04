@@ -7643,3 +7643,4 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - jiwoo 02179639445169199f4740eadd3360aa6250e68d85f7ec7506f77 SHA256 b6157efec305ee5abc4f0fc158823241e1d817b855face209d6aff233a527b28
 - moka 02179639445170096d528c8df2143421f3e331d7739c2b1c52338 SHA256 80a606b0133a6c11dd00ca66112ab579ef6ab06c9f062a6120f950a05dfea4b4
 - 운영 승격: 마네킹 폴백 및 여성 전용, 릴리스 gymwear-1204.
+- 2026-12-05 짐웨어 93df04 결과의 쿠팡 일반 검색어를 여성 짐웨어 레깅스로 매핑. 의상명 유지. node --test tests/costume-shop-links.test.cjs 개발 코드에서 2/2 통과.

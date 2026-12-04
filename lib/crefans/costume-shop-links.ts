@@ -395,11 +395,12 @@ export function costumeShopLink(outfitPrompts:string[],targetGender?:string){
  return null;
 }
 
+const searchTerms:Record<string,string>={'93df04':'여성 짐웨어 레깅스','ca7e53':'동탄 미시룩'};
 export function costumeShopOffer(costume:AiPhotoCostume,targetGender?:string){
   const appearance=aiPhotoCostumeAppearance(costume,targetGender);
   const shopName=costume.id==='c09d74'?'흰 튜브탑':undefined;
   const affiliateUrl=COSTUME_SHOP_LINKS[costume.id];
   const category=isFranchiseCostume(costume)?aiPhotoCostumeCategories.find(item=>item.value===costume.category)?.label:undefined;
-  const query=costume.id==='ca7e53'?'동탄 미시룩':shopName||[category,appearance.name,'코스프레 의상'].filter(Boolean).join(' ');
+  const query=searchTerms[costume.id]||shopName||[category,appearance.name,'코스프레 의상'].filter(Boolean).join(' ');
   return{name:shopName||appearance.name,category:costume.category,image:appearance.image,url:affiliateUrl||costumeSearchUrl(query),affiliate:!!affiliateUrl};
 }
