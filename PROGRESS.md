@@ -7619,3 +7619,9 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 
 ### 2026-12-04 이벤트 공개 설정
 실시간 공개 목록으로 이벤트 목록, 상세 경로, 사이트맵 및 체험 완료 후 가입 안내를 구성한다.
+
+### 2026-12-04 데스크톱 Chrome 개발자 도구 제한 조사
+운영 프론트 06472810 기준. 일반 방문자의 브라우저 메뉴는 사이트에서 제한할 수 없다. F12 키 이벤트만 취소해도 브라우저 메뉴·이미 열린 도구가 남으므로 사이트 차단책으로 배포하지 않았다. 조직 관리 브라우저에서는 Chrome Enterprise의 DeveloperToolsAvailability 정책을 사용할 수 있다. 대상 기기 미지정. 근거 https://developer.chrome.com/docs/devtools/open 및 https://chromeenterprise.google/policies/#DeveloperToolsAvailability .
+
+### 2026-12-04 F12 단일 키 제한
+사용자 요청 범위가 단일 단축키로 확정되어 루트 문서에서 일반 F12의 기본 동작만 취소한다. Chrome 키보드 검사(node /tmp/verify-crefans-f12.cjs)에서 F12만 defaultPrevented=true, Shift+F12와 문자 입력은 false. 브라우저 메뉴나 직접 API 요청에는 영향 없음.

@@ -38,6 +38,13 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        <script id="f12-shortcut" dangerouslySetInnerHTML={{__html: `
+          window.addEventListener('keydown', function (event) {
+            if (event.key === 'F12' && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) {
+              event.preventDefault();
+            }
+          }, true);
+        `}} />
         {/* Google Tag Manager - 프로덕션 환경에서만 로드 */}
         {process.env.NEXT_PUBLIC_APP_ENV === "prod" && (
           <script
