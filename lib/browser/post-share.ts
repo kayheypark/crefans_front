@@ -52,3 +52,10 @@ export function shareResultToKakao(data:PostShareData,intent:string){
  const card=kakaoShareTemplate(data,new URL('/api/v1/media/result-shares/'+code+'/preview.jpg',result).href);
  return window.Kakao.Share.sendDefault({...card,buttons:[{title:'결과 보기',link:card.content.link}],serverCallbackArgs:{cf_intent:intent}});
 }
+
+export function shareServiceToKakao(intent:string){
+ if(!window.Kakao?.isInitialized())throw new Error('KAKAO_UNAVAILABLE');
+ const url=new URL('/service/try',window.location.origin).href;
+ const card=kakaoShareTemplate({title:'크레팬스에서 AI 사진을 만들어 보세요',url});
+ return window.Kakao.Share.sendDefault({...card,buttons:[{title:'AI 사진 체험하기',link:card.content.link}],serverCallbackArgs:{cf_intent:intent}});
+}

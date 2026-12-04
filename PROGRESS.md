@@ -7628,3 +7628,6 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 
 ### 2026-12-04 Chrome 개발자 도구 패널 단축키
 F12에 더해 Windows/Linux Ctrl+Shift+I/J/C, Mac Cmd+Option+I/J/C와 Cmd+Shift+C의 페이지 기본 동작 취소. Chrome 공식 단축키 https://developer.chrome.com/docs/devtools/shortcuts/ . 배포 전 Chrome 키보드 검사에서 플랫폼 값을 각각 지정해 Windows 4개, Mac 5개 조합 차단 및 복사·문자·Shift+F12 대조 확인. 브라우저 자체 메뉴에는 적용되지 않음.
+
+### 2026-12-04 비회원 서비스 초대
+0장·결과 사진 없음에서도 +1 버튼 → 크레팬스 AI 체험 링크 카카오 공유. 인증된 전송 결과를 조회해 이용권을 갱신하고 카카오 친구 결과 공유도 같은 하루 지급 한도를 사용한다.
