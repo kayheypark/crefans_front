@@ -231,9 +231,10 @@ test('guest trial editor uploads the female and male samples once and previews i
   act(()=>button(view,'여성').props.onClick());
   assert.equal(view.root.findByProps({alt:'원본 사진'}).props.src,sampleMedia.url);
   assert.doesNotMatch(json(view),/이제 여기를 눌러/);
-  act(()=>button(view,'사진 선택').props.onClick());
+  assert.equal(view.root.findByProps({'aria-label':'1번 사진'}).props['aria-checked'],true);
   act(()=>view.root.findByProps({'aria-label':'2번 사진'}).props.onClick());
   assert.equal(view.root.findByProps({alt:'원본 사진'}).props.src,'/api/v1/media/sample-2/file');
+  assert.equal(view.root.findByProps({'aria-label':'2번 사진'}).props['aria-checked'],true);
   assert.equal(uploads.length,2,'opening the editor must reuse both attached samples');
  }finally{global.fetch=previousFetch;if(view)close(view);}
 });

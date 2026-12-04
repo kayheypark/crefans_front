@@ -7612,3 +7612,6 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 ## 2026-12-04 스튜디오 공지 목록 모바일 정리
 - 대시보드 배너 보존, 목록 중복 배너·팬용 푸터 제거. 1건은 검색 생략, 여러 건은 검색과 제목 줄바꿈 제공. 공지 회귀 테스트 9건 통과.
 - 운영 front 28adf7c, studio-notices-clean-1204 배포 exit 0. 운영 웹에 예시 크리에이터 API 응답을 연결한 Playwright 390px에서 1건 제목 단일 노출·검색/푸터 없음, 2건 검색 필터 통과. 캡처 ~/Pictures/crefans-creator-notices/studio-list-mobile.png.
+
+## 2026-12-04 사진 편집 썸네일 상시 표시
+- AiPhotoDialog에서 선택 버튼과 접힘 상태를 제거. 빈 화면은 유지하고 원본·편집 중 사진의 기존 라디오 선택과 미리보기 전환 사용. 선택·생성 대상·빈 화면 집중 테스트 5건 통과. 관련 두 파일 전체는 90/134 통과(전체 그린 아님). 운영 태그 photo-thumbnails-1204.

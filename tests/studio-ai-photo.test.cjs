@@ -62,7 +62,7 @@ test('2026-11-21: 만들기 confirms the photo; 대상 변경 picks another phot
  await press('만들기');assert.equal(calls.length,0,'nothing is sent before confirming');assert.equal(r.root.findAllByProps({'aria-label':'이 사진으로 만들까요?'}).length>0,true);
  assert.equal(r.root.findByProps({alt:'AI로 바꿀 사진'}).props.src,photo.url);
  await press('대상 변경');assert.equal(r.root.findAllByProps({'aria-label':'바꿀 사진을 골라 주세요'}).length>0,true);
- await press('2번 사진');assert.equal(r.root.findByProps({alt:'AI로 바꿀 사진'}).props.src,'/p2.png');
+ await act(async()=>r.root.findByProps({'aria-label':'바꿀 사진을 골라 주세요'}).findByProps({'aria-label':'2번 사진'}).props.onClick());assert.equal(r.root.findByProps({alt:'AI로 바꿀 사진'}).props.src,'/p2.png');
  await press('이 사진으로 만들기');assert.equal(calls.length,1);assert.equal(calls[0].source.id,'p2');
  let closed=0;const one=await open({onClose(){closed++;}});
  await act(async()=>one.r.root.find(n=>n.type==='button'&&n.props['aria-label']==='만들기').props.onClick());
@@ -735,7 +735,7 @@ test('continue editing preserves selected cosplay or general mode in UI and next
 
 test('original action returns to the correct uploaded photo after chained edits without generating',async()=>{
  const second={id:'p2',type:'image',url:'/p2.png'};let made=0;const {r,click,calls}=await open({images:[photo,second],onEdit:async input=>{calls.push(input);return {success:true,data:{images:[{id:'chain-'+(++made),type:'image',url:'/generated.png'}],remaining:9}};}},true);
- await click('사진 선택');await act(async()=>r.root.findByProps({'aria-label':'2번 사진'}).props.onClick());await click('만들기');await click('계속 보정');
+ await act(async()=>r.root.findByProps({'aria-label':'2번 사진'}).props.onClick());await click('만들기');await click('계속 보정');
  await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'미소'}}));await click('만들기');assert.equal(calls[1].source.id,'chain-1');await click('원본으로');assert.equal(calls.length,2);
  const mode=r.root.findByProps({'aria-label':'편집 모드'});assert.equal(mode.find(n=>n.type==='button'&&text(n).includes('코스어 모드')).props['aria-pressed'],true);
  await act(async()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'}).props.onChange({target:{value:'밝은 배경'}}));await click('만들기');assert.equal(calls[2].source.id,'p2');await act(async()=>r.unmount());
@@ -792,7 +792,7 @@ test('계속 보정 tags the presets used for that result as 이전 결과; the 
  await click('의자에 앉기');await click('만들기');await click('계속 보정');
  assert.equal(tagged('의자에 앉기'),1);assert.equal(card('의자에 앉기').props['aria-pressed'],false,'only a tag, not selected');
  assert.equal(card('원본 유지').props['aria-pressed'],true);assert.equal(tagged('벤치에 앉기'),0);assert.equal(tagged('원본 유지'),0);
- await click('사진 선택');await click('1번 사진');assert.equal(tagged('의자에 앉기'),0,'the original photo was not made with presets');
+ await click('1번 사진');assert.equal(tagged('의자에 앉기'),0,'the original photo was not made with presets');
 });
 test('face library reference is sent as its own edit kind',async()=>{
  const library={list:async()=>({success:true,data:{items:[],hasMore:false}})};const {r,calls,click}=await open({library});const panel=()=>r.root.find(n=>n.type?.name==='AiPhotoLibrary');

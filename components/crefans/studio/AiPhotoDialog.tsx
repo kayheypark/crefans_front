@@ -214,7 +214,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  function collectHeart(delta:number){heartScoreRef.current=Math.max(0,Math.min(30,heartScoreRef.current+delta));setHeartScore(heartScoreRef.current);}
  const editorKinds=AI_PHOTO_BODY_OPEN&&targetGender==='female'?aiPhotoKinds:aiPhotoKinds.filter(item=>item.value!=='body');
  const [shopLink,setShopLink]=useState<ReturnType<typeof costumeShopLink>>(null);
- const [stage,setStage]=useState<'edit'|'results'>('edit'),[closeAsk,setCloseAsk]=useState(false),[review,setReview]=useState<null|{done?:string;reward?:AiReviewReward}>(null),[reviewDraft,setReviewDraft]=useState<AiReviewDraft>(defaultReviewDraft),[resumed,setResumed]=useState(false),[signupNudge,setSignupNudge]=useState(false),[sourcePicker,setSourcePicker]=useState(false),[sourceConfirm,setSourceConfirm]=useState<null|'ask'|'pick'>(null),[changeUpload,setChangeUpload]=useState(false);
+ const [stage,setStage]=useState<'edit'|'results'>('edit'),[closeAsk,setCloseAsk]=useState(false),[review,setReview]=useState<null|{done?:string;reward?:AiReviewReward}>(null),[reviewDraft,setReviewDraft]=useState<AiReviewDraft>(defaultReviewDraft),[resumed,setResumed]=useState(false),[signupNudge,setSignupNudge]=useState(false),[sourceConfirm,setSourceConfirm]=useState<null|'ask'|'pick'>(null),[changeUpload,setChangeUpload]=useState(false);
  // Keep the same waiting subtree until the review is saved, even if the image arrives first.
  const [videoSource,setVideoSource]=useState<{id:string;url:string}|null>(null);
  const waiting=busy||(stage==='results'&&!!review&&!review.done);
@@ -275,7 +275,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
    writeSignupEdit({owner:videoDraftOwner,sourceId,backgroundId:ownBackground?.id,kind,selectedPresets,customPrompt,bodySelection,targetGender,genderChosen,aspectRatio,method,cosplayOpen,costumeCategory,backgroundCategory,posePosture,outfitPart});
  },[open,sourceId,noHearts,videoDraftOwner,ownBackground,kind,selectedPresets,customPrompt,bodySelection,targetGender,genderChosen,aspectRatio,method,cosplayOpen,costumeCategory,backgroundCategory,posePosture,outfitPart]);
  const unsafeFromResult=!!source?.aiGenerated&&!!originalSource&&originalSource.id!==source.id;
- function changeSource(id:string){setSourceId(id);setStrokes([]);setDetailedOutfit(false);setSourcePicker(false);setError('');}
+ function changeSource(id:string){setSourceId(id);setStrokes([]);setDetailedOutfit(false);setError('');}
  // 2026-11-23 user decision: like the member's recent-source pick, a newly uploaded trial photo is selected once (not the sample).
  const preferredApplied=useRef('');
  useEffect(()=>{if(!preferSourceId||preferredApplied.current===preferSourceId||!images.some(item=>item.id===preferSourceId))return;preferredApplied.current=preferSourceId;changeSource(preferSourceId);},[preferSourceId,images]);
@@ -397,10 +397,9 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
    {stage==='edit'&&!noHearts&&library?.faceProfile&&<div className={s.faceProfileToggle}><label><input type="checkbox" checked={useFaceProfile} disabled={busy} onChange={event=>{if(event.target.checked&&faceStatus!=='ready'){setShowFaceHint(true);return;}setUseFaceProfile(event.target.checked);if(event.target.checked)setLibraryAssets(items=>items.filter(item=>item.category!=='face'));}}/><span>표준 얼굴 적용</span></label> <button type="button" disabled={busy} onClick={()=>setLibraryOpen(true)}>{faceStatus==='empty'?'표준 얼굴 만들기':'보관함에서 관리'}<Icon name="chevron" width={14} height={14}/></button></div>}
    {stage==='edit'&&!noHearts&&showFaceHint&&faceStatus!=='ready'&&<p className={s.faceApplyHint} role="status">{faceStatus==='empty'?'아직 표준 얼굴이 없어요. ‘표준 얼굴 만들기’를 눌러 보관함에서 먼저 만들어 주세요.':faceStatus==='loading'?'표준 얼굴을 확인하고 있어요.':'표준 얼굴을 불러오지 못했어요. 보관함에서 다시 확인해 주세요.'}</p>}
    {stage==='edit'&&<div className={s.sourceSection}>
-     {sources.length>1&&<div className={s.sourceHeading}><button type="button" aria-expanded={sourcePicker} onClick={()=>setSourcePicker(!sourcePicker)}>사진 선택</button></div>}
-     {sourcePicker&&<div className={s.sources} role="radiogroup" aria-label="편집할 이미지 고르기">{sources.map((item,index)=><button key={item.id} type="button" role="radio" aria-checked={item.id===sourceId} aria-label={`${index+1}번 사진`} className={s.source} onClick={()=>changeSource(item.id)}>
+     <div className={s.sources} role="radiogroup" aria-label="편집할 이미지 고르기">{sources.map((item,index)=><button key={item.id} type="button" role="radio" aria-checked={item.id===sourceId} aria-label={`${index+1}번 사진`} className={s.source} onClick={()=>changeSource(item.id)}>
       {/* eslint-disable-next-line @next/next/no-img-element -- uploaded draft thumbnail */}
-      <img src={item.preview||item.url} alt=""/>{item.aiGenerated&&<span className={s.ai}>AI</span>}</button>)}</div>}
+      <img src={item.preview||item.url} alt=""/>{item.aiGenerated&&<span className={s.ai}>AI</span>}</button>)}</div>
      {source&&(OUTFIT_DETAIL_ENABLED&&(kind==='outfit'||hasOutfit)&&detailedOutfit?<><AiPhotoMask overlay={outfitSwitch} src={source.url} alt={source.aiGenerated?'편집할 이미지':'원본 사진'} strokes={strokes} onChange={next=>{setStrokes(next);setError('');}} disabled={busy}/></>:<div className={s.previewFrame}>
       {/* eslint-disable-next-line @next/next/no-img-element -- creator's own uploaded photo */}
       <img className={s.editPhotoBackdrop} src={source.url} alt="" aria-hidden="true" draggable={false}/>
