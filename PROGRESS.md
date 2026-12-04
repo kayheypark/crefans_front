@@ -7634,3 +7634,12 @@ F12에 더해 Windows/Linux Ctrl+Shift+I/J/C, Mac Cmd+Option+I/J/C와 Cmd+Shift+
 
 ### 2026-12-04 커뮤니티 운영 안내 모달 디자인
 GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를 병합. 등록 제한과 노출 차단만 #b42332로 강조. 기준 6a2c930f, 미커밋 디자인 변경. node /tmp/guest-notice-red.cjs (exit 0): 운영 피드 모달에 로컬 컴포넌트 본문/CSS를 렌더링한 Chrome 미리보기 320·390px에서 가로 넘침 없음, 두 강조색 및 하단 버튼 가시성 검사. 캡처 ~/Pictures/crefans-community-notice-red.png. 운영 배포 전.
+
+### 2026-12-04 개발 전용 짐웨어 93df04
+- 여성·원본 포즈. 화이트 롱슬리브 레깅스 세트, 기본 그룹. 2명 모두 헤어 색상·얼굴 보존 미흡, 1차 모델 승인 보류. 서버는 마네킹을 사용. 다리·양말은 착용 검증 원본 구도 밖.
+- Seedream 5.5 호출 4건 성공. 청구액 미확인. 원본과 영수증 devbox ~/gym1204/evidence.
+- card 021796394341583b0b21285264a6e57d5de0f3c9dff4850b31aa7 SHA256 67297405416d936f40e39b4c2cef56b63bb1d8fc3b3a1dbc9d22de6ac94afc61
+- base 021796394412643ec39001cad8ae999c8f17eed1b37944e60119e SHA256 1f61ba62cc09ca90a0b507d1366aa1169a7706913a3a261079d378b5b4b3faf8
+- jiwoo 02179639445169199f4740eadd3360aa6250e68d85f7ec7506f77 SHA256 b6157efec305ee5abc4f0fc158823241e1d817b855face209d6aff233a527b28
+- moka 02179639445170096d528c8df2143421f3e331d7739c2b1c52338 SHA256 80a606b0133a6c11dd00ca66112ab579ef6ab06c9f062a6120f950a05dfea4b4
+- 운영 승격: 마네킹 폴백 및 여성 전용, 릴리스 gymwear-1204.
