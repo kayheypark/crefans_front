@@ -7625,3 +7625,6 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 
 ### 2026-12-04 F12 단일 키 제한
 사용자 요청 범위가 단일 단축키로 확정되어 루트 문서에서 일반 F12의 기본 동작만 취소한다. Chrome 키보드 검사(node /tmp/verify-crefans-f12.cjs)에서 F12만 defaultPrevented=true, Shift+F12와 문자 입력은 false. 브라우저 메뉴나 직접 API 요청에는 영향 없음.
+
+### 2026-12-04 Chrome 개발자 도구 패널 단축키
+F12에 더해 Windows/Linux Ctrl+Shift+I/J/C, Mac Cmd+Option+I/J/C와 Cmd+Shift+C의 페이지 기본 동작 취소. Chrome 공식 단축키 https://developer.chrome.com/docs/devtools/shortcuts/ . 배포 전 Chrome 키보드 검사에서 플랫폼 값을 각각 지정해 Windows 4개, Mac 5개 조합 차단 및 복사·문자·Shift+F12 대조 확인. 브라우저 자체 메뉴에는 적용되지 않음.
