@@ -7608,3 +7608,6 @@ devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,
 ## 2026-12-04 크리에이터 전용 공지
 - creator_notice 종류를 분리해 운영콘솔 위치 선택, 활성 크리에이터 대상 일반 홈·스튜디오 띠배너와 전용 목록을 연결. 기존 공지 보존. 운영 릴리스 태그 creator-notice-1204.
 - 15:48 KST 운영 API 7f350c5, 웹 0dbe13e, 콘솔 bdf605f 교체 및 finalize 성공. 운영 common 트랜잭션 검증(/tmp/creatorstrip-db.cjs, 전체 롤백), 실제 익명 HTTP, 390px 운영 번들 예시 데이터 링크→상세(/tmp/creatorstrip-browser.cjs), 콘솔 위치 선택(/tmp/creatorstrip-admin.cjs), 프론트 common 회귀 9/9. 실공지 발행 없음.
+
+## 2026-12-04 스튜디오 공지 목록 모바일 정리
+- 대시보드 배너 보존, 목록 중복 배너·팬용 푸터 제거. 1건은 검색 생략, 여러 건은 검색과 제목 줄바꿈 제공. 공지 회귀 테스트 9건 통과.
