@@ -1365,10 +1365,11 @@ test('Christmas costume keeps the editor theme across filter tabs until removed 
 });
 
 test('general coordi filters and replaces the previous outfit in the generation request',async()=>{
- const {r,calls,click}=await open();
+ const {r,calls,click}=await open({},true);
+ await click('일반 모드');
  const tabs=r.root.findByProps({'aria-label':'편집 카테고리'}).findAllByType('button');
  assert.match(text(tabs[0]),/코디$/);assert.match(text(tabs[1]),/옷$/);
- await click('코디');
+ assert.equal(tabs[0].props['aria-selected'],true);
  const style=name=>act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange(name));
  const cards=()=>r.root.findByProps({'aria-label':'크레팬스 오리지널 코디'}).findAllByType('button');
  assert.equal(cards().length,9);
