@@ -10,7 +10,8 @@ import {AiPresetPager} from './AiPresetPager';
 
 export function AiPhotoWardrobe({categoryPicker,searchStatuses,items,selectedPrompts,disabled,onPick,targetGender}:{targetGender?:string;categoryPicker?:ReactNode;searchStatuses?:ReadonlyMap<string,string|undefined>;items:readonly AiPhotoCostume[];selectedPrompts:readonly string[];disabled:boolean;onPick:(prompt:string)=>void}){
  // 2026-11-19 user request: open on the page that holds the selected costume.
- const [page,setPage]=useState(()=>Math.max(0,Math.floor(items.findIndex(item=>selectedPrompts.includes(aiPhotoPresetText(item.prompt)))/AI_PHOTO_PRESET_PAGE_SIZE))),pages=Math.max(1,Math.ceil(items.length/AI_PHOTO_PRESET_PAGE_SIZE)),pageIndex=page%pages,visible=items.slice(pageIndex*AI_PHOTO_PRESET_PAGE_SIZE,(pageIndex+1)*AI_PHOTO_PRESET_PAGE_SIZE);
+ const orderedItems=searchStatuses?[...items].sort((a,b)=>Number(!!searchStatuses.get(a.category))-Number(!!searchStatuses.get(b.category))):items;
+ const [page,setPage]=useState(()=>Math.max(0,Math.floor(orderedItems.findIndex(item=>selectedPrompts.includes(aiPhotoPresetText(item.prompt)))/AI_PHOTO_PRESET_PAGE_SIZE))),pages=Math.max(1,Math.ceil(items.length/AI_PHOTO_PRESET_PAGE_SIZE)),pageIndex=page%pages,visible=orderedItems.slice(pageIndex*AI_PHOTO_PRESET_PAGE_SIZE,(pageIndex+1)*AI_PHOTO_PRESET_PAGE_SIZE);
  function step(direction:number){if(!disabled)setPage(previous=>(previous+direction+pages)%pages);}
  const isSelected=(value:string)=>selectedPrompts.includes(aiPhotoPresetText(value));
  const lowSuccessIds=useLowSuccessCostumeIds(),lowSuccess=(costume:AiPhotoCostume)=>lowSuccessIds.includes(costume.id);

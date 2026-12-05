@@ -11,6 +11,9 @@ function hookWith(response){
 test('only categories outside the signed list are locked, once the list has loaded',async()=>{
  const {render,mod}=hookWith(Promise.resolve({success:true,data:['christmas','general']}));
  const value=await render();
+ const original=loadTypeScript('lib/crefans/ai-photo-costumes.ts').costumePickerOptions().map(o=>o.value);
+ const available=original.filter(v=>['christmas','general'].includes(v));
+ assert.deepEqual(value.options.map(o=>o.value),[...available,...original.filter(v=>!available.includes(v))]);
  assert.equal(value.isLocked('christmas'),false);assert.equal(value.isLocked('general'),false);
  assert.equal(value.isLocked('bluearchive'),true);assert.equal(value.isLocked('nikke'),true);assert.equal(value.isLocked(undefined),false);
  assert.equal(value.options.find(o=>o.value==='nikke').status,mod.COSTUME_LICENSE_PENDING);assert.equal(value.options.find(o=>o.value==='christmas').status,undefined);
