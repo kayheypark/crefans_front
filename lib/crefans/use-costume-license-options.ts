@@ -14,7 +14,8 @@ export function useCostumeLicenseOptions(){
   }).catch(()=>{/* Keep the pending label when the status is unavailable. */});
   return ()=>{active=false;};
  },[]);
- const options=costumePickerOptions().map(option=>({...option,status:signed?.includes(option.value)?undefined:COSTUME_LICENSE_PENDING}));
+ const options=costumePickerOptions().map(option=>({...option,status:signed?.includes(option.value)?undefined:COSTUME_LICENSE_PENDING}))
+  .sort((a,b)=>Number(!!a.status)-Number(!!b.status));
  const isLocked=(category?:string)=>!!category&&!!signed&&!signed.includes(category);
  return {options,isLocked};
 }
