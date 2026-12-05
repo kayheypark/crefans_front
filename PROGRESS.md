@@ -7751,3 +7751,4 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - 2026-12-05 모델 2안: 참고 사진에서 보이는 밝은 표정을 텍스트로 반영. Seedream 5.5 1회, 실사 참조 업로드 없이 생성. 검정 단발·둥근 볼·눈웃음 확인. ~/Pictures/crefans-original-ten/coordi-four-draft/model-bob-douyin-02.png. 모델 선택 대기.
 - 2026-12-05 승인된 가상 모델 2안으로 코디 24종 추가(스타일별 6종, ID 11~34). Seedream 5.5로 6착장씩 4회 생성, 4장 육안 확인 후 개별 WebP 제작. 원본 및 영수증 ~/Pictures/crefans-original-ten/coordi-four-draft/final-six-{0..3}.png(.json). 기존 항목 ID 및 노출 유지. 운영 후보 검사 node --test --test-force-exit --test-name-pattern=coordi tests/studio-ai-photo.test.cjs 3/3.
 - 2026-12-05 코디 썸네일 얼굴 잘림: 운영 390px에서 112×144 카드에 가로형 825×480 원본이 중앙 확대되어 얼굴이 잘림을 재현. ID 11~34 원본 시트에서 전신을 다시 추출해 540×720 세로 WebP 24개 생성·크기 확인. 파일 경로 버전 변경, 코디 그리드만 상단 정렬. 코디 테스트 3/3.
+- 2026-12-05 화이트 튜브톱 셋업을 일반 모드 코디 럭셔리에 배치. 기존 생성 참조 c09d74, 카탈로그 구매 링크 유지. 코스어 목록·검색 제외. 카탈로그 단일 노출, 일반 모드 룩북 포즈와 기존 의상 ID 동시 전달 등 관련 테스트 5/5.

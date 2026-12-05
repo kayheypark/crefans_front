@@ -1,3 +1,4 @@
+import {costumeCoordiStyle} from './ai-photo-coordi-style';
 import {aiPhotoCostumes} from './ai-photo-costumes';
 import {aiPhotoPresetText} from './ai-photo';
 export const coordiStyles=['오피스룩','럭셔리','데일리','짐웨어'] as const;
@@ -37,5 +38,6 @@ const originalSets=[
  {id:9, name:"샌드 유틸리티", items:"재킷 · 탱크톱 · 카고팬츠 · 워커", style:"데일리", outfit:"샌드색 유틸리티 재킷, 흰 탱크톱, 올리브 카고팬츠와 토프 워커"},
  {id:10, name:"테라코타 홀터", items:"홀터톱 · 랩스커트 · 샌들", style:"럭셔리", outfit:"테라코타 홀터톱과 같은 색 미디 랩스커트, 황갈색 플랫 샌들"}
 ].map(set=>({...set,items:set.items??set.outfit,image:`/brand/ai-photo/coordi/look-${set.id}${set.id >= 11 && set.id <= 34 ? '-portrait' : ''}.webp`,prompt:`사진에 보이는 의상을 다음 코디 세트로 바꿔줘. ${set.outfit}. 원래 구도와 인물 비율을 유지하고 프레임 안에 보이는 부위만 적용해줘.`}));
-export const gymwearSets=aiPhotoCostumes.filter(item=>item.category==='gymwear');
-export const coordiSets=[...originalSets,...gymwearSets.map(item=>({id:item.id,name:item.name,items:item.detail,style:'짐웨어',image:item.image,prompt:aiPhotoPresetText(item.prompt)}))];
+export const coordiCostumes=aiPhotoCostumes.filter(item=>costumeCoordiStyle(item.id,item.category));
+const referencedSets=coordiCostumes.map(item=>({id:item.id,name:item.name,items:item.detail,style:costumeCoordiStyle(item.id,item.category)!,image:item.image,prompt:aiPhotoPresetText(item.prompt)}));
+export const coordiSets=[...referencedSets.filter(set=>set.style!=='짐웨어'),...originalSets,...referencedSets.filter(set=>set.style==='짐웨어')];

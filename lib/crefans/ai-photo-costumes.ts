@@ -1,4 +1,5 @@
 import {aiPhotoReleaseIsNew,aiPhotoNewOptions} from './ai-photo-new';
+import {costumeCoordiStyle} from './ai-photo-coordi-style';
 /** Catalog images are sent as costume references; rendering may vary. */
 import {aiPhotoPresetText,type AiPhotoPresetSelection} from './ai-photo';
 export const aiPhotoCostumeCategories=[{value:'christmas',image:'/brand/ai-photo/category-logos/christmas-v1.svg',label:'크리스마스',group:'시즌'},{value:'general',image:'/brand/ai-photo/category-logos/general-v1.webp',label:'일반',group:'기본'},{value:'gymwear',image:'/brand/ai-photo/costumes/gymwear-white-training-v2.webp',label:'짐웨어',group:'기본'},{value:'bluearchive',image:'/brand/ai-photo/category-logos/bluearchive-v1.webp',label:'블루 아카이브',group:'게임'},{value:'genshin',image:'/brand/ai-photo/category-logos/genshin-v1.webp',label:'원신',group:'게임'},{value:'nikke',image:'/brand/ai-photo/category-logos/nikke-v1.webp',label:'니케',group:'게임'},{value:'chainsaw-man',image:'/brand/ai-photo/category-logos/chainsaw-man-v1.webp',label:'체인소맨',group:'애니메이션'},{value:'overwatch',image:'/brand/ai-photo/category-logos/overwatch-v1.webp',label:'오버워치',group:'게임'},{value:'aot',image:'/brand/ai-photo/category-logos/aot-v1.webp',label:'진격의 거인',group:'애니메이션'},{value:'demon-slayer',image:'/brand/ai-photo/category-logos/demon-slayer-v1.webp',label:'귀멸의 칼날',group:'애니메이션'},{value:'jujutsu',image:'/brand/ai-photo/category-logos/jujutsu-v1.webp',label:'주술회전',group:'애니메이션'},{value:'diablo',image:'/brand/ai-photo/category-logos/diablo-v1.webp',label:'디아블로',group:'게임'}] as const;
@@ -398,7 +399,7 @@ const catalogCostumes=[
 ] as const satisfies readonly AiPhotoCostume[];
 export const hiddenCostumeIds:ReadonlySet<string>=new Set();
 export const aiPhotoCostumes=catalogCostumes.filter(costume=>!hiddenCostumeIds.has(costume.id)).map(costume=>({...costume,get isNew(){return aiPhotoReleaseIsNew('costume',costume.id);}}));
-export const cosplayCostumes=aiPhotoCostumes.filter(item=>item.category!=='gymwear');
+export const cosplayCostumes=aiPhotoCostumes.filter(item=>!costumeCoordiStyle(item.id,item.category));
 const christmasMaleAppearance:Record<string,{name:string;image:string}>={
  '299249':{name:'산타할아버지',image:'/brand/ai-photo/costumes/christmas-santa-v2.webp'},
  'c85aca':{name:'루돌프',image:'/brand/ai-photo/costumes/christmas-rudolph-male-v2.webp'},

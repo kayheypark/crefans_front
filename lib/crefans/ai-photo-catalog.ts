@@ -1,4 +1,4 @@
-import {coordiSets,coordiStyles,gymwearSets} from './ai-photo-coordi';
+import {coordiSets,coordiStyles,coordiCostumes} from './ai-photo-coordi';
 import {aiPhotoRelease,AI_PHOTO_COORDI_RELEASED_AT} from './ai-photo-new';
 // 2026-11-21 user request: the ops console lists every AI photo preset (category, image, label, prompt, Coupang link).
 // The catalog lives in this app, so it is served from here as JSON; prompts are already public in the browser bundle.
@@ -35,7 +35,7 @@ export function aiPhotoCatalog():{groups:CatalogGroup[]}{
   items:aiPhotoPresets[k.value].map((prompt,i)=>({id:`${k.value}-${i+1}`,addedAt:aiPhotoRelease(k.value,k.value==='background'?aiPhotoBackgroundId(prompt)||aiPhotoPresetTitles[k.value][i]:k.value==='outfit'?aiPhotoOutfitByPrompt(prompt)?.id||aiPhotoPresetTitles[k.value][i]:aiPhotoPresetTitles[k.value][i])?.addedAt,accessPrompt:aiPhotoPresetText(prompt),referenceId:k.value==='background'?aiPhotoBackgroundId(prompt):k.value==='outfit'?aiPhotoOutfitByPrompt(prompt)?.id:undefined,category:category(k.value,prompt),title:aiPhotoPresetTitles[k.value][i]||'',prompt,image:aiPhotoPresetImage(k.value,prompt)}))}));
  const outfit=kinds.find(group=>group.key==='outfit')!;
  outfit.categories=[...outfit.categories,...coordiStyles.map(style=>({value:`coordi-${style}`,label:`코디 · ${style}`}))];
- const gymwear=gymwearSets.map(costumeItem);
- outfit.items.push(...coordiSets.map(set=>({addedAt:AI_PHOTO_COORDI_RELEASED_AT,...gymwear.find(item=>item.id===set.id),id:typeof set.id==='string'?set.id:`coordi-${set.id}`,category:`coordi-${set.style}`,title:set.name,detail:set.items,image:set.image,prompt:set.prompt,accessPrompt:set.prompt})));
+ const referenced=coordiCostumes.map(costumeItem);
+ outfit.items.push(...coordiSets.map(set=>({addedAt:AI_PHOTO_COORDI_RELEASED_AT,...referenced.find(item=>item.id===set.id),id:typeof set.id==='string'?set.id:`coordi-${set.id}`,category:`coordi-${set.style}`,title:set.name,detail:set.items,image:set.image,prompt:set.prompt,accessPrompt:set.prompt})));
  return{groups:[costumes,...kinds]};
 }
