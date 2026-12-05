@@ -1422,8 +1422,14 @@ test('hair style and dye reset independently in both modes',async()=>{
   assert.equal(selected('원본 유지'),true);
   await click('양갈래 땋기');await click('원래 색');
   assert.equal(selected('양갈래 땋기'),true);
+  await click('가발');
+  assert.equal(r.root.findAllByProps({'aria-label':'양갈래 땋기'}).length,0);
+  await click('양갈래 땋기 가발');
+  await act(async()=>r.root.findByProps({'aria-label':'헤어 종류'}).find(n=>n.type==='button'&&text(n)==='머리').props.onClick());
+  assert.equal(selected('양갈래 땋기'),false);
+  await click('가발');assert.equal(selected('양갈래 땋기 가발'),true);
   await click('블론드');await click('만들기');
-  assert.equal(calls[0].kind,'hair');assert.match(calls[0].prompt,/낮게 땋아/);
+  assert.equal(calls[0].kind,'hair');assert.match(calls[0].prompt,/양갈래 땋기 스타일의 자연스러운 가발/);
   assert.match(calls[0].prompt,/블론드/);assert.doesNotMatch(calls[0].prompt,/핑크/);
  }
 });
