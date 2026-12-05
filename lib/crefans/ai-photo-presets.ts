@@ -161,7 +161,6 @@ export function aiPhotoPresetImage(kind:AiPhotoKind,example:string,gender:'origi
   const male=gender==='male';
   if(example===AI_PHOTO_KEEP_ORIGINAL)return `/brand/ai-photo/presets/skin-${male?'male':'female'}-original-v1.webp`;
   const index=aiPhotoPresets.skin.indexOf(example)+1;
-  if(index===6)return '/brand/ai-photo/presets/skin-gold-v1.webp';
   return `/brand/ai-photo/presets/skin-${male?'male':'female'}-${String(index).padStart(2,'0')}-v2.webp`;
  }
  if(example===AI_PHOTO_KEEP_ORIGINAL)return `/brand/ai-photo/category-soft3d/${kind}-v2.png`;
