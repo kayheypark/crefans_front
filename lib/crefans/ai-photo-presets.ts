@@ -165,6 +165,7 @@ export function aiPhotoPresetImage(kind:AiPhotoKind,example:string,gender:'origi
   const index=aiPhotoPresets.skin.indexOf(example)+1;
   return `/brand/ai-photo/presets/skin-${male?'male':'female'}-${String(index).padStart(2,'0')}-v2.webp`;
  }
+ if(kind==='hair'&&example===AI_PHOTO_KEEP_ORIGINAL)return '/brand/ai-photo/pictograms/hair-original-v1.svg';
  if(example===AI_PHOTO_KEEP_ORIGINAL)return `/brand/ai-photo/category-soft3d/${kind}-v2.png`;
  if(kind==='makeup'){const makeup=aiPhotoMakeups.find(item=>item.prompt===example);if(makeup)return `/brand/ai-photo/presets/${makeup.image}.webp`;}
  if(kind==='outfit'){const outfit=aiPhotoOutfitByPrompt(example);if(outfit)return aiPhotoOutfitImage(outfit);}
