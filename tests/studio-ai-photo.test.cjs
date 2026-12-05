@@ -1372,8 +1372,8 @@ test('general coordi filters and replaces the previous outfit in the generation 
  const style=name=>act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange(name));
  const cards=()=>r.root.findByProps({'aria-label':'크레팬스 오리지널 코디'}).findAllByType('button');
  assert.equal(cards().length,9);
- await click('다음 의상 페이지');assert.equal(cards().length,1);
- for(const [name,count] of [['오피스룩',2],['럭셔리',3],['데일리',4],['스포티',1]]){
+ await click('다음 의상 페이지');assert.equal(cards().length,2);
+ for(const [name,count] of [['오피스룩',2],['럭셔리',3],['데일리',4],['스포티',2]]){
   await style(name);assert.equal(cards().length,count);
  }
  await click('코발트 트랙');await style('오피스룩');await click('블랙 랩');await click('만들기');
@@ -1396,4 +1396,13 @@ test('clothes and coordi ask before replacing in either direction and cancel kee
  await tab('옷');await click('화이트 블라우스');await click('옷으로 바꾸기');assert.equal(selected('화이트 블라우스'),true);
  await tab('코디');assert.equal(selected('차콜 셔링 미니'),false);assert.equal(calls.length,0);
  await act(async()=>r.unmount());
+});
+
+test('gymwear coordi preserves the reference for each gender in general mode',async()=>{
+ for(const [gender,label,id,other] of [['여성','화이트 롱슬리브 레깅스 세트','93df04','차콜 트레이닝 세트'],['남성','차콜 트레이닝 세트','d8c347','화이트 롱슬리브 레깅스 세트']]){
+  const {r,click,calls}=await open();await click(gender);await click('코디');
+  await act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange('스포티'));
+  assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']===other).length,0);
+  await click(label);await click('만들기');assert.equal(calls[0].mode,'general');assert.deepEqual(calls[0].costumeIds,[id]);
+ }
 });

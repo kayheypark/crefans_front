@@ -17,7 +17,7 @@ import {AiPresetPager} from '@/components/crefans/studio/AiPresetPager';
 import e from '@/components/crefans/studio/ai-photo.module.css';
 import {aiPhotoKinds,aiPhotoPresetText} from '@/lib/crefans/ai-photo';
 import {AI_PHOTO_KEEP_ORIGINAL,aiPhotoPresetIsNew,aiPhotoMakeupGender,aiPhotoPresetImage,aiPhotoPresetMatches,aiPhotoPresetPage,aiPhotoPresetTitle,aiPhotoPresets,type AiPhotoBackgroundCategory,type AiPhotoPosePosture} from '@/lib/crefans/ai-photo-presets';
-import {aiPhotoCostumeCategories,aiPhotoCostumes,type AiPhotoCostumeCategory,AI_PHOTO_COSTUME_HINT} from '@/lib/crefans/ai-photo-costumes';
+import {aiPhotoCostumeCategories,aiPhotoCostumes,cosplayCostumes,type AiPhotoCostumeCategory,AI_PHOTO_COSTUME_HINT} from '@/lib/crefans/ai-photo-costumes';
 import {aiPhotoSortByUsage} from '@/lib/crefans/ai-photo-popularity';
 import type {AiPhotoKind} from '@/types/crefans-studio-management';
 import {designVariables} from '@/lib/design/tokens';
@@ -121,11 +121,11 @@ export function LandingPresetBrowser({onPicked,onChoose,onTab}:{onPicked?:(picke
   const first=Object.keys(restored)[0] as AiPhotoKind|undefined;
   if(first){setPickedState(restored);onPicked?.(restored);setKind(first);
    const costume=aiPhotoCostumes.find(item=>aiPhotoPresetText(item.prompt)===restored.outfit?.[0]);
-   if(costume)setCostumeCategory(costume.category);
+   if(costume&&costume.category!=='gymwear')setCostumeCategory(costume.category);
   }
  },[onPicked]);
  const setPicked=(update:(previous:Record<string,string[]>)=>Record<string,string[]>)=>{const next=update(picked);setPickedState(next);onPicked?.(next);};
- const costumes=aiPhotoSortByUsage('outfit',aiPhotoCostumes.filter(item=>query.trim()?aiPhotoPresetMatches(query,item.name,item.detail,aiPhotoCostumeCategories.find(c=>c.value===item.category)!.label):item.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew);
+ const costumes=aiPhotoSortByUsage('outfit',cosplayCostumes.filter(item=>query.trim()?aiPhotoPresetMatches(query,item.name,item.detail,aiPhotoCostumeCategories.find(c=>c.value===item.category)!.label):item.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew);
  const preset=aiPhotoPresetPage(kind,page,'original',query,kind==='pose'?posture:undefined,kind==='background'?backgroundCategory:undefined);
  const chosen=picked[kind]||[];
  function change(next:AiPhotoKind){if(next!==kind)onTab?.(next);setKind(next);setPage(0);setQuery('');}
