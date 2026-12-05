@@ -164,6 +164,7 @@
 
 .costumeCategoryPicker [data-select=trigger] img{width:36px;height:24px;aspect-ratio:auto;object-fit:contain;border-radius:4px;background:white}
 .costumeCategoryPicker [data-select=popup] [role=option] img{width:48px;height:28px;aspect-ratio:auto;object-fit:contain;border-radius:4px;background:white}
+.coordiCategoryPicker [data-select=trigger] img,.coordiCategoryPicker [data-select=popup] [role=option] img{background:transparent}
 
 .genderPicker{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:#525866}.genderPicker>div{display:flex;gap:4px}.genderPicker button{border:1px solid #e5e7eb;background:#fff;color:inherit;border-radius:8px;padding:7px 10px;font:inherit;cursor:pointer}.genderPicker button[aria-pressed=true]{border-color:#9b7cf8;background:#f4f0ff;color:#6545ba}
 
