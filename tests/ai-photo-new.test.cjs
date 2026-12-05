@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {loadTypeScript}=require('./load-typescript.cjs');
 const now=Date.parse('2026-12-18T03:00:00Z'),addedAt=new Date(now).toISOString();
-const releases=['costume','outfit','makeup','contacts','skin','expression','pose','background','camera','lens','body'].map(kind=>({kind,key:'fresh',category:'fresh-group',active:true,addedAt}));
+const releases=['costume','coordi','outfit','makeup','contacts','skin','expression','pose','background','camera','lens','body'].map(kind=>({kind,key:'fresh',category:'fresh-group',active:true,addedAt}));
 const N=loadTypeScript('lib/crefans/ai-photo-new.ts',{'./ai-photo-releases':{aiPhotoPresetReleases:releases}});
 test('NEW lasts exactly seven elapsed days; absent, malformed and future dates are not NEW',()=>{
  assert.equal(N.aiPhotoAddedIsNew(addedAt,now),true);

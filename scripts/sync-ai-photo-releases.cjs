@@ -5,13 +5,13 @@ const {loadTypeScript}=require('../tests/load-typescript.cjs');
 const file='lib/crefans/ai-photo-releases.ts';
 const {aiPhotoCatalog}=loadTypeScript('lib/crefans/ai-photo-catalog.ts');
 const {aiPhotoPresetReleases:previous}=loadTypeScript(file);
-const items=aiPhotoCatalog().groups.flatMap(group=>group.items.map(item=>({kind:group.key,key:group.key==='costume'?item.id:item.referenceId||item.title,category:item.category,title:item.title})));
+const items=aiPhotoCatalog().groups.flatMap(group=>group.items.map(item=>({kind:group.key,key:group.key==='costume'||group.key==='coordi'?item.id:item.referenceId||item.title,category:item.category,title:item.title})));
 const {aiPhotoPresets,aiPhotoPresetTitles}=loadTypeScript('lib/crefans/ai-photo-presets.ts');
 items.push(...aiPhotoPresets.body.map((_,index)=>({kind:'body',key:aiPhotoPresetTitles.body[index],category:'',title:aiPhotoPresetTitles.body[index]})));
 const bootstrap=process.argv.includes('--bootstrap');
 let history=[];
 if(bootstrap){
- const log=execFileSync('git',['log','--reverse','--format=RELEASE_DATE:%aI','-p','--','lib/crefans/ai-photo-presets.ts','lib/crefans/ai-photo-costumes.ts','lib/crefans/ai-photo-backgrounds.ts','lib/crefans/ai-photo-outfits.ts','lib/crefans/ai-photo.ts'],{encoding:'utf8',maxBuffer:64*1024*1024});
+ const log=execFileSync('git',['log','--reverse','--format=RELEASE_DATE:%aI','-p','--','lib/crefans/ai-photo-presets.ts','lib/crefans/ai-photo-costumes.ts','lib/crefans/ai-photo-backgrounds.ts','lib/crefans/ai-photo-outfits.ts','lib/crefans/ai-photo-coordi.ts','lib/crefans/ai-photo.ts'],{encoding:'utf8',maxBuffer:64*1024*1024});
  let date;for(const line of log.split('\n')){if(line.startsWith('RELEASE_DATE:'))date=line.slice(13);else if(line.startsWith('+')&&!line.startsWith('+++'))history.push({date,line});}
 }
 let added=0,changed=0;
