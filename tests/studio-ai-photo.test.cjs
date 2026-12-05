@@ -1280,6 +1280,9 @@ test('skin cards select one cosmetic finish and submit it through the photo edit
  const {r,click,calls}=await open();
  await click('피부');
  for(const title of ['물광','오일','흰색페인트','검정페인트','은색페인트','금색페인트'])assert.ok(r.root.findByProps({'aria-label':title}));
+ const goldImage=()=>r.root.findByProps({'aria-label':'금색페인트'}).findByType('img').props.src;
+ assert.match(goldImage(),/skin-female-06-v2\.webp$/);
+ await click('남성');assert.match(goldImage(),/skin-male-06-v2\.webp$/);
  const original=()=>r.root.findByProps({'aria-label':'원본 유지'});
  assert.equal(original().props['aria-pressed'],true);
  await click('물광');await click('원본 유지');
@@ -1359,4 +1362,38 @@ test('Christmas costume keeps the editor theme across filter tabs until removed 
   await firstCard();await tab('배경');assert.equal(themed(),false);
   await tab('옷');await firstCard();await group('nikke');await firstCard();await tab('메이크업');assert.equal(themed(),false);
  }finally{await act(async()=>r.unmount());}
+});
+
+test('general coordi filters and replaces the previous outfit in the generation request',async()=>{
+ const {r,calls,click}=await open();
+ const tabs=r.root.findByProps({'aria-label':'편집 카테고리'}).findAllByType('button');
+ assert.match(text(tabs[0]),/코디$/);assert.match(text(tabs[1]),/옷$/);
+ await click('코디');
+ const style=name=>act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange(name));
+ const cards=()=>r.root.findByProps({'aria-label':'크레팬스 오리지널 코디'}).findAllByType('button');
+ assert.equal(cards().length,9);
+ await click('다음 의상 페이지');assert.equal(cards().length,1);
+ for(const [name,count] of [['오피스룩',2],['럭셔리',3],['데일리',4],['스포티',1]]){
+  await style(name);assert.equal(cards().length,count);
+ }
+ await click('코발트 트랙');await style('오피스룩');await click('블랙 랩');await click('만들기');
+ assert.equal(calls.length,1);assert.equal(calls[0].mode,'general');assert.equal(calls[0].kind,'outfit');
+ assert.match(calls[0].prompt,/검정 랩 블라우스/);assert.match(calls[0].prompt,/프레임 안/);assert.doesNotMatch(calls[0].prompt,/코발트/);
+});
+
+test('clothes and coordi ask before replacing in either direction and cancel keeps the selection',async()=>{
+ const {r,click,calls}=await open();
+ const tab=name=>act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n).endsWith(name)).props.onClick());
+ const selected=name=>r.root.findByProps({'aria-label':name}).props['aria-pressed'];
+ const modal=name=>r.root.findAll(n=>n.props.role==='dialog'&&n.props['aria-label']===name).length>0;
+ await tab('옷');await click('화이트 블라우스');await tab('코디');
+ assert.equal(modal('코디로 바꿀까요?'),false);
+ await click('차콜 셔링 미니');assert.equal(modal('코디로 바꿀까요?'),true);
+ await click('그대로 두기');await tab('옷');assert.equal(selected('화이트 블라우스'),true);
+ await tab('코디');await click('차콜 셔링 미니');await click('코디로 바꾸기');assert.equal(selected('차콜 셔링 미니'),true);
+ await tab('옷');assert.equal(selected('화이트 블라우스'),false);await click('화이트 블라우스');assert.equal(modal('옷으로 바꿀까요?'),true);
+ await click('그대로 두기');await tab('코디');assert.equal(selected('차콜 셔링 미니'),true);
+ await tab('옷');await click('화이트 블라우스');await click('옷으로 바꾸기');assert.equal(selected('화이트 블라우스'),true);
+ await tab('코디');assert.equal(selected('차콜 셔링 미니'),false);assert.equal(calls.length,0);
+ await act(async()=>r.unmount());
 });
