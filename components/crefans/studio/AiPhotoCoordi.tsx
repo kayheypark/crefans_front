@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {coordiSets,coordiStyles} from '@/lib/crefans/ai-photo-coordi';
 import {aiPhotoCostumeAvailable} from '@/lib/crefans/ai-photo-costumes';
+import {aiPhotoGroupIsNew} from '@/lib/crefans/ai-photo-new';
 import {SelectField} from '@/components/ui/SelectField';
 import {WardrobeGrid} from './AiPhotoWardrobe';
 import s from './ai-photo.module.css';
@@ -16,5 +17,5 @@ export function AiPhotoCoordi({selected,onPick,disabled,targetGender}:{targetGen
  const cards=sets.map(set=>({...set,description:set.items,selected:selected(set.prompt)}));
  return <WardrobeGrid key={style} cards={cards} label="크레팬스 오리지널 코디" disabled={disabled} onPick={onPick}
   categoryPicker={<SelectField className={`${s.costumeCategoryPicker} ${s.coordiCategoryPicker}`} label="코디 스타일" hideLabel value={style}
-   options={styleOptions} onChange={setStyle} disabled={disabled}/>}/>;
+   options={styleOptions.map(option=>({...option,badge:aiPhotoGroupIsNew('coordi',option.value==='전체'?undefined:option.value)?'NEW':undefined}))} onChange={setStyle} disabled={disabled}/>}/>;
 }
