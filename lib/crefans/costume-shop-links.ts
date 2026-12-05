@@ -395,7 +395,7 @@ export function costumeShopLink(outfitPrompts:string[],targetGender?:string){
  return null;
 }
 
-const searchTerms:Record<string,string>={'93df04':'여성 짐웨어 레깅스','ca7e53':'동탄 미시룩'};
+const searchTerms:Record<string,string>={'d8c347':'남성 짐웨어 반팔 반바지 세트','93df04':'여성 짐웨어 레깅스','ca7e53':'동탄 미시룩'};
 export function costumeShopOffer(costume:AiPhotoCostume,targetGender?:string){
   const appearance=aiPhotoCostumeAppearance(costume,targetGender);
   const shopName=costume.id==='c09d74'?'흰 튜브탑':undefined;
