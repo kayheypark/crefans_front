@@ -1429,3 +1429,12 @@ test('hair style and dye reset independently in both modes',async()=>{
   assert.match(calls[0].prompt,/플래티넘 화이트/);assert.doesNotMatch(calls[0].prompt,/핑크/);
  }
 });
+
+test('black sheer wrap is a prompt-only luxury coordination',async()=>{
+ const {r,click,calls}=await open({},true);
+ await click('일반 모드');
+ await act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange('럭셔리'));
+ await click('블랙 시어 랩 셋업');await click('만들기');
+ assert.equal(calls[0].mode,'general');assert.equal(calls[0].costumeIds?.length??0,0);
+ assert.match(calls[0].prompt,/검정 시어 셔츠/);assert.match(calls[0].prompt,/아이보리 하이웨이스트 랩 미니스커트/);
+});

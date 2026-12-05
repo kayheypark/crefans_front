@@ -3,6 +3,7 @@ import {aiPhotoCostumes} from './ai-photo-costumes';
 import {aiPhotoPresetText} from './ai-photo';
 export const coordiStyles=['오피스룩','럭셔리','데일리','짐웨어'] as const;
 const originalSets=[
+ {id:35, name:"블랙 시어 랩 셋업", items:"시어 셔츠 · 블랙 이너 · 랩 미니", style:"럭셔리", outfit:"칼라와 단추 여밈이 있는 검정 시어 셔츠를 불투명한 검정 이너 위에 입고 소매를 팔꿈치까지 걷은 코디. 셔츠는 아이보리 하이웨이스트 랩 미니스커트 안으로 넣고, 스커트 앞면은 사선으로 겹쳐지며 자연스럽게 주름지는 디자인"},
  {id:11, name:"시어 셔츠 미니", style:"오피스룩", outfit:"하늘색 시어 셔츠와 같은 색 이너, 차콜 펜슬 미니스커트, 검정 슬링백"},
  {id:12, name:"백리스 블랙 드레스", style:"럭셔리", outfit:"등이 U자로 파인 검정 오프숄더 긴팔 미니드레스와 검정 힐"},
  {id:13, name:"블랙 러닝 쇼츠", style:"짐웨어", outfit:"검정 크롭 러닝 탱크톱, 옆트임 러닝 쇼츠와 흰 운동화"},
