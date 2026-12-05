@@ -7669,3 +7669,5 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 2026-12-05 개발 검증본 96976ce3에서 코디 선택기와 최종 썸네일 5종을 운영 후보에 반영. 오피스룩 상체·검정 짐웨어 전신 v5, 전체·럭셔리·데일리 v4. 편집기 테스트 2건 통과.
 - 2026-12-05 짐웨어 썸네일만 기존 러닝 모델의 머리~허리 상체로 크롭. 투명 192px WebP v6.
 - 2026-12-05 일반 모드 진입 시 코디 기본 선택. 개발 f1dd9615의 편집기 변경 및 회귀 검사 적용. 운영 후보에서 코디 관련 테스트 3건 통과.
+- 운영 검증 완료: 8ba1d710 / coordi-entry-1205, 2026-12-05 14:20 KST 배포 exit 0. Chrome 390×844에서 /service/try 일반 모드 첫 코디 선택·옷 전환·재진입 시 코디 복귀 확인(node /tmp/coordi-entry-production.cjs, exit 0).
+- 2026-12-05 승인된 가상 모델 2안으로 코디 24종 추가(스타일별 6종, ID 11~34). Seedream 5.5로 6착장씩 4회 생성, 4장 육안 확인 후 개별 WebP 제작. 원본 및 영수증 ~/Pictures/crefans-original-ten/coordi-four-draft/final-six-{0..3}.png(.json). 기존 항목 ID 및 노출 유지. 운영 후보 검사 node --test --test-force-exit --test-name-pattern=coordi tests/studio-ai-photo.test.cjs 3/3.

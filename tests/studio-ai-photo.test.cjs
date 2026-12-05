@@ -1373,13 +1373,13 @@ test('general coordi filters and replaces the previous outfit in the generation 
  const style=name=>act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange(name));
  const cards=()=>r.root.findByProps({'aria-label':'크레팬스 오리지널 코디'}).findAllByType('button');
  assert.equal(cards().length,9);
- await click('다음 의상 페이지');assert.equal(cards().length,2);
- for(const [name,count] of [['오피스룩',2],['럭셔리',3],['데일리',4],['짐웨어',2]]){
+ await click('다음 의상 페이지');assert.equal(cards().length,9);
+ for(const [name,count] of [['오피스룩',8],['럭셔리',9],['데일리',9],['짐웨어',8]]){
   await style(name);assert.equal(cards().length,count);
  }
- await click('코발트 트랙');await style('오피스룩');await click('블랙 랩');await click('만들기');
+ await click('코발트 트랙');await style('오피스룩');await click('시어 셔츠 미니');await click('만들기');
  assert.equal(calls.length,1);assert.equal(calls[0].mode,'general');assert.equal(calls[0].kind,'outfit');
- assert.match(calls[0].prompt,/검정 랩 블라우스/);assert.match(calls[0].prompt,/프레임 안/);assert.doesNotMatch(calls[0].prompt,/코발트/);
+ assert.match(calls[0].prompt,/하늘색 시어 셔츠/);assert.match(calls[0].prompt,/프레임 안/);assert.doesNotMatch(calls[0].prompt,/코발트/);
 });
 
 test('clothes and coordi ask before replacing in either direction and cancel keeps the selection',async()=>{
@@ -1389,13 +1389,13 @@ test('clothes and coordi ask before replacing in either direction and cancel kee
  const modal=name=>r.root.findAll(n=>n.props.role==='dialog'&&n.props['aria-label']===name).length>0;
  await tab('옷');await click('화이트 블라우스');await tab('코디');
  assert.equal(modal('코디로 바꿀까요?'),false);
- await click('차콜 셔링 미니');assert.equal(modal('코디로 바꿀까요?'),true);
+ await click('시어 셔츠 미니');assert.equal(modal('코디로 바꿀까요?'),true);
  await click('그대로 두기');await tab('옷');assert.equal(selected('화이트 블라우스'),true);
- await tab('코디');await click('차콜 셔링 미니');await click('코디로 바꾸기');assert.equal(selected('차콜 셔링 미니'),true);
+ await tab('코디');await click('시어 셔츠 미니');await click('코디로 바꾸기');assert.equal(selected('시어 셔츠 미니'),true);
  await tab('옷');assert.equal(selected('화이트 블라우스'),false);await click('화이트 블라우스');assert.equal(modal('옷으로 바꿀까요?'),true);
- await click('그대로 두기');await tab('코디');assert.equal(selected('차콜 셔링 미니'),true);
+ await click('그대로 두기');await tab('코디');assert.equal(selected('시어 셔츠 미니'),true);
  await tab('옷');await click('화이트 블라우스');await click('옷으로 바꾸기');assert.equal(selected('화이트 블라우스'),true);
- await tab('코디');assert.equal(selected('차콜 셔링 미니'),false);assert.equal(calls.length,0);
+ await tab('코디');assert.equal(selected('시어 셔츠 미니'),false);assert.equal(calls.length,0);
  await act(async()=>r.unmount());
 });
 
