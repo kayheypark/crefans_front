@@ -729,5 +729,6 @@ export const aiPhotoPresetReleases:{kind:string;key:string;category:string;activ
  {"kind":"coordi","key":"coordi-9","category":"데일리","active":true,"addedAt":"2026-12-05T12:17:59+09:00"},
  {"kind":"coordi","key":"coordi-10","category":"럭셔리","active":true,"addedAt":"2026-12-05T12:17:59+09:00"},
  {"kind":"coordi","key":"d8c347","category":"짐웨어","active":true,"addedAt":"2026-12-05T02:06:47.950642+00:00"},
- {"kind":"coordi","key":"93df04","category":"짐웨어","active":true,"addedAt":"2026-12-04T14:28:11.683917+00:00"}
+ {"kind":"coordi","key":"93df04","category":"짐웨어","active":true,"addedAt":"2026-12-04T14:28:11.683917+00:00"},
+ {"kind":"costume","key":"88da10","category":"christmas","active":true,"addedAt":"2026-12-05T08:12:46.630Z"}
 ];
