@@ -7723,3 +7723,18 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - 2026-12-05 코디 선택기 5개 항목(전체·오피스룩·럭셔리·데일리·짐웨어)에 전용 SVG 로고를 연결. 공통 SelectField가 목록 및 선택 버튼에 표시. 편집기 회귀 검사 2건 통과.
 - 2026-12-05 코디 로고 5개 v2 투명 SVG 및 선택기 이미지 흰 배경 제거. 오피스룩 네이비 재킷, 럭셔리 버건디 클러치, 전체 보라 격자. sharp 렌더 5개 알파 확인.
 - 2026-12-05 일반 모드 코디 5개 스타일 로고를 각 의상에 맞춘 가상 성인 여성 실사 컷으로 교체. 투명 WebP 144px, 5개 알파/불투명 픽셀 검사·편집기 테스트 2건 통과.
+- 2026-12-05 Seedream 5.5로 코디 실사 룩북 시안 1회 생성. 5개 투명 WebP와 로컬 이미지 교체 미리보기: ~/Pictures/crefans-original-ten/seedream-lookbook-v4/ (manifest.json, preview.png, picker-preview.png). 운영은 v3, 신규 시안은 비교용.
+- 2026-12-05 오피스룩 비서 콘셉트 시안: Seedream 1회, 일정표·펜과 타이 블라우스/베스트 착장 육안 확인. 투명 office-secretary.webp와 확대 PNG는 기존 v4 시안 폴더에 저장. 운영 적용 전.
+- 2026-12-05 럭셔리 코디 시안: Seedream 1회. 단발·검정 피티드 오프숄더를 400px/32px로 육안 확인. 투명 luxury-bob.webp와 미리보기는 v4 시안 폴더에 저장. 운영 적용 전.
+- 2026-12-05 데일리 코디 시안: Seedream 1회, 밝은 회색 오버핏 후드티와 후드 끝을 잡는 포즈. 400px/32px 육안 확인. v4 시안 폴더에 daily-hoodie.webp 및 미리보기 저장. 운영 적용 전.
+- 2026-12-05 짐웨어 시안: 기존 gym.webp 참조로 Seedream 1회, 로즈 핑크 운동 상의·팔짱 낀 옆모습 확인. v4 시안 폴더에 투명 gym-pink.webp 및 미리보기 저장. 운영 적용 전.
+- 2026-12-05 짐웨어 전신 시안: Seedream 1회, 기존 핑크 모델 참조. 나이키 스타일 크롭 러닝 톱·블랙 쇼츠·흰 운동화, 양발 포함 전신 확인. Vision 누끼 및 정사각 썸네일 제작, v4 폴더 gym-pink-run.webp. 운영 적용 전.
+- 2026-12-05 오피스룩 수정 시안: Seedream 1회, 턱선 똑단발·하늘색 셔츠 단독 상반신 육안 확인. 투명 office-sky-bob.webp 및 미리보기는 v4 시안 폴더. 운영 적용 전.
+- 2026-12-05 코디 5종 시안의 가상 모델 설정을 만 20세로 통일. Seedream 응답 200×5, 각 프롬프트 나이 및 5종 의상·짐웨어 양발 육안 확인. v4/age20/에 투명 WebP, preview.png, manifest.json 저장. 운영 적용 전.
+- 2026-12-05 럭셔리 변형: age20/luxury.png를 참조해 Seedream 1회. 검정 오프숄더의 U형 등 파임·양어깨가 보이는 후면 구도 육안 확인. age20/luxury-back.webp와 확대 PNG 저장. 운영 적용 전.
+- 2026-12-05 오피스룩 하늘색 셔츠를 가슴선·허리선을 따른 여성 슬림핏으로 수정. Seedream 1회, 투명 썸네일과 최신 5종 합본 age20/preview-office-fitted.png 확인. 운영 반영 전.
+- 2026-12-05 오피스룩 F컵 목표 Seedream 2개 시안 비교. 하늘색 셔츠와 단발을 유지한 사선 컷 age20/office-curve.webp 선택. 이미지상 컵 실측은 불가하며 운영 반영 전.
+- 2026-12-05 오피스룩 여름 소재 변형: office-curve 참조 Seedream 1회, 어깨와 소매에 피부 톤이 은은하게 비치는 시안 확인. age20/office-voile.webp와 확대 PNG 저장. 운영 적용 전.
+- 2026-12-05 오피스룩 하의를 차콜 펜슬 스커트로 교체한 시안 제작. Seedream 1회, 무릎 위 치맛단과 기존 하늘색 셔츠 확인. age20/office-pencil-skirt.webp 및 미리보기 저장. 운영 적용 전.
+- 2026-12-05 오피스룩 로고용 허리 밀착 셔츠·짧은 차콜 스커트 시안. Seedream 1회, 치맛단 바로 아래 구도 확인. age20/office-mini-tucked.webp 및 48×28 축소본 저장. 운영 반영 전.
+- 2026-12-05 선택기 v4에 최신 만 20세 모델 5종 연결. 오피스=office-mini-tucked, 럭셔리=luxury-back, 데일리=후드, 짐웨어=전신. 개발 릴리스, 관련 테스트 2건 통과.
