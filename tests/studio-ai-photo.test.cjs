@@ -887,7 +887,7 @@ test('switching the person to male drops female tops/bottoms and shows male ones
 // 2026-11-15: every tab except outfit (and the body sliders, whose centre already reads 원본 유지) leads with a selected 원본 유지 card that sends nothing.
 test('keep-original card leads every non-outfit preset tab, has an image, hides in unrelated searches and adds nothing to the request',()=>{
  const fs=require('fs'),path=require('path');const {aiPhotoPresetPage,aiPhotoPresetImage,aiPhotoPresetTitle,AI_PHOTO_KEEP_ORIGINAL,aiPhotoKeepOriginalKinds}=loadTypeScript('lib/crefans/ai-photo-presets.ts');
- assert.deepEqual([...aiPhotoKeepOriginalKinds].sort(),['background','camera','contacts','expression','lens','makeup','pose','skin']);
+ assert.deepEqual([...aiPhotoKeepOriginalKinds].sort(),['background','camera','contacts','expression','hair','lens','makeup','pose','skin']);
  for(const kind of aiPhotoKeepOriginalKinds){const page=aiPhotoPresetPage(kind,0,'female');assert.equal(page.examples[0],AI_PHOTO_KEEP_ORIGINAL,kind);assert.equal(aiPhotoPresetTitle(kind,AI_PHOTO_KEEP_ORIGINAL),'원본 유지');assert.ok(fs.existsSync(path.join(__dirname,'..','public',aiPhotoPresetImage(kind,AI_PHOTO_KEEP_ORIGINAL))),kind);assert.equal(aiPhotoPresetPage(kind,0,'female','없는검색어').examples.length,0);assert.equal(aiPhotoPresetPage(kind,0,'female','원본').examples[0],AI_PHOTO_KEEP_ORIGINAL);}
  assert.ok(!aiPhotoPresetPage('outfit',0,'female').examples.includes(AI_PHOTO_KEEP_ORIGINAL));
  assert.equal(aiPhotoPresetPage('makeup',0,'female').pages,3);assert.equal(aiPhotoPresetPage('makeup',0,'female').total,18,'total counts real presets only');
