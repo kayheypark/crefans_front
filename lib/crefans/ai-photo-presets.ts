@@ -1,3 +1,4 @@
+import {hairColor,hairStyles} from './ai-photo-hair';
 import {aiPhotoReleaseIsNew} from './ai-photo-new';
 import {aiPhotoBackgrounds,aiPhotoBackgroundId} from './ai-photo-backgrounds';
 import {aiPhotoMaleBodyControls,aiPhotoBodyPrompt,aiPhotoPresetText} from './ai-photo';
@@ -52,6 +53,7 @@ export const aiPhotoPresets:Record<AiPhotoKind,readonly string[]>={
   '얼굴부터 손발까지 보이는 피부 전체를 불투명한 메탈릭 금색 바디페인트로 덮어줘. 얼굴의 이목구비와 옷은 유지해줘.',
  ],
  "makeup": aiPhotoMakeups.map(item=>item.prompt),
+ hair:hairStyles.map(style=>style.prompt),
  "expression": [
   aiPhotoNeutralExpressionPreset,
   "치아가 살짝 보이게 밝게 웃어줘.",
@@ -124,7 +126,7 @@ export function aiPhotoPosePosture(example:string):AiPhotoPosePosture{return sit
 
 // '원본 유지' 카드: 고르면 그 탭의 선택을 비운다. 아무것도 고르지 않은 상태와 같고 생성 요청에는 아무 문구도 넣지 않는다.
 export const AI_PHOTO_KEEP_ORIGINAL='__keep_original__';
-export const aiPhotoKeepOriginalKinds:readonly AiPhotoKind[]=['contacts','skin','makeup','expression','pose','background','camera','lens'];
+export const aiPhotoKeepOriginalKinds:readonly AiPhotoKind[]=['hair','contacts','skin','makeup','expression','pose','background','camera','lens'];
 // 메이크업은 여러 개를 함께 고를 수 있다(2026-11-15). 다른 탭은 탭마다 하나.
 export const aiPhotoMultiSelectKinds:readonly AiPhotoKind[]=['makeup'];
 
@@ -184,6 +186,7 @@ export const aiPhotoPresetTitles:Record<AiPhotoKind,readonly string[]>={
  "contacts":["블루 그레이"],
  "skin":["물광","오일","흰색페인트","검정페인트","은색페인트","금색페인트"],
  "makeup":aiPhotoMakeups.map(item=>item.title),
+ hair:hairStyles.map(style=>style.title),
  "expression":["무표정", "환한 미소", "잔잔한 미소", "눈웃음", "편안한 표정", "놀란 표정", "윙크", "활짝 웃기", "차분한 표정", "반가운 표정", "수줍은 미소", "힘 뺀 미소", "장난스러운 미소", "도도한 시선", "자신감 있는 미소", "턱 살짝 들기"],
  "pose":["손인사", "살짝 돌아서기", "두 손 모으기", "허리에 손", "고개 기울이기", "브이", "정면 서기", "작은 손인사", "앞으로 기대기", "턱에 손", "손하트", "옆모습 시선", "의자에 앉기", "벤치에 앉기", "쪼그려 앉기", "벽에 기대 쉬기", "바닥에 앉기", "시선 밖 스냅", "걷다 돌아보기", "대화하는 스냅", "계단에 앉기", "난간에 기대기", "기지개", "산책 스냅", "뒤돌아보기", "다리 넓혀 서기", "양팔 머리 위로", "의자 거꾸로 앉기", "다리 꼬아 앉기", "한쪽 무릎 세우기", "무릎 꿇고 앉기", "다리 모아 옆앉기", "카메라로 손 뻗기", "이마에 손 대기", "뒤로 손 짚고 기대기", "한 발 뒤로 접기", "양손으로 소품 들기", "무릎 안고 앉기", "앉아서 팔 올리기", "한쪽 무릎 들기", "한 손 머리에 올리기", "소품 어깨에 메기", "한 다리 뻗어 런지", "고양이 손 포즈", "검지 쉿 포즈", "의자 위 무릎 세워 앉기", "다리 뻗고 앉기", "안경 만지기", "옆으로 기대 눕기", "경례하기", "벽에 다리 올려 눕기", "누워서 올려보기", "엎드려 쓰러지기", "양팔 벌려 서기", "음료 마시기", "캐리어에 앉기", "거울 셀카", "오토바이 타기", "하이킥", "마이크 스탠드 잡기", "카메라 응시하기", "한 손 뒤로 룩북 포즈"],
  "background":["코믹월드", "내 방(밤 형광등)", "내 방(낮 형광등 끔)", "거실", "촬영스튜디오(흰배경)", "촬영스튜디오(검정배경)", "햇살 공원", "벚꽃길", "노을 바다", "도시 야경",...aiPhotoBackgrounds.map(item=>item.title)],
@@ -191,4 +194,4 @@ export const aiPhotoPresetTitles:Record<AiPhotoKind,readonly string[]>={
  "lens":["셀카 폰카(정면)", "거울샷", "DSLR", "대포카메라"],
  "body":["가슴 조금 작게", "가슴 조금 크게", "힙 조금 작게", "힙 조금 크게", "키 조금 작게", "키 조금 크게"]
 };
-export function aiPhotoPresetTitle(kind:AiPhotoKind,example:string,gender:'original'|'female'|'male'='original'){if(example===AI_PHOTO_KEEP_ORIGINAL)return '원본 유지';if(kind==='body'&&gender==='male'){const control=aiPhotoMaleBodyControls.find(item=>aiPhotoBodyPrompt(item.key,1)===example);if(control)return control.label;}return aiPhotoPresetTitles[kind][aiPhotoPresets[kind].indexOf(example)];}
+export function aiPhotoPresetTitle(kind:AiPhotoKind,example:string,gender:'original'|'female'|'male'='original'){if(kind==='hair'&&hairColor(example))return hairColor(example)!.title;if(example===AI_PHOTO_KEEP_ORIGINAL)return '원본 유지';if(kind==='body'&&gender==='male'){const control=aiPhotoMaleBodyControls.find(item=>aiPhotoBodyPrompt(item.key,1)===example);if(control)return control.label;}return aiPhotoPresetTitles[kind][aiPhotoPresets[kind].indexOf(example)];}

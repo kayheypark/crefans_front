@@ -1411,3 +1411,19 @@ test('gymwear coordi preserves the reference for each gender in general mode',as
   await click(label);await click('만들기');assert.equal(calls[0].mode,'general');assert.deepEqual(calls[0].costumeIds,[id]);
  }
 });
+
+test('hair style and dye reset independently in both modes',async()=>{
+ for(const mode of ['코스어 모드','일반 모드']){
+  const {r,click,calls}=await open({},true);
+  await click(mode);await click('헤어');
+  const selected=name=>r.root.findByProps({'aria-label':name}).props['aria-pressed'];
+  assert.equal(selected('원본 유지'),true);
+  await click('더블 번');await click('핑크');await click('원본 유지');
+  assert.equal(selected('원본 유지'),true);
+  await click('양갈래 땋기');await click('원래 색');
+  assert.equal(selected('양갈래 땋기'),true);
+  await click('블론드');await click('만들기');
+  assert.equal(calls[0].kind,'hair');assert.match(calls[0].prompt,/낮게 땋아/);
+  assert.match(calls[0].prompt,/블론드/);assert.doesNotMatch(calls[0].prompt,/핑크/);
+ }
+});
