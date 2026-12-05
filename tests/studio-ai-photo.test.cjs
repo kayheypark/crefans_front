@@ -1420,12 +1420,12 @@ test('hair style and dye reset independently in both modes',async()=>{
   assert.equal(r.root.findAllByProps({'aria-label':'더블 번 가발'}).length,0);
   const selected=name=>r.root.findByProps({'aria-label':name}).props['aria-pressed'];
   assert.equal(selected('원본 유지'),true);
-  await click('더블 번');await click('핑크');await click('원본 유지');
+  await click('더블 번');await click('핑크');await act(async()=>r.root.findByProps({'aria-label':'원본 유지'}).props.onClick());
   assert.equal(selected('원본 유지'),true);
-  await click('양갈래 땋기');await click('원래 색');
+  await click('양갈래 땋기');await click('헤어 컬러 원본 유지');
   assert.equal(selected('양갈래 땋기'),true);
-  await click('블론드');await click('만들기');
+  await click('다음 헤어 컬러 페이지');await click('탈색 1회');await click('탈색 백발');await click('이전 헤어 컬러 페이지');await click('만들기');
   assert.equal(calls[0].kind,'hair');assert.match(calls[0].prompt,/낮게 땋아/);
-  assert.match(calls[0].prompt,/블론드/);assert.doesNotMatch(calls[0].prompt,/핑크/);
+  assert.match(calls[0].prompt,/플래티넘 화이트/);assert.doesNotMatch(calls[0].prompt,/핑크/);
  }
 });
