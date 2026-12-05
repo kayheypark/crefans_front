@@ -5,9 +5,9 @@ import {SelectField} from '@/components/ui/SelectField';
 import {WardrobeGrid} from './AiPhotoWardrobe';
 import s from './ai-photo.module.css';
 
-const logoNames={전체:'all',오피스룩:'office',럭셔리:'luxury',데일리:'daily',짐웨어:'gym'} as const;
+const logoNames={전체:'all-v4',오피스룩:'office-v5',럭셔리:'luxury-v4',데일리:'daily-v4',짐웨어:'gym-v5'} as const;
 const styleOptions=(['전체',...coordiStyles] as const).map(value=>({
- value,label:value,image:`/brand/ai-photo/category-logos/coordi-${logoNames[value]}-v3.webp`,
+ value,label:value,image:`/brand/ai-photo/category-logos/coordi-${logoNames[value]}.webp`,
 }));
 
 export function AiPhotoCoordi({selected,onPick,disabled,targetGender}:{targetGender:string;selected:(prompt:string)=>boolean;onPick:(prompt:string)=>void;disabled:boolean}){
