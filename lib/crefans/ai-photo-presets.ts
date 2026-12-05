@@ -1,4 +1,4 @@
-import {hairColor,hairStyles,hairIcon,hairPartFor,hairStyleImage,type HairPart} from './ai-photo-hair';
+import {hairColor,hairStyles,hairIcon} from './ai-photo-hair';
 import {aiPhotoReleaseIsNew} from './ai-photo-new';
 import {aiPhotoBackgrounds,aiPhotoBackgroundId} from './ai-photo-backgrounds';
 import {aiPhotoMaleBodyControls,aiPhotoBodyPrompt,aiPhotoPresetText} from './ai-photo';
@@ -137,10 +137,10 @@ export function aiPhotoPresetIsNew(kind:AiPhotoKind,example:string){
  return example!==AI_PHOTO_KEEP_ORIGINAL&&aiPhotoReleaseIsNew(kind,kind==='background'?aiPhotoBackgroundId(example)||aiPhotoPresetTitle(kind,example):kind==='outfit'?aiPhotoOutfitByPrompt(example)?.id||aiPhotoPresetTitle(kind,example):aiPhotoPresetTitle(kind,example));
 }
 
-export function aiPhotoPresetPage(kind:AiPhotoKind,page:number,gender:'original'|'female'|'male'='original',query='',posture?:AiPhotoPosePosture,backgroundCategory?:AiPhotoBackgroundCategory,outfitPart?:AiPhotoOutfitPart,hairPart?:HairPart){
+export function aiPhotoPresetPage(kind:AiPhotoKind,page:number,gender:'original'|'female'|'male'='original',query='',posture?:AiPhotoPosePosture,backgroundCategory?:AiPhotoBackgroundCategory,outfitPart?:AiPhotoOutfitPart){
  const available=kind==='body'&&gender==='male'?aiPhotoMaleBodyControls.map(control=>aiPhotoBodyPrompt(control.key,1)):kind==='makeup'&&gender!=='original'?aiPhotoPresets.makeup.filter(example=>aiPhotoMakeupGender(example)===gender):aiPhotoPresets[kind];
  const ordered=kind==='pose'?[...aiPhotoPresets.pose.slice(12),...aiPhotoPresets.pose.slice(0,12)]:available;
- const examples=aiPhotoSortByUsage(kind,ordered.filter(example=>(kind!=='hair'||!hairPart||hairPartFor(example)===hairPart)&&(kind!=='background'||!backgroundCategory||aiPhotoBackgroundCategory(example)===backgroundCategory)&&(kind!=='pose'||!posture||aiPhotoPosePosture(example)===posture)&&(kind!=='outfit'||((gender==='original'||aiPhotoOutfitByPrompt(example)?.gender===gender)&&(!outfitPart||aiPhotoOutfitByPrompt(example)?.part===outfitPart)))&&aiPhotoPresetMatches(query,aiPhotoPresetTitle(kind,example,gender),example)),example=>kind==='background'&&aiPhotoBackgroundId(example)||aiPhotoPresetTitle(kind,example,gender),example=>aiPhotoPresetIsNew(kind,example));
+ const examples=aiPhotoSortByUsage(kind,ordered.filter(example=>(kind!=='background'||!backgroundCategory||aiPhotoBackgroundCategory(example)===backgroundCategory)&&(kind!=='pose'||!posture||aiPhotoPosePosture(example)===posture)&&(kind!=='outfit'||((gender==='original'||aiPhotoOutfitByPrompt(example)?.gender===gender)&&(!outfitPart||aiPhotoOutfitByPrompt(example)?.part===outfitPart)))&&aiPhotoPresetMatches(query,aiPhotoPresetTitle(kind,example,gender),example)),example=>kind==='background'&&aiPhotoBackgroundId(example)||aiPhotoPresetTitle(kind,example,gender),example=>aiPhotoPresetIsNew(kind,example));
  // 2026-11-15: 의상·신체 보정을 뺀 탭은 첫 카드로 '원본 유지'를 둔다(그 탭은 바꾸지 않음). total은 실제 프리셋 수만 센다.
  const listed=[...(aiPhotoKeepOriginalKinds.includes(kind)&&aiPhotoPresetMatches(query,'원본 유지')?[AI_PHOTO_KEEP_ORIGINAL]:[]),...examples],pages=Math.max(1,Math.ceil(listed.length/AI_PHOTO_PRESET_PAGE_SIZE));
  const index=((page%pages)+pages)%pages;
@@ -165,7 +165,7 @@ export function aiPhotoPresetImage(kind:AiPhotoKind,example:string,gender:'origi
   const index=aiPhotoPresets.skin.indexOf(example)+1;
   return `/brand/ai-photo/presets/skin-${male?'male':'female'}-${String(index).padStart(2,'0')}-v2.webp`;
  }
- if(kind==='hair')return example===AI_PHOTO_KEEP_ORIGINAL?hairIcon:hairStyleImage(example);
+ if(kind==='hair'&&example===AI_PHOTO_KEEP_ORIGINAL)return hairIcon;
  if(example===AI_PHOTO_KEEP_ORIGINAL)return `/brand/ai-photo/category-soft3d/${kind}-v2.png`;
  if(kind==='makeup'){const makeup=aiPhotoMakeups.find(item=>item.prompt===example);if(makeup)return `/brand/ai-photo/presets/${makeup.image}.webp`;}
  if(kind==='outfit'){const outfit=aiPhotoOutfitByPrompt(example);if(outfit)return aiPhotoOutfitImage(outfit);}

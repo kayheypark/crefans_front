@@ -739,13 +739,5 @@ export const aiPhotoPresetReleases:{kind:string;key:string;category:string;activ
  {"kind":"hair","key":"귀밑 숏보브","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"},
  {"kind":"hair","key":"양갈래 땋기","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"},
  {"kind":"hair","key":"하이 트윈테일","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"},
- {"kind":"hair","key":"더블 번","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"},
- {"kind":"hair","key":"앞머리 똑단발 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.648Z"},
- {"kind":"hair","key":"가르마 긴 생머리 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.649Z"},
- {"kind":"hair","key":"풀뱅 긴 생머리 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.649Z"},
- {"kind":"hair","key":"내추럴 롱 레이어드 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.649Z"},
- {"kind":"hair","key":"귀밑 숏보브 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.649Z"},
- {"kind":"hair","key":"양갈래 땋기 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.649Z"},
- {"kind":"hair","key":"하이 트윈테일 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.649Z"},
- {"kind":"hair","key":"더블 번 가발","category":"","active":true,"addedAt":"2026-12-05T14:49:09.649Z"}
+ {"kind":"hair","key":"더블 번","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"}
 ];

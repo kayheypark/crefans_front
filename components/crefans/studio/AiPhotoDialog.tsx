@@ -48,7 +48,7 @@ import Image from 'next/image';
 import {Dialog,TextAreaField} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import {aiPhotoSelectionLabels,type AiPhotoCaptionContext} from '@/lib/crefans/ai-photo-labels';
-import {hairColor,hairColors,hairPartFor,type HairPart} from '@/lib/crefans/ai-photo-hair';
+import {hairColor,hairColors} from '@/lib/crefans/ai-photo-hair';
 import {AI_PHOTO_BODY_OPEN,AI_PHOTO_DEFAULT_METHOD,AI_PHOTO_PROMPT_MAX,aiPhotoGenerationMethods,aiPhotoKinds,aiPhotoProblem,aiPhotoPresetText,aiPhotoBodyControls,updateAiPhotoBodySelection,buildAiPhotoPrompt,type AiPhotoPresetSelection,type AiPhotoPromptPart,AI_PHOTO_OWN_BACKGROUND_PROMPT} from '@/lib/crefans/ai-photo';
 import {Action,ActionLink} from '../ServiceUI';
 import {useCurrentSignupHref} from '../useCurrentLoginHref';
@@ -124,7 +124,6 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  const [backgroundCategory,setBackgroundCategory]=useState<AiPhotoBackgroundCategory>('indoor');
  const [ownBackgroundTab,setOwnBackgroundTab]=useState(false),[ownBackground,setOwnBackground]=useState<StudioMedia|null>(null),[uploadedBackgrounds,setUploadedBackgrounds]=useState<StudioMedia[]>([]),[backgroundUploading,setBackgroundUploading]=useState(false);
  const [posePosture,setPosePosture]=useState<AiPhotoPosePosture>('sitting');
- const [hairPart,setHairPart]=useState<HairPart>('머리');
  const [outfitPart,setOutfitPart]=useState<AiPhotoOutfitPart>('top');
  const {options:costumeOptions,isLocked:costumeLocked}=useCostumeLicenseOptions(),[licenseAlert,setLicenseAlert]=useState(false);
  const lockedOutfit=(items:{kind:string;prompt:string}[])=>items.some(item=>item.kind==='outfit'&&costumeLocked(aiPhotoCostumes.find(costume=>aiPhotoPresetText(costume.prompt)===aiPhotoPresetText(item.prompt))?.category));
@@ -140,7 +139,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  // 2026-11-19 user request: with no page chosen yet, a tab opens on the page of its selected preset (landing handoff included).
  const chosenHere=presetQuery.trim()?undefined:selectedPresets.find(item=>item.kind===kind),located=chosenHere?aiPhotoPresetLocation(kind,chosenHere.prompt,targetGender,outfitPart):null;
  const selectedPage=located&&(!located.posture||located.posture===posePosture)&&(!located.backgroundCategory||located.backgroundCategory===backgroundCategory)?located.page:0;
- const panelId=useId(),preset=aiPhotoPresetPage(kind,presetPages[kind]??selectedPage,targetGender,presetQuery,posePosture,backgroundCategory,outfitPart,hairPart);
+ const panelId=useId(),preset=aiPhotoPresetPage(kind,presetPages[kind]??selectedPage,targetGender,presetQuery,posePosture,backgroundCategory,outfitPart);
  function searchPresets(value:string){setPresetQuery(value);setPresetPages({});}
  function stepPreset(direction:number){if(busy||preset.pages<=1)return;setPresetPages(previous=>({...previous,[kind]:((previous[kind]??selectedPage)+direction+preset.pages)%preset.pages}));}
  function setCustom(value:string){setCustomPrompt(value);setError(buildPrompt(selectedPresets,value,targetGender).length>AI_PHOTO_PROMPT_MAX?'선택한 프리셋과 커스텀 프롬프트는 합쳐서 2000자까지 사용할 수 있어요.':'');}
@@ -200,9 +199,8 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  // 2026-11-19 user request: a tab opens on the costume category / posture / background category of its selected preset (the page follows, see selectedPage).
  const [revealed,setRevealed]=useState(0);
  function revealSelection(value:AiPhotoKind,selection=selectedPresets){
-  const chosen=selection.find(item=>item.kind===value&&(value!=='hair'||!hairColor(item.prompt)));if(!chosen)return;
+  const chosen=selection.find(item=>item.kind===value);if(!chosen)return;
   if(value==='outfit'){const costume=cosplayCostumes.find(item=>aiPhotoPresetText(item.prompt)===chosen.prompt);if(costume){setCostumeCategory(costume.category);setRevealed(count=>count+1);}return;}
-  if(value==='hair')setHairPart(hairPartFor(chosen.prompt));
   const location=aiPhotoPresetLocation(value,chosen.prompt,targetGender,outfitPart);if(!location)return;
   if(location.posture)setPosePosture(location.posture);if(location.backgroundCategory)setBackgroundCategory(location.backgroundCategory);}
  const [strokes,setStrokes]=useState<MaskStroke[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -298,10 +296,9 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   if(!open||!resumeEdit||resumeEdit===restoredEdit.current||!images.some(item=>item.id===resumeEdit.sourceId))return;
   restoredEdit.current=resumeEdit;
   const d=resumeEdit;
-  setSourceId(d.sourceId);setKind(d.kind);setCoordiTab(d.selectedPresets.some(item=>coordiSets.some(set=>set.prompt===item.prompt)));setSelectedPresets(d.selectedPresets.filter(p=>d.backgroundId||p.prompt!==AI_PHOTO_OWN_BACKGROUND_PROMPT));
+  setSourceId(d.sourceId);setKind(d.kind);setCoordiTab(d.selectedPresets.some(item=>coordiSets.some(set=>set.prompt===item.prompt)));setSelectedPresets(d.selectedPresets.filter(p=>(d.backgroundId||p.prompt!==AI_PHOTO_OWN_BACKGROUND_PROMPT)&&!(p.kind==='hair'&&p.prompt.endsWith('원래 머리카락은 가발 안에 정리해줘.'))));
   setCustomPrompt(d.customPrompt);setBodySelection(d.bodySelection);setTargetGender(d.targetGender);setGenderChosen(d.genderChosen);
   setAspectRatio(d.aspectRatio);setMethod(d.method);setCosplayOpen(d.cosplayOpen&&!d.selectedPresets.some(item=>coordiSets.some(set=>set.prompt===item.prompt)));setCostumeCategory(d.costumeCategory==='gymwear'?'christmas':d.costumeCategory);
-  setHairPart(hairPartFor(d.selectedPresets.find(item=>item.kind==='hair'&&!hairColor(item.prompt))?.prompt??''));
   setBackgroundCategory(d.backgroundCategory);setPosePosture(d.posePosture);setOutfitPart(d.outfitPart);
   if(d.backgroundId){const bg=editMedia(d.backgroundId);setUploadedBackgrounds([bg]);setOwnBackground(bg);setOwnBackgroundTab(true);}
  },[open,resumeEdit,images]);
@@ -459,7 +456,6 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
       if(next===null)return;event.preventDefault();chooseTab(editorKinds[next].value);event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
      }} disabled={busy}><AiPhotoCategoryIcon cosplay={cosplayOpen} kind={item.value}/><span>{item.label}</span>{activeTab===item.value&&<svg className={s.tabCheck} aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="m2 6 3 3 5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}</button>)}</div>
      {kind==='background'&&<div className={s.posePosture} role="group" aria-label="배경 카테고리">{(['indoor','outdoor'] as const).map(value=><button key={value} type="button" aria-pressed={!ownBackgroundTab&&backgroundCategory===value} disabled={busy} onClick={()=>{setOwnBackgroundTab(false);setBackgroundCategory(value);searchPresets('');}}>{value==='indoor'?'실내':'아웃도어'}{aiPhotoGroupIsNew('background',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}<button type="button" aria-pressed={ownBackgroundTab} disabled={busy} onClick={()=>setOwnBackgroundTab(true)}>내 사진</button></div>}
-     {kind==='hair'&&<div className={s.posePosture} role="group" aria-label="헤어 종류">{(['머리','가발'] as const).map(part=><button type="button" key={part} disabled={busy} aria-pressed={part===hairPart} onClick={()=>{setHairPart(part);searchPresets('');}}>{part}</button>)}</div>}
      {kind==='hair'&&<div className={s.posePosture} role="group" aria-label="헤어 컬러"><button type="button" disabled={busy} aria-pressed={!selectedPresets.some(item=>item.kind==='hair'&&hairColor(item.prompt))} onClick={()=>applyPresets(selectedPresets.filter(item=>item.kind!=='hair'||!hairColor(item.prompt)))}>원래 색</button>{hairColors.map(color=><button type="button" key={color.title} disabled={busy} aria-pressed={isPresetSelected(color.prompt)} onClick={()=>pickPreset(color.prompt)}>{color.title}</button>)}</div>}
      {activeTab==='outfit'&&!cosplayOpen&&<div className={s.posePosture} role="group" aria-label="옷 부위">{(['top','bottom'] as const).map(value=><button key={value} type="button" aria-pressed={outfitPart===value} disabled={busy} onClick={()=>{setOutfitPart(value);searchPresets('');}}>{value==='top'?'상의':'하의'}{aiPhotoGroupIsNew('outfit',`${targetGender}-${value}`)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
      {kind==='pose'&&<div className={s.posePosture} role="group" aria-label="포즈 자세">{(['sitting','standing'] as const).map(value=><button key={value} type="button" aria-pressed={posePosture===value} disabled={busy} onClick={()=>{setPosePosture(value);searchPresets('');}}>{value==='sitting'?'앉기':'서기'}{aiPhotoGroupIsNew('pose',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
