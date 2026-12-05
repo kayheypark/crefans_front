@@ -36,6 +36,6 @@ const originalSets=[
  {id:8, name:"파우더 리본", items:"니트 · 미디스커트 · 메리제인", style:"데일리", outfit:"리본 장식 파우더블루 반소매 니트, 아이보리 미디스커트와 메리제인"},
  {id:9, name:"샌드 유틸리티", items:"재킷 · 탱크톱 · 카고팬츠 · 워커", style:"데일리", outfit:"샌드색 유틸리티 재킷, 흰 탱크톱, 올리브 카고팬츠와 토프 워커"},
  {id:10, name:"테라코타 홀터", items:"홀터톱 · 랩스커트 · 샌들", style:"럭셔리", outfit:"테라코타 홀터톱과 같은 색 미디 랩스커트, 황갈색 플랫 샌들"}
-].map(set=>({...set,items:set.items??set.outfit,image:`/brand/ai-photo/coordi/look-${set.id}.webp`,prompt:`사진에 보이는 의상을 다음 코디 세트로 바꿔줘. ${set.outfit}. 원래 구도와 인물 비율을 유지하고 프레임 안에 보이는 부위만 적용해줘.`}));
+].map(set=>({...set,items:set.items??set.outfit,image:`/brand/ai-photo/coordi/look-${set.id}${set.id >= 11 && set.id <= 34 ? '-portrait' : ''}.webp`,prompt:`사진에 보이는 의상을 다음 코디 세트로 바꿔줘. ${set.outfit}. 원래 구도와 인물 비율을 유지하고 프레임 안에 보이는 부위만 적용해줘.`}));
 export const gymwearSets=aiPhotoCostumes.filter(item=>item.category==='gymwear');
 export const coordiSets=[...originalSets,...gymwearSets.map(item=>({id:item.id,name:item.name,items:item.detail,style:'짐웨어',image:item.image,prompt:aiPhotoPresetText(item.prompt)}))];

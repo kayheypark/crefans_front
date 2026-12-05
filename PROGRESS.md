@@ -7671,3 +7671,5 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 2026-12-05 일반 모드 진입 시 코디 기본 선택. 개발 f1dd9615의 편집기 변경 및 회귀 검사 적용. 운영 후보에서 코디 관련 테스트 3건 통과.
 - 운영 검증 완료: 8ba1d710 / coordi-entry-1205, 2026-12-05 14:20 KST 배포 exit 0. Chrome 390×844에서 /service/try 일반 모드 첫 코디 선택·옷 전환·재진입 시 코디 복귀 확인(node /tmp/coordi-entry-production.cjs, exit 0).
 - 2026-12-05 승인된 가상 모델 2안으로 코디 24종 추가(스타일별 6종, ID 11~34). Seedream 5.5로 6착장씩 4회 생성, 4장 육안 확인 후 개별 WebP 제작. 원본 및 영수증 ~/Pictures/crefans-original-ten/coordi-four-draft/final-six-{0..3}.png(.json). 기존 항목 ID 및 노출 유지. 운영 후보 검사 node --test --test-force-exit --test-name-pattern=coordi tests/studio-ai-photo.test.cjs 3/3.
+- 운영 432fa0d5 / coordi24-model-1205, 2026-12-05 16:25 KST. registry push 후 prune exit 141에서 이미지/커밋 재검증 및 공식 preflight·전송·교체·post로 재개, exit 0. node /tmp/coordi24-prod.cjs 운영 모바일 Chrome에서 24개 카드 모두 이미지 디코딩·선택 통과. 실사용자 사진 유료 생성은 미실행.
+- 2026-12-05 코디 썸네일 얼굴 잘림: 운영 390px에서 112×144 카드에 가로형 825×480 원본이 중앙 확대되어 얼굴이 잘림을 재현. ID 11~34 원본 시트에서 전신을 다시 추출해 540×720 세로 WebP 24개 생성·크기 확인. 파일 경로 버전 변경, 코디 그리드만 상단 정렬. 코디 테스트 3/3.
