@@ -8,7 +8,10 @@ export const hairStyles=[
  {title:'하이 트윈테일',prompt:'양쪽 관자 위에서 높이 묶은 두 갈래의 긴 포니테일로 바꿔줘.'},
  {title:'더블 번',prompt:'머리를 위쪽 양옆에 둥근 번 두 개로 말아 올려줘.'},
 ];
-export const hairColors=['핑크','애쉬 실버','블론드'].map(title=>({title,prompt:`머리색을 ${title}로 염색해줘.`}));
+export const hairColors=[
+ ['블랙','#25232A'],['초코 브라운','#67483C'],['코퍼','#B86842'],['블론드','#E4C486'],
+ ['애쉬 실버','#A8ADB6'],['핑크','#DB91AA'],['라벤더','#A691C6'],['블루','#526BA4'],
+].map(([title,hex])=>({title,hex,prompt:`머리색을 ${title}로 염색해줘.`}));
 export function hairColor(prompt:string){return hairColors.find(color=>color.prompt===prompt);}
 
 export const hairIcon='/brand/ai-photo/pictograms/hairstyle-v1.svg';
