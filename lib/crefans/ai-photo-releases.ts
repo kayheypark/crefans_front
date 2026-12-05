@@ -440,6 +440,7 @@ export const aiPhotoPresetReleases:{kind:string;key:string;category:string;activ
  {"kind":"skin","key":"흰색페인트","category":"","active":true,"addedAt":"2026-11-26T01:12:20+09:00"},
  {"kind":"skin","key":"검정페인트","category":"","active":true,"addedAt":"2026-11-26T01:12:20+09:00"},
  {"kind":"skin","key":"은색페인트","category":"","active":true,"addedAt":"2026-11-26T01:12:20+09:00"},
+ {"kind":"skin","key":"금색페인트","category":"","active":true,"addedAt":"2026-12-05T11:30:00+09:00"},
  {"kind":"expression","key":"무표정","category":"","active":true,"addedAt":"2026-11-13T16:10:52+09:00"},
  {"kind":"expression","key":"환한 미소","category":"","active":true,"addedAt":"2026-11-13T15:28:02+09:00"},
  {"kind":"expression","key":"잔잔한 미소","category":"","active":true,"addedAt":"2026-11-13T15:28:02+09:00"},

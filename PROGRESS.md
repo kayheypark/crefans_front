@@ -7707,3 +7707,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - base 0217964364283745482bcf7e80bfa8bf500513aca3a704d1bb746 SHA256 46f6c88db5b74ae4f2fb0d8fb2c1f4414c84d0b40532d65218468c94be941f59
 - fit-one 0217964364608149953a9193bc3926b190298875f636f3e93408a SHA256 38be43ba857be4cddb3a4d220ba32bc653267d3116f1bed3792679d7593a5572
 - fit-two 021796436460813b0b21285264a6e57d5de0f3c9dff48509528d4 SHA256 9fb7639ef7086f23e0b0f10f74c912bf6433703fa277158e1808bf02174a79d8
+
+- 2026-12-05 개발: 금색페인트 카드와 표준 생성 결과 썸네일 추가. 은색 선택 키 유지. 개발 API Seedream 표준 silver/gold 2건 실생성. 얼굴·목·손·팔·노출 다리 도포와 의상 보호 확인, 발 피부는 가려져 미검증. 편집기 피부 선택 테스트 통과.
