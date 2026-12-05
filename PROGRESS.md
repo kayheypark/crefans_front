@@ -7699,3 +7699,7 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 
 ### 2026-12-05 산타 비키니 썸네일
 - 크리스마스 산타 비키니(d6a974) 카드도 상단을 고정해 모자 크롭을 방지. 운영 모바일 수정 전 중앙 정렬 확인, 카탈로그 검사 통과. 릴리스 santa-thumb-1205.
+- 운영 커밋 632b8c5a, 17:46 KST. 레지스트리 push 이후 exit 141에서 동일 SHA 이미지를 확인하고 재개, 운영 교체 exit 0. Playwright 375×667·390×844 두 화면에서 50% 0% 확인. compact-before/after.png 및 thumbnail-before/after.png는 ~/Pictures/crefans-costume-drafts/santa-bikini/에 저장.
+
+### 2026-12-05 카리나 산타걸 썸네일
+- a4c6e2 카드도 머리장식 카드와 동일하게 상단 고정. 카탈로그 테스트 통과. 배포 태그 karina-thumb-1205.
