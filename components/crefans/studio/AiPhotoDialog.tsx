@@ -193,7 +193,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  const [revealed,setRevealed]=useState(0);
  function revealSelection(value:AiPhotoKind,selection=selectedPresets){
   const chosen=selection.find(item=>item.kind===value);if(!chosen)return;
-  if(value==='outfit'){const costume=aiPhotoCostumes.find(item=>aiPhotoPresetText(item.prompt)===chosen.prompt);if(costume&&costume.category!=='gymwear'){setCostumeCategory(costume.category);setRevealed(count=>count+1);}return;}
+  if(value==='outfit'){const costume=cosplayCostumes.find(item=>aiPhotoPresetText(item.prompt)===chosen.prompt);if(costume){setCostumeCategory(costume.category);setRevealed(count=>count+1);}return;}
   const location=aiPhotoPresetLocation(value,chosen.prompt,targetGender,outfitPart);if(!location)return;
   if(location.posture)setPosePosture(location.posture);if(location.backgroundCategory)setBackgroundCategory(location.backgroundCategory);}
  const [strokes,setStrokes]=useState<MaskStroke[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');

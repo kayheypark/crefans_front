@@ -8,8 +8,10 @@ test('catalog lists every costume with image, prompt and Partners link, and ever
  assert.deepEqual(byKey.skin.items.map(item=>item.title),['물광','오일','흰색페인트','검정페인트','은색페인트','금색페인트']);
  const gymwear=aiPhotoCostumes.filter(c=>c.category==='gymwear');
  assert.equal(gymwear.length,2);
- assert.equal(byKey.costume.items.length,aiPhotoCostumes.length-gymwear.length);
+ assert.equal(byKey.costume.items.length,aiPhotoCostumes.length-gymwear.length-1);
  assert.ok(!byKey.costume.categories.some(c=>c.value==='gymwear'));
+ const tube=groups.flatMap(g=>g.items.filter(i=>i.id==='c09d74').map(i=>[g.key,i.category,i.referenceId]));
+ assert.deepEqual(tube,[['outfit','coordi-럭셔리','c09d74']]);
  for(const c of gymwear){
   const matches=groups.flatMap(g=>g.items.filter(i=>i.id===c.id).map(i=>[g.key,i]));
   assert.equal(matches.length,1);const [[group,item]]=matches;

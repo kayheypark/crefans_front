@@ -120,8 +120,8 @@ export function LandingPresetBrowser({onPicked,onChoose,onTab}:{onPicked?:(picke
   }
   const first=Object.keys(restored)[0] as AiPhotoKind|undefined;
   if(first){setPickedState(restored);onPicked?.(restored);setKind(first);
-   const costume=aiPhotoCostumes.find(item=>aiPhotoPresetText(item.prompt)===restored.outfit?.[0]);
-   if(costume&&costume.category!=='gymwear')setCostumeCategory(costume.category);
+   const costume=cosplayCostumes.find(item=>aiPhotoPresetText(item.prompt)===restored.outfit?.[0]);
+   if(costume)setCostumeCategory(costume.category);
   }
  },[onPicked]);
  const setPicked=(update:(previous:Record<string,string[]>)=>Record<string,string[]>)=>{const next=update(picked);setPickedState(next);onPicked?.(next);};
