@@ -1279,7 +1279,7 @@ test('review: visitor reward wording, defaultsKept for untouched 5/좋아요, re
 test('skin cards select one cosmetic finish and submit it through the photo editor',async()=>{
  const {r,click,calls}=await open();
  await click('피부');
- for(const title of ['물광','오일','흰색페인트','검정페인트','은색페인트'])assert.ok(r.root.findByProps({'aria-label':title}));
+ for(const title of ['물광','오일','흰색페인트','검정페인트','은색페인트','금색페인트'])assert.ok(r.root.findByProps({'aria-label':title}));
  const original=()=>r.root.findByProps({'aria-label':'원본 유지'});
  assert.equal(original().props['aria-pressed'],true);
  await click('물광');await click('원본 유지');

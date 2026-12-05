@@ -49,6 +49,7 @@ export const aiPhotoPresets:Record<AiPhotoKind,readonly string[]>={
   '보이는 피부에 불투명한 흰색 바디페인트를 칠해줘. 얼굴의 이목구비와 옷은 유지해줘.',
   '보이는 피부에 불투명한 검정 바디페인트를 칠해줘. 얼굴의 이목구비와 옷은 유지해줘.',
   '보이는 피부에 빛이 반사되는 메탈릭 은색 바디페인트를 칠해줘. 얼굴의 이목구비와 옷은 유지해줘.',
+  '얼굴부터 손발까지 보이는 피부 전체를 불투명한 메탈릭 금색 바디페인트로 덮어줘. 얼굴의 이목구비와 옷은 유지해줘.',
  ],
  "makeup": aiPhotoMakeups.map(item=>item.prompt),
  "expression": [
@@ -160,6 +161,7 @@ export function aiPhotoPresetImage(kind:AiPhotoKind,example:string,gender:'origi
   const male=gender==='male';
   if(example===AI_PHOTO_KEEP_ORIGINAL)return `/brand/ai-photo/presets/skin-${male?'male':'female'}-original-v1.webp`;
   const index=aiPhotoPresets.skin.indexOf(example)+1;
+  if(index===6)return '/brand/ai-photo/presets/skin-gold-v1.webp';
   return `/brand/ai-photo/presets/skin-${male?'male':'female'}-${String(index).padStart(2,'0')}-v2.webp`;
  }
  if(example===AI_PHOTO_KEEP_ORIGINAL)return `/brand/ai-photo/category-soft3d/${kind}-v2.png`;
@@ -181,7 +183,7 @@ export function aiPhotoPresetImage(kind:AiPhotoKind,example:string,gender:'origi
 export const aiPhotoPresetTitles:Record<AiPhotoKind,readonly string[]>={
  "outfit":aiPhotoOutfits.map(item=>item.name),
  "contacts":["블루 그레이"],
- "skin":["물광","오일","흰색페인트","검정페인트","은색페인트"],
+ "skin":["물광","오일","흰색페인트","검정페인트","은색페인트","금색페인트"],
  "makeup":aiPhotoMakeups.map(item=>item.title),
  "expression":["무표정", "환한 미소", "잔잔한 미소", "눈웃음", "편안한 표정", "놀란 표정", "윙크", "활짝 웃기", "차분한 표정", "반가운 표정", "수줍은 미소", "힘 뺀 미소", "장난스러운 미소", "도도한 시선", "자신감 있는 미소", "턱 살짝 들기"],
  "pose":["손인사", "살짝 돌아서기", "두 손 모으기", "허리에 손", "고개 기울이기", "브이", "정면 서기", "작은 손인사", "앞으로 기대기", "턱에 손", "손하트", "옆모습 시선", "의자에 앉기", "벤치에 앉기", "쪼그려 앉기", "벽에 기대 쉬기", "바닥에 앉기", "시선 밖 스냅", "걷다 돌아보기", "대화하는 스냅", "계단에 앉기", "난간에 기대기", "기지개", "산책 스냅", "뒤돌아보기", "다리 넓혀 서기", "양팔 머리 위로", "의자 거꾸로 앉기", "다리 꼬아 앉기", "한쪽 무릎 세우기", "무릎 꿇고 앉기", "다리 모아 옆앉기", "카메라로 손 뻗기", "이마에 손 대기", "뒤로 손 짚고 기대기", "한 발 뒤로 접기", "양손으로 소품 들기", "무릎 안고 앉기", "앉아서 팔 올리기", "한쪽 무릎 들기", "한 손 머리에 올리기", "소품 어깨에 메기", "한 다리 뻗어 런지", "고양이 손 포즈", "검지 쉿 포즈", "의자 위 무릎 세워 앉기", "다리 뻗고 앉기", "안경 만지기", "옆으로 기대 눕기", "경례하기", "벽에 다리 올려 눕기", "누워서 올려보기", "엎드려 쓰러지기", "양팔 벌려 서기", "음료 마시기", "캐리어에 앉기", "거울 셀카", "오토바이 타기", "하이킥", "마이크 스탠드 잡기", "카메라 응시하기", "한 손 뒤로 룩북 포즈"],
