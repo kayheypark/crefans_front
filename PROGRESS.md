@@ -7691,3 +7691,8 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 ### 2026-12-05 루돌프 비키니 여성 원본 포즈 출시 검증
 - 기존 상의·소매 교체와 뿔을 명시해 지우·모카 가상 모델 모두 육안 통과(상반신 범위). 하의 벨트와 곡선 브리프는 belt.png에서 확인. 추가 2회 사용. 검토 영수증 및 SHA-256은 /Users/ethan/Pictures/crefans-costume-drafts/rudolph-bikini/review.json; 승인 베이스 69427897805c5c88556afffb6528635fc654bc719f73b28cb97eb5b494f1a05d.
 - 등록 스크립트 --approve, npm run build, 프런트 카탈로그 테스트와 728개 등록 누락 검사 통과.
+
+- 운영 릴리스 rudolph-bikini-1205 완료. API a55b2dc, 웹 3085ae28. API·worker 승인 SHA 동일, 비대상 3경로 폴백 확인. 공개 카탈로그 1건, 모바일 크롬 크리스마스 첫 페이지 노출·클릭 후 aria-pressed=true 확인. 운영 유료 생성 미실행. 스크린샷 ~/Pictures/crefans-costume-drafts/rudolph-bikini/live.png.
+
+### 2026-12-05 루돌프 비키니 썸네일
+- 88da10 카드의 세로 사진을 상단 기준으로 표시해 모바일 중앙 크롭으로 사라지던 뿔을 보존한다. 생성 참조 파일 변경 없음. 카탈로그 검사 통과. 배포 태그 rudolph-thumb-1205.
