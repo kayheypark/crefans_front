@@ -1,3 +1,4 @@
+import {coordiSets,coordiStyles} from './ai-photo-coordi';
 import {aiPhotoRelease} from './ai-photo-new';
 // 2026-11-21 user request: the ops console lists every AI photo preset (category, image, label, prompt, Coupang link).
 // The catalog lives in this app, so it is served from here as JSON; prompts are already public in the browser bundle.
@@ -28,7 +29,10 @@ function category(kind:string,prompt:string){
 export function aiPhotoCatalog():{groups:CatalogGroup[]}{
  const costumes:CatalogGroup={key:'costume',label:'코스튬',categories:aiPhotoCostumeCategories.map(c=>({value:c.value,label:c.label})),
   items:aiPhotoCostumes.map(c=>({id:c.id,addedAt:aiPhotoRelease('costume',c.id)?.addedAt,referenceId:c.id,category:c.category,title:c.name,detail:c.detail,prompt:aiPhotoPresetText(c.prompt),image:c.image,shopOffer:costumeShopOffer(c),shopUrl:COSTUME_SHOP_LINKS[c.id]||null}))};
- const kinds=aiPhotoKinds.filter(k=>k.value!=='body').map(k=>({key:k.value,label:k.label,categories:sub[k.value]||[],
+ const kinds:CatalogGroup[]=aiPhotoKinds.filter(k=>k.value!=='body').map(k=>({key:k.value,label:k.label,categories:sub[k.value]||[],
   items:aiPhotoPresets[k.value].map((prompt,i)=>({id:`${k.value}-${i+1}`,addedAt:aiPhotoRelease(k.value,k.value==='background'?aiPhotoBackgroundId(prompt)||aiPhotoPresetTitles[k.value][i]:k.value==='outfit'?aiPhotoOutfitByPrompt(prompt)?.id||aiPhotoPresetTitles[k.value][i]:aiPhotoPresetTitles[k.value][i])?.addedAt,accessPrompt:aiPhotoPresetText(prompt),referenceId:k.value==='background'?aiPhotoBackgroundId(prompt):k.value==='outfit'?aiPhotoOutfitByPrompt(prompt)?.id:undefined,category:category(k.value,prompt),title:aiPhotoPresetTitles[k.value][i]||'',prompt,image:aiPhotoPresetImage(k.value,prompt)}))}));
+ const outfit=kinds.find(group=>group.key==='outfit')!;
+ outfit.categories=[...outfit.categories,...coordiStyles.map(style=>({value:`coordi-${style}`,label:`코디 · ${style}`}))];
+ outfit.items.push(...coordiSets.map(set=>({id:`coordi-${set.id}`,category:`coordi-${set.style}`,title:set.name,detail:set.items,image:set.image,prompt:set.prompt,accessPrompt:set.prompt})));
  return{groups:[costumes,...kinds]};
 }

@@ -54,6 +54,8 @@ import {useCurrentSignupHref} from '../useCurrentLoginHref';
 import {aiPhotoBackgroundId} from '@/lib/crefans/ai-photo-backgrounds';
 import {aiPhotoPresetLocation,AI_PHOTO_KEEP_ORIGINAL,aiPhotoMultiSelectKinds,aiPhotoPresetIsNew,aiPhotoMakeupGender,aiPhotoPresetMatches,aiPhotoPresetPage,aiPhotoPresetImage,aiPhotoPresetTitle,type AiPhotoPosePosture,type AiPhotoBackgroundCategory} from '@/lib/crefans/ai-photo-presets';
 import {ResultVideoStudio} from './ResultVideoStudio';
+import {AiPhotoCoordi} from './AiPhotoCoordi';
+import {coordiSets} from '@/lib/crefans/ai-photo-coordi';
 import {AiPhotoCategoryIcon} from './AiPhotoCategoryIcon';
 import {PromptLayout,promptPrimary} from '../PromptLayout';
 import {AiPhotoMask,buildAiMask,type MaskStroke} from './AiPhotoMask';
@@ -109,6 +111,12 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  const [workingSources,setWorkingSources]=useState<StudioMedia[]>([]);
  const sources=[...images,...workingSources.filter(item=>!images.some(original=>original.id===item.id))],hasOutfit=editKinds.includes('outfit');
  const [cosplayOpen,setCosplayOpen]=useState(true);
+ const [coordiTab,setCoordiTab]=useState(false);
+ const activeTab=kind==='outfit'&&!cosplayOpen&&coordiTab?'coordi':kind;
+ function chooseTab(value:AiPhotoKind|'coordi'){
+  setCoordiTab(value==='coordi');
+  changeKind(value==='coordi'?'outfit':value);
+ }
  const [detailedOutfit,setDetailedOutfit]=useState(false);
  const requiresMask=OUTFIT_DETAIL_ENABLED&&hasOutfit&&detailedOutfit;
  const [presetQuery,setPresetQuery]=useState('');
@@ -212,7 +220,9 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  useEffect(()=>()=>gameGate.current.cancel(),[]);
  const [doneLayer,setDoneLayer]=useState(0),tapLockUntil=useRef(0);
  function collectHeart(delta:number){heartScoreRef.current=Math.max(0,Math.min(30,heartScoreRef.current+delta));setHeartScore(heartScoreRef.current);}
- const editorKinds=AI_PHOTO_BODY_OPEN&&targetGender==='female'?aiPhotoKinds:aiPhotoKinds.filter(item=>item.value!=='body');
+ const baseKinds=AI_PHOTO_BODY_OPEN&&targetGender==='female'?aiPhotoKinds:aiPhotoKinds.filter(item=>item.value!=='body');
+ const editorKinds:{value:AiPhotoKind|'coordi';label:string}[]=[...baseKinds];
+ if(!cosplayOpen)editorKinds.splice(1,0,{value:'coordi',label:'코디'});
  const [shopLink,setShopLink]=useState<ReturnType<typeof costumeShopLink>>(null);
  const [stage,setStage]=useState<'edit'|'results'>('edit'),[closeAsk,setCloseAsk]=useState(false),[review,setReview]=useState<null|{done?:string;reward?:AiReviewReward}>(null),[reviewDraft,setReviewDraft]=useState<AiReviewDraft>(defaultReviewDraft),[resumed,setResumed]=useState(false),[signupNudge,setSignupNudge]=useState(false),[sourcePicker,setSourcePicker]=useState(false),[sourceConfirm,setSourceConfirm]=useState<null|'ask'|'pick'>(null),[changeUpload,setChangeUpload]=useState(false);
  // Keep the same waiting subtree until the review is saved, even if the image arrives first.
@@ -248,7 +258,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  useEffect(()=>{if(!busy){setElapsed(0);return;}const begun=Date.now();const timer=setInterval(()=>setElapsed(Math.floor((Date.now()-begun)/1000)),1000);return()=>clearInterval(timer);},[busy]);
  const confirmFilters=sourceConfirm==='ask'?[
   ...selectedPresets.filter(item=>item.kind!=='body'&&!(costume&&item.prompt===aiPhotoPresetText(costume.prompt))).map(item=>({
-   label:aiPhotoKinds.find(option=>option.value===item.kind)!.label,
+   label:item.kind==='outfit'&&coordiSets.some(set=>set.prompt===item.prompt)?'코디':aiPhotoKinds.find(option=>option.value===item.kind)!.label,
    value:item.prompt===AI_PHOTO_OWN_BACKGROUND_PROMPT?'내 사진':aiPhotoSelectionLabels([item],[],targetGender)[0]
   })),
   ...Object.entries(bodySelection).map(([key,level])=>({label:aiPhotoBodyControls.find(control=>control.key===key)?.label,value:String(level)})),
@@ -264,7 +274,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   if(!open||!resumeEdit||resumeEdit===restoredEdit.current||!images.some(item=>item.id===resumeEdit.sourceId))return;
   restoredEdit.current=resumeEdit;
   const d=resumeEdit;
-  setSourceId(d.sourceId);setKind(d.kind);setSelectedPresets(d.selectedPresets.filter(p=>d.backgroundId||p.prompt!==AI_PHOTO_OWN_BACKGROUND_PROMPT));
+  setSourceId(d.sourceId);setKind(d.kind);setCoordiTab(d.selectedPresets.some(item=>coordiSets.some(set=>set.prompt===item.prompt)));setSelectedPresets(d.selectedPresets.filter(p=>d.backgroundId||p.prompt!==AI_PHOTO_OWN_BACKGROUND_PROMPT));
   setCustomPrompt(d.customPrompt);setBodySelection(d.bodySelection);setTargetGender(d.targetGender);setGenderChosen(d.genderChosen);
   setAspectRatio(d.aspectRatio);setMethod(d.method);setCosplayOpen(d.cosplayOpen);setCostumeCategory(d.costumeCategory);
   setBackgroundCategory(d.backgroundCategory);setPosePosture(d.posePosture);setOutfitPart(d.outfitPart);
@@ -411,17 +421,17 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
      {source&&<button type="button" className={s.sourceVideoAction} disabled={busy} onClick={()=>setVideoSource({id:source.id,url:source.url})}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg>AI 동영상 편집<Icon name="chevron" width={16} height={16}/></button>}
    </div>}
     {stage==='edit'?<div className={s.controls}>
-     <div className={s.modePicker}><div role="group" aria-label="편집 모드"><button type="button" className={s.cosplayMode} aria-pressed={cosplayOpen} disabled={busy} onClick={()=>{changeKind('outfit');setCosplayOpen(true);searchPresets('');}}>{cosplayOpen&&<span className={s.modeHearts} aria-hidden="true">{Array.from({length:12},(_,index)=><svg key={index} viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z"/></svg>)}</span>}<span className={s.modeLabel}>코스어 모드</span></button><button type="button" aria-pressed={!cosplayOpen} disabled={busy} onClick={()=>{setCosplayOpen(false);searchPresets('');}}>일반 모드</button></div></div>
+     <div className={s.modePicker}><div role="group" aria-label="편집 모드"><button type="button" className={s.cosplayMode} aria-pressed={cosplayOpen} disabled={busy} onClick={()=>{chooseTab('outfit');setCosplayOpen(true);searchPresets('');}}>{cosplayOpen&&<span className={s.modeHearts} aria-hidden="true">{Array.from({length:12},(_,index)=><svg key={index} viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-9-5.5-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.5-9 12-9 12Z"/></svg>)}</span>}<span className={s.modeLabel}>코스어 모드</span></button><button type="button" aria-pressed={!cosplayOpen} disabled={busy} onClick={()=>{setCosplayOpen(false);searchPresets('');}}>일반 모드</button></div></div>
      <div className={s.genderPicker}><span>생성 인물</span><div role="group" aria-label="생성 인물 성별">{(['female','male'] as const).map(value=><button key={value} type="button" aria-pressed={targetGender===value} disabled={busy} onClick={()=>changeGender(value)}>{value==='female'?'여성':'남성'}{kind==='makeup'&&aiPhotoGroupIsNew('makeup',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div></div>
-     <div className={s.tabs} role="tablist" aria-label="편집 카테고리">{editorKinds.map((item,index)=><button key={item.value} id={`${panelId}-${item.value}`} type="button" role="tab" aria-controls={panelId} tabIndex={kind===item.value?0:-1} aria-selected={kind===item.value} onClick={()=>changeKind(item.value)} onKeyDown={event=>{
+     <div className={s.tabs} role="tablist" aria-label="편집 카테고리">{editorKinds.map((item,index)=><button key={item.value} id={`${panelId}-${item.value}`} type="button" role="tab" aria-controls={panelId} tabIndex={activeTab===item.value?0:-1} aria-selected={activeTab===item.value} onClick={()=>chooseTab(item.value)} onKeyDown={event=>{
       const next=event.key==='ArrowRight'?(index+1)%editorKinds.length:event.key==='ArrowLeft'?(index+editorKinds.length-1)%editorKinds.length:event.key==='Home'?0:event.key==='End'?editorKinds.length-1:null;
-      if(next===null)return;event.preventDefault();changeKind(editorKinds[next].value);event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-     }} disabled={busy}><AiPhotoCategoryIcon kind={item.value}/><span>{item.label}</span>{kind===item.value&&<svg className={s.tabCheck} aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="m2 6 3 3 5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}</button>)}</div>
+      if(next===null)return;event.preventDefault();chooseTab(editorKinds[next].value);event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+     }} disabled={busy}><AiPhotoCategoryIcon kind={item.value==='coordi'?'outfit':item.value}/><span>{item.label}</span>{activeTab===item.value&&<svg className={s.tabCheck} aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="m2 6 3 3 5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}</button>)}</div>
      {kind==='background'&&<div className={s.posePosture} role="group" aria-label="배경 카테고리">{(['indoor','outdoor'] as const).map(value=><button key={value} type="button" aria-pressed={!ownBackgroundTab&&backgroundCategory===value} disabled={busy} onClick={()=>{setOwnBackgroundTab(false);setBackgroundCategory(value);searchPresets('');}}>{value==='indoor'?'실내':'아웃도어'}{aiPhotoGroupIsNew('background',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}<button type="button" aria-pressed={ownBackgroundTab} disabled={busy} onClick={()=>setOwnBackgroundTab(true)}>내 사진</button></div>}
-     {kind==='outfit'&&!cosplayOpen&&<div className={s.posePosture} role="group" aria-label="옷 부위">{(['top','bottom'] as const).map(value=><button key={value} type="button" aria-pressed={outfitPart===value} disabled={busy} onClick={()=>{setOutfitPart(value);searchPresets('');}}>{value==='top'?'상의':'하의'}{aiPhotoGroupIsNew('outfit',`${targetGender}-${value}`)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
+     {activeTab==='outfit'&&!cosplayOpen&&<div className={s.posePosture} role="group" aria-label="옷 부위">{(['top','bottom'] as const).map(value=><button key={value} type="button" aria-pressed={outfitPart===value} disabled={busy} onClick={()=>{setOutfitPart(value);searchPresets('');}}>{value==='top'?'상의':'하의'}{aiPhotoGroupIsNew('outfit',`${targetGender}-${value}`)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
      {kind==='pose'&&<div className={s.posePosture} role="group" aria-label="포즈 자세">{(['sitting','standing'] as const).map(value=><button key={value} type="button" aria-pressed={posePosture===value} disabled={busy} onClick={()=>{setPosePosture(value);searchPresets('');}}>{value==='sitting'?'앉기':'서기'}{aiPhotoGroupIsNew('pose',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
-     {kind!=='body'&&!(kind==='background'&&ownBackgroundTab)&&<div className={s.presetSearch}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="프리셋 검색" placeholder={cosplay?'의상 이름·작품 검색':`${aiPhotoKinds.find(item=>item.value===kind)!.label} 프리셋 검색`} value={presetQuery} onChange={event=>searchPresets(event.target.value)} disabled={busy}/>{presetQuery&&<button type="button" aria-label="검색어 지우기" disabled={busy} onClick={()=>searchPresets('')}>×</button>}</div>}
-     {kind==='outfit'&&cosplayOpen?<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.wardrobe}>
+     {activeTab!=='coordi'&&kind!=='body'&&!(kind==='background'&&ownBackgroundTab)&&<div className={s.presetSearch}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="프리셋 검색" placeholder={cosplay?'의상 이름·작품 검색':`${aiPhotoKinds.find(item=>item.value===kind)!.label} 프리셋 검색`} value={presetQuery} onChange={event=>searchPresets(event.target.value)} disabled={busy}/>{presetQuery&&<button type="button" aria-label="검색어 지우기" disabled={busy} onClick={()=>searchPresets('')}>×</button>}</div>}
+     {activeTab==='coordi'?<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-coordi`}><AiPhotoCoordi selected={isPresetSelected} onPick={pickPreset} disabled={busy}/></div>:kind==='outfit'&&cosplayOpen?<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.wardrobe}>
       <p className={s.costumeHint}>{AI_PHOTO_COSTUME_HINT}</p>
       <AiPhotoWardrobe searchStatuses={presetQuery.trim()?new Map(costumeOptions.map(option=>[option.value,option.status])):undefined} targetGender={targetGender} categoryPicker={<SelectField className={s.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{if(costumeLocked(value)){setLicenseAlert(true);return;}setCostumeCategory(value as AiPhotoCostumeCategory);searchPresets('');}} options={costumeOptions} disabled={busy}/>} key={`${costumeCategory}-${presetQuery}-${revealed}`} items={costumes.filter(costume=>aiPhotoCostumeAvailable(costume,targetGender))} selectedPrompts={selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)} disabled={busy} onPick={pickPreset}/>
       {franchisePicked&&<p className={s.costumeNote} role="note" data-franchise-notice="true">{franchiseCostumeNotice}</p>}

@@ -7710,3 +7710,5 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 
 - 2026-12-05 개발: 금색페인트 카드와 표준 생성 결과 썸네일 추가. 은색 선택 키 유지. 개발 API Seedream 표준 silver/gold 2건 실생성. 얼굴·목·손·팔·노출 다리 도포와 의상 보호 확인, 발 피부는 가려져 미검증. 편집기 피부 선택 테스트 통과.
 - 2026-12-05 의상 카테고리와 검색 카드에서 라이선스 확인 중을 마지막으로 정렬. 그룹 내부 기존 순서 유지, 검색 결과 페이지 분할 전에 적용. node --test tests/costume-license-lock.test.cjs 4/4 통과.
+
+- 2026-12-05 일반 모드에 코디 탭 추가. 전체 10·오피스룩 2·럭셔리 3·데일리 4·스포티 1. 기존 일반 의상 요청 경로로 세트 문구와 원래 프레임 유지 지침 전달. 코스튬 ID 없이 프롬프트로 적용하는 일반 모드 세트이며 성별별 코스튬 참조 베이스는 미등록. 개발용 시안 10개 카드 WebP 연결. node --test --test-name-pattern='general coordi' tests/studio-ai-photo.test.cjs 는 1/1 성공(편집기 요청 대역), 유료 실제 합성 품질은 미검증.

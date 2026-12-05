@@ -1,3 +1,4 @@
+import {coordiSets} from './ai-photo-coordi';
 import {aiPhotoPresetText,type AiPhotoPresetSelection} from './ai-photo';
 import {aiPhotoPresetTitle,aiPhotoPresets} from './ai-photo-presets';
 import {aiPhotoCostumeAppearance,aiPhotoCostumes} from './ai-photo-costumes';
@@ -10,7 +11,7 @@ export type AiPhotoCaptionContext={labels:string[];prompt:string};
 export function aiPhotoSelectionLabels(selections:AiPhotoPresetSelection[],assets:{title:string}[]=[],gender:'original'|'female'|'male'='original'){
  const names=selections.map(item=>{
   const costume=aiPhotoCostumes.find(entry=>aiPhotoPresetText(entry.prompt)===item.prompt);if(costume)return aiPhotoCostumeAppearance(costume,gender).name;
-  if(item.kind==='outfit'){const outfit=aiPhotoOutfitByPrompt(item.prompt);if(outfit)return outfit.name;}
+  if(item.kind==='outfit'){const set=coordiSets.find(set=>set.prompt===item.prompt);if(set)return set.name;const outfit=aiPhotoOutfitByPrompt(item.prompt);if(outfit)return outfit.name;}
   const example=aiPhotoPresets[item.kind]?.find(value=>aiPhotoPresetText(value)===item.prompt);
   return example?aiPhotoPresetTitle(item.kind,example,gender):aiPhotoPresetTitle(item.kind,item.prompt,gender);
  });
