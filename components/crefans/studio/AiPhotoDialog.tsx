@@ -156,9 +156,24 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   catch{setError('프리셋 설정을 확인하지 못했어요. 다시 눌러 주세요.');}
   return false;
  }
+ const [outfitChange,setOutfitChange]=useState<{target:'코디'|'옷';name:string;apply:()=>void}|null>(null);
+ const selectedOutfits=selectedPresets.filter(item=>item.kind==='outfit');
+ const hasCoordi=selectedOutfits.some(item=>coordiSets.some(set=>set.prompt===item.prompt));
+ useEffect(()=>{if(!open)setOutfitChange(null);},[open]);
  async function pickPreset(value:string){
   if(value!==AI_PHOTO_KEEP_ORIGINAL&&!isPresetSelected(value)&&lockedOutfit([{kind,prompt:value}])){setLicenseAlert(true);return;}
   if(noHearts&&value!==AI_PHOTO_KEEP_ORIGINAL&&!isPresetSelected(value)&&!await allowedPresets([{kind,prompt:value}]))return;
+  if(kind==='outfit'&&!isPresetSelected(value)){
+   const coordi=coordiSets.find(set=>set.prompt===value);
+   const hasClothes=selectedOutfits.some(item=>!coordiSets.some(set=>set.prompt===item.prompt))||libraryAssets.some(item=>item.category==='outfit');
+   if(coordi?hasClothes:hasCoordi){
+    const name=coordi?.name||aiPhotoSelectionLabels([{kind,prompt:aiPhotoPresetText(value)}],[],targetGender)[0]||(value===AI_PHOTO_KEEP_ORIGINAL?'원본 옷':'선택한 옷');
+    setOutfitChange({target:coordi?'코디':'옷',name,apply:()=>applyPreset(value)});return;
+   }
+  }
+  applyPreset(value);
+ }
+ function applyPreset(value:string){
   setLibraryAssets(items=>items.filter(item=>photoAssetKind(item.category)!==kind));if(kind==='background')setOwnBackground(null);if(value===AI_PHOTO_KEEP_ORIGINAL){applyPresets(selectedPresets.filter(item=>item.kind!==kind));return;}const part=kind==='outfit'?aiPhotoOutfitByPrompt(aiPhotoPresetText(value))?.part:undefined,multi=aiPhotoMultiSelectKinds.includes(kind);applyPresets([...selectedPresets.filter(item=>item.kind!==kind||(multi&&item.prompt!==aiPhotoPresetText(value))||(!!part&&!!aiPhotoOutfitByPrompt(item.prompt)&&aiPhotoOutfitByPrompt(item.prompt)!.part!==part)),...(isPresetSelected(value)?[]:[{kind,prompt:aiPhotoPresetText(value)}])]);}
  // 2026-11-19 이탈 분석: 편집창이 열릴 때마다 퍼널 단계를 남긴다(모델이 actor를 붙여 PostHog로 보냄).
  useEffect(()=>{if(open)onTrack?.('ai_editor_opened',{mode:cosplayOpen?'cosplay':'general'});
@@ -380,7 +395,13 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  // eslint-disable-next-line react-hooks/exhaustive-deps -- once per opening
  },[open]);
  // 2026-11-24: one library photo per edit kind (거울샷·셀카 replace each other, 뒷모습 replaces 포즈), up to PHOTO_LIBRARY_REFERENCE_MAX.
- function selectLibrary(item:PhotoAsset){if(item.category==='face')setUseFaceProfile(false);if(libraryAssets.some(value=>value.id===item.id)){setLibraryAssets(items=>items.filter(value=>value.id!==item.id));return;}const itemKind=photoAssetKind(item.category),next=[...libraryAssets.filter(value=>photoAssetKind(value.category)!==itemKind),item];if(next.length>PHOTO_LIBRARY_REFERENCE_MAX){setError(`내 보관함 사진은 최대 ${PHOTO_LIBRARY_REFERENCE_MAX}개까지 선택해 주세요.`);setLibraryOpen(false);return;}setSelectedPresets(items=>items.filter(value=>value.kind!==itemKind));setLibraryAssets(next);}
+ function selectLibrary(item:PhotoAsset){
+  if(item.category==='outfit'&&hasCoordi&&!libraryAssets.some(asset=>asset.id===item.id)){
+   setOutfitChange({target:'옷',name:item.title,apply:()=>applyLibrary(item)});return;
+  }
+  applyLibrary(item);
+ }
+ function applyLibrary(item:PhotoAsset){if(item.category==='face')setUseFaceProfile(false);if(libraryAssets.some(value=>value.id===item.id)){setLibraryAssets(items=>items.filter(value=>value.id!==item.id));return;}const itemKind=photoAssetKind(item.category),next=[...libraryAssets.filter(value=>photoAssetKind(value.category)!==itemKind),item];if(next.length>PHOTO_LIBRARY_REFERENCE_MAX){setError(`내 보관함 사진은 최대 ${PHOTO_LIBRARY_REFERENCE_MAX}개까지 선택해 주세요.`);setLibraryOpen(false);return;}setSelectedPresets(items=>items.filter(value=>value.kind!==itemKind));setLibraryAssets(next);}
  const outfitSwitch=OUTFIT_DETAIL_ENABLED&&(kind==='outfit'||hasOutfit)&&<button type="button" role="switch" aria-checked={detailedOutfit} className={s.outfitSwitch} disabled={busy} onClick={()=>{setDetailedOutfit(!detailedOutfit);setError('');}}>옷 세부 지정<span aria-hidden="true"/></button>;
  const composer=<div className={s.composer}>
   {library&&<div className={s.libraryEntry}><button type="button" disabled={busy} onClick={()=>setLibraryOpen(true)}><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 7V4h7l2 3h9v13H3Z"/><path d="m8 16 3-3 2 2 2-2 3 4"/></svg>내 보관함<Icon name="chevron" width={18} height={18} className={s.libraryChevron}/></button>{libraryAssets.length>0&&<div className={s.librarySelected}>{libraryAssets.map(item=><button key={item.id} type="button" onClick={()=>setLibraryAssets(items=>items.filter(value=>value.id!==item.id))} aria-label={`${item.title} 선택 해제`}><img src={item.url} alt=""/><span>{photoAssetLabel(item.category)} · {item.title}</span><span aria-hidden="true">×</span></button>)}</div>}</div>}
@@ -555,6 +576,17 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  </SignupOfferDialog>}
  {noHearts&&<GuestWatermarkOffer open={open&&watermarkOffer} onClose={()=>setWatermarkOffer(false)} signupHref={signupLink}/>}
  {/* 2026-11-21 user request: closing with made photos says they stay (until the page is left) so nobody closes by mistake or thinks they are gone. */}
+ {outfitChange&&<Dialog open={open} onClose={()=>setOutfitChange(null)} title={outfitChange.target==='코디'?'코디로 바꿀까요?':'옷으로 바꿀까요?'} className={s.compactConfirm}>
+  <div className={s.compactConfirmBody}>
+   <p>옷과 코디는 함께 적용할 수 없어요.</p>
+   <p>{outfitChange.target==='코디'?'선택한 옷을 해제하고':'선택한 코디를 해제하고'} 새 선택을 적용해요.</p>
+   <p>바꿀 항목　<strong>{outfitChange.name}</strong></p>
+   <div className={s.compactConfirmActions}>
+    <Action type="button" variant="secondary" onClick={()=>setOutfitChange(null)}>그대로 두기</Action>
+    <Action type="button" onClick={()=>{outfitChange.apply();setOutfitChange(null);}}>{outfitChange.target==='코디'?'코디로 바꾸기':'옷으로 바꾸기'}</Action>
+   </div>
+  </div>
+ </Dialog>}
  <Dialog open={open&&closeAsk} onClose={()=>setCloseAsk(false)} title="AI 사진 편집을 닫을까요?" className={s.compactConfirm} persistent>
   <div className={s.compactConfirmBody}>
    <p>다시 <strong>AI 사진 편집</strong>을 열면 만든 사진을 볼 수 있어요.</p>

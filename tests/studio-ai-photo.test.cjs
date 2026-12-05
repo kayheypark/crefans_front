@@ -1375,3 +1375,20 @@ test('general coordi filters and replaces the previous outfit in the generation 
  assert.equal(calls.length,1);assert.equal(calls[0].mode,'general');assert.equal(calls[0].kind,'outfit');
  assert.match(calls[0].prompt,/검정 랩 블라우스/);assert.match(calls[0].prompt,/프레임 안/);assert.doesNotMatch(calls[0].prompt,/코발트/);
 });
+
+test('clothes and coordi ask before replacing in either direction and cancel keeps the selection',async()=>{
+ const {r,click,calls}=await open();
+ const tab=name=>act(async()=>r.root.find(n=>n.type==='button'&&n.props.role==='tab'&&text(n).endsWith(name)).props.onClick());
+ const selected=name=>r.root.findByProps({'aria-label':name}).props['aria-pressed'];
+ const modal=name=>r.root.findAll(n=>n.props.role==='dialog'&&n.props['aria-label']===name).length>0;
+ await tab('옷');await click('화이트 블라우스');await tab('코디');
+ assert.equal(modal('코디로 바꿀까요?'),false);
+ await click('차콜 셔링 미니');assert.equal(modal('코디로 바꿀까요?'),true);
+ await click('그대로 두기');await tab('옷');assert.equal(selected('화이트 블라우스'),true);
+ await tab('코디');await click('차콜 셔링 미니');await click('코디로 바꾸기');assert.equal(selected('차콜 셔링 미니'),true);
+ await tab('옷');assert.equal(selected('화이트 블라우스'),false);await click('화이트 블라우스');assert.equal(modal('옷으로 바꿀까요?'),true);
+ await click('그대로 두기');await tab('코디');assert.equal(selected('차콜 셔링 미니'),true);
+ await tab('옷');await click('화이트 블라우스');await click('옷으로 바꾸기');assert.equal(selected('화이트 블라우스'),true);
+ await tab('코디');assert.equal(selected('차콜 셔링 미니'),false);assert.equal(calls.length,0);
+ await act(async()=>r.unmount());
+});
