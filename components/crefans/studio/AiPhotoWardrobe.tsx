@@ -38,7 +38,7 @@ export function WardrobeGrid({cards,label,categoryPicker,disabled,onPick}:{cards
   {!cards.length?<p className={s.presetEmpty} role="status">검색 결과가 없어요. 다른 검색어를 입력해 주세요.</p>:<AiPresetPager disabled={disabled||pages<=1} onStep={step}>
    <div className={s.costumeGrid} aria-label={label}>{visible.map(card=>
     <button type="button" key={card.id} className={s.costumeCard} aria-label={card.name} aria-description={card.description} aria-describedby={card.warningId} aria-pressed={card.selected} disabled={disabled} onClick={()=>onPick(card.prompt)}>
-     <span className={s.costumeImage}><Image style={card.id==='88da10'?{objectPosition:'center top'}:undefined} src={card.image} alt="" width={240} height={240} sizes="(max-width:767px) 28vw, 180px"/>{card.badges}{card.selected&&<span className={s.costumeSelected} aria-hidden="true">✓</span>}</span>
+     <span className={s.costumeImage}><Image style={(card.id==='88da10'||card.id==='d6a974')?{objectPosition:'center top'}:undefined} src={card.image} alt="" width={240} height={240} sizes="(max-width:767px) 28vw, 180px"/>{card.badges}{card.selected&&<span className={s.costumeSelected} aria-hidden="true">✓</span>}</span>
      <strong className={s.presetCaption}>{card.name}{card.status&&<small className={s.searchLicense}>{card.status}</small>}</strong>
     </button>)}</div>
   </AiPresetPager>}
