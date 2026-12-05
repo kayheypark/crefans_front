@@ -7738,3 +7738,4 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - 2026-12-05 오피스룩 하의를 차콜 펜슬 스커트로 교체한 시안 제작. Seedream 1회, 무릎 위 치맛단과 기존 하늘색 셔츠 확인. age20/office-pencil-skirt.webp 및 미리보기 저장. 운영 적용 전.
 - 2026-12-05 오피스룩 로고용 허리 밀착 셔츠·짧은 차콜 스커트 시안. Seedream 1회, 치맛단 바로 아래 구도 확인. age20/office-mini-tucked.webp 및 48×28 축소본 저장. 운영 반영 전.
 - 2026-12-05 선택기 v4에 최신 만 20세 모델 5종 연결. 오피스=office-mini-tucked, 럭셔리=luxury-back, 데일리=후드, 짐웨어=전신. 개발 릴리스, 관련 테스트 2건 통과.
+- 2026-12-05 개발: 오피스룩만 기존 모델의 머리~셔츠 허리선으로 크롭, 투명 192×192 WebP v5 연결. 다른 카테고리는 v4 유지.
