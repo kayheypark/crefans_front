@@ -6,9 +6,17 @@ test('catalog lists every costume with image, prompt and Partners link, and ever
  const {groups}=aiPhotoCatalog(),byKey=Object.fromEntries(groups.map(g=>[g.key,g]));
  assert.deepEqual(groups.map(g=>g.key).sort(),['costume','outfit','pose','makeup','contacts','skin','expression','camera','lens','background'].sort());
  assert.deepEqual(byKey.skin.items.map(item=>item.title),['물광','오일','흰색페인트','검정페인트','은색페인트','금색페인트']);
- assert.equal(byKey.costume.items.length,aiPhotoCostumes.length);
+ const gymwear=aiPhotoCostumes.filter(c=>c.category==='gymwear');
+ assert.equal(gymwear.length,2);
+ assert.equal(byKey.costume.items.length,aiPhotoCostumes.length-gymwear.length);
+ assert.ok(!byKey.costume.categories.some(c=>c.value==='gymwear'));
+ for(const c of gymwear){
+  const matches=groups.flatMap(g=>g.items.filter(i=>i.id===c.id).map(i=>[g.key,i]));
+  assert.equal(matches.length,1);const [[group,item]]=matches;
+  assert.equal(group,'outfit');assert.equal(item.category,'coordi-스포티');assert.equal(item.referenceId,c.id);assert.ok(item.shopOffer);
+ }
  for(const g of groups)for(const it of g.items){assert.ok(Number.isFinite(Date.parse(it.addedAt)),`${g.key} ${it.id} addedAt`);assert.ok(it.title,`${g.key} ${it.id} title`);assert.ok(it.prompt,`${g.key} ${it.id} prompt`);assert.match(it.image,/^\/brand\/ai-photo\/.+\.(webp|png)$/,`${g.key} ${it.id}`);assert.ok(fs.existsSync('public'+it.image),`missing ${it.image}`);
   if(g.categories.length)assert.ok(g.categories.some(c=>c.value===it.category),`${g.key} ${it.id} category ${it.category}`);}
- assert.ok(byKey.costume.items.every(it=>it.id==='c09d74'?it.shopUrl===null:/^https:\/\/link\.coupang\.com\/a\/\w{10}$/.test(it.shopUrl)));
+ assert.ok(byKey.costume.items.every(it=>it.shopUrl===null?it.shopOffer.url.startsWith('https://www.coupang.com/np/search?q='):/^https:\/\/link\.coupang\.com\/a\/\w{10}$/.test(it.shopUrl)));
  assert.equal(new Set(groups.flatMap(g=>g.items.map(it=>g.key+it.id))).size,groups.reduce((n,g)=>n+g.items.length,0),'ids unique');
 });

@@ -398,6 +398,7 @@ const catalogCostumes=[
 ] as const satisfies readonly AiPhotoCostume[];
 export const hiddenCostumeIds:ReadonlySet<string>=new Set();
 export const aiPhotoCostumes=catalogCostumes.filter(costume=>!hiddenCostumeIds.has(costume.id)).map(costume=>({...costume,get isNew(){return aiPhotoReleaseIsNew('costume',costume.id);}}));
+export const cosplayCostumes=aiPhotoCostumes.filter(item=>item.category!=='gymwear');
 const christmasMaleAppearance:Record<string,{name:string;image:string}>={
  '299249':{name:'산타할아버지',image:'/brand/ai-photo/costumes/christmas-santa-v2.webp'},
  'c85aca':{name:'루돌프',image:'/brand/ai-photo/costumes/christmas-rudolph-male-v2.webp'},
@@ -413,7 +414,7 @@ export function aiPhotoCostumeAvailable(costume:Pick<AiPhotoCostume,'id'>,target
  if(costume.id==='d8c347')return targetGender!=='female';
  return !femaleOnlyCostumeIds.has(costume.id)||targetGender!=='male';
 }
-export const costumePickerOptions=()=>aiPhotoNewOptions('costume',aiPhotoCostumeCategories);
+export const costumePickerOptions=()=>aiPhotoNewOptions('costume',aiPhotoCostumeCategories.filter(item=>item.value!=='gymwear'));
 // 2026-11-18 user decision: costumes from games and anime (excluding general and seasonal originals) may carry copyright, so photos made with
 // them cannot be used commercially. The server records this on the result and enforces it; this only drives the notice.
 export const isFranchiseCostume=(costume:Pick<AiPhotoCostume,'category'>)=>costume.category!=='general'&&costume.category!=='christmas'&&costume.category!=='gymwear';
