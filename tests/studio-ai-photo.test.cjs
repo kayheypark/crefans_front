@@ -426,7 +426,7 @@ test('complete cosplay look: catalog hair and accessories reach the request afte
 
 test('explicit mode switch preserves draft, selections and mask while showing the active mode',async()=>{
  const {r,click,calls}=await open();const field=()=>r.root.findByProps({'aria-label':'커스텀 프롬프트'});
- assert.equal(r.root.findByProps({'aria-pressed':true,children:'일반 모드'}).type,'button');await act(async()=>field().props.onChange({target:{value:'내 추가 요청'}}));
+ assert.equal(r.root.find(n=>n.type==='button'&&n.props['aria-pressed']===true&&text(n)==='일반 모드').type,'button');await act(async()=>field().props.onChange({target:{value:'내 추가 요청'}}));
  await click('코스어 모드');assert.equal(r.root.find(n=>n.type==='button'&&n.props['aria-pressed']===true&&text(n)==='코스어 모드').type,'button');await click('리본 메이드');
  await click('옷 세부 지정');await act(async()=>r.root.find(n=>n.props['data-mask-editor']).props.onChange([{size:.06,points:[{x:.5,y:.4}]}]));
  await click('일반 모드');assert.equal(field().props.value,'내 추가 요청');assert.equal(r.root.findAllByProps({className:'costumeGrid'}).length,0);
@@ -1367,7 +1367,10 @@ test('Christmas costume keeps the editor theme across filter tabs until removed 
 
 test('general coordi filters and replaces the previous outfit in the generation request',async()=>{
  const {r,calls,click}=await open({},true);
- await click('일반 모드');
+ const mode=r.root.find(n=>n.type==='button'&&text(n)==='일반 모드');
+ const badge=()=>mode.findByProps({children:'NEW'});
+ assert.equal(badge().props['aria-hidden'],'true');
+ await click('일반 모드');assert.equal(badge().type,'span');
  const tabs=r.root.findByProps({'aria-label':'편집 카테고리'}).findAllByType('button');
  assert.match(text(tabs[0]),/코디$/);assert.match(text(tabs[1]),/옷$/);
  assert.equal(tabs[0].props['aria-selected'],true);
