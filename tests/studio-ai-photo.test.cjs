@@ -1364,12 +1364,14 @@ test('Christmas costume keeps the editor theme across filter tabs until removed 
 test('general coordi filters and replaces the previous outfit in the generation request',async()=>{
  const {r,calls,click}=await open();
  await click('코디');
- const group=r.root.findByProps({'aria-label':'코디 스타일'});
- for(const [name,count] of [['전체',10],['오피스룩',2],['럭셔리',3],['데일리',4],['스포티',1]]){
-  await act(async()=>group.find(n=>n.type==='button'&&text(n)===name).props.onClick());
-  assert.equal(r.root.findByProps({className:'coordiGrid'}).findAllByType('button').length,count);
+ const style=name=>act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange(name));
+ const cards=()=>r.root.findByProps({'aria-label':'크레팬스 오리지널 코디'}).findAllByType('button');
+ assert.equal(cards().length,9);
+ await click('다음 의상 페이지');assert.equal(cards().length,1);
+ for(const [name,count] of [['오피스룩',2],['럭셔리',3],['데일리',4],['스포티',1]]){
+  await style(name);assert.equal(cards().length,count);
  }
- await click('코발트 트랙');await click('오피스룩');await click('블랙 랩');await click('만들기');
+ await click('코발트 트랙');await style('오피스룩');await click('블랙 랩');await click('만들기');
  assert.equal(calls.length,1);assert.equal(calls[0].mode,'general');assert.equal(calls[0].kind,'outfit');
  assert.match(calls[0].prompt,/검정 랩 블라우스/);assert.match(calls[0].prompt,/프레임 안/);assert.doesNotMatch(calls[0].prompt,/코발트/);
 });

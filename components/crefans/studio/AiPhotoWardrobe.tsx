@@ -11,13 +11,37 @@ import {AiPresetPager} from './AiPresetPager';
 export function AiPhotoWardrobe({categoryPicker,searchStatuses,items,selectedPrompts,disabled,onPick,targetGender}:{targetGender?:string;categoryPicker?:ReactNode;searchStatuses?:ReadonlyMap<string,string|undefined>;items:readonly AiPhotoCostume[];selectedPrompts:readonly string[];disabled:boolean;onPick:(prompt:string)=>void}){
  // 2026-11-19 user request: open on the page that holds the selected costume.
  const orderedItems=searchStatuses?[...items].sort((a,b)=>Number(!!searchStatuses.get(a.category))-Number(!!searchStatuses.get(b.category))):items;
- const [page,setPage]=useState(()=>Math.max(0,Math.floor(orderedItems.findIndex(item=>selectedPrompts.includes(aiPhotoPresetText(item.prompt)))/AI_PHOTO_PRESET_PAGE_SIZE))),pages=Math.max(1,Math.ceil(items.length/AI_PHOTO_PRESET_PAGE_SIZE)),pageIndex=page%pages,visible=orderedItems.slice(pageIndex*AI_PHOTO_PRESET_PAGE_SIZE,(pageIndex+1)*AI_PHOTO_PRESET_PAGE_SIZE);
+ const lowSuccessIds=useLowSuccessCostumeIds();
+ const cards=orderedItems.map(costume=>{
+  const {name,image}=aiPhotoCostumeAppearance(costume,targetGender);
+  const status=searchStatuses?.get(costume.category);
+  const selected=selectedPrompts.includes(aiPhotoPresetText(costume.prompt));
+  const warningId=lowSuccessIds.includes(costume.id)?`costume-low-success-${costume.id}`:undefined;
+  return {id:costume.id,name,image,prompt:costume.prompt,selected,status,warningId,
+   description:[costume.isNew&&'최근 추가된 프리셋',status].filter(Boolean).join(', ')||undefined,
+   badges:<><CostumeGender gender={aiPhotoCostumeGender(costume)}/>
+    {costume.isNew&&<b className={s.presetNewBadge}>NEW</b>}
+    {warningId&&<span id={warningId} className={s.costumeLowSuccess}>성공률 낮음</span>}
+    {costume.id==='4a0c8f'&&!selected&&<span className={s.costumePopular}>가장 인기 있어요</span>}</>};
+ });
+ return <WardrobeGrid cards={cards} label="코스프레 의상" categoryPicker={categoryPicker} disabled={disabled} onPick={onPick}/>;
+}
+
+type WardrobeCard={id:string|number;name:string;image:string;prompt:string;selected:boolean;description?:string;status?:string;warningId?:string;badges?:ReactNode};
+export function WardrobeGrid({cards,label,categoryPicker,disabled,onPick}:{cards:WardrobeCard[];label:string;categoryPicker?:ReactNode;disabled:boolean;onPick:(prompt:string)=>void}){
+ const [page,setPage]=useState(()=>Math.max(0,Math.floor(cards.findIndex(card=>card.selected)/AI_PHOTO_PRESET_PAGE_SIZE)));
+ const pages=Math.max(1,Math.ceil(cards.length/AI_PHOTO_PRESET_PAGE_SIZE)),pageIndex=page%pages;
+ const visible=cards.slice(pageIndex*AI_PHOTO_PRESET_PAGE_SIZE,(pageIndex+1)*AI_PHOTO_PRESET_PAGE_SIZE);
  function step(direction:number){if(!disabled)setPage(previous=>(previous+direction+pages)%pages);}
- const isSelected=(value:string)=>selectedPrompts.includes(aiPhotoPresetText(value));
- const lowSuccessIds=useLowSuccessCostumeIds(),lowSuccess=(costume:AiPhotoCostume)=>lowSuccessIds.includes(costume.id);
  return <div className={s.wardrobeLayout}>
   <div className={s.costumeCategoryBar}>{categoryPicker}<div className={s.presetNavigation}><button type="button" aria-label="이전 의상 페이지" disabled={disabled||pages<=1} onClick={()=>step(-1)}>‹</button><span aria-live="polite">{pageIndex+1} / {pages}</span><button type="button" aria-label="다음 의상 페이지" disabled={disabled||pages<=1} onClick={()=>step(1)}>›</button></div></div>
-  {!items.length?<p className={s.presetEmpty} role="status">검색 결과가 없어요. 다른 검색어를 입력해 주세요.</p>:<AiPresetPager disabled={disabled||pages<=1} onStep={step}><div className={s.costumeGrid} aria-label="코스프레 의상">{visible.map(costume=>{const appearance=aiPhotoCostumeAppearance(costume,targetGender);return <button type="button" key={costume.id} className={s.costumeCard} aria-label={appearance.name} aria-description={[costume.isNew&&'최근 추가된 프리셋',searchStatuses?.get(costume.category)].filter(Boolean).join(', ')||undefined} aria-describedby={lowSuccess(costume)?`costume-low-success-${costume.id}`:undefined} aria-pressed={isSelected(costume.prompt)} disabled={disabled} onClick={()=>onPick(costume.prompt)}><span className={s.costumeImage}><Image src={appearance.image} alt="" width={240} height={240} sizes="(max-width:767px) 28vw, 180px"/><CostumeGender gender={aiPhotoCostumeGender(costume)}/>{costume.isNew&&<b className={s.presetNewBadge}>NEW</b>}{lowSuccess(costume)&&<span id={`costume-low-success-${costume.id}`} className={s.costumeLowSuccess}>성공률 낮음</span>}{costume.id==='4a0c8f'&&!isSelected(costume.prompt)&&<span className={s.costumePopular}>가장 인기 있어요</span>}{isSelected(costume.prompt)&&<span className={s.costumeSelected} aria-hidden="true">✓</span>}</span><strong className={s.presetCaption}>{appearance.name}{searchStatuses?.get(costume.category)&&<small className={s.searchLicense}>{searchStatuses.get(costume.category)}</small>}</strong></button>})}</div></AiPresetPager>}
+  {!cards.length?<p className={s.presetEmpty} role="status">검색 결과가 없어요. 다른 검색어를 입력해 주세요.</p>:<AiPresetPager disabled={disabled||pages<=1} onStep={step}>
+   <div className={s.costumeGrid} aria-label={label}>{visible.map(card=>
+    <button type="button" key={card.id} className={s.costumeCard} aria-label={card.name} aria-description={card.description} aria-describedby={card.warningId} aria-pressed={card.selected} disabled={disabled} onClick={()=>onPick(card.prompt)}>
+     <span className={s.costumeImage}><Image src={card.image} alt="" width={240} height={240} sizes="(max-width:767px) 28vw, 180px"/>{card.badges}{card.selected&&<span className={s.costumeSelected} aria-hidden="true">✓</span>}</span>
+     <strong className={s.presetCaption}>{card.name}{card.status&&<small className={s.searchLicense}>{card.status}</small>}</strong>
+    </button>)}</div>
+  </AiPresetPager>}
  </div>;
 }
 

@@ -702,16 +702,3 @@ dialog.closureOffer{position:fixed;padding:0;overflow:auto}
 .closureReward strong{margin-top:3px;font-size:15px}
 .closureReward::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#151518}
 @media(max-height:560px){.closureOffer{overflow-y:auto}.closureArt{height:72px}.closureArt img{height:68px}}
-
-.coordiStyles{display:flex;gap:6px;flex-wrap:wrap}
-.coordiStyles button{border:1px solid #dce0e9;color:#42485b;border-radius:20px;background:white;padding:7px 12px;font:inherit;font-size:14px}
-.coordiStyles button[aria-pressed=true]{background:#252737;color:white;border-color:#252737}
-.coordiHeading{font-size:18px;margin:16px 0 10px}
-.coordiHeading small,.coordiGrid small{color:#646a79;font-size:12px;font-weight:400}
-.coordiGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
-.coordiGrid button{display:grid;align-content:start;gap:4px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
-.coordiPhoto{position:relative;display:block;border-radius:12px;overflow:hidden}
-.coordiPhoto img{display:block;width:100%;height:auto;aspect-ratio:3/4}
-.coordiGrid button[aria-pressed=true] .coordiPhoto{outline:3px solid #2863eb;outline-offset:-3px}
-.coordiPhoto b{position:absolute;top:8px;right:8px;border-radius:50%;background:#2863eb;color:white;width:22px;text-align:center;line-height:22px}
-@media(min-width:768px){.coordiGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
