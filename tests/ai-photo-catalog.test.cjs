@@ -13,7 +13,7 @@ test('catalog lists every costume with image, prompt and Partners link, and ever
  for(const c of gymwear){
   const matches=groups.flatMap(g=>g.items.filter(i=>i.id===c.id).map(i=>[g.key,i]));
   assert.equal(matches.length,1);const [[group,item]]=matches;
-  assert.equal(group,'outfit');assert.equal(item.category,'coordi-스포티');assert.equal(item.referenceId,c.id);assert.ok(item.shopOffer);
+  assert.equal(group,'outfit');assert.equal(item.category,'coordi-짐웨어');assert.equal(item.referenceId,c.id);assert.ok(item.shopOffer);
  }
  for(const g of groups)for(const it of g.items){assert.ok(Number.isFinite(Date.parse(it.addedAt)),`${g.key} ${it.id} addedAt`);assert.ok(it.title,`${g.key} ${it.id} title`);assert.ok(it.prompt,`${g.key} ${it.id} prompt`);assert.match(it.image,/^\/brand\/ai-photo\/.+\.(webp|png)$/,`${g.key} ${it.id}`);assert.ok(fs.existsSync('public'+it.image),`missing ${it.image}`);
   if(g.categories.length)assert.ok(g.categories.some(c=>c.value===it.category),`${g.key} ${it.id} category ${it.category}`);}
