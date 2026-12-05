@@ -887,7 +887,7 @@ test('switching the person to male drops female tops/bottoms and shows male ones
 // 2026-11-15: every tab except outfit (and the body sliders, whose centre already reads 원본 유지) leads with a selected 원본 유지 card that sends nothing.
 test('keep-original card leads every non-outfit preset tab, has an image, hides in unrelated searches and adds nothing to the request',()=>{
  const fs=require('fs'),path=require('path');const {aiPhotoPresetPage,aiPhotoPresetImage,aiPhotoPresetTitle,AI_PHOTO_KEEP_ORIGINAL,aiPhotoKeepOriginalKinds}=loadTypeScript('lib/crefans/ai-photo-presets.ts');
- assert.deepEqual([...aiPhotoKeepOriginalKinds].sort(),['background','camera','contacts','expression','lens','makeup','pose','skin']);
+ assert.deepEqual([...aiPhotoKeepOriginalKinds].sort(),['background','camera','contacts','expression','hair','lens','makeup','pose','skin']);
  for(const kind of aiPhotoKeepOriginalKinds){const page=aiPhotoPresetPage(kind,0,'female');assert.equal(page.examples[0],AI_PHOTO_KEEP_ORIGINAL,kind);assert.equal(aiPhotoPresetTitle(kind,AI_PHOTO_KEEP_ORIGINAL),'원본 유지');assert.ok(fs.existsSync(path.join(__dirname,'..','public',aiPhotoPresetImage(kind,AI_PHOTO_KEEP_ORIGINAL))),kind);assert.equal(aiPhotoPresetPage(kind,0,'female','없는검색어').examples.length,0);assert.equal(aiPhotoPresetPage(kind,0,'female','원본').examples[0],AI_PHOTO_KEEP_ORIGINAL);}
  assert.ok(!aiPhotoPresetPage('outfit',0,'female').examples.includes(AI_PHOTO_KEEP_ORIGINAL));
  assert.equal(aiPhotoPresetPage('makeup',0,'female').pages,3);assert.equal(aiPhotoPresetPage('makeup',0,'female').total,18,'total counts real presets only');
@@ -1409,5 +1409,23 @@ test('gymwear coordi preserves the reference for each gender in general mode',as
   await act(async()=>r.root.find(n=>typeof n.type==='function'&&n.props.label==='코디 스타일').props.onChange('짐웨어'));
   assert.equal(r.root.findAll(n=>n.type==='button'&&n.props['aria-label']===other).length,0);
   await click(label);await click('만들기');assert.equal(calls[0].mode,'general');assert.deepEqual(calls[0].costumeIds,[id]);
+ }
+});
+
+test('hair style and dye reset independently in both modes',async()=>{
+ for(const mode of ['코스어 모드','일반 모드']){
+  const {r,click,calls}=await open({},true);
+  await click(mode);await click('헤어');
+  assert.equal(r.root.findAllByProps({'aria-label':'헤어 종류'}).length,0);
+  assert.equal(r.root.findAllByProps({'aria-label':'더블 번 가발'}).length,0);
+  const selected=name=>r.root.findByProps({'aria-label':name}).props['aria-pressed'];
+  assert.equal(selected('원본 유지'),true);
+  await click('더블 번');await click('핑크');await act(async()=>r.root.findByProps({'aria-label':'원본 유지'}).props.onClick());
+  assert.equal(selected('원본 유지'),true);
+  await click('양갈래 땋기');await click('헤어 컬러 원본 유지');
+  assert.equal(selected('양갈래 땋기'),true);
+  await click('다음 헤어 컬러 페이지');await click('탈색 1회');await click('탈색 백발');await click('이전 헤어 컬러 페이지');await click('만들기');
+  assert.equal(calls[0].kind,'hair');assert.match(calls[0].prompt,/낮게 땋아/);
+  assert.match(calls[0].prompt,/플래티넘 화이트/);assert.doesNotMatch(calls[0].prompt,/핑크/);
  }
 });

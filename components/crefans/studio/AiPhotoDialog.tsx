@@ -48,6 +48,7 @@ import Image from 'next/image';
 import {Dialog,TextAreaField} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import {aiPhotoSelectionLabels,type AiPhotoCaptionContext} from '@/lib/crefans/ai-photo-labels';
+import {hairColor,hairColorPages} from '@/lib/crefans/ai-photo-hair';
 import {AI_PHOTO_BODY_OPEN,AI_PHOTO_DEFAULT_METHOD,AI_PHOTO_PROMPT_MAX,aiPhotoGenerationMethods,aiPhotoKinds,aiPhotoProblem,aiPhotoPresetText,aiPhotoBodyControls,updateAiPhotoBodySelection,buildAiPhotoPrompt,type AiPhotoPresetSelection,type AiPhotoPromptPart,AI_PHOTO_OWN_BACKGROUND_PROMPT} from '@/lib/crefans/ai-photo';
 import {Action,ActionLink} from '../ServiceUI';
 import {useCurrentSignupHref} from '../useCurrentLoginHref';
@@ -123,6 +124,8 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  const [backgroundCategory,setBackgroundCategory]=useState<AiPhotoBackgroundCategory>('indoor');
  const [ownBackgroundTab,setOwnBackgroundTab]=useState(false),[ownBackground,setOwnBackground]=useState<StudioMedia|null>(null),[uploadedBackgrounds,setUploadedBackgrounds]=useState<StudioMedia[]>([]),[backgroundUploading,setBackgroundUploading]=useState(false);
  const [posePosture,setPosePosture]=useState<AiPhotoPosePosture>('sitting');
+ const [colorPage,setColorPage]=useState(0);
+ function stepColorPage(delta:number){setColorPage(page=>(page+delta+hairColorPages.length)%hairColorPages.length);}
  const [outfitPart,setOutfitPart]=useState<AiPhotoOutfitPart>('top');
  const {options:costumeOptions,isLocked:costumeLocked}=useCostumeLicenseOptions(),[licenseAlert,setLicenseAlert]=useState(false);
  const lockedOutfit=(items:{kind:string;prompt:string}[])=>items.some(item=>item.kind==='outfit'&&costumeLocked(aiPhotoCostumes.find(costume=>aiPhotoPresetText(costume.prompt)===aiPhotoPresetText(item.prompt))?.category));
@@ -144,7 +147,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  function setCustom(value:string){setCustomPrompt(value);setError(buildPrompt(selectedPresets,value,targetGender).length>AI_PHOTO_PROMPT_MAX?'선택한 프리셋과 커스텀 프롬프트는 합쳐서 2000자까지 사용할 수 있어요.':'');}
  const previousPresets=resultPresets.current.get(sourceId)||[];
  function fromPreviousResult(value:string){return value!==AI_PHOTO_KEEP_ORIGINAL&&previousPresets.some(item=>item.kind===kind&&item.prompt===aiPhotoPresetText(value));}
- function isPresetSelected(value:string){if(value===AI_PHOTO_KEEP_ORIGINAL)return !selectedPresets.some(item=>item.kind===kind)&&!libraryAssets.some(item=>photoAssetKind(item.category)===kind);return selectedPresets.some(item=>item.kind===kind&&item.prompt===aiPhotoPresetText(value));}
+ function isPresetSelected(value:string){if(value===AI_PHOTO_KEEP_ORIGINAL)return !selectedPresets.some(item=>item.kind===kind&&(kind!=='hair'||!hairColor(item.prompt)))&&!libraryAssets.some(item=>photoAssetKind(item.category)===kind);return selectedPresets.some(item=>item.kind===kind&&item.prompt===aiPhotoPresetText(value));}
  function applyPresets(next:AiPhotoPresetSelection[]){const selection=next,length=buildPrompt(selection,customPrompt,targetGender).length;if(length>AI_PHOTO_PROMPT_MAX&&length>prompt.length){setError('선택한 프리셋과 커스텀 프롬프트가 너무 길어요. 내용을 줄여 주세요.');return false;}setSelectedPresets(selection);setError(length>AI_PHOTO_PROMPT_MAX?'선택한 프리셋과 커스텀 프롬프트는 합쳐서 2000자까지 사용할 수 있어요.':'');return true;}
  // '내 사진' background: one uploaded photo; it replaces a background preset and vice versa (the server accepts one background).
  function pickOwnBackground(item:StudioMedia|null){setOwnBackground(item);const rest=selectedPresets.filter(preset=>preset.kind!=='background');applyPresets(item?[...rest,{kind:'background',prompt:AI_PHOTO_OWN_BACKGROUND_PROMPT}]:rest);setError('');}
@@ -174,6 +177,12 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   applyPreset(value);
  }
  function applyPreset(value:string){
+  if(kind==='hair'){
+   const isColor=Boolean(hairColor(value));
+   const other=selectedPresets.filter(item=>item.kind!=='hair'||Boolean(hairColor(item.prompt))!==isColor);
+   applyPresets(value===AI_PHOTO_KEEP_ORIGINAL||isPresetSelected(value)?other:[...other,{kind,prompt:value}]);
+   return;
+  }
   setLibraryAssets(items=>items.filter(item=>photoAssetKind(item.category)!==kind));if(kind==='background')setOwnBackground(null);if(value===AI_PHOTO_KEEP_ORIGINAL){applyPresets(selectedPresets.filter(item=>item.kind!==kind));return;}const part=kind==='outfit'?aiPhotoOutfitByPrompt(aiPhotoPresetText(value))?.part:undefined,multi=aiPhotoMultiSelectKinds.includes(kind);applyPresets([...selectedPresets.filter(item=>item.kind!==kind||(multi&&item.prompt!==aiPhotoPresetText(value))||(!!part&&!!aiPhotoOutfitByPrompt(item.prompt)&&aiPhotoOutfitByPrompt(item.prompt)!.part!==part)),...(isPresetSelected(value)?[]:[{kind,prompt:aiPhotoPresetText(value)}])]);}
  // 2026-11-19 이탈 분석: 편집창이 열릴 때마다 퍼널 단계를 남긴다(모델이 actor를 붙여 PostHog로 보냄).
  useEffect(()=>{if(open)onTrack?.('ai_editor_opened',{mode:cosplayOpen?'cosplay':'general'});
@@ -289,7 +298,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   if(!open||!resumeEdit||resumeEdit===restoredEdit.current||!images.some(item=>item.id===resumeEdit.sourceId))return;
   restoredEdit.current=resumeEdit;
   const d=resumeEdit;
-  setSourceId(d.sourceId);setKind(d.kind);setCoordiTab(d.selectedPresets.some(item=>coordiSets.some(set=>set.prompt===item.prompt)));setSelectedPresets(d.selectedPresets.filter(p=>d.backgroundId||p.prompt!==AI_PHOTO_OWN_BACKGROUND_PROMPT));
+  setSourceId(d.sourceId);setKind(d.kind);setCoordiTab(d.selectedPresets.some(item=>coordiSets.some(set=>set.prompt===item.prompt)));setSelectedPresets(d.selectedPresets.filter(p=>(d.backgroundId||p.prompt!==AI_PHOTO_OWN_BACKGROUND_PROMPT)&&!(p.kind==='hair'&&p.prompt.endsWith('원래 머리카락은 가발 안에 정리해줘.'))));
   setCustomPrompt(d.customPrompt);setBodySelection(d.bodySelection);setTargetGender(d.targetGender);setGenderChosen(d.genderChosen);
   setAspectRatio(d.aspectRatio);setMethod(d.method);setCosplayOpen(d.cosplayOpen&&!d.selectedPresets.some(item=>coordiSets.some(set=>set.prompt===item.prompt)));setCostumeCategory(d.costumeCategory==='gymwear'?'christmas':d.costumeCategory);
   setBackgroundCategory(d.backgroundCategory);setPosePosture(d.posePosture);setOutfitPart(d.outfitPart);
@@ -448,6 +457,21 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
       if(next===null)return;event.preventDefault();chooseTab(editorKinds[next].value);event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
      }} disabled={busy}><AiPhotoCategoryIcon cosplay={cosplayOpen} kind={item.value}/><span>{item.label}</span>{activeTab===item.value&&<svg className={s.tabCheck} aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="m2 6 3 3 5-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}</button>)}</div>
      {kind==='background'&&<div className={s.posePosture} role="group" aria-label="배경 카테고리">{(['indoor','outdoor'] as const).map(value=><button key={value} type="button" aria-pressed={!ownBackgroundTab&&backgroundCategory===value} disabled={busy} onClick={()=>{setOwnBackgroundTab(false);setBackgroundCategory(value);searchPresets('');}}>{value==='indoor'?'실내':'아웃도어'}{aiPhotoGroupIsNew('background',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}<button type="button" aria-pressed={ownBackgroundTab} disabled={busy} onClick={()=>setOwnBackgroundTab(true)}>내 사진</button></div>}
+     {kind==='hair'&&<div className={s.hairPalette} role="group" aria-label="헤어 컬러">
+      <div className={s.presetHeading}><strong>헤어 컬러</strong><div className={s.presetNavigation}>
+       <button type="button" aria-label="이전 헤어 컬러 페이지" disabled={busy} onClick={()=>stepColorPage(-1)}>‹</button>
+       <span aria-live="polite">{colorPage+1} / {hairColorPages.length}</span>
+       <button type="button" aria-label="다음 헤어 컬러 페이지" disabled={busy} onClick={()=>stepColorPage(1)}>›</button>
+      </div></div>
+      <AiPresetPager onStep={stepColorPage} disabled={busy}><div className={s.hairSwatches}>
+       {colorPage===0&&<button type="button" aria-label="헤어 컬러 원본 유지" disabled={busy} aria-pressed={!selectedPresets.some(item=>item.kind==='hair'&&hairColor(item.prompt))} onClick={()=>applyPresets(selectedPresets.filter(item=>item.kind!=='hair'||!hairColor(item.prompt)))}>
+        <span aria-hidden="true" className={s.originalColorChip}/>원본 유지
+       </button>}
+       {hairColorPages[colorPage].map(color=><button type="button" key={color.title} disabled={busy} aria-pressed={isPresetSelected(color.prompt)} onClick={()=>pickPreset(color.prompt)}>
+        <span aria-hidden="true" style={{backgroundColor:color.hex}}/>{color.title}
+       </button>)}
+      </div></AiPresetPager>
+     </div>}
      {activeTab==='outfit'&&!cosplayOpen&&<div className={s.posePosture} role="group" aria-label="옷 부위">{(['top','bottom'] as const).map(value=><button key={value} type="button" aria-pressed={outfitPart===value} disabled={busy} onClick={()=>{setOutfitPart(value);searchPresets('');}}>{value==='top'?'상의':'하의'}{aiPhotoGroupIsNew('outfit',`${targetGender}-${value}`)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
      {kind==='pose'&&<div className={s.posePosture} role="group" aria-label="포즈 자세">{(['sitting','standing'] as const).map(value=><button key={value} type="button" aria-pressed={posePosture===value} disabled={busy} onClick={()=>{setPosePosture(value);searchPresets('');}}>{value==='sitting'?'앉기':'서기'}{aiPhotoGroupIsNew('pose',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
      {activeTab!=='coordi'&&kind!=='body'&&!(kind==='background'&&ownBackgroundTab)&&<div className={s.presetSearch}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="프리셋 검색" placeholder={cosplay?'의상 이름·작품 검색':`${aiPhotoKinds.find(item=>item.value===kind)!.label} 프리셋 검색`} value={presetQuery} onChange={event=>searchPresets(event.target.value)} disabled={busy}/>{presetQuery&&<button type="button" aria-label="검색어 지우기" disabled={busy} onClick={()=>searchPresets('')}>×</button>}</div>}
