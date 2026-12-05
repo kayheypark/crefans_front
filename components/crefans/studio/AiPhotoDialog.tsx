@@ -237,7 +237,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  function collectHeart(delta:number){heartScoreRef.current=Math.max(0,Math.min(30,heartScoreRef.current+delta));setHeartScore(heartScoreRef.current);}
  const baseKinds=AI_PHOTO_BODY_OPEN&&targetGender==='female'?aiPhotoKinds:aiPhotoKinds.filter(item=>item.value!=='body');
  const editorKinds:{value:AiPhotoKind|'coordi';label:string}[]=[...baseKinds];
- if(!cosplayOpen)editorKinds.splice(1,0,{value:'coordi',label:'코디'});
+ if(!cosplayOpen)editorKinds.unshift({value:'coordi',label:'코디'});
  const [shopLink,setShopLink]=useState<ReturnType<typeof costumeShopLink>>(null);
  const [stage,setStage]=useState<'edit'|'results'>('edit'),[closeAsk,setCloseAsk]=useState(false),[review,setReview]=useState<null|{done?:string;reward?:AiReviewReward}>(null),[reviewDraft,setReviewDraft]=useState<AiReviewDraft>(defaultReviewDraft),[resumed,setResumed]=useState(false),[signupNudge,setSignupNudge]=useState(false),[sourcePicker,setSourcePicker]=useState(false),[sourceConfirm,setSourceConfirm]=useState<null|'ask'|'pick'>(null),[changeUpload,setChangeUpload]=useState(false);
  // Keep the same waiting subtree until the review is saved, even if the image arrives first.
