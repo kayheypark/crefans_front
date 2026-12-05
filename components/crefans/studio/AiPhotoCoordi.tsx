@@ -7,7 +7,7 @@ import s from './ai-photo.module.css';
 
 const logoNames={전체:'all',오피스룩:'office',럭셔리:'luxury',데일리:'daily',짐웨어:'gym'} as const;
 const styleOptions=(['전체',...coordiStyles] as const).map(value=>({
- value,label:value,image:`/brand/ai-photo/category-logos/coordi-${logoNames[value]}-v2.svg`,
+ value,label:value,image:`/brand/ai-photo/category-logos/coordi-${logoNames[value]}-v3.webp`,
 }));
 
 export function AiPhotoCoordi({selected,onPick,disabled,targetGender}:{targetGender:string;selected:(prompt:string)=>boolean;onPick:(prompt:string)=>void;disabled:boolean}){
