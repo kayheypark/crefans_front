@@ -7703,3 +7703,7 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 
 ### 2026-12-05 카리나 산타걸 썸네일
 - a4c6e2 카드도 머리장식 카드와 동일하게 상단 고정. 카탈로그 테스트 통과. 배포 태그 karina-thumb-1205.
+- 운영 e4747fe1, 17:51 KST. 푸시 후 141 중단에서 레지스트리 이미지 SHA 검증 후 재개, 운영 교체 exit 0. 운영 웹 375×667·390×844 카드 모두 50% 0%. 일일 비회원 업로드 한도로 브라우저에서 샘플 업로드 응답만 대체. ~/Pictures/crefans-costume-drafts/karina-santa/compact-after.png 확인.
+
+### 2026-12-05 피드 첫 카테고리 전체
+- 라이브 피드 진입 시 전체를 초기값으로 사용. 기존 선택/페이지네이션은 유지. tests/home-default-category.test.cjs 수정 전 실패, 수정 후 통과. 배포 태그 feed-all-1205.
