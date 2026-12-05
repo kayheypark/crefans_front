@@ -5,6 +5,7 @@ export const aiPhotoCostumeCategories=[{value:'christmas',image:'/brand/ai-photo
 export type AiPhotoCostumeCategory=typeof aiPhotoCostumeCategories[number]['value'];
 export type AiPhotoCostume={isNew?:boolean;generationDetail?:string;id:string;category:AiPhotoCostumeCategory;name:string;detail:string;prompt:string;image:string;wig:string;headwear:string;accessories:string;footwear:string};
 const catalogCostumes=[
+ {id:'d8c347',category:'gymwear',name:'차콜 트레이닝 세트',detail:'차콜 반팔 · 검정 트레이닝 쇼츠 · 흰 크루삭스',prompt:'차콜색 라운드넥 반팔 운동 상의와 무릎 위 길이의 여유로운 검정 트레이닝 쇼츠를 입혀줘. 발목이 보이면 흰 크루삭스를 적용해줘. 원본 인물의 얼굴, 헤어, 체형, 포즈와 배경은 유지해줘.',image:'/brand/ai-photo/costumes/gymwear-charcoal-training-v2.webp',wig:'원래 헤어 유지',headwear:'없음',accessories:'없음',footwear:'흰 크루삭스'},
  {id:'93df04',category:'gymwear',name:'화이트 롱슬리브 레깅스 세트',detail:'흰 긴팔 상의 · 그레이 레깅스 · 흰 크루삭스',prompt:'몸에 맞는 흰 라운드넥 긴팔 운동 상의와 회색 하이웨이스트 레깅스를 입혀줘. 발이 보이는 구도에서는 흰 크루삭스를 신겨줘. 원본 인물의 얼굴, 머리, 체형, 포즈와 배경은 유지해줘.',image:'/brand/ai-photo/costumes/gymwear-white-training-v2.webp',wig:'원래 헤어 유지',headwear:'없음',accessories:'없음',footwear:'흰 크루삭스'},
  {"id":"d6a974","category":"christmas","name":"산타 비키니","detail":"레드 벨벳 · 흰 퍼 · 비키니","prompt":"의상을 성인용 불투명 레드 벨벳 산타 비키니 세트로 바꿔줘. 흰 인조퍼 테두리가 있는 삼각 홀터넥 상의, 가는 빨간 목끈과 작은 금색 연결 장식, 양쪽에 금색 버클 디테일이 있는 빨간 비키니 하의, 흰 퍼 테두리와 폼폼이 달린 빨간 산타 모자, 흰 퍼 손목 커프스가 있는 검정 장갑으로 구성해줘. 비치는 소재 없이 수영복 안감으로 가슴과 골반을 충분히 덮고, 발이 보이면 맨발로 표현해줘. 원래 얼굴과 머리색·헤어스타일, 성인 나이와 체형, 자세·구도·배경은 유지해줘. 가발 없이 원래 헤어 유지.","image":"/brand/ai-photo/costumes/christmas-santa-bikini-v2.webp","wig":"가발 없이 원래 헤어","headwear":"흰 퍼 테두리와 폼폼이 달린 빨간 산타 모자","accessories":"흰 퍼 손목 커프스가 있는 검정 장갑","footwear":"맨발","generationDetail":"불투명한 레드 벨벳 홀터넥 비키니와 흰 퍼 테두리, 금색 버클, 산타 모자와 흰 커프스 검정 장갑을 적용해줘. 원래 머리색과 헤어스타일을 바꾸거나 가발을 씌우지 마."},
  {"id":"a4c6e2","category":"christmas","name":"카리나 산타걸","detail":"레드 벨벳 코르셋 · 2단 프릴 · 레이스업 부츠","prompt":"와인색 벨벳 오프숄더 드레스를 입혀줘. 넓은 흰 퍼 네크라인과 주름진 상완 소매, 몸판 절개선, 벨벳 겹프릴과 버건디 튤 치맛단을 살려줘. 흰 퍼를 두른 빨간 토끼 귀 머리띠 중앙에 금색 선물과 작은 초록·빨강 장식을 달아줘. 얼굴, 머리, 체형, 포즈와 배경은 원본 그대로 유지해줘.","image":"/brand/ai-photo/costumes/christmas-karina-santa-girl-v3.webp","wig":"원래 머리색과 헤어스타일 유지","headwear":"흰 퍼 테두리의 빨간 토끼 귀 머리띠","accessories":"귀 사이 금색 선물과 컬러 볼 장식","footwear":"무릎 바로 아래까지 오는 검정 레이스업 롱부츠","generationDetail":"어깨끈 없는 스트랩리스 드레스야. 양쪽 어깨 위는 완전히 드러내고 원본 옷의 끈이나 투명 끈도 남기지 마. 좁고 납작한 빨간 셔링 밴드는 어깨 아래 위팔에만 둘러줘. 흰 퍼는 가슴 위쪽 네크라인에만 둘러줘. 몸판은 중앙에 세로 절개선이 있는 레드 벨벳이고, 허리 앞중심이 V자로 내려와 같은 색 치마와 직접 이어져. 허리띠·흰 허리 퍼·흰 세로선은 없어. 치마에는 넓게 퍼지는 빨간 벨벳 2단 프릴과 밑단에 살짝 보이는 버건디 튤을 유지해줘. 흰 테두리 빨간 토끼 귀 사이에는 작은 금색 선물과 초록·빨강 장식이 있어. 다리가 보이는 범위에만 무릎 아래 검정 레이스업 롱부츠를 적용해줘. 원본의 얼굴·머리색·포즈·구도·배경을 유지해줘."},
@@ -409,6 +410,7 @@ export function aiPhotoCostumeAppearance(costume:Pick<AiPhotoCostume,'id'|'name'
 }
 const femaleOnlyCostumeIds=new Set(['b464fe','3e501b','b36814','a4c6e2','d6a974','93df04']);
 export function aiPhotoCostumeAvailable(costume:Pick<AiPhotoCostume,'id'>,targetGender?:string){
+ if(costume.id==='d8c347')return targetGender!=='female';
  return !femaleOnlyCostumeIds.has(costume.id)||targetGender!=='male';
 }
 export const costumePickerOptions=()=>aiPhotoNewOptions('costume',aiPhotoCostumeCategories);
@@ -436,6 +438,7 @@ export type AiPhotoCostumeGender='female'|'male'|'both';
 const costumeGenderByCategory:Partial<Record<AiPhotoCostumeCategory,AiPhotoCostumeGender>>={christmas:'both',general:'both',diablo:'both',bluearchive:'female',nikke:'female'};
 const costumeGenderIds:Record<AiPhotoCostumeGender,readonly string[]>={
  male:[
+  'd8c347', // 차콜 트레이닝 세트
   'f02eb4','32f5cf','9a35b3','34885b','ea4443','180a30','ebbaf6','79c0cb','ae7cc0','ee6939','6e0c03', // chainsaw-man
   'd6a3c9', // Denji
   // overwatch

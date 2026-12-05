@@ -10,6 +10,7 @@ test('every catalog costume opens its own Partners link with the commission noti
  const seen=new Set();
  for(const costume of aiPhotoCostumes){
   const link=links.costumeShopLink([aiPhotoPresetText(costume.prompt)]);
+  if(costume.id==='d8c347'){assert.equal(link.name,costume.name);assert.equal(link.url,links.costumeSearchUrl('남성 짐웨어 반팔 반바지 세트'));assert.equal(link.affiliate,false);continue;}
   if(costume.id==='93df04'){assert.equal(link.name,costume.name);assert.equal(link.url,links.costumeSearchUrl('여성 짐웨어 레깅스'));assert.equal(link.affiliate,false);continue;}
   if(costume.id==='c09d74'){assert.equal(link.name,'흰 튜브탑');assert.equal(new URL(link.url).searchParams.get('q'),'흰 튜브탑');assert.equal(link.affiliate,false);continue;}
   if(costume.category==='christmas'){assert.equal(link.name,costume.name);assert.equal(link.affiliate,false);assert.equal(new URL(link.url).searchParams.get('q'),costume.name+' 코스프레 의상');continue;}
@@ -19,7 +20,7 @@ test('every catalog costume opens its own Partners link with the commission noti
   assert.match(link.url,/^https:\/\/link\.coupang\.com\/a\/\w{10}$/,costume.id);
   assert.ok(!seen.has(link.url),`duplicate link ${costume.id}`);seen.add(link.url);
  }
- assert.equal(Object.keys(links.COSTUME_SHOP_LINKS).length,aiPhotoCostumes.filter(c=>c.category!=='christmas'&&!['c09d74','93df04'].includes(c.id)).length,'no link for a costume that is not in the catalog');
+ assert.equal(Object.keys(links.COSTUME_SHOP_LINKS).length,aiPhotoCostumes.filter(c=>c.category!=='christmas'&&!['c09d74','93df04','d8c347'].includes(c.id)).length,'no link for a costume that is not in the catalog');
  assert.equal(links.costumeShopLink([]),null);
  assert.equal(links.costumeShopLink(['직접 입력한 의상']),null);
  assert.equal(links.COSTUME_SHOP_NOTICE,'이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.');
