@@ -23,6 +23,9 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
  const resultTitle=title||shareTitleForPresets(item.aiSharePresets||[]);
  const [share,setShare]=useState<{url:string;friendSharing:boolean;sharesLeft:number}|null>(null);
  const link=share?.url||'';
+ // 2026-12-06 share analytics: each finished share also names its link code so the console counts it per link.
+ const shareCode=/\/r\/([a-f0-9]{32})(?:[?#]|$)/.exec(link)?.[1];
+ const report=(r:Extract<ShareReport,{where:'ai_result'}>)=>callbacks.current.onReport(shareCode?{...r,code:shareCode}:r);
  const [notice,setNotice]=useState('');
  const [busy,setBusy]=useState(false);
  const rewardId=useId(),termsId=useId();
@@ -62,7 +65,7 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
     if(r.success&&r.data.status!=='waiting'){
      active=false;setWaiting(false);setShare(prev=>prev&&({...prev,sharesLeft:r.data.attempts.sharesLeft}));
      setNotice(r.data.status==='granted'?'친구에게 전송했어요. 도전 3회를 받았어요.':'전송됐어요. 이번 공유의 추가 도전 보상은 이미 사용했어요.');
-     callbacks.current.onReport({where:'ai_result',method:'kakao',outcome:'done'});
+     report({where:'ai_result',method:'kakao',outcome:'done'});
      if(r.data.status==='granted')callbacks.current.onFriendSent?.(r.data.attempts);
     }else if(++n>=20){setWaiting(false);setNotice('전송 완료가 확인되면 보상이 반영돼요.');}
    }finally{polling=false;}
@@ -77,8 +80,8 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
  }
 
  async function copy(){
-  try{await navigator.clipboard.writeText(link);setNotice('링크를 복사했어요.');onReport({where:'ai_result',method:'copy',outcome:'done'});}
-  catch{setNotice('아래 링크를 선택해 복사해 주세요.');onReport({where:'ai_result',method:'copy',outcome:'failed'});}
+  try{await navigator.clipboard.writeText(link);setNotice('링크를 복사했어요.');report({where:'ai_result',method:'copy',outcome:'done'});}
+  catch{setNotice('아래 링크를 선택해 복사해 주세요.');report({where:'ai_result',method:'copy',outcome:'failed'});}
  }
 
  async function send(){
@@ -88,10 +91,10 @@ export function AiResultShare({item,eligible,createLink,onReport,onClose,onFrien
   setBusy(true);
   try{
    await navigator.share(data);
-   onReport({where:'ai_result',method:'native',outcome:'done'});
+   report({where:'ai_result',method:'native',outcome:'done'});
   }catch(error){
    const cancelled=error instanceof Error&&error.name==='AbortError';
-   onReport({where:'ai_result',method:'native',outcome:cancelled?'cancelled':'failed'});
+   report({where:'ai_result',method:'native',outcome:cancelled?'cancelled':'failed'});
    if(!cancelled)setNotice('결과를 공유하지 못했어요. 링크 복사로 공유해 주세요.');
   }finally{setBusy(false);}
  }

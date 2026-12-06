@@ -1,5 +1,6 @@
 'use client';
 import {requestAiPhotoJob} from '@/lib/api/ai-photo-job';
+import {reportShareConversion} from '@/lib/api/share-ref';
 import {memberPromptTools} from '@/lib/api/prompt-tools';
 import {useShopModel} from './useShopModel';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
@@ -39,7 +40,7 @@ export function useStudioModel(signedIn:boolean,categoryIcons?:StudioOverviewMod
  const refreshAiPhotoQuota=async()=>{const r=await api<NonNullable<typeof aiQuota>>('/studio/ai-photo/quota');if(r.success)setAiQuota(r.data);};
  // 2026-11-21 이탈 분석: re-read the quota after every failed generation, not only DAILY_LIMIT (same as the guest trial).
  const aiEditPhoto=async(input:AiPhotoEditInput)=>{const body=aiPhotoEditBody(input);
-  const props=aiProps('member',input);captureEvent('ai_generation_started',props);xEvent('ai_photo');const result=await requestAiPhotoJob('/studio/ai-photo/edit',body);captureEvent(result.success?'ai_generation_succeeded':'ai_generation_failed',result.success?props:{...props,error_code:result.errorCode||'UNKNOWN'});if(result.success)setAiQuota(previous=>previous&&{...previous,remaining:result.data.remaining});else await refreshAiPhotoQuota();return result;};
+  const props=aiProps('member',input);captureEvent('ai_generation_started',props);xEvent('ai_photo');const result=await requestAiPhotoJob('/studio/ai-photo/edit',body);captureEvent(result.success?'ai_generation_succeeded':'ai_generation_failed',result.success?props:{...props,error_code:result.errorCode||'UNKNOWN'});if(result.success){reportShareConversion('trial');setAiQuota(previous=>previous&&{...previous,remaining:result.data.remaining});}else await refreshAiPhotoQuota();return result;};
  // Storable reset ticket (2026-11-13): the server clears today's usage and spends the oldest-expiring ticket.
  const shop=useShopModel(!!aiQuota?.allowed);
  useEffect(()=>{if(!signedIn||typeof window==='undefined')return;const refresh=()=>void refreshAiPhotoQuota();window.addEventListener('focus',refresh);return()=>window.removeEventListener('focus',refresh);},[signedIn]);
