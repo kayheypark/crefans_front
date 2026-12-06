@@ -22,3 +22,13 @@ test('catalog lists every costume with image, prompt and Partners link, and ever
  assert.ok(byKey.costume.items.every(it=>it.shopUrl===null?it.shopOffer.url.startsWith('https://www.coupang.com/np/search?q='):/^https:\/\/link\.coupang\.com\/a\/\w{10}$/.test(it.shopUrl)));
  assert.equal(new Set(groups.flatMap(g=>g.items.map(it=>g.key+it.id))).size,groups.reduce((n,g)=>n+g.items.length,0),'ids unique');
 });
+test('coordi gender: original sets are women-only, catalog-costume coordi keep their tag, and the picker follows the target gender',()=>{
+ const K=loadTypeScript('lib/crefans/ai-photo-coordi.ts');
+ const gender=Object.fromEntries(K.coordiSets.map(set=>[set.id,K.coordiGender(set.id)]));
+ for(const set of K.coordiSets.filter(set=>typeof set.id==='number'))assert.equal(gender[set.id],'female',set.name);
+ assert.equal(gender.c09d74,'female');assert.equal(gender['93df04'],'female');assert.equal(gender.d8c347,'male');
+ assert.deepEqual(K.coordiSets.filter(set=>K.coordiAvailable(set.id,'male')).map(set=>set.id),['d8c347']);
+ assert.equal(K.coordiSets.some(set=>set.id==='d8c347'&&K.coordiAvailable(set.id,'female')),false);
+ assert.equal(K.coordiSets.filter(set=>K.coordiAvailable(set.id,'female')).length,K.coordiSets.length-1);
+ assert.equal(K.coordiSets.some(set=>K.coordiGender(set.id)==='both'),false);
+});

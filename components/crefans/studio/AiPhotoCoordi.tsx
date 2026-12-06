@@ -1,6 +1,5 @@
 import {useState} from 'react';
-import {coordiSets,coordiStyles,coordiCatalogId} from '@/lib/crefans/ai-photo-coordi';
-import {aiPhotoCostumeAvailable} from '@/lib/crefans/ai-photo-costumes';
+import {coordiAvailable,coordiGender,coordiSets,coordiStyles,coordiCatalogId} from '@/lib/crefans/ai-photo-coordi';
 import {aiPhotoGroupIsNew,aiPhotoReleaseIsNew} from '@/lib/crefans/ai-photo-new';
 import {SelectField} from '@/components/ui/SelectField';
 import {CostumeGender,WardrobeGrid,type OutfitPreviewHandler} from './AiPhotoWardrobe';
@@ -13,11 +12,9 @@ const styleOptions=(['전체',...coordiStyles] as const).map(value=>({
 
 export function AiPhotoCoordi({selected,onPick,disabled,targetGender,onPreview}:{onPreview:OutfitPreviewHandler;targetGender:string;selected:(prompt:string)=>boolean;onPick:(prompt:string)=>void;disabled:boolean}){
  const [style,setStyle]=useState<string>('전체');
- const sets=coordiSets.filter(set=>(style==='전체'||set.style===style)&&aiPhotoCostumeAvailable({id:String(set.id)},targetGender));
+ const sets=coordiSets.filter(set=>(style==='전체'||set.style===style)&&coordiAvailable(set.id,targetGender));
  const cards=sets.map(set=>{
-  const outfit={id:String(set.id)};
-  const female=aiPhotoCostumeAvailable(outfit,'female'),male=aiPhotoCostumeAvailable(outfit,'male');
-  const gender=female&&male?'both':female?'female':'male';
+  const gender=coordiGender(set.id);
   const isNew=aiPhotoReleaseIsNew('coordi',coordiCatalogId(set.id));
   const audience=gender==='both'?'여성·남성':gender==='female'?'여성':'남성';
   return {...set,description:[audience,isNew?'최근 추가':null,set.items].filter(Boolean).join(', '),selected:selected(set.prompt),badges:<>
