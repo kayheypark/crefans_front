@@ -6,6 +6,7 @@ export const aiPhotoCostumeCategories=[{value:'christmas',image:'/brand/ai-photo
 export type AiPhotoCostumeCategory=typeof aiPhotoCostumeCategories[number]['value'];
 export type AiPhotoCostume={isNew?:boolean;generationDetail?:string;id:string;category:AiPhotoCostumeCategory;name:string;detail:string;prompt:string;image:string;wig:string;headwear:string;accessories:string;footwear:string};
 const catalogCostumes=[
+ {id:'c412fe',category:'wuthering-waves',name:'장리 기본복',detail:'봉황 장식 · 주홍색 안감 · 비대칭 드레스',prompt:'명조 장리의 기본 의상을 입혀줘. 흰색과 검은색의 비대칭 드레스, 금빛 봉황 장식, 주홍색 안감의 긴 옷자락과 분리형 소매를 참조대로 표현해줘. 사용자 얼굴과 체형, 자세, 배경은 유지해줘.',image:'/brand/ai-photo/costumes/wuwa-changli-v2.webp',wig:'복숭아빛 긴 머리',headwear:'금빛 봉황 머리장식',accessories:'검은 장갑',footwear:'어두운 굽 구두'},
  {id:'d8c347',category:'gymwear',name:'차콜 트레이닝 세트',detail:'차콜 반팔 · 검정 트레이닝 쇼츠 · 흰 크루삭스',prompt:'차콜색 라운드넥 반팔 운동 상의와 무릎 위 길이의 여유로운 검정 트레이닝 쇼츠를 입혀줘. 발목이 보이면 흰 크루삭스를 적용해줘. 원본 인물의 얼굴, 헤어, 체형, 포즈와 배경은 유지해줘.',image:'/brand/ai-photo/costumes/gymwear-charcoal-training-v2.webp',wig:'원래 헤어 유지',headwear:'없음',accessories:'없음',footwear:'흰 크루삭스'},
  {id:'93df04',category:'gymwear',name:'화이트 롱슬리브 레깅스 세트',detail:'흰 긴팔 상의 · 그레이 레깅스 · 흰 크루삭스',prompt:'몸에 맞는 흰 라운드넥 긴팔 운동 상의와 회색 하이웨이스트 레깅스를 입혀줘. 발이 보이는 구도에서는 흰 크루삭스를 신겨줘. 원본 인물의 얼굴, 머리, 체형, 포즈와 배경은 유지해줘.',image:'/brand/ai-photo/costumes/gymwear-white-training-v2.webp',wig:'원래 헤어 유지',headwear:'없음',accessories:'없음',footwear:'흰 크루삭스'},
  {"id":"a4c6e2","category":"christmas","name":"카리나 산타걸","detail":"레드 벨벳 코르셋 · 2단 프릴 · 레이스업 부츠","prompt":"와인색 벨벳 오프숄더 드레스를 입혀줘. 넓은 흰 퍼 네크라인과 주름진 상완 소매, 몸판 절개선, 벨벳 겹프릴과 버건디 튤 치맛단을 살려줘. 흰 퍼를 두른 빨간 토끼 귀 머리띠 중앙에 금색 선물과 작은 초록·빨강 장식을 달아줘. 얼굴, 머리, 체형, 포즈와 배경은 원본 그대로 유지해줘.","image":"/brand/ai-photo/costumes/christmas-karina-santa-girl-v3.webp","wig":"원래 머리색과 헤어스타일 유지","headwear":"흰 퍼 테두리의 빨간 토끼 귀 머리띠","accessories":"귀 사이 금색 선물과 컬러 볼 장식","footwear":"무릎 바로 아래까지 오는 검정 레이스업 롱부츠","generationDetail":"어깨끈 없는 스트랩리스 드레스야. 양쪽 어깨 위는 완전히 드러내고 원본 옷의 끈이나 투명 끈도 남기지 마. 좁고 납작한 빨간 셔링 밴드는 어깨 아래 위팔에만 둘러줘. 흰 퍼는 가슴 위쪽 네크라인에만 둘러줘. 몸판은 중앙에 세로 절개선이 있는 레드 벨벳이고, 허리 앞중심이 V자로 내려와 같은 색 치마와 직접 이어져. 허리띠·흰 허리 퍼·흰 세로선은 없어. 치마에는 넓게 퍼지는 빨간 벨벳 2단 프릴과 밑단에 살짝 보이는 버건디 튤을 유지해줘. 흰 테두리 빨간 토끼 귀 사이에는 작은 금색 선물과 초록·빨강 장식이 있어. 다리가 보이는 범위에만 무릎 아래 검정 레이스업 롱부츠를 적용해줘. 원본의 얼굴·머리색·포즈·구도·배경을 유지해줘."},
@@ -410,7 +411,7 @@ export function aiPhotoCostumeAppearance(costume:Pick<AiPhotoCostume,'id'|'name'
 }
 export function aiPhotoCostumeAvailable(costume:Pick<AiPhotoCostume,'id'>,targetGender?:string){
  if(costume.id==='d8c347')return targetGender!=='female';
- return !['b464fe','88da10','d6a974','b36814','a4c6e2','93df04'].includes(costume.id)||targetGender!=='male';
+ return !['b464fe','88da10','d6a974','b36814','a4c6e2','93df04','c412fe'].includes(costume.id)||targetGender!=='male';
 }
 export const costumePickerOptions=()=>aiPhotoNewOptions('costume',aiPhotoCostumeCategories.filter(item=>item.value!=='gymwear'));
 // 2026-11-18 user decision: costumes from games and anime (excluding general and seasonal originals) may carry copyright, so photos made with
