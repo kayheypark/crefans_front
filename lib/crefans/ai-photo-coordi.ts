@@ -1,5 +1,5 @@
 import {costumeCoordiStyle} from './ai-photo-coordi-style';
-import {aiPhotoCostumes} from './ai-photo-costumes';
+import {aiPhotoCostumeAvailable,aiPhotoCostumes} from './ai-photo-costumes';
 import {aiPhotoPresetText} from './ai-photo';
 export const coordiStyles=['오피스룩','럭셔리','데일리','짐웨어'] as const;
 const originalSets=[
@@ -42,5 +42,14 @@ const originalSets=[
 export const coordiCostumes=aiPhotoCostumes.filter(item=>costumeCoordiStyle(item.id,item.category));
 const referencedSets=coordiCostumes.map(item=>({id:item.id,name:item.name,items:item.detail,style:costumeCoordiStyle(item.id,item.category)!,image:item.image,prompt:aiPhotoPresetText(item.prompt)}));
 export const coordiSets=[...referencedSets.filter(set=>set.style!=='짐웨어'),...originalSets,...referencedSets.filter(set=>set.style==='짐웨어')];
+
+// 2026-12-07 user ("코디는 현재 여성 밖에 없는데 남성도 선택 가능한 옷이라고 되어 있음"): original sets (numeric id) are women's looks;
+// coordi made from catalog costumes keep that costume's gender tag. Drives both the badge and which target gender sees the set.
+export function coordiGender(id:string|number):'female'|'male'|'both'{
+ if(typeof id==='number')return 'female';
+ const female=aiPhotoCostumeAvailable({id},'female'),male=aiPhotoCostumeAvailable({id},'male');
+ return female&&male?'both':female?'female':'male';
+}
+export function coordiAvailable(id:string|number,targetGender?:string){const gender=coordiGender(id);return gender==='both'||(gender==='female'?targetGender!=='male':targetGender!=='female');}
 
 export function coordiCatalogId(id:string|number){return typeof id==='string'?id:`coordi-${id}`;}

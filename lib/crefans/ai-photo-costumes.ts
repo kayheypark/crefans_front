@@ -469,7 +469,7 @@ export function aiPhotoCostumeAppearance(costume:Pick<AiPhotoCostume,'id'|'name'
  return targetGender==='male'&&christmasMaleAppearance[costume.id]||{name:costume.name,image:costume.image};
 }
 const maleOnlyCostumeIds=new Set(['d8c347', 'd67837', '153ee4', '3b500b', 'a7c8b8', '4a7e25', 'aec515', '9e3589', 'fd5827', '13db22', 'be7f02', 'c6207d']);
-const femaleOnlyCostumeIds=new Set(['b464fe','3e501b','b36814','a4c6e2','d6a974','93df04','c412fe','81fc11','8c040e','1b511c','ade601','49dc24','ef7d28','b9fa25','ae4d2e','dd052c','4e3b79','b20b02','d26aa7','c5fed6','53b978','438a9c','127c09','673d43','c51386','88868e','be94c2','31af9d','3c2d21','f12aac','ed7efe','6465b3','28a117','76224b','452f3a','ae9f12','77bb9f','9ed771','628b2e','37389d','57d861','2eb417','f625e1','ebbeec','b51167','d7caaa','5ae600','3341f7','5d4fc6','5f5761','08ff3e','f69133','d14ebf']);
+const femaleOnlyCostumeIds=new Set(['c09d74','b464fe','3e501b','b36814','a4c6e2','d6a974','93df04','c412fe','81fc11','8c040e','1b511c','ade601','49dc24','ef7d28','b9fa25','ae4d2e','dd052c','4e3b79','b20b02','d26aa7','c5fed6','53b978','438a9c','127c09','673d43','c51386','88868e','be94c2','31af9d','3c2d21','f12aac','ed7efe','6465b3','28a117','76224b','452f3a','ae9f12','77bb9f','9ed771','628b2e','37389d','57d861','2eb417','f625e1','ebbeec','b51167','d7caaa','5ae600','3341f7','5d4fc6','5f5761','08ff3e','f69133','d14ebf']);
 export function aiPhotoCostumeAvailable(costume:Pick<AiPhotoCostume,'id'>,targetGender?:string){
  if(maleOnlyCostumeIds.has(costume.id))return targetGender!=='female';
  return !femaleOnlyCostumeIds.has(costume.id)||targetGender!=='male';
