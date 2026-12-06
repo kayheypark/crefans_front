@@ -52,7 +52,8 @@ import {hairColor,hairColorPages} from '@/lib/crefans/ai-photo-hair';
 import {AI_PHOTO_BODY_OPEN,AI_PHOTO_DEFAULT_METHOD,AI_PHOTO_PROMPT_MAX,aiPhotoGenerationMethods,aiPhotoKinds,aiPhotoProblem,aiPhotoPresetText,aiPhotoBodyControls,updateAiPhotoBodySelection,buildAiPhotoPrompt,type AiPhotoPresetSelection,type AiPhotoPromptPart,AI_PHOTO_OWN_BACKGROUND_PROMPT} from '@/lib/crefans/ai-photo';
 import {Action,ActionLink} from '../ServiceUI';
 import {useCurrentSignupHref} from '../useCurrentLoginHref';
-import {aiPhotoBackgroundId} from '@/lib/crefans/ai-photo-backgrounds';
+import {aiPhotoBackgroundId,aiPhotoBackgrounds} from '@/lib/crefans/ai-photo-backgrounds';
+import {useLowSuccessBackgroundIds} from '@/features/service/useLowSuccessBackgroundIds';
 import {aiPhotoPresetLocation,AI_PHOTO_KEEP_ORIGINAL,aiPhotoMultiSelectKinds,aiPhotoPresetIsNew,aiPhotoMakeupGender,aiPhotoPresetMatches,aiPhotoPresetPage,aiPhotoPresetImage,aiPhotoPresetTitle,type AiPhotoPosePosture,type AiPhotoBackgroundCategory} from '@/lib/crefans/ai-photo-presets';
 import {ResultVideoStudio} from './ResultVideoStudio';
 import {AiPhotoCoordi} from './AiPhotoCoordi';
@@ -80,6 +81,7 @@ const buildPrompt=(presets:AiPhotoPromptPart[],custom:string,gender:'original'|'
 const OUTFIT_DETAIL_ENABLED=false;
 
 export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTools,preferSourceId,onUploadBackground,library,onCrop,onHeartGame,onReview,open,onClose,images,quota,room,onEdit,onAdd,onUseTicket,onShareReport,onTrack,shop,shopBasePath='/service/studio',noHearts=false,publishReward,shareReward,shopReward}:Props){
+ const lowSuccessBackgrounds=useLowSuccessBackgroundIds();
  useAiPhotoNewExpiry();
  const [libraryOpen,setLibraryOpen]=useState(false),[libraryAssets,setLibraryAssets]=useState<PhotoAsset[]>([]);
  const sourceOrigins=useRef(new Map<string,string>());
@@ -492,7 +494,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
       <div className={s.presetHeading}><span>{presetQuery.trim()?`검색 결과 ${preset.total}개`:'프리셋'}</span><div className={s.presetNavigation}><button type="button" aria-label="이전 프리셋 페이지" disabled={busy||preset.pages<=1} onClick={()=>stepPreset(-1)}>‹</button><span aria-live="polite">{preset.index+1} / {preset.pages}</span><button type="button" aria-label="다음 프리셋 페이지" disabled={busy||preset.pages<=1} onClick={()=>stepPreset(1)}>›</button></div></div>
       <AiPresetPager key={`${kind}-${presetQuery}`} onStep={stepPreset} disabled={busy||preset.pages<=1}><div className={s.photoPresetGrid}>{preset.examples.map(example=><button type="button" key={example} className={s.preset} aria-label={aiPhotoPresetTitle(kind,example,targetGender)} aria-pressed={isPresetSelected(example)} onClick={()=>pickPreset(example)} disabled={busy}>
        {/* eslint-disable-next-line @next/next/no-img-element -- static preset illustration or example photograph */}
-       {example===AI_PHOTO_KEEP_ORIGINAL&&kind!=='skin'?<div className={s.keepOriginalPreview}><img src={aiPhotoPresetImage(kind,example,targetGender)} alt="" width={52} height={52} loading="lazy"/></div>:<img className={['expression','pose','camera','lens'].includes(kind)?s.presetIllustration:undefined} src={aiPhotoPresetImage(kind,example,targetGender)} alt="" loading="lazy"/>}{kind==='makeup'&&aiPhotoMakeupGender(example)&&<CostumeGender gender={aiPhotoMakeupGender(example)} title={aiPhotoMakeupGender(example)==='male'?'남성 메이크업':'여성 메이크업'}/>}{aiPhotoPresetIsNew(kind,example)&&<b className={s.presetNewBadge}>NEW</b>}<span className={s.presetCaption}>{aiPhotoPresetTitle(kind,example,targetGender)}</span>{fromPreviousResult(example)&&<span className={s.previousResultTag}>이전 결과</span>}<span className={s.presetCheck} aria-hidden="true">{isPresetSelected(example)?'✓':''}</span></button>)}</div></AiPresetPager>
+       {example===AI_PHOTO_KEEP_ORIGINAL&&kind!=='skin'?<div className={s.keepOriginalPreview}><img src={aiPhotoPresetImage(kind,example,targetGender)} alt="" width={52} height={52} loading="lazy"/></div>:<img className={['expression','pose','camera','lens'].includes(kind)?s.presetIllustration:undefined} src={aiPhotoPresetImage(kind,example,targetGender)} alt="" loading="lazy"/>}{kind==='makeup'&&aiPhotoMakeupGender(example)&&<CostumeGender gender={aiPhotoMakeupGender(example)} title={aiPhotoMakeupGender(example)==='male'?'남성 메이크업':'여성 메이크업'}/>}{aiPhotoPresetIsNew(kind,example)&&<b className={s.presetNewBadge}>NEW</b>}{kind==='background'&&lowSuccessBackgrounds.includes(aiPhotoBackgrounds.find(item=>item.prompt===example)?.id??'')&&<span className={`${s.costumeLowSuccess} ${s.presetLowSuccess}`}>성공률 낮음</span>}<span className={s.presetCaption}>{aiPhotoPresetTitle(kind,example,targetGender)}</span>{fromPreviousResult(example)&&<span className={s.previousResultTag}>이전 결과</span>}<span className={s.presetCheck} aria-hidden="true">{isPresetSelected(example)?'✓':''}</span></button>)}</div></AiPresetPager>
       {preset.total===0&&<p className={s.presetEmpty} role="status">검색 결과가 없어요. 다른 검색어를 입력해 주세요.</p>}
      </>}
      </div>}

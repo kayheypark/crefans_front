@@ -23,6 +23,8 @@ import type {AiPhotoKind} from '@/types/crefans-studio-management';
 import {designVariables} from '@/lib/design/tokens';
 import {readAiPhotoHandoff,saveAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
 import s from './ai-photo-landing.module.css';
+import {aiPhotoBackgrounds} from '@/lib/crefans/ai-photo-backgrounds';
+import {useLowSuccessBackgroundIds} from '@/features/service/useLowSuccessBackgroundIds';
 import {useFunnelStep} from '@/features/service/useFunnelStep';
 import {trackLandingBrowse,trackLandingCta} from '@/features/service/useLandingCta';
 import {Dialog} from '@/components/ui/Primitives';
@@ -124,6 +126,7 @@ export function LandingPresetBrowser({onPicked,onChoose,onTab}:{onPicked?:(picke
    if(costume)setCostumeCategory(costume.category);
   }
  },[onPicked]);
+ const lowSuccessBackgrounds=useLowSuccessBackgroundIds();
  const setPicked=(update:(previous:Record<string,string[]>)=>Record<string,string[]>)=>{const next=update(picked);setPickedState(next);onPicked?.(next);};
  const costumes=aiPhotoSortByUsage('outfit',cosplayCostumes.filter(item=>query.trim()?costumeListed(item.category)&&aiPhotoPresetMatches(query,item.name,item.detail,aiPhotoCostumeCategories.find(c=>c.value===item.category)!.label):item.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew);
  const preset=aiPhotoPresetPage(kind,page,'original',query,kind==='pose'?posture:undefined,kind==='background'?backgroundCategory:undefined);
@@ -156,7 +159,7 @@ export function LandingPresetBrowser({onPicked,onChoose,onTab}:{onPicked?:(picke
    <div className={e.presetHeading}><span>{query.trim()?`검색 결과 ${preset.total}개`:'프리셋'}</span><div className={e.presetNavigation}><button type="button" aria-label="이전 프리셋 페이지" disabled={preset.pages<=1} onClick={()=>setPage(preset.index-1)}>‹</button><span aria-live="polite">{preset.index+1} / {preset.pages}</span><button type="button" aria-label="다음 프리셋 페이지" disabled={preset.pages<=1} onClick={()=>setPage(preset.index+1)}>›</button></div></div>
    <AiPresetPager key={`${kind}-${query}`} onStep={step=>setPage(preset.index+step)} disabled={preset.pages<=1}><div className={e.photoPresetGrid}>{preset.examples.map(example=><button type="button" key={example} className={e.preset} aria-label={aiPhotoPresetTitle(kind,example)} aria-pressed={selected(example)} onClick={()=>pick(example)}>
     {/* eslint-disable-next-line @next/next/no-img-element -- static preset illustration or example photograph */}
-    {example===AI_PHOTO_KEEP_ORIGINAL&&kind!=='skin'?<div className={e.keepOriginalPreview}><img src={aiPhotoPresetImage(kind,example)} alt="" width={52} height={52} loading="lazy"/></div>:<img className={illustrated.includes(kind)?e.presetIllustration:undefined} src={aiPhotoPresetImage(kind,example)} alt="" loading="lazy"/>}{kind==='makeup'&&aiPhotoMakeupGender(example)&&<CostumeGender gender={aiPhotoMakeupGender(example)} title={aiPhotoMakeupGender(example)==='male'?'남성 메이크업':'여성 메이크업'}/>}{aiPhotoPresetIsNew(kind,example)&&<b className={e.presetNewBadge}>NEW</b>}<span className={e.presetCaption}>{aiPhotoPresetTitle(kind,example)}</span><span className={e.presetCheck} aria-hidden="true">{selected(example)?'✓':''}</span></button>)}</div></AiPresetPager>
+    {example===AI_PHOTO_KEEP_ORIGINAL&&kind!=='skin'?<div className={e.keepOriginalPreview}><img src={aiPhotoPresetImage(kind,example)} alt="" width={52} height={52} loading="lazy"/></div>:<img className={illustrated.includes(kind)?e.presetIllustration:undefined} src={aiPhotoPresetImage(kind,example)} alt="" loading="lazy"/>}{kind==='makeup'&&aiPhotoMakeupGender(example)&&<CostumeGender gender={aiPhotoMakeupGender(example)} title={aiPhotoMakeupGender(example)==='male'?'남성 메이크업':'여성 메이크업'}/>}{aiPhotoPresetIsNew(kind,example)&&<b className={e.presetNewBadge}>NEW</b>}{kind==='background'&&lowSuccessBackgrounds.includes(aiPhotoBackgrounds.find(item=>item.prompt===example)?.id??'')&&<span className={`${e.costumeLowSuccess} ${e.presetLowSuccess}`}>성공률 낮음</span>}<span className={e.presetCaption}>{aiPhotoPresetTitle(kind,example)}</span><span className={e.presetCheck} aria-hidden="true">{selected(example)?'✓':''}</span></button>)}</div></AiPresetPager>
    {preset.total===0&&<p className={e.presetEmpty} role="status">검색 결과가 없어요. 다른 검색어를 입력해 주세요.</p>}
   </div>}
  </div>;

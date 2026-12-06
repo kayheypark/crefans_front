@@ -98,3 +98,21 @@ test('API client: ids from a success envelope, null for errors, bad shapes and n
   assert.equal(await load(new TypeError('offline'))(),null);
  }finally{globalThis.fetch=original;}
 });
+
+// 2026-12-06 user decision: background presets get the same "성공률 낮음" badge from the same server answer (backgroundIds).
+test('background low-success: same request, ids or [] on bad/missing data, badge on background tiles in editor and landing',async()=>{
+ const original=globalThis.fetch;const calls=[];
+ const load=response=>{globalThis.fetch=async(url,options)=>{calls.push([url,options]);if(response instanceof Error)throw response;return{json:async()=>response};};return loadTypeScript('lib/api/ai-costume-low-success.ts');};
+ try{
+  const api=load({success:true,data:{ids:['773106'],backgroundIds:['fb5087'],computedAt:'2099-01-01T00:00:00.000Z'}});
+  assert.deepEqual(await api.requestLowSuccessBackgroundIds(),['fb5087']);assert.deepEqual(await api.requestLowSuccessCostumeIds(),['773106']);assert.equal(calls.length,1,'one shared request');
+  assert.deepEqual(await load({success:true,data:{ids:null,computedAt:null}}).requestLowSuccessBackgroundIds(),[]);
+  assert.deepEqual(await load({success:true,data:{ids:[],backgroundIds:['fb5087',7]}}).requestLowSuccessBackgroundIds(),[]);
+  assert.deepEqual(await load(new TypeError('offline')).requestLowSuccessBackgroundIds(),[]);
+ }finally{globalThis.fetch=original;}
+ const badge="{kind==='background'&&lowSuccessBackgrounds.includes(aiPhotoBackgrounds.find(item=>item.prompt===example)?.id??'')&&<span className={`${";
+ for(const file of ['components/crefans/studio/AiPhotoDialog.tsx','components/service/AiPhotoLanding.tsx']){
+  const src=fs.readFileSync(file,'utf8');assert.ok(src.includes(badge),file);assert.match(src,/const lowSuccessBackgrounds=useLowSuccessBackgroundIds\(\);/,file);
+ }
+ assert.match(fs.readFileSync('components/crefans/studio/ai-photo.module.css','utf8'),/\.presetLowSuccess\{top:6px\}/);
+});
