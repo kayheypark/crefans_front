@@ -799,5 +799,6 @@ export const aiPhotoPresetReleases:{kind:string;key:string;category:string;activ
  {"kind":"costume","key":"f69133","category":"wuthering-waves","active":true,"addedAt":"2026-12-06T04:24:15.085Z"},
  {"kind":"costume","key":"c6207d","category":"wuthering-waves","active":true,"addedAt":"2026-12-06T04:24:15.085Z"},
  {"kind":"costume","key":"d14ebf","category":"wuthering-waves","active":true,"addedAt":"2026-12-06T04:24:15.085Z"},
- {"kind":"costume","key":"a80e17","category":"asia-meme","active":true,"addedAt":"2026-12-06T16:49:45.398Z"}
+ {"kind":"costume","key":"a80e17","category":"asia-meme","active":true,"addedAt":"2026-12-06T16:49:45.398Z"},
+ {"kind":"costume","key":"0f9fcb","category":"asia-meme","active":true,"addedAt":"2026-12-06T17:32:50.420Z"}
 ];
