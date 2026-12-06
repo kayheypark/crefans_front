@@ -42,11 +42,19 @@ export function WardrobeGrid({cards,label,categoryPicker,disabled,onPick,preview
  return <div className={s.wardrobeLayout}>
   <div className={s.costumeCategoryBar}>{categoryPicker}<div className={s.presetNavigation}><button type="button" aria-label="이전 의상 페이지" disabled={disabled||pages<=1} onClick={()=>step(-1)}>‹</button><span aria-live="polite">{pageIndex+1} / {pages}</span><button type="button" aria-label="다음 의상 페이지" disabled={disabled||pages<=1} onClick={()=>step(1)}>›</button></div></div>
   {!cards.length?<p className={s.presetEmpty} role="status">검색 결과가 없어요. 다른 검색어를 입력해 주세요.</p>:<AiPresetPager disabled={disabled||pages<=1} onStep={step}>
-   <div className={s.costumeGrid} aria-label={label}>{visible.map(card=>
+   <div className={s.costumeGrid} aria-label={label}>{visible.map(card=>{
+    const tile=(
     <button type="button" key={card.id} className={s.costumeCard} aria-label={card.name} aria-description={card.description} aria-describedby={card.warningId} aria-pressed={card.selected} disabled={disabled} onClick={()=>pickCard(card)}>
      <span className={s.costumeImage}><Image src={card.image} alt="" width={240} height={240} sizes="(max-width:767px) 28vw, 180px"/>{card.badges}{card.selected&&<span className={s.costumeSelected} aria-hidden="true">✓</span>}</span>
      <strong className={s.presetCaption}>{card.name}{card.status&&<small className={s.searchLicense}>{card.status}</small>}</strong>
-    </button>)}</div>
+    </button>);
+    if(!previewAction)return tile;
+    return <div key={card.id} className={s.previewTile}>{tile}
+     <button type="button" className={s.previewZoom} aria-label="크게 보기" aria-description={card.name} title="크게 보기" aria-haspopup="dialog" disabled={disabled} onClick={()=>setPreview(card)}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+     </button>
+    </div>;
+   })}</div>
   </AiPresetPager>}
   {preview&&<Dialog open title={preview.name} onClose={()=>setPreview(null)}>
    <div className={s.coordiPreview}>

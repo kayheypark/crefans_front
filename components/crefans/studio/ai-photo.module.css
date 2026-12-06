@@ -713,3 +713,9 @@ dialog.closureOffer{position:fixed;padding:0;overflow:auto}
 @media(max-height:560px){.closureOffer{overflow-y:auto}.closureArt{height:72px}.closureArt img{height:68px}}
 
 .coordiPreview{display:grid;gap:12px;min-width:0}.coordiPreview img{display:block;width:100%;height:min(65dvh,calc(100vw * 1.18));object-fit:contain;background:var(--cf-color-surfaceSubtle);border-radius:12px}
+
+.previewTile{position:relative;display:grid;min-width:0}
+.previewZoom{position:absolute;top:0;right:0;display:grid;place-items:center;width:36px;height:36px;border:0;background:transparent;color:white;cursor:pointer}
+.previewZoom svg{box-sizing:content-box;padding:4px;border-radius:6px;background:rgb(20 24 33/.66);pointer-events:none}
+.previewZoom:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:-2px}
+.previewTile .costumeSelected{top:36px}
