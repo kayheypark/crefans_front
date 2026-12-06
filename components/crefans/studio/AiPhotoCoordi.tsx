@@ -1,11 +1,11 @@
 import {useState} from 'react';
 import Image from 'next/image';
 import {Button,Dialog} from '@/components/ui/Primitives';
-import {coordiSets,coordiStyles} from '@/lib/crefans/ai-photo-coordi';
+import {coordiSets,coordiStyles,coordiCatalogId} from '@/lib/crefans/ai-photo-coordi';
 import {aiPhotoCostumeAvailable} from '@/lib/crefans/ai-photo-costumes';
-import {aiPhotoGroupIsNew} from '@/lib/crefans/ai-photo-new';
+import {aiPhotoGroupIsNew,aiPhotoReleaseIsNew} from '@/lib/crefans/ai-photo-new';
 import {SelectField} from '@/components/ui/SelectField';
-import {WardrobeGrid} from './AiPhotoWardrobe';
+import {CostumeGender,WardrobeGrid} from './AiPhotoWardrobe';
 import s from './ai-photo.module.css';
 
 const logoNames={전체:'all-v4',오피스룩:'office-v5',럭셔리:'luxury-v4',데일리:'daily-v4',짐웨어:'gym-v6'} as const;
@@ -17,7 +17,17 @@ export function AiPhotoCoordi({selected,onPick,disabled,targetGender}:{targetGen
  const [style,setStyle]=useState<string>('전체');
  const [preview,setPreview]=useState<(typeof coordiSets)[number]|null>(null);
  const sets=coordiSets.filter(set=>(style==='전체'||set.style===style)&&aiPhotoCostumeAvailable({id:String(set.id)},targetGender));
- const cards=sets.map(set=>({...set,description:set.items,selected:selected(set.prompt)}));
+ const cards=sets.map(set=>{
+  const outfit={id:String(set.id)};
+  const female=aiPhotoCostumeAvailable(outfit,'female'),male=aiPhotoCostumeAvailable(outfit,'male');
+  const gender=female&&male?'both':female?'female':'male';
+  const isNew=aiPhotoReleaseIsNew('coordi',coordiCatalogId(set.id));
+  const audience=gender==='both'?'여성·남성':gender==='female'?'여성':'남성';
+  return {...set,description:[audience,isNew?'최근 추가':null,set.items].filter(Boolean).join(', '),selected:selected(set.prompt),badges:<>
+   <CostumeGender gender={gender} title={audience}/>
+   {isNew&&<b className={s.presetNewBadge}>NEW</b>}
+  </>};
+ });
  function openCard(prompt:string){
   if(typeof window!=='undefined'&&window.matchMedia?.('(max-width: 767px)').matches){
    setPreview(sets.find(set=>set.prompt===prompt)??null);

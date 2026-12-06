@@ -1,4 +1,4 @@
-import {coordiSets,coordiStyles,coordiCostumes} from './ai-photo-coordi';
+import {coordiSets,coordiStyles,coordiCostumes,coordiCatalogId} from './ai-photo-coordi';
 import {aiPhotoRelease} from './ai-photo-new';
 // 2026-11-21 user request: the ops console lists every AI photo preset (category, image, label, prompt, Coupang link).
 // The catalog lives in this app, so it is served from here as JSON; prompts are already public in the browser bundle.
@@ -36,7 +36,7 @@ export function aiPhotoCatalog():{groups:CatalogGroup[]}{
  const referenced=coordiCostumes.map(costumeItem);
  const coordi:CatalogGroup={key:'coordi',label:'코디',categories:coordiStyles.map(style=>({value:style,label:style})),
   items:coordiSets.map(set=>{
-   const id=typeof set.id==='string'?set.id:`coordi-${set.id}`;
+   const id=coordiCatalogId(set.id);
    return {...referenced.find(item=>item.id===set.id),id,addedAt:aiPhotoRelease('coordi',id)?.addedAt,category:set.style,title:set.name,detail:set.items,image:set.image,prompt:set.prompt,accessPrompt:set.prompt};
   })};
  return{groups:[costumes,coordi,...kinds]};

@@ -42,3 +42,5 @@ const originalSets=[
 export const coordiCostumes=aiPhotoCostumes.filter(item=>costumeCoordiStyle(item.id,item.category));
 const referencedSets=coordiCostumes.map(item=>({id:item.id,name:item.name,items:item.detail,style:costumeCoordiStyle(item.id,item.category)!,image:item.image,prompt:aiPhotoPresetText(item.prompt)}));
 export const coordiSets=[...referencedSets.filter(set=>set.style!=='짐웨어'),...originalSets,...referencedSets.filter(set=>set.style==='짐웨어')];
+
+export function coordiCatalogId(id:string|number){return typeof id==='string'?id:`coordi-${id}`;}
