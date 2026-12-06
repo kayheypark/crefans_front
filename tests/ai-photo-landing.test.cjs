@@ -6,7 +6,8 @@ const {create,act}=require('react-test-renderer');
 const {loadTypeScript}=require('./load-typescript.cjs');
 const styles=new Proxy({},{get:(_,key)=>String(key)});
 const handedOff=[];
-const page=loadTypeScript('components/service/AiPhotoLanding.tsx',{'@/lib/crefans/preset-access':{guestPresetAccess:async()=>true},'@/components/crefans/SignupOfferDialog':{SignupOfferDialog:()=>null},'./ai-photo-landing.module.css':{__esModule:true,default:styles},'@/components/crefans/studio/ai-photo.module.css':{__esModule:true,default:styles},'next/link':({href,children,...props})=>React.createElement('a',{href,...props},children),'@/components/crefans/Brand':{Brand:()=>React.createElement('span',null,'crefans')},'@/components/ui/Primitives':{Dialog:({open,title,onClose,children})=>open?React.createElement('section',{'data-dialog':title,onClose},children):null},'@/components/ui/DialogActions':{DialogActions:({children})=>React.createElement('div',null,children)},'@/features/service/useFunnelStep':{useFunnelStep:()=>{}},'@/lib/crefans/ai-photo-handoff':{readAiPhotoHandoff:()=>[],saveAiPhotoHandoff:presets=>{handedOff.push(presets);}}});
+// 2026-12-06: unsigned categories are hidden, so the page sees a signed list that includes demon-slayer (Mitsuri).
+const page=loadTypeScript('components/service/AiPhotoLanding.tsx',{'@/lib/api/platform':{platformRequest:async path=>{if(path==='/guest/costume-licenses')return {success:true,data:['christmas','general','demon-slayer']};throw new Error('offline');}},'@/lib/crefans/preset-access':{guestPresetAccess:async()=>true},'@/components/crefans/SignupOfferDialog':{SignupOfferDialog:()=>null},'./ai-photo-landing.module.css':{__esModule:true,default:styles},'@/components/crefans/studio/ai-photo.module.css':{__esModule:true,default:styles},'next/link':({href,children,...props})=>React.createElement('a',{href,...props},children),'@/components/crefans/Brand':{Brand:()=>React.createElement('span',null,'crefans')},'@/components/ui/Primitives':{Dialog:({open,title,onClose,children})=>open?React.createElement('section',{'data-dialog':title,onClose},children):null},'@/components/ui/DialogActions':{DialogActions:({children})=>React.createElement('div',null,children)},'@/features/service/useFunnelStep':{useFunnelStep:()=>{}},'@/lib/crefans/ai-photo-handoff':{readAiPhotoHandoff:()=>[],saveAiPhotoHandoff:presets=>{handedOff.push(presets);}}});
 const text=node=>JSON.stringify(node.toJSON());
 test('hero results come from real presets, the preset browser reuses the editor cards, and the removed sections stay gone',async()=>{
  const fs=require('fs'),sharp=require('sharp');
@@ -59,10 +60,12 @@ test('landing is discoverable: sitemap lists it, llms.txt describes it, the noin
  assert.match(pageSrc,/application\/ld\+json/);assert.match(pageSrc,/'@type':'WebApplication'/);assert.match(pageSrc,/siteName:SITE_NAME/);assert.match(pageSrc,/og-idol-mirror-v1\.jpg',width:1200,height:630/);
  const robots=fs.readFileSync('app/robots.ts','utf8');assert.doesNotMatch(robots,/'\/service\/landing/);
 });
-// 2026-11-19 user request: exact speech-bubble wording over the costume select on the landing and in the editor; idol is the 4th look.
-test('costume select bubble says exactly "니케, 체인소맨, 원신, 블루아카이브, 귀칼, 주술회전, 오버워치" on the landing and in the editor',()=>{
- const fs=require('fs');assert.match(fs.readFileSync('lib/crefans/ai-photo-costumes.ts','utf8'),/export const AI_PHOTO_COSTUME_HINT='니케, 체인소맨, 원신, 블루아카이브, 귀칼, 주술회전, 오버워치';/);
- for(const f of ['components/service/AiPhotoLanding.tsx','components/crefans/studio/AiPhotoDialog.tsx'])assert.match(fs.readFileSync(f,'utf8'),/<p className=\{[es]\.costumeHint\}>\{AI_PHOTO_COSTUME_HINT\}<\/p>\s*<div className=\{[es]\.costumeCategoryBar\}>/,f);
+// 2026-11-19 user request: speech bubble over the costume select on the landing and in the editor.
+// 2026-12-06 user request: the bubble names only signed game/anime categories (costume-license-lock.test.cjs covers the wording).
+test('costume select bubble keeps its floating style and names signed categories with the short names',()=>{
+ const fs=require('fs');const {aiPhotoCostumeHint}=loadTypeScript('lib/crefans/ai-photo-costumes.ts');
+ assert.equal(aiPhotoCostumeHint(c=>['nikke','chainsaw-man','genshin','bluearchive','demon-slayer','jujutsu','overwatch'].includes(c)),'블루아카이브, 원신, 니케, 체인소맨, 오버워치, 귀칼, 주술회전');
+ assert.equal(aiPhotoCostumeHint(c=>['christmas','general'].includes(c)),'');
  const css=fs.readFileSync('components/crefans/studio/ai-photo.module.css','utf8');assert.match(css,/\.costumeHint\{[^}]*animation:/);assert.match(css,/prefers-reduced-motion:reduce\)\{\.costumeHint\{animation:none\}/);
 });
 
