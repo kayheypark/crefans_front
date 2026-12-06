@@ -598,7 +598,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  <Dialog open={open&&refillNotice} onClose={()=>setRefillNotice(false)} title="매일 이용권 횟수는 초기화돼요" className={s.publishOffer}
   illustration={<div className={s.publishOfferArt}><Image src="/illustrations/try/guest-ticket-v1.webp" alt="" width={112} height={112}/></div>}>
   <div className={s.publishOfferBody}><p>{new Date(Date.now()+9*3600000).getUTCHours()<9?'오늘':'내일'} 오전에 또 만나요<br/><small>매일 오전 9시(한국 시간)에 다시 채워져요.</small></p>
-   <div className={s.publishOfferActions}>{noHearts?<ActionLink href={signupLink} variant="secondary">회원가입하면 하루 10장</ActionLink>:shop?<Action type="button" variant="secondary" onClick={()=>{setRefillNotice(false);setShopOpen(true);void shop.refresh();}}>이용권 구매</Action>:null}<a className={s.refillCalendar} href={`/calendar/ai-photo-reset.ics${noHearts?'':'?for=member'}`}>캘린더에 추가하기</a></div></div>
+   <div className={s.publishOfferActions}>{noHearts?<ActionLink href={signupLink} variant="primary">회원가입하면 하루 10장</ActionLink>:shop?<Action type="button" variant="secondary" onClick={()=>{setRefillNotice(false);setShopOpen(true);void shop.refresh();}}>이용권 구매</Action>:null}<a className={`${s.refillCalendar} ${noHearts?s.refillCalendarQuiet:''}`} href={`/calendar/ai-photo-reset.ics${noHearts?'':'?for=member'}`}>캘린더에 추가하기</a></div></div>
  </Dialog>
  <Dialog open={open&&shopOpen} onClose={()=>setShopOpen(false)} title="AI 이용권 구매" fullscreenOnMobile>{shop&&<ShopPage model={shop} basePath={shopBasePath}/>}</Dialog>
  {noHearts&&<SignupOfferDialog open={open&&memberPreset} onClose={()=>setMemberPreset(false)} title="회원 전용 프리셋이에요" art="/illustrations/try/guest-ticket-v1.webp" signupHref={signupLink}>회원가입하면 이 프리셋으로 사진을 만들 수 있어요.</SignupOfferDialog>}
