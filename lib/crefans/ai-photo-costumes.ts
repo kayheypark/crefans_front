@@ -6,6 +6,7 @@ export const aiPhotoCostumeCategories=[{value:'christmas',image:'/brand/ai-photo
 export type AiPhotoCostumeCategory=typeof aiPhotoCostumeCategories[number]['value'];
 export type AiPhotoCostume={isNew?:boolean;generationDetail?:string;id:string;category:AiPhotoCostumeCategory;name:string;detail:string;prompt:string;image:string;wig:string;headwear:string;accessories:string;footwear:string};
 const catalogCostumes=[
+ {id:'c412fe',category:'wuthering-waves',name:'장리 기본복',detail:'봉황 장식 · 주홍색 안감 · 비대칭 드레스',prompt:'명조 장리의 기본 의상을 입혀줘. 흰색과 검은색의 비대칭 드레스, 금빛 봉황 장식, 주홍색 안감의 긴 옷자락과 분리형 소매를 참조대로 표현해줘. 사용자 얼굴과 체형, 자세, 배경은 유지해줘.',image:'/brand/ai-photo/costumes/wuwa-changli-v2.webp',wig:'복숭아빛 긴 머리',headwear:'금빛 봉황 머리장식',accessories:'검은 장갑',footwear:'어두운 굽 구두'},
  {id:'d8c347',category:'gymwear',name:'차콜 트레이닝 세트',detail:'차콜 반팔 · 검정 트레이닝 쇼츠 · 흰 크루삭스',prompt:'차콜색 라운드넥 반팔 운동 상의와 무릎 위 길이의 여유로운 검정 트레이닝 쇼츠를 입혀줘. 발목이 보이면 흰 크루삭스를 적용해줘. 원본 인물의 얼굴, 헤어, 체형, 포즈와 배경은 유지해줘.',image:'/brand/ai-photo/costumes/gymwear-charcoal-training-v2.webp',wig:'원래 헤어 유지',headwear:'없음',accessories:'없음',footwear:'흰 크루삭스'},
  {id:'93df04',category:'gymwear',name:'화이트 롱슬리브 레깅스 세트',detail:'흰 긴팔 상의 · 그레이 레깅스 · 흰 크루삭스',prompt:'몸에 맞는 흰 라운드넥 긴팔 운동 상의와 회색 하이웨이스트 레깅스를 입혀줘. 발이 보이는 구도에서는 흰 크루삭스를 신겨줘. 원본 인물의 얼굴, 머리, 체형, 포즈와 배경은 유지해줘.',image:'/brand/ai-photo/costumes/gymwear-white-training-v2.webp',wig:'원래 헤어 유지',headwear:'없음',accessories:'없음',footwear:'흰 크루삭스'},
  {"id":"d6a974","category":"christmas","name":"산타 비키니","detail":"레드 벨벳 · 흰 퍼 · 비키니","prompt":"의상을 성인용 불투명 레드 벨벳 산타 비키니 세트로 바꿔줘. 흰 인조퍼 테두리가 있는 삼각 홀터넥 상의, 가는 빨간 목끈과 작은 금색 연결 장식, 양쪽에 금색 버클 디테일이 있는 빨간 비키니 하의, 흰 퍼 테두리와 폼폼이 달린 빨간 산타 모자, 흰 퍼 손목 커프스가 있는 검정 장갑으로 구성해줘. 비치는 소재 없이 수영복 안감으로 가슴과 골반을 충분히 덮고, 발이 보이면 맨발로 표현해줘. 원래 얼굴과 머리색·헤어스타일, 성인 나이와 체형, 자세·구도·배경은 유지해줘. 가발 없이 원래 헤어 유지.","image":"/brand/ai-photo/costumes/christmas-santa-bikini-v2.webp","wig":"가발 없이 원래 헤어","headwear":"흰 퍼 테두리와 폼폼이 달린 빨간 산타 모자","accessories":"흰 퍼 손목 커프스가 있는 검정 장갑","footwear":"맨발","generationDetail":"불투명한 레드 벨벳 홀터넥 비키니와 흰 퍼 테두리, 금색 버클, 산타 모자와 흰 커프스 검정 장갑을 적용해줘. 원래 머리색과 헤어스타일을 바꾸거나 가발을 씌우지 마."},
@@ -410,7 +411,7 @@ const christmasMaleAppearance:Record<string,{name:string;image:string}>={
 export function aiPhotoCostumeAppearance(costume:Pick<AiPhotoCostume,'id'|'name'|'image'>,targetGender?:string){
  return targetGender==='male'&&christmasMaleAppearance[costume.id]||{name:costume.name,image:costume.image};
 }
-const femaleOnlyCostumeIds=new Set(['b464fe','3e501b','b36814','a4c6e2','d6a974','93df04']);
+const femaleOnlyCostumeIds=new Set(['b464fe','3e501b','b36814','a4c6e2','d6a974','93df04','c412fe']);
 export function aiPhotoCostumeAvailable(costume:Pick<AiPhotoCostume,'id'>,targetGender?:string){
  if(costume.id==='d8c347')return targetGender!=='female';
  return !femaleOnlyCostumeIds.has(costume.id)||targetGender!=='male';

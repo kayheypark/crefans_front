@@ -740,5 +740,6 @@ export const aiPhotoPresetReleases:{kind:string;key:string;category:string;activ
  {"kind":"hair","key":"양갈래 땋기","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"},
  {"kind":"hair","key":"하이 트윈테일","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"},
  {"kind":"hair","key":"더블 번","category":"","active":true,"addedAt":"2026-12-05T13:40:29.090Z"},
- {"kind":"coordi","key":"coordi-35","category":"럭셔리","active":true,"addedAt":"2026-12-05T22:05:22.239Z"}
+ {"kind":"coordi","key":"coordi-35","category":"럭셔리","active":true,"addedAt":"2026-12-05T22:05:22.239Z"},
+ {"kind":"costume","key":"c412fe","category":"wuthering-waves","active":true,"addedAt":"2026-12-06T01:54:04.382Z"}
 ];
