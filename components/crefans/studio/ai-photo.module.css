@@ -398,6 +398,8 @@
 .publishOfferActions a{width:100%;min-height:44px}
 .publishOfferBody small{display:block;margin-top:6px;color:var(--cf-color-textSecondary);font-size:13px}
 .refillCalendar{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 16px;border-radius:12px;background:var(--cf-color-accent);color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+/* 2026-12-07 user: for guests the signup button carries the color; the calendar link steps back to the secondary look. */
+.refillCalendar.refillCalendarQuiet{background:var(--cf-color-surface);color:var(--cf-landing-ink);border:1px solid var(--cf-landing-line)}
 .refillCalendar:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:2px}
 
 /* 2026-11-20 user decision: one line under the method choices sets expectations (fast = quick feel check). */
