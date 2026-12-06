@@ -23,6 +23,8 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false, email: false, address: false },
   openGraph: { type: "website", siteName: SITE_NAME, locale: "ko_KR", url: "/", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [DEFAULT_OG_IMAGE] },
   twitter: { card: "summary_large_image", title: SITE_TITLE, description: SITE_DESCRIPTION, images: [DEFAULT_OG_IMAGE.url] },
+  // 2026-12-06 user request: AdSense site ownership check only. No ad script is loaded, so members see no ads (사용자 "회원가입한 모든 사람에게는 광고가 있으면 안된다 당분간").
+  other: { "google-adsense-account": "ca-pub-4580847561680200" },
 };
 
 export const viewport: Viewport = {
