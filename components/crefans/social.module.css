@@ -322,3 +322,6 @@ dialog.roomDialog>header{align-items:flex-start;gap:14px;text-align:left;margin-
 @media(max-width:767px){.noticeStack{margin:-20px -16px 14px}}
 
 .studioNoticeLink{display:block;width:fit-content;margin:8px 0 12px auto;padding:5px 2px;color:#6440a1;font-size:13px;font-weight:600;text-decoration:none}
+
+/* 2026-12-06: PG review-hours notice under the post heading (author and official account only). */
+.reviewHoursNotice{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--cf-color-warningSoft);color:var(--cf-color-textSecondary);font-size:13px;line-height:1.6}

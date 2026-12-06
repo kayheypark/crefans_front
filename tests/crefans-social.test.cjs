@@ -929,3 +929,13 @@ test('signed-in fans and creators get the floating feed compose link, including 
   }finally{close(tree);}
  }
 });
+
+// 2026-12-06 user request: a post hidden for PG review hours shows the notice to its author/official account (server sends reviewHoursNotice).
+test('review-hours notice: shown under the heading only when the server marks the post',()=>{
+  const flagged=mount(PostCard,{post:{...post,id:'rh',reviewHoursNotice:true},model:model()});
+  try{const notes=flagged.root.findAll(node=>node.props&&node.props['data-review-hours-notice']===true);assert.equal(notes.length,1);
+   assert.equal(notes[0].props.role,'note');assert.equal(notes[0].props.children,'PG 심사가 진행 중인 낮 시간(오전 8시~오후 8시) 동안 이 게시글은 다른 분들께 보이지 않을 수 있어요. 양해 부탁드려요.');}
+  finally{act(()=>flagged.unmount());}
+  const plain=mount(PostCard,{post:{...post,id:'rh2'},model:model()});
+  try{assert.doesNotMatch(JSON.stringify(plain.toJSON()),/PG 심사/);}finally{act(()=>plain.unmount());}
+});
