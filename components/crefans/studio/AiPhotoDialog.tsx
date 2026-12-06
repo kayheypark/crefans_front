@@ -19,7 +19,7 @@ import type {ShopModel} from '@/types/crefans-shop';
 import {useEffect,useId,useRef,useState} from 'react';
 import {fetchImageBlob} from '@/lib/browser/media-file';
 import {takeAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
-import {aiPhotoCostumeAvailable,aiPhotoCostumeAppearance,aiPhotoCostumes,cosplayCostumes,aiPhotoCostumeCategories,aiPhotoCostumeRequest,franchiseCostumeNotice,isFranchiseCostume,type AiPhotoCostumeCategory,AI_PHOTO_COSTUME_HINT} from '@/lib/crefans/ai-photo-costumes';
+import {aiPhotoCostumeAvailable,aiPhotoCostumeAppearance,aiPhotoCostumes,cosplayCostumes,aiPhotoCostumeCategories,aiPhotoCostumeRequest,franchiseCostumeNotice,isFranchiseCostume,type AiPhotoCostumeCategory} from '@/lib/crefans/ai-photo-costumes';
 import {aiPhotoSortByUsage} from '@/lib/crefans/ai-photo-popularity';
 import {aiPhotoOutfitByPrompt,type AiPhotoOutfitPart} from '@/lib/crefans/ai-photo-outfits';
 import {useCostumeLicenseOptions} from '@/lib/crefans/use-costume-license-options';
@@ -127,10 +127,10 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  const [colorPage,setColorPage]=useState(0);
  function stepColorPage(delta:number){setColorPage(page=>(page+delta+hairColorPages.length)%hairColorPages.length);}
  const [outfitPart,setOutfitPart]=useState<AiPhotoOutfitPart>('top');
- const {options:costumeOptions,isLocked:costumeLocked}=useCostumeLicenseOptions(),[licenseAlert,setLicenseAlert]=useState(false);
  const lockedOutfit=(items:{kind:string;prompt:string}[])=>items.some(item=>item.kind==='outfit'&&costumeLocked(aiPhotoCostumes.find(costume=>aiPhotoPresetText(costume.prompt)===aiPhotoPresetText(item.prompt))?.category));
  const [costumeCategory,setCostumeCategory]=useState<AiPhotoCostumeCategory>('christmas');
- const costumes=aiPhotoSortByUsage('outfit',cosplayCostumes.filter(costume=>presetQuery.trim()?aiPhotoPresetMatches(presetQuery,aiPhotoCostumeAppearance(costume,targetGender).name,costume.name,costume.detail,aiPhotoCostumeCategories.find(category=>category.value===costume.category)!.label):costume.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew);
+ const {options:costumeOptions,isLocked:costumeLocked,isListed:costumeListed,hint:costumeHint}=useCostumeLicenseOptions(costumeCategory),[licenseAlert,setLicenseAlert]=useState(false);
+ const costumes=aiPhotoSortByUsage('outfit',cosplayCostumes.filter(costume=>presetQuery.trim()?costumeListed(costume.category)&&aiPhotoPresetMatches(presetQuery,aiPhotoCostumeAppearance(costume,targetGender).name,costume.name,costume.detail,aiPhotoCostumeCategories.find(category=>category.value===costume.category)!.label):costume.category===costumeCategory),costume=>costume.id,costume=>'isNew' in costume&&costume.isNew);
  const cosplay=kind==='outfit'&&cosplayOpen;
  const costume=selectedPresets.length?aiPhotoCostumes.find(entry=>selectedPresets.some(item=>item.kind==='outfit'&&item.prompt===aiPhotoPresetText(entry.prompt))):undefined;
  const christmasTheme=costume?.category==='christmas'||(cosplay&&costumeCategory==='christmas');
@@ -482,8 +482,8 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
      {kind==='pose'&&<div className={s.posePosture} role="group" aria-label="포즈 자세">{(['sitting','standing'] as const).map(value=><button key={value} type="button" aria-pressed={posePosture===value} disabled={busy} onClick={()=>{setPosePosture(value);searchPresets('');}}>{value==='sitting'?'앉기':'서기'}{aiPhotoGroupIsNew('pose',value)&&<span className={s.subCategoryNewBadge}>NEW</span>}</button>)}</div>}
      {activeTab!=='coordi'&&kind!=='body'&&!(kind==='background'&&ownBackgroundTab)&&<div className={s.presetSearch}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" aria-label="프리셋 검색" placeholder={cosplay?'의상 이름·작품 검색':`${aiPhotoKinds.find(item=>item.value===kind)!.label} 프리셋 검색`} value={presetQuery} onChange={event=>searchPresets(event.target.value)} disabled={busy}/>{presetQuery&&<button type="button" aria-label="검색어 지우기" disabled={busy} onClick={()=>searchPresets('')}>×</button>}</div>}
      {activeTab==='coordi'?<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-coordi`}><AiPhotoCoordi onPreview={openOutfitPreview} targetGender={targetGender} selected={isPresetSelected} onPick={pickPreset} disabled={busy}/></div>:kind==='outfit'&&cosplayOpen?<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.wardrobe}>
-      <p className={s.costumeHint}>{AI_PHOTO_COSTUME_HINT}</p>
-      <AiPhotoWardrobe targetGender={targetGender} onPreview={openOutfitPreview} searchStatuses={presetQuery.trim()?new Map(costumeOptions.map(option=>[option.value,option.status])):undefined} categoryPicker={<SelectField className={s.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{if(costumeLocked(value)){setLicenseAlert(true);return;}setCostumeCategory(value as AiPhotoCostumeCategory);searchPresets('');}} options={costumeOptions} disabled={busy}/>} key={`${costumeCategory}-${presetQuery}-${revealed}`} items={costumes.filter(costume=>aiPhotoCostumeAvailable(costume,targetGender))} selectedPrompts={selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)} disabled={busy} onPick={pickPreset}/>
+      {costumeHint&&<p className={s.costumeHint}>{costumeHint}</p>}
+      <AiPhotoWardrobe targetGender={targetGender} onPreview={openOutfitPreview} categoryPicker={<SelectField className={s.costumeCategoryPicker} label="의상 카테고리" hideLabel value={costumeCategory} onChange={value=>{if(costumeLocked(value)){setLicenseAlert(true);return;}setCostumeCategory(value as AiPhotoCostumeCategory);searchPresets('');}} options={costumeOptions} disabled={busy}/>} key={`${costumeCategory}-${presetQuery}-${revealed}`} items={costumes.filter(costume=>aiPhotoCostumeAvailable(costume,targetGender))} selectedPrompts={selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt)} disabled={busy} onPick={pickPreset}/>
       {franchisePicked&&<p className={s.costumeNote} role="note" data-franchise-notice="true">{franchiseCostumeNotice}</p>}
      </div>:<div id={panelId} role="tabpanel" aria-labelledby={`${panelId}-${kind}`} className={s.presets}>
       {kind==='background'&&ownBackgroundTab?<div className={s.ownBackground}>

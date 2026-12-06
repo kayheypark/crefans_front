@@ -535,5 +535,10 @@ export const AI_PHOTO_LOW_SUCCESS_COSTUME_IDS:readonly string[]=['4298dc','b516a
 export function aiPhotoCostumeLowSuccess(costume:Pick<AiPhotoCostume,'id'>):boolean{
  return AI_PHOTO_LOW_SUCCESS_COSTUME_IDS.includes(costume.id);
 }
-// 2026-11-19 user request: speech-bubble hint over the costume category select (editor and landing), exact wording.
-export const AI_PHOTO_COSTUME_HINT='니케, 체인소맨, 원신, 블루아카이브, 귀칼, 주술회전, 오버워치';
+// 2026-11-19 user request: speech-bubble hint over the costume category select (editor and landing).
+// 2026-12-06 user request: no longer hardcoded — it names only the game/anime categories whose license is signed, in menu
+// order, keeping the short names the bubble used (귀칼, 블루아카이브). Empty when none is signed (the bubble is hidden).
+const costumeHintNames:Record<string,string>={'demon-slayer':'귀칼',bluearchive:'블루아카이브'};
+export function aiPhotoCostumeHint(isListed:(category:string)=>boolean){
+ return costumePickerOptions().filter(c=>(c.group==='게임'||c.group==='애니메이션')&&isListed(c.value)).map(c=>costumeHintNames[c.value]||c.label).join(', ');
+}
