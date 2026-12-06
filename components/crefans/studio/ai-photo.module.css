@@ -711,3 +711,5 @@ dialog.closureOffer{position:fixed;padding:0;overflow:auto}
 .closureReward strong{margin-top:3px;font-size:15px}
 .closureReward::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#151518}
 @media(max-height:560px){.closureOffer{overflow-y:auto}.closureArt{height:72px}.closureArt img{height:68px}}
+
+.coordiPreview{display:grid;gap:12px;min-width:0}.coordiPreview img{display:block;width:100%;height:min(65dvh,calc(100vw * 1.18));object-fit:contain;background:var(--cf-color-surfaceSubtle);border-radius:12px}
