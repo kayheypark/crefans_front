@@ -118,11 +118,13 @@ function GuestPostEditDialog({open,post,data,onClose,onSave,onSaved}:{open:boole
   </form></Dialog>;
 }
 
+// 2026-12-06 user request: the author and the official crefans account see this on a post an operator hid for PG review hours (server review-hours.ts).
+export const REVIEW_HOURS_NOTICE='PG 심사가 진행 중인 낮 시간(오전 8시~오후 8시) 동안 이 게시글은 다른 분들께 보이지 않을 수 있어요. 양해 부탁드려요.';
 function PostHeading({post,model,readOnly=false,backButton}:{post:Post;model:PostCardModel;readOnly?:boolean;backButton?:ReactNode}){
   const creator=model.data.creators.find(item=>item.id===post.creatorId);
   // KRW monthly price of the cheapest on-sale membership that opens this post; memberships are never shown in beans.
   const plans=post.requiredRank>0?getPostMembershipOffer(model.data,post).plans:[],price=plans.length?Math.min(...plans.map(plan=>plan.price)):null;
-  return <header className={s.postHeading}>{backButton}<PostNavigation readOnly={readOnly||!!creator?.isGuest} href={`${model.basePath}/creator/${post.creatorId}`} className={s.identity}>{creator&&<Avatar creator={creator} size={42}/>}<span><strong><CreatorName person={creator||{name:'크리에이터 정보 없음'}}/></strong><small>{displayTime(post.time)} · {creator?.isGuest?'AI 체험 게시물':post.requiredRank>0?'멤버십 전용':'전체 공개'}{price!==null&&` · 월 ₩${price.toLocaleString('ko-KR')}${plans.length>1?'부터':''}`}</small></span></PostNavigation><PostMenu post={post} model={model} readOnly={readOnly}/></header>;
+  return <><header className={s.postHeading}>{backButton}<PostNavigation readOnly={readOnly||!!creator?.isGuest} href={`${model.basePath}/creator/${post.creatorId}`} className={s.identity}>{creator&&<Avatar creator={creator} size={42}/>}<span><strong><CreatorName person={creator||{name:'크리에이터 정보 없음'}}/></strong><small>{displayTime(post.time)} · {creator?.isGuest?'AI 체험 게시물':post.requiredRank>0?'멤버십 전용':'전체 공개'}{price!==null&&` · 월 ₩${price.toLocaleString('ko-KR')}${plans.length>1?'부터':''}`}</small></span></PostNavigation><PostMenu post={post} model={model} readOnly={readOnly}/></header>{post.reviewHoursNotice&&<p className={s.reviewHoursNotice} role="note" data-review-hours-notice>{REVIEW_HOURS_NOTICE}</p>}</>;
 }
 
 function PostMedia({post,locked,model,readOnly=false,onOpen}:{post:Post;locked:boolean;model:PostCardModel;readOnly?:boolean;onOpen?:(index:number)=>void}){

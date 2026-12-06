@@ -317,3 +317,6 @@ dialog.roomDialog>header{align-items:flex-start;gap:14px;text-align:left;margin-
 .noticeStrip span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .noticeStrip svg{flex:none}
 @media(max-width:767px){.noticeStrip{margin:-20px -16px 14px}}
+
+/* 2026-12-06: PG review-hours notice under the post heading (author and official account only). */
+.reviewHoursNotice{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--cf-color-warningSoft);color:var(--cf-color-textSecondary);font-size:13px;line-height:1.6}
