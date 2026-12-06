@@ -1,4 +1,5 @@
 'use client';
+import {reportShareConversion} from '@/lib/api/share-ref';
 import {createSignupFunnel,type SignupBlocker} from '@/lib/analytics/signup-funnel';
 import {Toast} from '@/components/ui/Toast';
 import {PhoneCheckDialog} from './PhoneCheckDialog';
@@ -127,7 +128,7 @@ export function SignupPage({model,onComplete}:{model:ServiceViewModel;onComplete
   function submit(event:FormEvent){event.preventDefault();
     if(step<2){if(canAdvance)goToStep(step+1);return;}
     setSubmitted(true);if(!ready||task.busy)return;if(reward&&!marketing&&!rewardAsked){setRewardAsked(true);setRewardOpen(true);return;}finish(marketing);}
-  function finish(marketing:boolean){setRewardOpen(false);void task.run(()=>funnel.current!.run('create_account',()=>accountActions.signup({email,password,name:name.trim(),nickname,terms,privacy,marketing,emailVerified,identityVerified,ageAcknowledged,...(referred?{referralDisclosure}:{}),...(account.agreements?{policyVersions:account.agreements.versions}:{})})),()=>{try{sessionStorage.setItem(SIGNUP_COMPLETE_KEY,email);}catch{}setSubmitted(false);setPassword('');setConfirm('');onComplete?.();});}
+  function finish(marketing:boolean){setRewardOpen(false);void task.run(()=>funnel.current!.run('create_account',()=>accountActions.signup({email,password,name:name.trim(),nickname,terms,privacy,marketing,emailVerified,identityVerified,ageAcknowledged,...(referred?{referralDisclosure}:{}),...(account.agreements?{policyVersions:account.agreements.versions}:{})})),()=>{reportShareConversion('signup');try{sessionStorage.setItem(SIGNUP_COMPLETE_KEY,email);}catch{}setSubmitted(false);setPassword('');setConfirm('');onComplete?.();});}
   // 전체 동의 (2026-10-31): checks or clears every item shown, required and optional; clearing any one item clears it too.
   const allAgreed=terms&&privacy&&marketing&&(identityRequired||ageAcknowledged)&&(!referred||referralDisclosure);
   function agreeAll(checked:boolean){setTerms(checked);setPrivacy(checked);setMarketing(checked);if(!identityRequired)setAgeAcknowledged(checked);if(referred)setReferralDisclosure(checked);}

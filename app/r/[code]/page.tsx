@@ -28,5 +28,5 @@ export default async function Page({params}:Props){
  const {code}=await params,result=await read(code),catalog=sharedCatalog();
  const presets=result.presets.flatMap(src=>{const item=catalog.find(entry=>entry.image===src);return item?[item]:[];});
  const jar=await cookies();
- return <SharedResult christmas={hasChristmasCostume(result.presets)} hasSessionCookie={jar.has('access_token')||jar.has('refresh_token')} image={image(code)} presets={presets} campaign={result.campaign||'ai_photo'}/>;
+ return <SharedResult code={code} christmas={hasChristmasCostume(result.presets)} hasSessionCookie={jar.has('access_token')||jar.has('refresh_token')} image={image(code)} presets={presets} campaign={result.campaign||'ai_photo'}/>;
 }

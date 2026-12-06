@@ -4,6 +4,7 @@ import {designVariables} from '@/lib/design/tokens';
 import {platformRequest} from '@/lib/api/platform';
 import {saveAiPhotoHandoff} from '@/lib/crefans/ai-photo-handoff';
 import {reportFunnelStep,rememberEntrySource} from '@/lib/api/funnel';
+import {reportShareVisit} from '@/lib/api/share-ref';
 import type {sharedCatalog} from '@/lib/crefans/shared-result';
 import {AiResultViewer,PhotoZoomButton} from '@/components/crefans/studio/AiResultViewer';
 import {CostumeShopCard} from '@/components/crefans/studio/CostumeShopCard';
@@ -14,7 +15,7 @@ import landingStyles from '@/components/service/ai-photo-landing.module.css';
 import s from './shared-result.module.css';
 import editor from '@/components/crefans/studio/ai-photo.module.css';
 
-export default function SharedResult({image,presets,campaign,hasSessionCookie,christmas}:{christmas?:boolean;hasSessionCookie:boolean;image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
+export default function SharedResult({code,image,presets,campaign,hasSessionCookie,christmas}:{code:string;christmas?:boolean;hasSessionCookie:boolean;image:string;presets:ReturnType<typeof sharedCatalog>;campaign:string}){
  const zoomDialog=useRef<HTMLDialogElement>(null);
  const [zoomOpen,setZoomOpen]=useState(false);
  const [remaining,setRemaining]=useState<number|null>(null);
@@ -34,6 +35,8 @@ export default function SharedResult({image,presets,campaign,hasSessionCookie,ch
  const source={utmSource:'crefans_share',utmMedium:'share',utmCampaign:campaign,utmContent:'result'};
  const query=new URLSearchParams({utm_source:source.utmSource,utm_medium:source.utmMedium,utm_campaign:campaign,utm_content:source.utmContent});
  useEffect(()=>{rememberEntrySource({...source,landingPath:'/r/result'});reportFunnelStep('shared_result_view');},[campaign]); // eslint-disable-line react-hooks/exhaustive-deps
+ // 2026-12-06 share analytics: count this visit for the link and remember it for a later trial or signup (lib/api/share-ref.ts).
+ useEffect(()=>{reportShareVisit(code);},[code]);
  async function reshare(){
   const url=window.location.href;
   try{
