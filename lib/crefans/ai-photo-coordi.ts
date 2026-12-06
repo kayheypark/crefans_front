@@ -3,6 +3,7 @@ import {aiPhotoCostumes} from './ai-photo-costumes';
 import {aiPhotoPresetText} from './ai-photo';
 export const coordiStyles=['오피스룩','럭셔리','데일리','짐웨어'] as const;
 const originalSets=[
+ {id:35, name:"블랙 시어 랩 셋업", items:"시어 셔츠 · 블랙 이너 · 랩 미니", style:"럭셔리", outfit:"얇은 한 겹의 검정 시어 셔츠로 양팔과 허리의 피부톤이 뚜렷하게 비치고, 안쪽의 불투명한 검정 크롭 이너 윤곽이 선명한 코디. 칼라와 단추 여밈, 팔꿈치까지 걷은 커프스는 짙은 검정. 셔츠는 아이보리 하이웨이스트 랩 미니스커트 안으로 넣고, 스커트 앞면은 사선으로 겹쳐지며 자연스럽게 주름지는 디자인"},
  {id:11, name:"시어 셔츠 미니", style:"오피스룩", outfit:"하늘색 시어 셔츠와 같은 색 이너, 차콜 펜슬 미니스커트, 검정 슬링백"},
  {id:12, name:"백리스 블랙 드레스", style:"럭셔리", outfit:"등이 U자로 파인 검정 오프숄더 긴팔 미니드레스와 검정 힐"},
  {id:13, name:"블랙 러닝 쇼츠", style:"짐웨어", outfit:"검정 크롭 러닝 탱크톱, 옆트임 러닝 쇼츠와 흰 운동화"},
@@ -37,7 +38,9 @@ const originalSets=[
  {id:8, name:"파우더 리본", items:"니트 · 미디스커트 · 메리제인", style:"데일리", outfit:"리본 장식 파우더블루 반소매 니트, 아이보리 미디스커트와 메리제인"},
  {id:9, name:"샌드 유틸리티", items:"재킷 · 탱크톱 · 카고팬츠 · 워커", style:"데일리", outfit:"샌드색 유틸리티 재킷, 흰 탱크톱, 올리브 카고팬츠와 토프 워커"},
  {id:10, name:"테라코타 홀터", items:"홀터톱 · 랩스커트 · 샌들", style:"럭셔리", outfit:"테라코타 홀터톱과 같은 색 미디 랩스커트, 황갈색 플랫 샌들"}
-].map(set=>({...set,items:set.items??set.outfit,image:`/brand/ai-photo/coordi/look-${set.id}${set.id >= 11 && set.id <= 34 ? '-portrait' : ''}.webp`,prompt:`사진에 보이는 의상을 다음 코디 세트로 바꿔줘. ${set.outfit}. 원래 구도와 인물 비율을 유지하고 프레임 안에 보이는 부위만 적용해줘.`}));
+].map(set=>({...set,items:set.items??set.outfit,image:`/brand/ai-photo/coordi/look-${set.id}${set.id >= 11 && set.id <= 35 ? '-portrait' : ''}.webp`,prompt:`사진에 보이는 의상을 다음 코디 세트로 바꿔줘. ${set.outfit}. 원래 구도와 인물 비율을 유지하고 프레임 안에 보이는 부위만 적용해줘.`}));
 export const coordiCostumes=aiPhotoCostumes.filter(item=>costumeCoordiStyle(item.id,item.category));
 const referencedSets=coordiCostumes.map(item=>({id:item.id,name:item.name,items:item.detail,style:costumeCoordiStyle(item.id,item.category)!,image:item.image,prompt:aiPhotoPresetText(item.prompt)}));
 export const coordiSets=[...referencedSets.filter(set=>set.style!=='짐웨어'),...originalSets,...referencedSets.filter(set=>set.style==='짐웨어')];
+
+export function coordiCatalogId(id:string|number){return typeof id==='string'?id:`coordi-${id}`;}
