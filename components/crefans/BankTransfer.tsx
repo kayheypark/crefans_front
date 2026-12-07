@@ -26,8 +26,8 @@ export function PaymentMethodChoice({methods,value,onChange,disabled}:{methods:P
   <Radio name={name} label="카드" checked={value==='card'} onChange={checked=>{if(checked)onChange('card');}}/>
  </fieldset>;
 }
-/** The method a checkout starts with: bank transfer when open, card only when the server allows it. */
-export const defaultPaymentMethod=(methods:PaymentMethods|null|undefined):Method|null=>methods?.bankTransfer?'bank_transfer':methods?.card?'card':null;
+/** The method a checkout starts with: card when the server allows it (2026-12-07 user decision), otherwise bank transfer. */
+export const defaultPaymentMethod=(methods:PaymentMethods|null|undefined):Method|null=>methods?.card?'card':methods?.bankTransfer?'bank_transfer':null;
 
 export function PaymentPreparing({error,onRetry}:{error?:string;onRetry?:()=>void}){
  return <div className={s.preparing} role="status"><strong>결제 준비 중</strong><p>{error||'지금은 결제를 받을 수 없어요. 결제 방법이 준비되면 이곳에서 구매할 수 있어요.'}</p>{error&&onRetry&&<Action variant="secondary" onClick={onRetry}>다시 확인</Action>}</div>;
