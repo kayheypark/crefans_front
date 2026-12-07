@@ -32,8 +32,8 @@ export type GuestSession={active:boolean;authorId?:string;consentVersion:string;
 // 2026-11-23 user decision: guest results always carry the watermark (the server also ignores watermark=false from a guest).
 export function guestAiPhotoEditBody(input:AiPhotoEditInput){const body=aiPhotoEditBody(input);body.append('watermark','true');return body;}
 export function useGuestTrialModel(enabled:boolean){
- const [session,setSession]=useState<GuestSession|null>(null),[error,setError]=useState('');
- const refresh=useCallback(async()=>{const r=await api<GuestSession>('/guest/session');if(r.success)setSession(r.data);else setError(r.errorMessage||'체험 정보를 불러오지 못했어요.');},[]);
+ const [session,setSession]=useState<GuestSession|null>(null),[error,setError]=useState(''),[errorCode,setErrorCode]=useState('');
+ const refresh=useCallback(async()=>{const r=await api<GuestSession>('/guest/session');if(r.success)setSession(r.data);else{setError(r.errorMessage||'체험 정보를 불러오지 못했어요.');setErrorCode(r.errorCode||'');}},[]);
  useEffect(()=>{if(enabled)void refresh();},[enabled,refresh]);
  // An existing trial session (cookie) also keeps the flag, e.g. after storage was cleared.
  useEffect(()=>{if(session?.active)markGuestTrial();},[session?.active]);
@@ -66,5 +66,5 @@ export function useGuestTrialModel(enabled:boolean){
  const heartGame=async(input:AiHeartInput)=>{const r=await api<AiHeartResult>('/guest/ai-photo/hearts',input);if(input.action==='finish'&&r.success)await refresh();return r;};
  // 2026-11-21: review instead of the game once a day after a first success (0.5 credit, same daily limit as the game).
  const review={status:()=>api<AiReviewStatus>('/guest/ai-photo/review'),submit:async(input:AiReviewInput)=>{const r=await api<AiReviewResult>('/guest/ai-photo/review',input);if(r.success)await refresh();return r;}};
- return{promptTools:guestPromptTools,session,error,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,shareDone,createResultLink,shopClick,heartGame,review};
+ return{promptTools:guestPromptTools,session,error,errorCode,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,shareDone,createResultLink,shopClick,heartGame,review};
 }
