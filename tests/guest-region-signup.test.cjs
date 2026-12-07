@@ -9,6 +9,6 @@ test('try page: GUEST_REGION_BLOCKED shows the Korea-only screen (English first)
  assert.match(model,/setErrorCode\(r\.errorCode\|\|''\)/);assert.match(model,/session,error,errorCode,/);
  const i=page.indexOf("guest.errorCode==='GUEST_REGION_BLOCKED'"),j=page.indexOf('다시 불러오기');assert.ok(i>=0&&i<j,'region screen is checked before the generic retry');
  const block=page.slice(i,j);
- for(const s of ['The guest trial is','available in Korea only','비회원 체험은 한국 전용 서비스예요','Sign up to keep using it anywhere.','회원가입하면 어디서든 이용할 수 있어요.','href="/service/signup"','href="/service/login"'])assert.ok(block.includes(s),s);
+ for(const s of ['The guest trial is available in Korea only','비회원 체험은 한국 전용 서비스예요.','Sign up to keep using it anywhere.','href="/service/signup"','variant="secondary" href="/service/login"'])assert.ok(block.includes(s),s);
  assert.ok(block.indexOf('lang="en"')<block.indexOf('비회원 체험은'),'English title comes first');
 });
