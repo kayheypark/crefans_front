@@ -588,8 +588,8 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   <div className={s.publishOfferBody}>
    <p>첫 게시글을 올리면 이용권 <strong>{publishReward.credits}장</strong>을 바로 받아요. 사진 편집을 이어서 즐겨 보세요.</p>
    <div className={s.publishOfferActions}>
-    <Action type="button" variant="brand" onClick={()=>{setPublishOffer(false);if(stage==='results'&&selected.length)add();else onClose();publishReward.onWrite();}}>게시도 생각이 있어요</Action>
-    <Action type="button" variant="secondary" onClick={()=>setPublishOffer(false)}>나중에</Action>
+    {/* 2026-12-07 user decision: asking about posting only annoys people — one button that just closes the offer. */}
+    <Action type="button" variant="brand" onClick={()=>setPublishOffer(false)}>알겠어요, 일단 하던거 할게요</Action>
    </div>
   </div>
  </Dialog>}
