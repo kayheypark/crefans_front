@@ -9,6 +9,6 @@ test('try page: GUEST_REGION_BLOCKED shows a generic network notice (region not 
  assert.match(model,/setErrorCode\(r\.errorCode\|\|''\)/);assert.match(model,/session,error,errorCode,/);
  const i=page.indexOf("guest.errorCode==='GUEST_REGION_BLOCKED'"),j=page.indexOf('다시 불러오기');assert.ok(i>=0&&i<j,'region screen is checked before the generic retry');
  const block=page.slice(i,j);
- for(const s of ['네트워크 연결이 원활하지 않아요','연결 상태를 확인하고 다시 시도해 주세요.','Network connection is unstable. Please try again.','onClick={()=>void guest.refresh()}','href="/service/signup"'])assert.ok(block.includes(s),s);
- assert.ok(!/Korea|한국/.test(block),'the screen does not mention the region rule');
+ for(const s of ['네트워크 연결이 원활하지 않아요','연결 상태를 확인하고 다시 시도해 주세요.','onClick={()=>void guest.refresh()}','href="/service/signup"'])assert.ok(block.includes(s),s);
+ assert.ok(!/Korea|한국/.test(block),'the screen does not mention the region rule');assert.ok(!/[A-Za-z]{3,}<|lang="en"/.test(block),'Korean only');
 });
