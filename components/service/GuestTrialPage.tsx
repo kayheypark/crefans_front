@@ -3,7 +3,6 @@ import {useEffect,useState} from 'react';
 import Image from 'next/image';
 import {useRouter} from 'next/navigation';
 import {ContentEditorPage} from '@/components/crefans/studio/ManagementPages';
-import Link from 'next/link';
 import {Action,ActionLink,PageTitle} from '@/components/crefans/ServiceUI';
 import {BackButton} from '@/components/crefans/BackButton';
 import {GuestTrialConsent} from '@/components/crefans/GuestTrialConsent';
@@ -36,7 +35,7 @@ export default function GuestTrialPage({model,done=false}:{model:ServiceViewMode
  if(model.signedIn)return <DelayedSpinner/>;
  // 2026-12-07 user decision (B안): the guest trial is Korea-only (server GUEST_REGION_BLOCKED). Retrying cannot help, so the
  // page says so in English first (the visitor is likely abroad) with Korean below, and offers sign-up or log-in instead.
- if(!guest.session&&guest.errorCode==='GUEST_REGION_BLOCKED')return <section className={t.region} aria-labelledby="guest-region-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><h1 id="guest-region-title" lang="en">The guest trial is<br/>available in Korea only</h1><p className={t.regionKo}>비회원 체험은 한국 전용 서비스예요</p><p className={t.regionNote}><span lang="en">Sign up to keep using it anywhere.</span><br/>회원가입하면 어디서든 이용할 수 있어요.</p><div className={t.regionActions}><ActionLink href="/service/signup">Sign up · 회원가입</ActionLink><Link className={t.regionLogin} href="/service/login">Log in · 로그인</Link></div></section>;
+ if(!guest.session&&guest.errorCode==='GUEST_REGION_BLOCKED')return <section className={t.region} aria-labelledby="guest-region-title"><h1 id="guest-region-title" lang="en">The guest trial is available in Korea only</h1><p>비회원 체험은 한국 전용 서비스예요.<br/><span lang="en">Sign up to keep using it anywhere.</span></p><div className={t.regionActions}><ActionLink href="/service/signup">Sign up · 회원가입</ActionLink><ActionLink variant="secondary" href="/service/login">Log in · 로그인</ActionLink></div></section>;
  if(!guest.session)return guest.error?<section className={t.page}><p className={t.error} role="alert">{guest.error}</p><Action onClick={()=>void guest.refresh()}>다시 불러오기</Action></section>:<DelayedSpinner/>;
  if(!guest.session.active)return <GuestTrialConsent agreed={agreed} pending={pending} error={error} onAgree={setAgreed} replay={!!guest.session.replayConsentVersion} onStart={async()=>{if(!agreed||pending)return;setPending(true);setError('');try{const r=await guest.start(!!guest.session?.replayConsentVersion);if(!r.success)setError(r.errorMessage||'체험을 시작하지 못했어요.');}catch{setError('체험을 시작하지 못했어요. 잠시 후 다시 시도해 주세요.');}finally{setPending(false);}}}/>;
  const management:StudioManagementModel={promptTools:guest.promptTools,now:new Date().toISOString(),contents:[],memberships:[],subscribers:[],aiPhotoQuota:{remaining:guest.session.remaining,limit:guest.session.limit},
