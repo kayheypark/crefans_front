@@ -5,7 +5,8 @@ import {Dialog} from '@/components/ui/Primitives';
 import s from './guest-post-notice.module.css';
 
 const storageKey='crefans.guest-post-notice.20261125.hide-until';
-const snoozeMinutes=30;
+// 2026-12-07 user decision: snooze for 1 hour (was 30 minutes).
+const snoozeMinutes=60;
 
 export function GuestPostNotice(){
  const [open,setOpen]=useState(false);
@@ -30,6 +31,6 @@ export function GuestPostNotice(){
    <p>이용 중 부적절한 게시물을 발견하면 게시물의 <strong>더보기(···) → 신고</strong>를 눌러 주세요. 운영팀이 확인하겠습니다.</p>
   </div>
   <button className={s.ok} type="button" onClick={()=>setOpen(false)}>확인했어요</button>
-  <button className={s.snooze} type="button" onClick={snooze}>{snoozeMinutes}분 동안 보지 않기</button>
+  <button className={s.snooze} type="button" onClick={snooze}>1시간 동안 보지 않기</button>
  </Dialog>;
 }
