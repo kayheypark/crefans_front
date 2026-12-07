@@ -4,11 +4,11 @@ test('GUEST_REGION_BLOCKED opens the sign-up offer like the other guest limits',
  const src=fs.readFileSync('components/crefans/studio/AiPhotoDialog.tsx','utf8');
  assert.match(src,/if\(noHearts&&\([^)]*result\.errorCode==='GUEST_REGION_BLOCKED'\)\)setSignupOffer\(true\)/);
 });
-test('try page: GUEST_REGION_BLOCKED shows the Korea-only screen (English first) with sign-up and log-in, not the retry button',()=>{
+test('try page: GUEST_REGION_BLOCKED shows a generic network notice (region not revealed) with retry and sign-up',()=>{
  const model=fs.readFileSync('features/service/useGuestTrialModel.ts','utf8'),page=fs.readFileSync('components/service/GuestTrialPage.tsx','utf8');
  assert.match(model,/setErrorCode\(r\.errorCode\|\|''\)/);assert.match(model,/session,error,errorCode,/);
  const i=page.indexOf("guest.errorCode==='GUEST_REGION_BLOCKED'"),j=page.indexOf('다시 불러오기');assert.ok(i>=0&&i<j,'region screen is checked before the generic retry');
  const block=page.slice(i,j);
- for(const s of ['The guest trial is available in Korea only','비회원 체험은 한국 전용 서비스예요.','Sign up to keep using it anywhere.','href="/service/signup"','variant="secondary" href="/service/login"'])assert.ok(block.includes(s),s);
- assert.ok(block.indexOf('lang="en"')<block.indexOf('비회원 체험은'),'English title comes first');
+ for(const s of ['네트워크 연결이 원활하지 않아요','연결 상태를 확인하고 다시 시도해 주세요.','Network connection is unstable. Please try again.','onClick={()=>void guest.refresh()}','href="/service/signup"'])assert.ok(block.includes(s),s);
+ assert.ok(!/Korea|한국/.test(block),'the screen does not mention the region rule');
 });
