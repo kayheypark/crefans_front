@@ -55,7 +55,7 @@ export type StudioManagementModel={
   selectedSubscriberId?:string;
   notice?:string;
   /** Today's AI photo edits left; absent when the editor is not offered. */
-  aiPhotoQuota?:{hearts?:number;rewardRemaining?:number;rewardExpiries?:{expiresAt:string;amount:number;orLater:boolean}[];rewardValidDays?:number|null;paidRemaining?:number;remaining:number;limit:number;/** Storable reset tickets (2026-11-13): spend one to clear today's usage. */resetTickets?:{count:number;nextExpiresAt:string|null};/** Median seconds of recent real edits; null until one has finished. */typicalSeconds?:number|null};
+  aiPhotoQuota?:{hearts?:number;rewardRemaining?:number;rewardExpiries?:{expiresAt:string;amount:number;orLater:boolean}[];paidExpiries?:{expiresAt:string;amount:number;orLater:boolean}[];rewardValidDays?:number|null;paidRemaining?:number;remaining:number;limit:number;/** Storable reset tickets (2026-11-13): spend one to clear today's usage. */resetTickets?:{count:number;nextExpiresAt:string|null};/** Median seconds of recent real edits; null until one has finished. */typicalSeconds?:number|null};
   /** The creator's own fee terms from the studio finance API; absent means the default rate. */
   creatorTerms?:CreatorTerms|null;
   actions:{
