@@ -27,3 +27,5 @@
 .historyActions dd{margin:0;overflow-wrap:anywhere}
 .historyActions>div{grid-column:2;grid-row:1;justify-self:end;align-self:center;max-width:100%;text-align:right}
 .historyActions button,.historyActions a{min-width:0;white-space:nowrap;padding:0 12px;border:1px solid var(--cf-color-border);border-radius:8px;color:var(--cf-color-text);background:var(--cf-color-surface);text-decoration:none}
+
+.purchaseRules{margin-top:16px;padding-top:14px;border-top:1px solid var(--cf-color-border)}.purchaseRules h4{margin:0 0 10px;font-size:14px}.detail .purchaseRules dl{gap:10px}.detail .purchaseRules dl>div{display:grid;grid-template-columns:96px 1fr;gap:8px}.detail .purchaseRules dt{font-size:13px;font-weight:600;color:var(--cf-color-text)}.detail .purchaseRules dd{text-align:left;font-size:13px;line-height:1.6;color:var(--cf-color-textSecondary)}
