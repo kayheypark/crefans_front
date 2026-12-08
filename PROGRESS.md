@@ -1,3 +1,8 @@
+## 2026-12-08 피드 세로 긴 사진 레터박스 (사용자 요청)
+- 증상: 18:05 비회원 게시물 4fb311f2(사진 1496×3547)가 모바일 피드에서 얼굴이 잘림. 피드 사진 상자는 세로를 폭의 16/9까지만 보이고 가운데 기준으로 잘라 이 사진은 25%(위 12.5%)가 잘렸다.
+- 조치: `lib/crefans/post-media.ts` `feedPhotoCrop`/`feedPhotoLetterbox`/`fitFeedPhoto` — cover로 잘리는 비율이 10%(`FEED_LETTERBOX_CROP`) 넘으면 `data-letterbox` 표시, CSS는 `object-fit:contain`+어두운 여백. 단일 사진·갤러리 슬라이드 모두, 모바일·PC 공통. 가로로 긴 사진(1.25:1 초과 잘림)도 같은 규칙.
+- 검증: `tests/feed-photo-letterbox.test.cjs` 3/3 통과, 대조(기준 30%)에서 2건 실패 확인 후 원복. 관련 피드 테스트 실패 수는 변경 전과 같음(crefans-social 10건 기존). 375px 화면에서 실제 사진을 같은 CSS로 렌더해 전/후 육안 확인. 운영 미배포.
+
 ## 2026-12-08 이탈 분석 자동 수정 중지 (사용자 지시 "자동 수정은 꺼")
 - devbox cron에서 `REPLAY_FIX=1` 제거. 매일 09:00 실행은 분석·텔레그램 보고만 한다(백업 `~/crefans-replay/crontab.bak-fixoff-20261208`).
 - 이유: 방문자가 조작할 수 있는 PostHog 텍스트가 편집·실행 권한(Edit/Write, npm run, node --test)을 가진 Claude에 들어가고, 결과가 사람 확인 없이 dev 푸시·개발서버 배포까지 갔다. devbox 같은 계정에 운영 SSH·키·DB 덤프가 있다.

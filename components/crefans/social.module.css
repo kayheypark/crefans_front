@@ -25,6 +25,8 @@
    cqw = the media box width, so the limits follow the card width; slides in a gallery share the tallest slide's height. */
 .mediaWrap{container-type:inline-size}
 .mediaWrap .postImage{aspect-ratio:auto;height:auto;min-height:80cqw;max-height:calc(100cqw * 16 / 9)}
+/* 2026-12-08: a photo cover would crop by more than 10% (lib/crefans/post-media.ts) is shown whole with dark bars. */
+.mediaWrap .postImage[data-letterbox]{object-fit:contain;background:#111}
 .mediaWrap .gallerySlide{display:flex}.mediaWrap .gallerySlide>.zoom,.mediaWrap .gallerySlide>.postImage{flex:1 1 auto}.mediaWrap .gallerySlide .zoom img.postImage,.mediaWrap .gallerySlide>.postImage{height:100%}
 .lockedMedia{aspect-ratio:1.25;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:13px;border-radius:8px;background:radial-gradient(ellipse at 18% 35%,color-mix(in srgb,var(--cf-color-textMuted) 54%,transparent),transparent 45%),radial-gradient(ellipse at 80% 72%,color-mix(in srgb,var(--cf-color-textSecondary) 54%,transparent),transparent 55%),color-mix(in srgb,var(--cf-landing-ink) 76%,var(--cf-color-textMuted));color:var(--cf-color-surface);padding:22px}
 .lockedMedia strong{font-size:17px}
