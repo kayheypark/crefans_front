@@ -17,14 +17,19 @@ test('signup source carries the last pressed post id, and none before a press or
 });
 test('the gated card shows the author line and signup button, keeps no zoom, and the signup sends signupSource',()=>{
  const page=fs.readFileSync('components/crefans/SocialPages.tsx','utf8');
- const gate=page.slice(page.indexOf('if(post.signupGate)'),page.indexOf('// 2026-11-24: another creator'));
+ const gate=page.slice(page.indexOf('function SignupGateCover('),page.indexOf('/** My message receipt:'));
+ const card=page.slice(page.indexOf('if(post.signupGate)'),page.indexOf('// 2026-11-24: another creator'));
  assert.match(gate,/`'\$\{creator\?\.name\|\|'크리에이터'\}'님의 게시글`/);
  assert.match(gate,/>회원가입하고 보기<\/Link>/);
  // 2026-12-08 design (시안 A + 왼쪽 아바타, 고정 문구): lock, author avatar left of the name, fixed hint.
  assert.match(gate,/<Icon name="lock"/);assert.match(gate,/<span className=\{s\.signupGateAuthor\}><Avatar creator=\{creator\} size=\{30\}\/><strong>/);
  assert.match(gate,/<p>회원가입하면 사진과 영상을 바로 볼 수 있어요<\/p>/);
- assert.match(gate,/signupHref\(model\.basePath,path\)/);assert.match(gate,/onClick=\{\(\)=>rememberSignupPost\(post\.id\)\}/);
- assert.doesNotMatch(gate,/Zoomable|onOpen/,'a gated preview never opens the full-screen viewer');
+ assert.match(gate,/signupHref\(basePath,`\$\{basePath\}\/post\/\$\{post\.id\}`\)/);assert.match(card,/<SignupGateCover post=\{post\} creator=\{creator\} basePath=\{model\.basePath\}\/>/);assert.match(gate,/onClick=\{\(\)=>rememberSignupPost\(post\.id\)\}/);
+ assert.doesNotMatch(card,/Zoomable|onOpen/,'a gated card never opens the full-screen viewer');
+ // 2026-12-08 "갤러리 오버레이에서도 그 디자인": the viewer shows the same cover over one preview image instead of the media controls.
+ const overlay=page.slice(page.indexOf('function PostOverlay('),page.indexOf('<CommentDockProvider viewportRef={overlay}>'));
+ assert.match(overlay,/const gate=post\.signupGate\?<div className=\{s\.signupGateStage\} onPointerDown=\{event=>event\.stopPropagation\(\)\} onClick=\{event=>event\.stopPropagation\(\)\}><img src=\{media\[0\]\?\.url\} alt="" aria-hidden="true"\/><SignupGateCover post=\{post\} creator=\{creator\} basePath=\{model\.basePath\}\/><\/div>:null;/);
+ assert.match(overlay,/media=\{gate\?media\.slice\(0,1\)\.map\(item=>\(\{type:'image' as const,url:item\.url\}\)\):media\}/);assert.match(overlay,/stageAction=\{gate\?\?<button/);
  assert.ok(page.indexOf('if(locked)return')<page.indexOf('if(post.signupGate)'),'membership lock still wins');
  assert.match(fs.readFileSync('features/service/useServiceModel.ts','utf8'),/source:signupSource\(\)\}\);/);
 });

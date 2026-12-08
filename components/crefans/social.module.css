@@ -43,6 +43,7 @@
 .signupGateCover .subscribe{position:relative;overflow:hidden;isolation:isolate;min-height:46px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px;box-shadow:0 6px 18px color-mix(in srgb,var(--cf-service-brand) 40%,transparent)}
 /* 2026-12-08 user request ("회원가입하고 보기 빛줄기 애니메이션", 블러일 때 모서리 직각): a light streak sweeps the button every 2.8s; reduced motion keeps it still. */
 .signupGateCover .subscribe::after{content:"";position:absolute;inset:0 auto 0 -60%;width:45%;z-index:-1;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:signupShine 2.8s ease-in-out infinite;pointer-events:none}
+.signupGateStage{position:absolute;inset:0;z-index:2;overflow:hidden;background:#111}.signupGateStage>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;border-radius:0;pointer-events:none}
 @keyframes signupShine{0%{left:-60%}55%,100%{left:130%}}
 @media (prefers-reduced-motion:reduce){.signupGateCover .subscribe::after{animation:none;display:none}}
 .membershipOffers{display:grid;gap:12px;text-align:left}
