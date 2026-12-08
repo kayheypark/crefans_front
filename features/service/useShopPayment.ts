@@ -13,9 +13,8 @@ export function useShopPayment(){const query=useSearchParams(),id=query.get('id'
  const [buyerName,setBuyerName]=useState(''),[buyerPhone,setBuyerPhone]=useState('');
  const [mobile,setMobile]=useState(false);
  useEffect(()=>{setMobile(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));},[]);
- const savedCard=cardWindow?.provider==='portone-dev-saved';
- const needsName=!!cardWindow&&!savedCard&&!cardWindow.customer.fullName?.trim();
- const needsPhone=!!cardWindow&&!savedCard&&!mobile&&!cardWindow.customer.phoneNumber?.trim();
+ const needsName=!!cardWindow&&!cardWindow.customer.fullName?.trim();
+ const needsPhone=!!cardWindow&&!mobile&&!cardWindow.customer.phoneNumber?.trim();
  const canPay=(!needsName||!!buyerName.trim())&&(!needsPhone||/^\+?[0-9 -]{8,18}$/.test(buyerPhone.trim()));
  const load=useCallback(async()=>{if(!id)return;const r=await api<ShopOrder>(`/studio/shop/orders/${encodeURIComponent(id)}`);if(!r.success){setError(r.errorMessage);return;}setOrder(r.data);
  if(r.data.status==='pending'&&r.data.environment==='portone'){
@@ -29,7 +28,6 @@ export function useShopPayment(){const query=useSearchParams(),id=query.get('id'
  useEffect(()=>{if(result==='success')void confirm();else void load();},[confirm,load,result]);
  async function pay(){if(running.current)return;running.current=true;xEvent('checkout_start');setBusy(true);setError('');try{if(order?.environment==='portone'){
    if(!cardWindow||!canPay)return;
-   if(savedCard){const r=await api<ShopOrder>(`/studio/shop/orders/${encodeURIComponent(id)}/confirm`,{paymentKey:cardWindow.orderId,orderId:cardWindow.orderId,amount:cardWindow.amount});if(r.success){setOrder(r.data);if(r.data.status==='paid')xPurchase(r.data.amount,'shop-'+id);}else setError(r.errorMessage);return;}
    const returnUrl=new URL('/service/studio/shop/pay',location.origin);
    returnUrl.search=new URLSearchParams({id,result:'success',paymentKey:cardWindow.orderId,orderId:cardWindow.orderId,amount:String(cardWindow.amount)}).toString();
    const {openPortOneCardWindow}=await import('@/lib/api/portone-card-payment');
@@ -42,5 +40,5 @@ export function useShopPayment(){const query=useSearchParams(),id=query.get('id'
   const r=await api<{clientKey:string;customerKey:string;orderId:string;orderName:string;amount:number}>(`/studio/shop/orders/${encodeURIComponent(id)}/payment-window`,{});
   if(!r.success){setError(r.errorMessage);return;}
   const {loadTossPayments}=await import('@tosspayments/tosspayments-sdk');const sdk=await loadTossPayments(r.data.clientKey),url=`${location.origin}/service/studio/shop/pay?id=${encodeURIComponent(id)}`;await sdk.payment({customerKey:r.data.customerKey}).requestPayment({method:'CARD',orderId:r.data.orderId,orderName:r.data.orderName,amount:{currency:'KRW',value:r.data.amount},successUrl:url+'&result=success',failUrl:url+'&result=fail'});}catch{setError('결제창을 닫았거나 열지 못했어요. 같은 주문으로 다시 시도할 수 있어요.');}finally{running.current=false;setBusy(false);}}
- return {savedCard,order,error,busy,result,paymentKey:result==='fail'?null:paymentKey,load,confirm,pay,transfer,needsName,needsPhone,buyerName,setBuyerName,buyerPhone,setBuyerPhone,canPay,prepared:order?.environment!=='portone'||!!cardWindow,cardAvailable:order?.environment==='portone'||!!methods?.card};
+ return {order,error,busy,result,paymentKey:result==='fail'?null:paymentKey,load,confirm,pay,transfer,needsName,needsPhone,buyerName,setBuyerName,buyerPhone,setBuyerPhone,canPay,prepared:order?.environment!=='portone'||!!cardWindow,cardAvailable:order?.environment==='portone'||!!methods?.card};
 }

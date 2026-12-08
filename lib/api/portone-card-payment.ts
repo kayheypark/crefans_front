@@ -1,8 +1,7 @@
 import {requestPayment} from '@portone/browser-sdk/v2';
 
 export interface PortOneCardWindow {
-  /** 2026-12-08: 'portone-dev-saved' only on the development server — charged to the registered test card, no window. */
-  provider: 'portone' | 'portone-dev-saved';
+  provider: 'portone';
   customer: {fullName:string; email:string; phoneNumber?:string};
   storeId: string;
   channelKey: string;

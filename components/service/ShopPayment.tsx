@@ -30,7 +30,7 @@ export function ShopPayment(){
   {m.result==='fail'&&!m.error&&<p role="status">결제가 완료되지 않았어요. 같은 주문으로 다시 시도할 수 있어요.</p>}
   {m.busy&&<p role="status">결제 요청을 처리하고 있어요.</p>}
   {m.paymentKey?<Action disabled={m.busy} onClick={()=>void m.confirm()}>같은 주문 결제 확인</Action>:pending?
-   m.prepared?<Action disabled={m.busy||!m.canPay} onClick={()=>void m.pay()}>{o.amount.toLocaleString('ko-KR')}원 {m.savedCard?'등록 테스트 카드로 결제':'카드 결제'}</Action>:
+   m.prepared?<Action disabled={m.busy||!m.canPay} onClick={()=>void m.pay()}>{o.amount.toLocaleString('ko-KR')}원 카드 결제</Action>:
    m.error?<Action onClick={()=>void m.load()}>결제 정보 다시 불러오기</Action>:<p role="status">결제 정보를 불러오고 있어요.</p>:
    o&&<Action disabled={m.busy} onClick={()=>void m.load()}>구매 내역 확인</Action>}
   <ActionLink variant="secondary" href="/service/studio/shop">상점으로 이동</ActionLink>
