@@ -8,12 +8,12 @@ import {MarqueeText} from '@/components/ui/MarqueeText';
 
 import {DialogActions} from '@/components/ui/DialogActions';
 import {useState,type FormEvent} from 'react';
-import Link from 'next/link';
 import {categoryImageSrc} from '../CategoryChip';
 import {SelectField} from '@/components/ui/SelectField';
 import {BarChart,Trend} from '@/components/ui/Charts';
 export {Trend} from '@/components/ui/Charts';
 import {BackButton} from '../BackButton';
+import {GuardPage} from '../GuardPage';
 import {Action,ActionLink,Avatar,Empty,Notice,PageTitle} from '../ServiceUI';
 import {Field,Dialog,TextAreaField} from '@/components/ui/Primitives';
 import {Toggle} from '@/components/ui/Toggle';
@@ -48,7 +48,7 @@ export function CreatorStartPage({model,basePath}:Props){
  const profileReady=!!profile.name.trim()&&!!profile.category;// the profile address is the account user name (2026-10-31), not entered here
  function next(event:FormEvent){event.preventDefault();setError('');if(!profileReady){setError('활동명과 분야를 확인해주세요.');return;}setStep(2);}
  async function complete(){if(pending||!agreed)return;setPending(true);setError('');try{const result=await model.completeOnboarding(profile);if(result.success)setDone(result.data.message);else setError(result.errorMessage);}catch{setError('설정을 완료하지 못했습니다. 다시 시도해주세요.');}finally{setPending(false);}}
- if(done)return <section className={s.start}><div className={s.successMark}>✓</div><h1>크리에이터 설정 완료</h1><Link className={s.primaryLink} href={basePath}>스튜디오 시작하기 →</Link></section>;
+ if(done)return <GuardPage title="크리에이터 설정이 완료됐어요" description={<>크리에이터가 되신 것을 환영해요.<br/>이제 팬들과 새로운 이야기를 나눠 보세요.</>} primary={{href:basePath,label:'스튜디오 시작하기'}}/>;
  return <section className={s.start}><h1>크리에이터 시작하기</h1><div className={s.stepper}><span data-current={step===1}>01 기본 정보</span><span data-current={step===2}>02 공개 프로필 확인</span><span>03 완료</span></div>{step===1?<form className={s.form} onSubmit={next}><ProfileFields value={profile} onChange={value=>setProfile(previous=>({...previous,...value}))} categories={model.categories} categoryIcons={model.categoryIcons}/>{error&&<p role="alert" className={s.error}>{error}</p>}<Action type="submit" variant="brand" disabled={!profileReady}>다음 단계 →</Action></form>:<div className={s.form}><div className={s.publicProfile}><Avatar creator={{name:profile.name,image:profile.avatar,position:profile.avatarPosition}} size={76}/><h2><MarqueeText text={profile.name}/></h2><MarqueeText text={`@${profile.handle}`}/><span>{profile.category}</span>{profile.bio&&<p>{profile.bio}</p>}</div><Checkbox className={s.consent} label="위 정보가 공개 프로필에 표시되는 것을 확인했습니다." checked={agreed} onChange={setAgreed}/>{error&&<p role="alert" className={s.error}>{error}</p>}<div className={s.formActions}><Action variant="secondary" disabled={pending} onClick={()=>setStep(1)}>이전</Action><Action variant="brand" disabled={!agreed||pending} onClick={complete}>{pending?'설정 중...':'설정 완료하기'}</Action></div></div>}{model.guidance&&<Notice>{model.guidance}</Notice>}</section>;
 }
 /** Fan-side profile rendered from the unsaved draft so creators see exactly what fans will. */
