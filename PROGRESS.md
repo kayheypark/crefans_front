@@ -1,3 +1,12 @@
+## 2026-12-07 중국 밈 운영 배포 (사용자 명시 승인, 진행 중)
+- 범위: 중국 밈(기존 ID asia-meme), 국기 로고 최종 중간 크기, 민트 스타킹 세트(a80e17)·중국 파이리(0f9fcb) 여성 의상 카드/서버 마네킹 참조. 미승인 1차 인물 모델은 제외(approved.json 변경0), 남성 거부·미지정 인물base 폴백 유지.
+- 합격: 운영기준코드에서 관련검사/빌드, 변경파일이 이번 의상연결범위뿐인지확인, prod승격→devbox빌드→운영교체완료표지/스모크→실컨테이너참조SHA·성별거부·폴백→HTTP에셋/메뉴중국밈/카드2개선택 확인. DB스키마·환경값 변경없음. 추가유료생성없음.
+- 기준 frontprod a2627ac2/serverprod29d93ab. front feat/asia-meme는prod기준작업·dev통합검증후 release브랜치FF, server는최신prod위에이번3개커밋만cherry-pick(2ba47c9/48fe6cb/925e381). 기존운영생성/인증설정·타세션작업보존.
+- 준비검증: front관련14/14·tsc0, server관련4/4·build0. 변경파일 front7/server6(PROGRESS포함) 범위확인, approved.json/schema/runtime.env.example 차이0.
+- prod→dev 검사: 배포전원래기준선부터실패(front c973ebc5/server0d8c541 AI동영상운영제외 커밋과 이후 독립이력 충돌). 이번작업은이미dev에서선별통합검증됨. 기존운영/개발분리의도보존하며 배포래퍼 --allow-prod-only로진행. dev전체를운영에올리지않음.
+- 복구: 2026-11-21사용자규약에따라devbox전용7일보관·맥반입/이전이미지tar없음, 배포도구의완료표지·직전이미지1개보존·검증실패원본유지절차사용. DB마이그레이션없음.
+- 다음: prod푸시·API→front배포(관리자변경없음), 실제운영검증·복구post확인. 증거 serverrelease작업본 .local/china-meme-prod/, 기존생성품질/비용은 /Users/ethan/repository/crefans_server-asia-meme/.local/{asia-meme,china-fire}/.
+
 ## 2026-12-07 아시아 밈 첫 여성 의상 (진행 중)
 - 사용자 요청: 코스프레에 아시아 밈 분류 신설, 참고 사진 두 장의 동일 의상 1세트, 개발만 배포. 여성·Seedream 최대 5회(재시도 포함) 명시 승인.
 - 합격: 카테고리/카드 노출, 여성 선택과 남성 거부, 서버 참조 디코드/해시, 원본 포즈 유지 1차 여성 모델+서로 다른 가상 성인 2명 육안 검증 후 승인 등록, 컴파일 실제 선택/폴백, dev 통합·개발 배포 소스와 HTTP 응답 확인. 운영 제외.
@@ -69,6 +78,9 @@
 - 기능 7d66667(기준 prod a39a79f). dev ee49d42(cherry-pick) → deploy-dev.sh front 실패0(deploy-logs/20261130-085409.log). prod는 다른 세션 배포 a4f8103 위에 병합 c5736b2, devbox-release front xmas-redirect-1130 --allow-prod-only(prod 전용 변경은 이미 운영 중인 a4f8103분) 09:00 KST OK, 복구본 수거·finalize OK.
 - 검증: 새 테스트 3/3, 대조(쿼리 제거·링크 원복) 2건 실패, typecheck 0, crefans-account 4건 실패는 수정 전 prod와 동일. 개발·운영 모바일 Playwright: 안내 표시→약 2.7~2.9초 후 christmas?utm_source=qa_check… 이동, 푸터 링크 christmas 확인. 운영 확인 시 qa_check utm 방문 1건이 분석에 남음.
 - 주의: 실수로 github prod에 7d66667이 먼저 fast-forward 푸시됨(당시 github prod가 뒤처져 있어 손실 없음), 이후 c5736b2로 origin·github 일치.
+## 2026-11-28 전체 운영 배포·AI동영상 제외
+- 사용자명시승인: dev변경전부운영반영, AI동영상만제외. 전용화면/편집·게시작성·랜딩진입/생성컴포넌트/에셋제거. 닫기모달 계속보기/네닫을래요 및상태보존안내포함. 다른dev변경유지.
+- 합격:타입/관련검사/빌드, 동영상경로·버튼없음·닫기모달포함, 실제운영화면확인. next:검사·prod승격/배포. 개발AI동영상은보존하며출시선별차이는의도된예외.
 
 ## 2026-11-28 언어 변경 간단 확인 모달·개발 전용
 ## 2026-11-28 가입 이탈 분석 구조
@@ -7379,6 +7391,8 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 사용자 상품사진3장 참고. 인물없는2번째사진만 Seedream 참조로 사용. 핑크 벨벳 하트넥 미니/흰 폼폼2개/레이스2줄/토끼귀/방울초커/핑크롱장갑을 성인 마네킹 카드로 새 제작. 여성전용·크리스마스분류·NEW/등록일/전용공유제목. 승인 최대4회=카드1+기준착용1+두얼굴2. 개발만 배포, 운영제외. 합격: 디자인시각검수·여성제한·에셋해시·등록일·관련검사/빌드·개발실화면. 기존 핫산타2종과 AI동영상 개발기능 보존. 상품 실사진 자체는 공용카드로 복사하지 않음.
 
 - Seedream4회/성공4장. 카드 디자인 검수통과. 지우 머리색이 검정으로 변하고 유상 재사용에서 원치않는 진주 어깨끈이 생겨 공용 베이스 승인 보류/approved.json 불변. 프론트 해당의상 generationDetail에 어깨끈·진주금지/폼폼2·레이스2 유지문구 보강, 해당문구 유상재생성은 한도상 미실행(바인딩검사만). 마네킹참조사용. 실회원 API E2E/실청구액 미확인. .local/pink-bunny/review.json(서버)에 영수증·판정. 다음 개발통합에서 기존 핫산타2종/여성제한Set를 보존해야 함.
+### 산타 성별 정정 개발 배포 완료 — 2026-11-28
+개발 front 0303590 / API 80bfaf3. 배포 server/front 종료0·스모크 실패0·마지막 성공SHA 일치. 프론트 관련11/11·타입 검사, 서버2/2·build, 등록기686항목 보존 확인. 실행 API에서 산타걸 female허용/male거절·산타할아버지 양쪽 참조 읽기 확인. www-dev /design-system 실제 배포 컴포넌트에서 여성6종·남성5종, 산타걸 선택→남성 전환 시 제외/해제→여성 복귀 시 미선택, 산타할아버지 여성선택→남성 전환 시 선택 유지 확인. 예시 데이터 검증이며 유료 생성/회원생성API는 미실행. 운영 미배포. 명령/시각/커밋/상태/한계는 .local/santa-gender/verification.json. 다음 필수 작업 없음, 기록 커밋은 로컬 보존.
 
 ## 2026-11-28 생성 대기 10초 맞추기 게임
 요청: 사진 생성 중 기존 하트 게임 외에 정확히 10초 맞추기, 개발만 배포. 합격 조건: 두 게임 선택/복귀, 시작 후 시간 숨김·멈춘 실제 시간과 차이(0.01초)·재도전, 숨김 시 도전 초기화/리스너 정리, 기존 하트 점수/서버 보상 유지, 생성 완료를 지연하지 않음. 타이밍 게임은 별도 하트 보상 없음. 공통 AiPhotoWaiting에서 같은 게임 컴포넌트를 서비스/디자인 시스템 대기 상태에 사용한다.
@@ -7396,6 +7410,13 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 
 ## 2026-11-28 타이밍 게임 결과3초 유지
 사용자: 사진이 이미 완성되어도 게임기록을2~5초 확인. 중간값3초 적용. stop 직후 running=false와 holding=true를 함께 설정해 gate 활성 유지; 3000ms 뒤 해제. 사진이 기록표시 중 완료되어도 남은 표시시간 보존, 생성이 계속되면3초후 재도전 허용. holding 중 버튼disabled/기록확인중, 크기/위치유지. unmount 타이머정리. 합격: 기록/오차3초동안 gate유지·종료해제·재도전차단·정리, 기존대기/공유 회귀·타입, 개발배포·사진준비후 정지 실화면 지연확인. 운영/유료생성 제외.
+
+## 2026-11-28 10.00초 보상5장 — 정책 답변 대기
+사용자 요청: 근접 보상 없음, 정확한 표시10.00초 성공 시5장·기존이용권이미지·디자인반영. 현재 스킬 없이 기존 share-ticket-v1.webp를 사용하는 AiTimingReward 표시컴포넌트 준비(available/checking/granted/limit/error, 실제서버확인만granted). 아직 게임/실지급에는 연결하지 않음. 필요결정: 지급한도 하루1회 vs 생성1회당1회(클릭질문대기). 서버 권위/중복방지/소유·실제생성연결·일일한도와 게스트잔액합산/회원지갑을 검토 중. 단순client exact=true로 지급하지 않음. 공식근거2026-11-28: https://owasp.github.io/www-project-gamesec-framework/OGSF.html 서버가 보상등critical action검증; https://developer.mozilla.org/en-US/docs/Web/API/Performance/now 단조시계/정밀도제한. 10.00표시구간과 실제수학적정확일치 구분 필요. 개발/운영미배포, 실제보상변경없음. 다음: 사용자한도확정→검증프로토콜/지급원장→연결/검사/개발배포.
+상태별 UI1/1·타입검사 종료0. 증거 .local/timing-reward/verification.json. 준비한표시컴포넌트만로컬커밋; 서버/게임연결·일일한도·실적립·개발배포 아직미완료. 질문답변이오면계속진행.
+
+## 2026-11-28 타이밍 디자인 시안4종 제작
+사용자 최신요청: 첨부3화면을 바탕으로 디자인 폴리싱4종 제시. 보상한도 미답변 상태 유지, 실제지급연결/배포대신 독립HTML 비교시안 제작. ①포커스블루 ②서클타이머 ③티켓챌린지 ④아케이드. 기존share-ticket 이미지·Pretendard 재사용. 선택/시작전/플레이/성공 상태 토글, 완료안내 고정영역. Chrome로4종실제렌더·성공/선택상태 확인, 완료안내전후 4버튼 y771.5/h51 동일. 플레이/성공/선택 전체이미지·각4종확대JPEG 및 HTML 생성. /Users/ethan/Pictures/crefans-timing-designs-20261128/verification.json에 크기/SHA/시각/범위. localhost3018 비교탭을 사용자산출물로보존. 실제게임/보상/서비스 변경없음, 미배포. 다음: 디자인선택·보상횟수확정 후 실제서비스연결.
 
 ## 2026-11-28 게임선택 테두리 카운트다운
 사용자: 선택창 테두리 점진채움으로 남은시간인지. 기존5초deadline의 남은ms에서 SVG pathLength100/strokeDashoffset 계산,100ms갱신+선형보간. 카드전체테두리둘레시계방향, 숫자와동일기준/선택전환시리셋없음/클릭비간섭/크기불변. reduced-motion은보간없음. 비교시안4종에도같은표현반영. 합격: 시작0%/4초80%와1초남음/5초자동시작·타이머정리, 타입/개발배포/모바일실화면. 보상미정정책/미연결상태는유지, 운영제외.
@@ -7441,6 +7462,10 @@ API 702bd93 / front 0805847, deploy-dev.sh server/front 종료0·스모크 실�
 최신origin/prod 기반 fix/ai-caption-missing-field. AI로 내용 작성에서 제목/본문 한쪽만 입력했으면 확인창 없이 입력내용을서버에보내고빈쪽만채움, 기존입력은프론트/서버에서보존. 둘다있으면기존다듬기확인, 둘다비었으면기존새글생성. 공백만있는입력은빈칸, 오류시원문유지. 서버최종반환글대상안전검사/횟수제한유지. 프론트해당회귀2/2·typecheck exit0, 서버11/11·Nest빌드exit0. 프론트넓은검사는샘플/안내문구불일치·window.addEventListener대역오류로실패및잔여타이머종료, 전체통과로간주하지않음. 증거 .local/caption-missing-verification.json 및 caption-missing-*.log. 공급자대역검증이며실AI호출/개발·운영배포미실행. 다음: 사용자배포요청시dev통합/검증후운영선별승격(AI동영상운영제외). 미결정정책없음.
 ## 2026-11-29 공유 결과 화면 프리셋·하단 버튼 겹침
 fix/shared-result-footer-overlap 최신origin/prod기반. app/r/[code]/shared-result.module.css의 fixed푸터+100px고정여백이실제푸터높이/프리셋z-index3와충돌. sticky bottom0푸터로문서흐름에서실제높이공간확보, z-index4/box-sizing/width100%로카드보다위에불투명표시. 기존여백제거. 실제CSS구조fixture Chromium320/390/520px×글자1/1.5배6/6 스크롤끝프리셋하단<=푸터상단/푸터화면안/가로넘침없음통과,390스크린샷육안확인. 기존CSS대조는320에서524>512.4겹침으로exit1재현. git diff --check통과. share-report테스트1pass/3fail기존분석이벤트기대불일치로전체통과아님. 증거 .local/shared-overlap/{verification.json,check.cjs,check.log,baseline.log,mobile.png,share-tests.log}. 실제iOS카카오인앱/전체앱E2E미실행, 배포미실행. 다음배포요청시AI글빈칸수정과별도기능브랜치dev통합검증.
+## 2026-11-29 공유 결과 화면 프리셋·하단 버튼 겹침
+fix/shared-result-footer-overlap 최신origin/prod기반. app/r/[code]/shared-result.module.css의 fixed푸터+100px고정여백이실제푸터높이/프리셋z-index3와충돌. sticky bottom0푸터로문서흐름에서실제높이공간확보, z-index4/box-sizing/width100%로카드보다위에불투명표시. 기존여백제거. 실제CSS구조fixture Chromium320/390/520px×글자1/1.5배6/6 스크롤끝프리셋하단<=푸터상단/푸터화면안/가로넘침없음통과,390스크린샷육안확인. 기존CSS대조는320에서524>512.4겹침으로exit1재현. git diff --check통과. share-report테스트1pass/3fail기존분석이벤트기대불일치로전체통과아님. 증거 .local/shared-overlap/{verification.json,check.cjs,check.log,baseline.log,mobile.png,share-tests.log}. 실제iOS카카오인앱/전체앱E2E미실행, 배포미실행. 다음배포요청시AI글빈칸수정과별도기능브랜치dev통합검증.
+## 2026-11-29 AI 글 작성 한쪽 빈칸 자동 채우기
+최신origin/prod 기반 fix/ai-caption-missing-field. AI로 내용 작성에서 제목/본문 한쪽만 입력했으면 확인창 없이 입력내용을서버에보내고빈쪽만채움, 기존입력은프론트/서버에서보존. 둘다있으면기존다듬기확인, 둘다비었으면기존새글생성. 공백만있는입력은빈칸, 오류시원문유지. 서버최종반환글대상안전검사/횟수제한유지. 프론트해당회귀2/2·typecheck exit0, 서버11/11·Nest빌드exit0. 프론트넓은검사는샘플/안내문구불일치·window.addEventListener대역오류로실패및잔여타이머종료, 전체통과로간주하지않음. 증거 .local/caption-missing-verification.json 및 caption-missing-*.log. 공급자대역검증이며실AI호출/개발·운영배포미실행. 다음: 사용자배포요청시dev통합/검증후운영선별승격(AI동영상운영제외). 미결정정책없음.
 
 ## 2026-11-29 AI 결과 카카오톡 단일 카드 공유 수정
 사용자사진+텍스트+/sOG3분리재발제보. 최신prod기반 fix/result-share-card(frontde26825/servera9163d1), 별도 /Users/ethan/repository/crefans_{front,server}-share-card. 원인:회원AiPhotoDialog및게시글작성ManagementPages에서createLink누락→파일+텍스트+/s fallback. 모든경로에/media/result-shares연결(회원은OptionalAuthGuard+req.user.sub,비회원은guest소유권),파일공유fallback제거/실패시비활성. 카카오SDK피드1카드(결과preview.jpg+문구+결과보기1버튼),기기공유{url,title}만전달. 일반「나 이거 입어봤는데 어때요? 👀」/시즌「크리스마스 코스튬 입어봤는데 어때요? 🎄」,원본선택preset을결정사진에aiSharePresets로전달/초안재개시경로검증후보존. 공유OG일반제목도같은문구. 카카오공유report유형허용,done은SDK실행완료이고실수신보장아님.
@@ -7567,6 +7592,13 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 
 2026-11-29 모달안쪽여백개발배포완료 source d0839ad/dev170b99599557b51b30a7d5eddbc90409b6152b9e. devbox정식Next컴파일/타입검사·46페이지빌드·배포스모크종료0/실패0,로그20261129-143744. 실제frontend이미지CSS outer0/PC본문24px·모바일본문16px/헤더16px·safearea 및JS연결검사PASS. 증거dev .local/face-profile-release/padding-inset-{deploy.log,image-check.cjs,image-check.log},source Playwright4화면padding-inset.log/390이미지. 운영prod7ab18cc7f392a1f46acbf2e72b4ef8de602dae54불변/운영배포없음. 실회원사진조회·유료호출없음. 이전본문padding0검증은이번요구로대체,바깥Dialog0유지.
 
+## 2026-11-29 표준 얼굴 기능 전체 운영 배포 완료
+사용자「운영배포해」승인. tag standardface-20261129, source/prod front0368c7fdaf9a5ab9e180837aeca2395dcd18623d/API98b9fdd587903ac8e0d8d713147e56f733ca33da/admin0e43061bf1b69e177ace33088c09dc17e90aa248. 회원표준얼굴1장차감·최대5참조·변경이력선택/독립사본·회원삭제/운영자삭제이력열람·STANDARD·전체보기·최신모달내부16/24px·보안보완2건포함. AI동영상관련변경파일없음/운영API createVideo/videoStatus미존재검사PASS.
+기능source는직전prod의자손이고일반fastforward push로승격,dev통합검증완료된최종코드. prod→dev 자동merge 비교는기존AI영상의도차이+누적운영/devcherry이력·문서충돌로실패,자동통과주장안함. 실제feature diff목록에새영상파일0/ai-photo.dev→prod차이는Seedance코드제외를직접확인후의도차이로배포. dev내용전체를운영복사하지않음. 이전docs/전체콘솔검사미통과사항은유지.
+devbox기존릴리스 all.sh 병렬build/API→front→admin직렬교체 사용,각exit0/212초. API실이미지DB/S3대역·합성임시파일검사콘솔3+이력11+CDN/권한10=24/24,영상제외1/1,프론트실CSS outer0·모바일16/PC24·safearea及binding PASS,콘솔실번들표준얼굴/STD/전용경로PASS. 각교체실패시기존rollback trap내검사. 실운영비인증profile/history/library-file/adminlist/adminfile5경로401. health/feed/admin페이지200. API/worker/frontend/admin running,restarts0,이미지tag 및revision라벨위커밋일치. 실제회원사진열람/지갑차감/실S3·실Seedream품질검증아님/유료호출0.
+복구설정/태그 devbox SSD 7일보관·SHA검사/finalize3구성요소완료,맥에복구본저장없음/운영이전이미지·임시백업폴더정리완료. 스키마추가없음(95migrations적용됨),기존릴리스도구는새DB덤프생략/AWS Backup crefans-every-3h 의존이라고명시하므로새덤프를만들었다고주장하지않음. 기존릴리스알림은이번외부발송명시승인없어일시optout적용,배포/뒷정리뒤도구복원·텔레그램발송0.
+증거front source .local/standard-face-production/{release.log,api-deploy.log,front-deploy.log,admin-deploy.log,runtime.log,recovery-finalize.log,live-auth.json,verification.json,api-checks.sh,front-checks.sh,admin-checks.sh}. devbox ~/crefans-release/out/{all,api,front,admin}-standardface-20261129/{run.log,deploy.log,post.log}. 문서기록커밋은런타임과분리/추가배포없음. 다음:운영실사용피드백,실유료품질테스트는사용자별도승인범위.
+
 ## 2026-11-29 표준 얼굴 생성 버튼 이미지·빛줄기 개발/운영 배포
 사용자아이콘이미지생성/왼쪽배치/눈에띄는애니메이션/운영까지승인. seedream스킬1회(추가호출0),가상중성성인얼굴+초점프레임플랫아이콘생성→sharp96×96 WebP파생(32CSSpx표시),회원사진사용0. 생성영수증·모델·requestId·prompt·원본/파생SHA는.local/standard-face-cta/manifest.json,icon.png.json. 공개에셋standard-face-icon-v1.webp. 보관함「표준 얼굴 생성」및모달「표준 얼굴 생성하기」두CTA에공통CSS아이콘::before/3.2초간격빛줄기::after. pointer-events:none·transform기반/비활성·prefers-reduced-motion에서애니메이션제거. 기능·권한·차감로직변경없음.
 검증:기존실컴포넌트9/9(node --test tests/ai-photo-face-profile.test.cjs),npm run typecheck0,Playwright실CSS320/390/1024 아이콘32px·버튼텍스트가로잘림없음·500ms후transform변화/disabled·reducedmotion animationnone,390fixture육안확인. 실제회원로그인브라우저/실AI생성검증은아님. gitdiffcheck0. source/운영c86f7183c23273907b9c78e7586c5cd0fb9e0d5d→dev170000c선별cherrypick,개발정식빌드·스모크20261129-145141종료0/실패0·실이미지CSS/assetSHA 및개발HTTP바이트일치후prod일반push승격. source4runtime파일만변경/영상0/API·admin변경0.
@@ -7597,6 +7629,8 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 
 ## 2026-11-29 아케이드 한 화면 운영 배포 완료
 사용자운영배포승인. prod9b06656e0bbe1557b70d1f283b4a3f29ac5f5d1c,tag/image crefans-front:arcade-screen-20261129. 개발검증CSS와cmp동일/운영기준대비runtime변경CSS1파일(문서2외),AI영상·API·보상JS변경0. devbox정식front릴리스160초/exit0,Nextbuild·타입·static/image200·실배포CSS(dvh/arcade스코프/상태44px)검사PASS. frontend running/restarts0,다른컨테이너불변. 이전WebKit/Chromium48화면조건/게임8tests유효(CSS변경추가없음). 실제회원사진·실생성/유료호출0/물리iPhone미확인;실화면기능전체무결함주장없음. 기존check:docs미통과유지. 복구설정devboxSSD7일·수거/finalize완료,맥복구본없음·기한초과후보4개승인없는삭제없음. 릴리스notify임시optout복원/외부메시지0. 증거source.local/arcade-screen/{prod-checks.sh,prod-release.log,prod-deploy.log,prod-runtime.log,prod-finalize.log,verification.json};devboxout/front-arcade-screen-20261129. 문서기록은runtime과분리. 다음운영새로고침후모바일사용확인.
+### 2026-11-29 크리스마스 랜딩 예시의 필터 카드
+운영 1c73654 기반. 다섯 결과의 빈 presets 배열로 의상만 표시되던 부분 수정. 예시 제작 지시의 정면 스탠딩 인물 구도를 카탈로그의 정면 서기(포즈)·눈높이 정면(구도)과 연결. 당시 선택 ID 기록이 아니므로 '이 사진처럼 만드는 프리셋'으로 안내. node --test --test-name-pattern='each Christmas|preset detail' tests/ai-photo-landing.test.cjs 및 git diff --check 종료 0. 로컬 렌더러에서 5개 예시를 각각 선택해 의상·포즈·구도 카드와 구도 상세, 체험 전달 배열 검증. 서버 반영 및 유료 생성 없음.
 
 ## 의상 카테고리별 계약 상태
 
@@ -7663,6 +7697,35 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 2026-12-02 개발 프런트 a3543d93 배포, devbox 스모크 실패 0건. 성별 표시·전환 등 선택 테스트 5/5. /tmp/cf-body-dev-live.py 개발 번들 새 문구 있음·운영 번들 없음 각각 종료 0. 운영 배포·유료 생성 미실행.
 
 2026-12-02 여성 신체 보정 E/F/G 요청. 운영 최종 요청 최근 30일(12-02 20:40 KST 기준) 1,580건 중 보관된 상세 1,509건 검색. 거유 또는 E/F/G컵 197건 중 생성 완료 55건, 한영 확대 표현 42건 중 22건, 검색한 일본어 확대 표현 0건. 중복 분류 가능. 원본·결과 6쌍을 육안 대조. 같은 의상/구도에 가까운 두 쌍에서 ‘거유·F컵’, ‘가슴을 더 크게’ 각각 원본 대비 볼륨 변화 관찰. 다른 네 쌍은 의상·자세·구도 등 변화로 독립 평가 곤란. 초상·전문·회원 정보는 저장소에 넣지 않음. E~G만 체격 대비 서술에서 원본 대비 단계별 확대·흉곽 고정·의복 입체감으로 변경. 원본 유지와 A~D, 남성 비노출 유지. 개발 전용, 공급사 신규 생성 미실행.
+2026-12-01 운영 AI 영상 파일럿. 회원 전용 서버 권한이 확인된 뒤에만 작성 화면과 사진 편집에서 기능 표시. 손님·직접 쿼리 접근 제외, 1080p 숨김.
+
+2026-12-02 핑크 바니 산타 운영 등록. 여성 전용 b36814, 개발 검증 마네킹 사용(1차 모델 승인 보류), 추가 유료 호출 없음. 프론트 크리스마스·핑크 바니 5/5, API 참조·남성 거부 1/1, NEW 의상·카테고리·7일 만료 검사 통과. 배포 태그 pink-bunny-prod-1202.
+
+2026-12-02 결과 공유창 카카오 버튼 하단에 아케이드 10초 맞추기 도전 3회 안내 및 서버 sharesLeft 기반 오늘 남은 공유 횟수 (N/10) 표시. 초기 조회와 전송 확인 응답 사용, 0회 소진 문구 적용. 운영 배포 미실행.
+
+2026-12-02 운영 프런트 a52b4e8a share-remaining-1202 배포 exit 0. 테스트 4/4, crefans.com이 제공하는 JS에서 남은 공유 횟수·도전 3회 추가·소진 문구 모두 확인. 실제 카카오 전송 미실행.
+
+2026-12-02 공유 확인 대기 시안. 첨부 화면의 버튼 자리에 세 점이 순서대로 움직이는 1.2초 반복 GIF. ImageIO 24프레임 재확인. 시안만 제작, 운영 변경 없음.
+
+2026-12-02 결과 친구 공유 버튼 진한 핑크, 비보상 상태에도 공유 안내 말풍선, 쿠팡 말풍선과 꼬리 #111. Chrome 계산 색상 4개 일치·공유 테스트 4/4. 운영 미배포.
+
+2026-12-02 15:59 KST 운영 프런트 67249860 (share-pink-1202) 배포 종료 0. 공유 관련 node 테스트 6/6. python3 /tmp/verify-share-pink-1202.py 종료 0, 운영 /service/try 번들 55개에서 공유 안내 문구·핑크 버튼·검정 쿠팡 말풍선 확인. 실계정 메시지 발송 미실행.
+
+2026-12-02 결과·공유창 말풍선의 친구 1:1 공유 보상을 도전 3회와 비회원 당일 AI 이용권 1장으로 구분. 기준 df5c680a, 로컬 미커밋. ai-result-share-link 테스트 4/4, git diff --check 통과. Chrome 390×780, /tmp/cf-share-roles.cjs로 SDK·API 대역 및 샘플 사진을 사용해 비회원 4단계, 회원 3단계, 비회원 기수령 1장 캡처. Pictures/crefans-share-roles. 실전송·배포 미실행.
+
+2026-12-02 공유창의 중복 보상 설명을 사진당 횟수와 오늘 남은 공유 횟수 한 줄로 축약. df5c680a 기준 로컬 수정, git diff --check 및 공유 링크 테스트 4/4 통과. 운영 미배포.
+
+2026-12-02 카리나 산타걸 개발 검증분(a4c6e2) 운영 승격. 여성 크리스마스 의상, 어깨끈 없는 V자 허리 전신 마네킹. 1차 모델 미승인으로 마네킹 참조. 크리스마스·일반은 운영 API에서 이미 허용 확인.
+
+2026-12-03 여성 신체 보정 개발 검증분 22314440, a3543d93, 9f388dbe 운영 승격. 여성 한정, 남성 전환 시 선택 해제, E/F/G 원본 대비 볼륨 확대. 편집기 및 탭 순서 테스트 통과. 추가 유료 생성 미실행.
+
+2026-12-03 피드 상단 최신 공지 배너. 공개 /common notices 최신 수정순 첫 항목을 사용, 빈 목록은 숨김. 42px 핑크 띠 전체가 상세 링크. 운영 API 제목 [상점] AI 이용권 구매 가능 안내 확인. tsc --noEmit --incremental false 및 diff --check 통과.
+
+2026-12-03 여성 신체 보정 탭 자체에 출시 시각(00:57:52 KST)부터 기존 7일 NEW 적용. 카테고리 개별 출시와 기존 프리셋 신규 판정 병행, 열린 편집기에서 만료 처리. NEW/순서 테스트 7개, 편집기 성별·체형 4개 통과.
+
+2026-12-03 상점 분류 또는 [상점] 제목인 공지 본문 끝에 기존 /studio/shop 링크 연결. 현재 운영 공지 category 빈 문자열 및 제목 접두어 확인, 타입 검사·diff 검사 통과.
+
+2026-12-03 운영 모바일 390px·PC 1280px 상점 바로가기 전경/배경 모두 rgb(37,99,235) 재현. 본문 링크 색 규칙 밖으로 CTA 이동. 타입 검사 및 diff 검사 통과.
 
 ### 2026-12-03 상점 AI 구독권 이용기간 안내
 - 구독 상품 목록에 결제 시점부터 다음 결제 예정 시각 직전까지 사용할 수 있고 잔여 이용권은 이월되지 않는다고 표시한다. 내 구독·해지 예약에는 API의 결제 회차 시각을, 구독 구매 내역에는 해당 주문의 저장된 만료 시각을 한국 시간으로 표시한다. 결제 재시도는 다음 정기결제와 구분한다. 횟수형 구매 내역은 종전 표시를 유지한다.
@@ -7706,6 +7769,37 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 ## 2026-12-04 비회원 기본 이용권과 마감 가입 보상
 - 전체 생성 한도 옆에 개인 기본 지급 장수 설정 추가. 기본 3장. 서버는 저장된 설정을 개인 잔여량과 신규 마감 제안에 적용하고 제안 금액을 DB에 보존해 가입 지급·알림·편집 재개 문구와 일치시킨다. 0이면 신규 보상 없음. 기존 제안은 3장으로 호환. 운영 미배포. API 배포 시 guest_closure_reward_amount 마이그레이션 선행.
 - Node 22.23.4 tsc --noEmit --incremental false 3개 저장소 exit 0. devbox 격리 MySQL에 마이그레이션 적용 후 기본값 3, 잘못된 값·무권한 거절, 7장 지급 설정 및 잔여량, 0으로 변경한 뒤 기존 7장 유지·신규 제안 없음, 동시 가입 청구 1회 지급과 알림 1건 확인(exit 0). 프론트 마감 보상·편집 재개 회귀 2건 통과. 전체 check:docs는 기존 인벤토리와 분리 작업본의 교차 링크 오류로 실패.
+- 2026-12-04 12:09 KST 운영 배포 완료. API/worker guest-credit-delta-1204(전체 DB 덤프·마이그레이션 포함), front/admin guest-credit-n-1204, 각 배포 exit 0. 실운영 GET /api/v1/guest/session 기본 3장 확인. 운영 콘솔 모바일 UI와 모의 관리자 API로 3→7 저장, 전체 한도 200 유지 확인. 운영 지급 설정 변경 없음.
+
+## 2026-12-04 크리에이터 전용 공지
+- creator_notice 종류를 분리해 운영콘솔 위치 선택, 활성 크리에이터 대상 일반 홈·스튜디오 띠배너와 전용 목록을 연결. 기존 공지 보존. 운영 릴리스 태그 creator-notice-1204.
+- 15:48 KST 운영 API 7f350c5, 웹 0dbe13e, 콘솔 bdf605f 교체 및 finalize 성공. 운영 common 트랜잭션 검증(/tmp/creatorstrip-db.cjs, 전체 롤백), 실제 익명 HTTP, 390px 운영 번들 예시 데이터 링크→상세(/tmp/creatorstrip-browser.cjs), 콘솔 위치 선택(/tmp/creatorstrip-admin.cjs), 프론트 common 회귀 9/9. 실공지 발행 없음.
+
+## 2026-12-04 스튜디오 공지 목록 모바일 정리
+- 대시보드 배너 보존, 목록 중복 배너·팬용 푸터 제거. 1건은 검색 생략, 여러 건은 검색과 제목 줄바꿈 제공. 공지 회귀 테스트 9건 통과.
+- 운영 front 28adf7c, studio-notices-clean-1204 배포 exit 0. 운영 웹에 예시 크리에이터 API 응답을 연결한 Playwright 390px에서 1건 제목 단일 노출·검색/푸터 없음, 2건 검색 필터 통과. 캡처 ~/Pictures/crefans-creator-notices/studio-list-mobile.png.
+
+## 2026-12-04 사진 편집 썸네일 상시 표시
+- AiPhotoDialog에서 선택 버튼과 접힘 상태를 제거. 빈 화면은 유지하고 원본·편집 중 사진의 기존 라디오 선택과 미리보기 전환 사용. 선택·생성 대상·빈 화면 집중 테스트 5건 통과. 관련 두 파일 전체는 90/134 통과(전체 그린 아님). 운영 태그 photo-thumbnails-1204.
+- 운영 웹 6adde6da 배포 exit 0. 390px Chrome, /service/try, 세션·업로드 대역으로 샘플 두 장이 바로 보이고 2번 선택 시 원본 미리보기 변경 및 1번 재선택 확인. /tmp/photo-thumb-browser.cjs exit 0. 전체 검사에서 기준과 차이나던 3건은 단독 재실행 모두 통과. 캡처 ~/Pictures/crefans-photo-thumbnails-mobile.png.
+
+### 2026-12-04 이벤트 공개 설정
+실시간 공개 목록으로 이벤트 목록, 상세 경로, 사이트맵 및 체험 완료 후 가입 안내를 구성한다.
+
+### 2026-12-04 데스크톱 Chrome 개발자 도구 제한 조사
+운영 프론트 06472810 기준. 일반 방문자의 브라우저 메뉴는 사이트에서 제한할 수 없다. F12 키 이벤트만 취소해도 브라우저 메뉴·이미 열린 도구가 남으므로 사이트 차단책으로 배포하지 않았다. 조직 관리 브라우저에서는 Chrome Enterprise의 DeveloperToolsAvailability 정책을 사용할 수 있다. 대상 기기 미지정. 근거 https://developer.chrome.com/docs/devtools/open 및 https://chromeenterprise.google/policies/#DeveloperToolsAvailability .
+
+### 2026-12-04 F12 단일 키 제한
+사용자 요청 범위가 단일 단축키로 확정되어 루트 문서에서 일반 F12의 기본 동작만 취소한다. Chrome 키보드 검사(node /tmp/verify-crefans-f12.cjs)에서 F12만 defaultPrevented=true, Shift+F12와 문자 입력은 false. 브라우저 메뉴나 직접 API 요청에는 영향 없음.
+
+### 2026-12-04 Chrome 개발자 도구 패널 단축키
+F12에 더해 Windows/Linux Ctrl+Shift+I/J/C, Mac Cmd+Option+I/J/C와 Cmd+Shift+C의 페이지 기본 동작 취소. Chrome 공식 단축키 https://developer.chrome.com/docs/devtools/shortcuts/ . 배포 전 Chrome 키보드 검사에서 플랫폼 값을 각각 지정해 Windows 4개, Mac 5개 조합 차단 및 복사·문자·Shift+F12 대조 확인. 브라우저 자체 메뉴에는 적용되지 않음.
+
+### 2026-12-04 비회원 서비스 초대
+0장·결과 사진 없음에서도 +1 버튼 → 크레팬스 AI 체험 링크 카카오 공유. 인증된 전송 결과를 조회해 이용권을 갱신하고 카카오 친구 결과 공유도 같은 하루 지급 한도를 사용한다.
+
+### 2026-12-04 커뮤니티 운영 안내 모달 디자인
+GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를 병합. 등록 제한과 노출 차단만 #b42332로 강조. 기준 6a2c930f, 미커밋 디자인 변경. node /tmp/guest-notice-red.cjs (exit 0): 운영 피드 모달에 로컬 컴포넌트 본문/CSS를 렌더링한 Chrome 미리보기 320·390px에서 가로 넘침 없음, 두 강조색 및 하단 버튼 가시성 검사. 캡처 ~/Pictures/crefans-community-notice-red.png. 운영 배포 전.
 
 ### 2026-12-04 개발 전용 짐웨어 93df04
 - 여성·원본 포즈. 화이트 롱슬리브 레깅스 세트, 기본 그룹. 2명 모두 헤어 색상·얼굴 보존 미흡, 1차 모델 승인 보류. 서버는 마네킹을 사용. 다리·양말은 착용 검증 원본 구도 밖.
@@ -7715,6 +7809,7 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - jiwoo 02179639445169199f4740eadd3360aa6250e68d85f7ec7506f77 SHA256 b6157efec305ee5abc4f0fc158823241e1d817b855face209d6aff233a527b28
 - moka 02179639445170096d528c8df2143421f3e331d7739c2b1c52338 SHA256 80a606b0133a6c11dd00ca66112ab579ef6ab06c9f062a6120f950a05dfea4b4
 
+- 운영 승격: 마네킹 폴백 및 여성 전용, 릴리스 gymwear-1204.
 - 2026-12-05 짐웨어 93df04 결과의 쿠팡 일반 검색어를 여성 짐웨어 레깅스로 매핑. 의상명 유지. node --test tests/costume-shop-links.test.cjs 개발 코드에서 2/2 통과.
 
 ### 2026-12-05 남성 짐웨어 차콜 트레이닝 세트 (개발)
@@ -7735,6 +7830,15 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - 2026-12-05 금색 피부 카드: 기존 가상 여성·남성 은색 카드 각각 참조해 동일 구도·흰 티·스튜디오의 금색 카드 2장 제작(Seedream HTTP 200×2, ~/Pictures/crefans-gold-models/manifest.json). 일반 피부 카드 성별 선택 경로에 연결. skin cards select 테스트 통과. 기존 공개 이미지 URL은 보존.
 - 2026-12-05 일반 모드 카테고리 표시 순서를 코디 → 옷으로 변경. 기존 선택 유지. 편집기 순서·필터·선택 통합 테스트 1건 통과.
 
+- 운영 승격: 남성 짐웨어 d8c347 마네킹 참조. 의상 검색 링크 테스트 2건 통과.
+
+- 2026-12-05 개발: 금색페인트 카드와 표준 생성 결과 썸네일 추가. 은색 선택 키 유지. 개발 API Seedream 표준 silver/gold 2건 실생성. 얼굴·목·손·팔·노출 다리 도포와 의상 보호 확인, 발 피부는 가려져 미검증. 편집기 피부 선택 테스트 통과.
+2026-12-05 운영 릴리스 metal-paint-1205. 개발 표준 생성 은색·금색 각 1건에서 얼굴과 노출 피부 적용을 확인한 변경분을 선별 반영.
+- 2026-12-05 의상 카테고리와 검색 카드에서 라이선스 확인 중을 마지막으로 정렬. 그룹 내부 기존 순서 유지, 검색 결과 페이지 분할 전에 적용. node --test tests/costume-license-lock.test.cjs 4/4 통과.
+
+## 2026-12-05 일반 모드 코디 운영 릴리스
+- 개발 82295f24..d6daf6c8 변경분을 운영 476aecaa에 적용. 코디 첫 탭, 스타일별 10세트, 의상 교체 확인, 성별 금색 피부 카드 포함.
+- 운영 후보에서 코디·금색 카드 테스트 3건 및 데스크톱 의상 테스트 6건 통과. 코드 변경 행·바이너리 패치를 개발 변경분과 대조.
 - 2026-12-05 여성·남성 짐웨어를 일반 모드 코디/스포티로 이동. 기존 생성 참조 ID, 성별, 쿠팡 매핑 유지. 코스어 선택/검색과 카탈로그에서 제외, 모드별 NEW 분리. 편집기 3건·카탈로그/신규/라이선스 11건 통과. 생성 요청은 대역으로 검증. 로컬 tsc는 공유 node_modules의 PortOne/PostHog 패키지 누락으로 전체 검증 미완료.
 - 2026-12-05 코디 중분류 스포티를 짐웨어로 명칭 변경. 카탈로그 1건과 편집기 2건 통과.
 - 2026-12-05 코디 선택기 5개 항목(전체·오피스룩·럭셔리·데일리·짐웨어)에 전용 SVG 로고를 연결. 공통 SelectField가 목록 및 선택 버튼에 표시. 편집기 회귀 검사 2건 통과.
@@ -7813,3 +7917,49 @@ public/images/face-profile/angles-sheet-v1.png SHA256 12e5e37843e38e56d567b9c779
 - 2026-12-06 명조 개발용 마네킹 58벌. 장리 승인본 동일 바이트 재사용, 57개 캐릭터별 원화로 ImageGen 개별 제작. ~/Pictures/crefans-costume-drafts/wuwa-full/imagegen-mannequins/ 의 build-sheets.cjs 실행 결과 58 unique decoded PNGs, roster slug 전수 일치. manifest.json에 PNG별 치수·SHA-256, compare-1~6.jpg 육안 대조. 참조 미노출 하의/신발은 추정, 연무 모자 등 누락 가능. 모델 매핑 및 배포 범위 밖. Seedream 추가 호출 0.
 - 2026-12-06 foreverhan 명조 블로그 6속성 목록과 2212 전체 가이드 조사. 매핑 58종 중 개별 글 37, 122개 이미지 후보 및 마네킹 37종 육안 검토. 단독 전신 9·장면/부분 28·글 미확인 21. 비교표 및 전체 판정 ~/Pictures/crefans-costume-drafts/wuwa-full/blog-audit/검수결과.md, full-nine.jpg. 재생성·배포 없음.
 - 2026-12-06 명조 58벌 개발 배포 대상. ImageGen 승인 장리 및 신규 57개 마네킹으로 카드·서버 WebP 일치. verify-dev-mannequins.cjs 58/58, 프런트 카탈로그 테스트 2/2, 서버 빌드 및 라이선스 테스트 1/1. 구 마네킹 기반의 미배포 착용 모델은 제외. 작품 라이선스 확인 중. 원화 차이는 blog-audit/검수결과.md 참조.
+- 2026-12-05 개발 검증본 96976ce3에서 코디 선택기와 최종 썸네일 5종을 운영 후보에 반영. 오피스룩 상체·검정 짐웨어 전신 v5, 전체·럭셔리·데일리 v4. 편집기 테스트 2건 통과.
+- 2026-12-05 짐웨어 썸네일만 기존 러닝 모델의 머리~허리 상체로 크롭. 투명 192px WebP v6.
+- 2026-12-05 일반 모드 진입 시 코디 기본 선택. 개발 f1dd9615의 편집기 변경 및 회귀 검사 적용. 운영 후보에서 코디 관련 테스트 3건 통과.
+- 운영 검증 완료: 8ba1d710 / coordi-entry-1205, 2026-12-05 14:20 KST 배포 exit 0. Chrome 390×844에서 /service/try 일반 모드 첫 코디 선택·옷 전환·재진입 시 코디 복귀 확인(node /tmp/coordi-entry-production.cjs, exit 0).
+- 2026-12-05 승인된 가상 모델 2안으로 코디 24종 추가(스타일별 6종, ID 11~34). Seedream 5.5로 6착장씩 4회 생성, 4장 육안 확인 후 개별 WebP 제작. 원본 및 영수증 ~/Pictures/crefans-original-ten/coordi-four-draft/final-six-{0..3}.png(.json). 기존 항목 ID 및 노출 유지. 운영 후보 검사 node --test --test-force-exit --test-name-pattern=coordi tests/studio-ai-photo.test.cjs 3/3.
+- 운영 432fa0d5 / coordi24-model-1205, 2026-12-05 16:25 KST. registry push 후 prune exit 141에서 이미지/커밋 재검증 및 공식 preflight·전송·교체·post로 재개, exit 0. node /tmp/coordi24-prod.cjs 운영 모바일 Chrome에서 24개 카드 모두 이미지 디코딩·선택 통과. 실사용자 사진 유료 생성은 미실행.
+- 2026-12-05 코디 썸네일 얼굴 잘림: 운영 390px에서 112×144 카드에 가로형 825×480 원본이 중앙 확대되어 얼굴이 잘림을 재현. ID 11~34 원본 시트에서 전신을 다시 추출해 540×720 세로 WebP 24개 생성·크기 확인. 파일 경로 버전 변경, 코디 그리드만 상단 정렬. 코디 테스트 3/3.
+- 운영 4025893f / coordi-frame-1205 배포 exit 0. 운영 Chrome 360·390·768·1280px에서 첫 카드 세로 비율·상단 정렬 확인, 24종 이미지 로드와 선택 통과. 390px 첫 행 캡처 ~/Pictures/crefans-original-ten/coordi-grid-fixed.png.
+- 2026-12-05 화이트 튜브톱 셋업을 일반 모드 코디 럭셔리에 배치. 기존 생성 참조 c09d74, 카탈로그 구매 링크 유지. 코스어 목록·검색 제외. 카탈로그 단일 노출, 일반 모드 룩북 포즈와 기존 의상 ID 동시 전달 등 관련 테스트 5/5.
+- 운영 da1bb0c1 / white-tube-coordi-1205. node /tmp/white-tube-verify.cjs 운영 모바일 Chrome에서 일반 모드 → 코디 → 럭셔리의 화이트 튜브톱 셋업 이미지 디코딩 및 선택 성공.
+- 운영 후보: 코디 독립 분류·NEW 및 일반 모드 고정 배지. 원장 및 편집기 검사 통과.
+
+
+### 2026-12-05 루돌프 비키니 출시 검증 보류
+- 여성 전용 크리스마스 의상 88da10. 카드와 서버 마네킹을 준비했고 카탈로그 검사와 API 빌드가 통과했다.
+- 승인된 추가 Seedream 호출 3회 중 여성 원본 포즈 베이스 1회 사용. 결과 SHA-256 09be62c80cca20e5e7b524471230c0fbd56158be3584d8ef1bb0b78d55f70b66. 뿔·상의는 재현했으나 점무늬 브리프가 버클 벨트 반바지로 바뀌어 육안 검증 실패.
+- 두 얼굴 검증 미실행, 베이스 미승인, 운영 미배포. 다음 단계는 하의 절개·점무늬를 명시한 베이스 재제작과 착용 검증 두 건. 원본/영수증은 ~/Pictures/crefans-costume-drafts/rudolph-bikini/.
+
+### 2026-12-05 벨트형 비키니 수정 및 착용 대조
+- 여성 원본 포즈 베이스 belt.png는 아이보리 벨트, 곡선 브리프, 흰 반점 확인. SHA-256 883f5990555944e31c727ddde890f2d4b453116dfef5448b845ae83a6587fbda.
+- jiwoo.png 착용 결과는 얼굴과 숲 배경을 유지했으나 흰 상의가 남고 뿔이 보이지 않아 실패. 얼굴 위 크롭으로 하의 검증 불가. SHA-256 c8aa501f571cc6c6c3bde048b594e9918bb574e42355684dad589953d6160fe0. 기존 한도 3/3 소진. 두 번째 모델 미실행, 미승인·미배포. 다음 작업은 의상 교체 규칙 재검토와 두 모델 재검증. API npm run build, 웹 카탈로그 node 테스트 통과.
+
+### 2026-12-05 루돌프 비키니 여성 원본 포즈 출시 검증
+- 기존 상의·소매 교체와 뿔을 명시해 지우·모카 가상 모델 모두 육안 통과(상반신 범위). 하의 벨트와 곡선 브리프는 belt.png에서 확인. 추가 2회 사용. 검토 영수증 및 SHA-256은 /Users/ethan/Pictures/crefans-costume-drafts/rudolph-bikini/review.json; 승인 베이스 69427897805c5c88556afffb6528635fc654bc719f73b28cb97eb5b494f1a05d.
+- 등록 스크립트 --approve, npm run build, 프런트 카탈로그 테스트와 728개 등록 누락 검사 통과.
+
+- 운영 릴리스 rudolph-bikini-1205 완료. API a55b2dc, 웹 3085ae28. API·worker 승인 SHA 동일, 비대상 3경로 폴백 확인. 공개 카탈로그 1건, 모바일 크롬 크리스마스 첫 페이지 노출·클릭 후 aria-pressed=true 확인. 운영 유료 생성 미실행. 스크린샷 ~/Pictures/crefans-costume-drafts/rudolph-bikini/live.png.
+
+### 2026-12-05 루돌프 비키니 썸네일
+- 88da10 카드의 세로 사진을 상단 기준으로 표시해 모바일 중앙 크롭으로 사라지던 뿔을 보존한다. 생성 참조 파일 변경 없음. 카탈로그 검사 통과. 배포 태그 rudolph-thumb-1205.
+
+### 2026-12-05 산타 비키니 썸네일
+- 크리스마스 산타 비키니(d6a974) 카드도 상단을 고정해 모자 크롭을 방지. 운영 모바일 수정 전 중앙 정렬 확인, 카탈로그 검사 통과. 릴리스 santa-thumb-1205.
+- 운영 커밋 632b8c5a, 17:46 KST. 레지스트리 push 이후 exit 141에서 동일 SHA 이미지를 확인하고 재개, 운영 교체 exit 0. Playwright 375×667·390×844 두 화면에서 50% 0% 확인. compact-before/after.png 및 thumbnail-before/after.png는 ~/Pictures/crefans-costume-drafts/santa-bikini/에 저장.
+
+### 2026-12-05 카리나 산타걸 썸네일
+- a4c6e2 카드도 머리장식 카드와 동일하게 상단 고정. 카탈로그 테스트 통과. 배포 태그 karina-thumb-1205.
+- 운영 e4747fe1, 17:51 KST. 푸시 후 141 중단에서 레지스트리 이미지 SHA 검증 후 재개, 운영 교체 exit 0. 운영 웹 375×667·390×844 카드 모두 50% 0%. 일일 비회원 업로드 한도로 브라우저에서 샘플 업로드 응답만 대체. ~/Pictures/crefans-costume-drafts/karina-santa/compact-after.png 확인.
+
+### 2026-12-05 피드 첫 카테고리 전체
+- 라이브 피드 진입 시 전체를 초기값으로 사용. 기존 선택/페이지네이션은 유지. tests/home-default-category.test.cjs 수정 전 실패, 수정 후 통과. 배포 태그 feed-all-1205.
+- 2026-12-06 운영 릴리스 hair-palette-1206. 헤어 8종, 원본 유지, 염색 8색과 탈색 4단계, 공용 스와이프. 운영 루돌프 원장 보존. 원장 동기화 및 관련 테스트 3건 통과.
+
+- 2026-12-06 운영 릴리스 wardrobe-preview-1206. 블랙 시어 랩 셋업 카드, 코디 성별·신규 배지, 편집기 코디·코스프레 미리보기. 운영 전용 크리스마스 카드 상단 정렬 유지. 등록 프리셋 737개 확인, 카탈로그·생성 요청 관련 테스트 3건 통과.
+
+- 2026-12-06 wardrobe-viewer-1206. 모바일·PC 카드 본문은 선택 전용, 확대 버튼은 사진 편집기의 검정 AiResultViewer로 연결. 닫으면 확대 버튼으로 포커스 복귀. 랜딩에는 확대 핸들러를 전달하지 않음. 카탈로그 관련 테스트 3건 통과.

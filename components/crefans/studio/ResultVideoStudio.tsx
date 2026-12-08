@@ -25,6 +25,8 @@ import {AI_PHOTO_PROMPT_MAX} from '@/lib/crefans/ai-photo';
 import {designVariables} from '@/lib/design/tokens';
 import photo from './ai-photo.module.css';
 import s from './result-video.module.css';
+// 2026-12-08: verified-portrait (BytePlus) callback hosts; access itself is the server's ai_video_grants check.
+const PORTRAIT_HOSTS=['crefans.com','www-dev.crefans.com'];
 
 const presetCards=[{id:null,name:'원본 유지',category:'인물 동작',image:null} as const,...motions];
 
@@ -45,7 +47,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  const loginHref=useCurrentLoginHref('/service');
  const readVerification=()=>platformRequest<{available:boolean;verified:boolean}>('/studio/ai-photo/video/portrait/available');
  useEffect(()=>{
-  if(guest||location.hostname!=='www-dev.crefans.com')return;
+  if(guest||!PORTRAIT_HOSTS.includes(location.hostname))return;
   let live=true;
   void readVerification().then(r=>{if(live&&r.success)setVerified(r.data.verified);});
   return ()=>{live=false;};
@@ -84,7 +86,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
    setPrices(latestPrices);
    if(!latestPrices)throw Error('영상 가격을 확인하지 못했어요. 잠시 후 다시 시도해 주세요.');
    if(balance<latestPrices[size])throw Error(`구매·구독 이용권이 ${latestPrices[size]-balance}장 더 필요해요. 현재 ${balance}장 보유 중이에요.`);
-   if(location.hostname!=='www-dev.crefans.com'){setConfirmPhoto(true);return;}
+   if(!PORTRAIT_HOSTS.includes(location.hostname)){setConfirmPhoto(true);return;}
    const status=await readVerification();
    if(!status.success||!status.data.available)throw Error('얼굴 인증 상태를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.');
    setVerified(status.data.verified);
@@ -146,7 +148,7 @@ export function ResultVideoStudio({source,sourceId,draftOwner,guest=false,onChan
  const costAt=(resolution:typeof size)=>localCamera?0:prices?.[resolution];
  const ticketCost=costAt(size);
  async function videoRequest(){
-    const verifiedPortrait=location.hostname==='www-dev.crefans.com'&&!guest;
+    const verifiedPortrait=PORTRAIT_HOSTS.includes(location.hostname)&&!guest;
     const settings={sourceId,...(verifiedPortrait?{verifiedPortrait:true}:{}),action,camera,prompt:prompt.trim(),size,seconds,watermark:guest||watermark};
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(settings)));
     const storageKey='crefans.video.'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');

@@ -40,6 +40,20 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <head>
+        <script id="devtools-shortcuts" dangerouslySetInnerHTML={{__html: `
+          window.addEventListener('keydown', function (event) {
+            const plainF12 = event.key === 'F12' && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey;
+            const mac = navigator.platform.startsWith('Mac');
+            const panelKey = ['KeyI', 'KeyJ', 'KeyC'].includes(event.code);
+            const panelShortcut = mac
+              ? event.metaKey && event.altKey && !event.ctrlKey && !event.shiftKey
+              : event.ctrlKey && event.shiftKey && !event.metaKey && !event.altKey;
+            const macInspect = mac && event.metaKey && event.shiftKey && !event.ctrlKey && !event.altKey && event.code === 'KeyC';
+            if (plainF12 || (panelKey && panelShortcut) || macInspect) {
+              event.preventDefault();
+            }
+          }, true);
+        `}} />
         {/* Google Tag Manager - 프로덕션 환경에서만 로드 */}
         {process.env.NEXT_PUBLIC_APP_ENV === "prod" && (
           <script

@@ -1,6 +1,6 @@
 import type {MetadataRoute} from 'next';
 import {serviceEvents} from '@/lib/content/events';
-import {SITE_URL,publicApi} from '@/lib/seo/site';
+import {SITE_URL,publicApi,visibleEventIds} from '@/lib/seo/site';
 import {type SeoPost,postIndexable} from '@/lib/seo/service-metadata';
 
 // Built per request (the API is not reachable while the image builds); creator rows are cached by publicApi for 5 minutes.
@@ -10,13 +10,14 @@ type Feed={posts:SeoPost[];nextCursor:string|null};
 
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  const url=(path:string)=>`${SITE_URL}${path}`,now=new Date();
+ const ids=await visibleEventIds();
  const fixed:MetadataRoute.Sitemap=[
   {url:url('/service/feed'),changeFrequency:'daily',priority:1,lastModified:now},
   {url:url('/service/explore'),changeFrequency:'daily',priority:0.9,lastModified:now},
   {url:url('/service/landing-ai-image-generation'),changeFrequency:'weekly',priority:0.9,lastModified:new Date('2026-11-20T00:00:00+09:00')},
   {url:url('/service/landing-ai-image-generation/christmas'),images:[url('/illustrations/landing/ai-photo/og-christmas-v1.jpg')]},
   {url:url('/service/events'),changeFrequency:'weekly',priority:0.6},
-  ...serviceEvents.map(event=>({url:url(`/service/events/${event.id}`),changeFrequency:'weekly' as const,priority:0.5})),
+  ...serviceEvents.filter(event=>ids.includes(event.id)).map(event=>({url:url(`/service/events/${event.id}`),changeFrequency:'weekly' as const,priority:0.5})),
   {url:url('/service/notices'),changeFrequency:'weekly',priority:0.5},
   {url:url('/service/support'),changeFrequency:'monthly',priority:0.4},
   ...['terms','privacy','policy'].map(id=>({url:url(`/service/legal/${id}`),changeFrequency:'monthly' as const,priority:0.3})),

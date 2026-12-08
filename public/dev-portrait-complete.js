@@ -10,7 +10,7 @@
     status.textContent = '브라우저가 탭을 닫지 않으면 원래 영상 편집 탭으로 돌아가 주세요.';
   }
   close.onclick = returnToEditor;
-  if (location.hostname !== 'www-dev.crefans.com' || params.get('resultCode') !== '10000' || !params.get('bytedToken')) {
+  if (!['crefans.com','www-dev.crefans.com'].includes(location.hostname) || params.get('resultCode') !== '10000' || !params.get('bytedToken')) {
     heading.textContent = '얼굴 인증을 확인할 수 없어요';
     status.textContent = '인증 성공을 확인할 수 없어요. 영상 편집 탭에서 다시 시작해 주세요.';
     return;

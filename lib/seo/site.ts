@@ -23,13 +23,19 @@ export function shareMetadata({title,description,path,image,index,type='website'
 }
 
 /** Anonymous server-side read of the public API (no cookies), so previews never contain member-only content. */
-export async function publicApi<T>(path:string):Promise<{status:number;data:T|null}>{
+export async function publicApi<T>(path:string,fresh=false):Promise<{status:number;data:T|null}>{
  const origin=process.env.PLATFORM_API_ORIGIN||'http://127.0.0.1:3001';
  try{
-  const response=await fetch(new URL(`/api/v1${path}`,origin),{headers:{accept:'application/json'},next:{revalidate:300},signal:AbortSignal.timeout(3000)});
+  const response=await fetch(new URL(`/api/v1${path}`,origin),{headers:{accept:'application/json'},...(fresh?{cache:'no-store' as const}:{next:{revalidate:300}}),signal:AbortSignal.timeout(3000)});
   const body=await response.json().catch(()=>null);
   return{status:response.status,data:response.ok&&body?.success?body.data as T:null};
  }catch{return{status:0,data:null};}
 }
 
 export const absoluteUrl=(path:string)=>new URL(path,SITE_URL).toString();
+
+export async function visibleEventIds(){
+ const {data}=await publicApi<{ids:string[]}>('/events/visibility',true);
+ if(!Array.isArray(data?.ids))throw new Error('이벤트 공개 상태를 불러올 수 없습니다.');
+ return data.ids;
+}

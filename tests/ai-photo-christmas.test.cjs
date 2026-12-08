@@ -27,7 +27,7 @@ test('male appearance switches garments without changing costume IDs or female c
  }
  const other=C.aiPhotoCostumes.find(c=>c.category==='nikke');
  assert.deepEqual(C.aiPhotoCostumeAppearance(other,'male'),{name:other.name,image:other.image});
- assert.match(fs.readFileSync('components/crefans/studio/AiPhotoDialog.tsx','utf8'),/<AiPhotoWardrobe targetGender=\{targetGender\}/);
+ assert.match(fs.readFileSync('components/crefans/studio/AiPhotoDialog.tsx','utf8'),/<AiPhotoWardrobe .*targetGender=\{targetGender\}/);
 });
 
 test('male confirmation labels and result shopping match menswear',()=>{
