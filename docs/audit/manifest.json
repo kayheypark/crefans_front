@@ -2053,6 +2053,15 @@
       ],
       "reviewedAt": "2026-11-16",
       "reviewExtent": "current-claims/code-cross-check"
+    },
+    "front/docs/design/creator-questions/README.md": {
+      "kind": "current",
+      "review": "2026-12-08 익명 질문함 디자인 폴리싱 인계. 수정 파일·연결부(스튜디오 허용 경로 포함), API 경로·필드·길이 제한, 테스트와 스크린샷 9장을 코드·로컬 촬영 결과와 대조.",
+      "evidence": [
+        "front/components/crefans/CreatorQuestions.tsx",
+        "front/components/crefans/creator-questions.module.css",
+        "front/tests/creator-questions.test.cjs"
+      ]
     }
   }
 }

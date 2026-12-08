@@ -1,4 +1,5 @@
 ## 2026-12-08 익명 질문함 (사용자 요청, 개발 반영·운영 미배포)
+- **디자인 폴리싱은 다른 세션 예정 → 인계 문서 `docs/design/creator-questions/README.md`(화면 9장·수정 파일·바꾸면 안 되는 계약·다듬을 거리·로컬 실행법)를 먼저 읽을 것.**
 - 크리에이터 프로필에 '질문' 탭(스튜디오 목업 미리보기 제외): 익명 질문 보내기(300자) + 답변한 질문 목록·더 보기. `components/crefans/CreatorQuestions.tsx`.
 - 스튜디오 '구독자 관리 > 익명 질문'(`/studio/questions`): 답변 전/답변함 탭, 답변하고 공개·답변 수정·삭제(확인창).
 - 검증: tests/creator-questions.test.cjs 3/3, 대조(라우터 항목·목업 제외 조건 제거 시 정규식 불일치) 확인. 서버 근거는 crefans_server PROGRESS 같은 날 항목.
