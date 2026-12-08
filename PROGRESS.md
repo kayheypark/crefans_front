@@ -8018,3 +8018,4 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자 "익명채팅 진입버튼을 상점을 지우고 그곳에 노출해 스튜디오에서": DashboardPage 빠른 작업의 세 번째 '상점' 타일을 '익명 채팅'으로 교체. 말풍선 아이콘, basePath/questions 경로. 개발에 먼저 반영된 익명 채팅 기능에 연결하는 변경이므로 운영 승격 시 그 기능도 선행 필요.
 - 검증: 기존 dashboard-links의 대시보드 관련 검사 실행, 개발 화면에서 위치·경로 확인 후 추가 기록 예정.
 - 개발 반영 완료(dev a1115d10, 12-08 23:58~12-09 00:02 KST deploy-dev.sh front 종료0·실패0, Next빌드·타입검사 통과). 기존 dashboard-links 대시보드 검사2/2. 실제 www-dev Mac Chrome 390px·1280px에 QA 크리에이터로 로그인: 빠른 작업 세 번째 타일 '익명 채팅', 같은 영역 '상점' 없음, href /service/studio/questions, 클릭 후 채팅방·메시지 입력창 표시 확인. QA 계정/세션·스크립트·임시 인증정보 정리. 증거 .local/qa-studio-chat-shortcut/ 캡처·JSON·로그. 운영 미배포.
+- 2026-12-09 사용자 "익명채팅만 좀 강조해": questions 바로가기에만 data-highlight 적용, 기존 accentSoft 배경·accent 테두리·파란 굵은 제목. 나머지 타일의 크기·색은 유지. 개발 반영 후 실제 계산 스타일·화면 확인 예정.

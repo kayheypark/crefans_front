@@ -44,3 +44,7 @@ a.activity:hover,.performanceRow:hover{background:var(--cf-color-accentSoft)}
 @media(max-width:767px){.greeting{font-size:20px;margin-bottom:20px}.overview{gap:20px}.shortcuts{gap:10px}.shortcut{gap:10px;padding:14px 12px;min-height:76px}.shortcutIcon svg{width:24px;height:24px}.shortcut>svg{width:14px}.summary{padding:20px}.metricValue{font-size:26px}.metric[data-wide] .metricValue{font-size:32px}.details{gap:26px;margin-top:28px}.activityList,.performanceList{padding:0 12px}.activityDestination{font-size:12px}.activityText p{font-size:13px}.postText small{font-size:12px}}
 @media(max-width:359px){.shortcut{gap:8px;padding:12px 10px}.shortcut>svg{display:none}.summary{padding:16px}.metricValue{font-size:24px}.metric[data-wide] .metricValue{font-size:30px}.activityDestination{font-size:0;gap:0}.activity{gap:10px}}
 @media(prefers-reduced-motion:reduce){.shortcut,.activity,.performanceRow{transition:none}}
+
+.shortcut[data-highlight]{background:var(--cf-color-accentSoft);border-color:var(--cf-color-accent)}
+.shortcut[data-highlight] strong{color:var(--cf-color-accent);font-weight:700}
+.shortcut[data-highlight]:hover{border-color:var(--cf-color-accentHover)}
