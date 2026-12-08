@@ -3,6 +3,7 @@
 - 조치: `lib/crefans/post-media.ts` `feedPhotoCrop`/`feedPhotoLetterbox`/`fitFeedPhoto` — cover로 잘리는 비율이 10%(`FEED_LETTERBOX_CROP`) 넘으면 `data-letterbox` 표시, CSS는 `object-fit:contain`+어두운 여백. 단일 사진·갤러리 슬라이드 모두, 모바일·PC 공통. 가로로 긴 사진(1.25:1 초과 잘림)도 같은 규칙.
 - 검증: `tests/feed-photo-letterbox.test.cjs` 3/3 통과, 대조(기준 30%)에서 2건 실패 확인 후 원복. 관련 피드 테스트 실패 수는 변경 전과 같음(crefans-social 10건 기존). 375px 화면에서 실제 사진을 같은 CSS로 렌더해 전/후 육안 확인.
 - 운영 배포(사용자 "운영 배포"): prod f6306282 빨리감기, front 태그 feed-letterbox-1208. 운영 375px에서 게시물 4fb311f2 `data-letterbox`·contain 확인, 피드 19장 중 3장만 레터박스(세로 2.37 1장, 가로 16:9·3:2 2장), 나머지 cover 유지.
+- 결정(사용자 "지금처럼 유지"): 가로 사진도 10% 넘게 잘리면 레터박스로 둔다(세로 전용으로 좁히지 않음).
 
 ## 2026-12-08 이탈 분석 자동 수정 중지 (사용자 지시 "자동 수정은 꺼")
 - devbox cron에서 `REPLAY_FIX=1` 제거. 매일 09:00 실행은 분석·텔레그램 보고만 한다(백업 `~/crefans-replay/crontab.bak-fixoff-20261208`).
