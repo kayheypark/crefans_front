@@ -1,3 +1,8 @@
+## 2026-12-08 비로그인 회원 게시물 블러·가입 유도 + 유입 게시물 기록 (사용자 요청, 개발 반영·운영 미배포)
+- 결정(사용자 선택): 블러 B(20px 상당, 서버 sharp blur 19·밝기 0.6·360px JPEG), 비로그인 전체(체험 방문자 포함), 공식 계정·체험 게시물 제외, 사진·영상만(제목·본문 노출). 문구 "'{작성자}'님의 게시글" + 버튼 "회원가입하고 보기".
+- 프론트: `PostMedia`에서 `post.signupGate`면 서버 블러 첫 미리보기+문구+버튼(전체화면 보기 없음), 누른 게시물 id를 sessionStorage에 두고 가입 `source.signupPostId`로 전송(`signupSource`).
+- 검증: tests/signup-gate-post 2/2(대조: 버튼 문구 변경 시 실패), funnel 7/7(기존에 깨져 있던 `api<…>(` 정규식도 수정), feed-photo-letterbox 3/3, signup-funnel 5/5. tsc는 기존 모듈 누락 오류만.
+
 ## 2026-12-08 피드 세로 긴 사진 레터박스 (사용자 요청)
 - 증상: 18:05 비회원 게시물 4fb311f2(사진 1496×3547)가 모바일 피드에서 얼굴이 잘림. 피드 사진 상자는 세로를 폭의 16/9까지만 보이고 가운데 기준으로 잘라 이 사진은 25%(위 12.5%)가 잘렸다.
 - 조치: `lib/crefans/post-media.ts` `feedPhotoCrop`/`feedPhotoLetterbox`/`fitFeedPhoto` — cover로 잘리는 비율이 10%(`FEED_LETTERBOX_CROP`) 넘으면 `data-letterbox` 표시, CSS는 `object-fit:contain`+어두운 여백. 단일 사진·갤러리 슬라이드 모두, 모바일·PC 공통. 가로로 긴 사진(1.25:1 초과 잘림)도 같은 규칙.

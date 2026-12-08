@@ -57,5 +57,5 @@ test('entry source: first page of the tab is remembered and reused; only host, u
 });
 // 2026-11-23 user decision (가입 시 첫 유입 utm 저장): the signup request carries the same first entry of the tab.
 test('signup sends the tab first entry as source',()=>{
- assert.match(fs.readFileSync('features/service/useServiceModel.ts','utf8'),/api\('\/auth\/signup',\{\.\.\.input,.*referralCode:storedReferral\(\),source:rememberEntrySource\(\)\}\)/);
+ assert.match(fs.readFileSync('features/service/useServiceModel.ts','utf8'),/api(<[^>]*>)?\('\/auth\/signup',\{\.\.\.input,.*referralCode:storedReferral\(\),source:signupSource\(\)\}\)/);// 2026-12-08: signupSource = the tab's first entry + the last pressed member post.
 });

@@ -7,6 +7,8 @@ import {GuestCosplayBanner} from './GuestCosplayBanner';
 import {usePostExposure} from '@/features/post-views/usePostExposure';
 import {displayTime,displayRelativeTime} from '@/lib/crefans/display-time';
 import {fitFeedPhoto} from '@/lib/crefans/post-media';
+import {rememberSignupPost} from '@/lib/api/funnel';
+import {signupHref} from '@/lib/crefans/login-return';
 import {Toast} from '@/components/ui/Toast';
 import {useSnackbarMessage} from '@/components/ui/SnackbarProvider';
 import {TipButton} from './BeanPages';
@@ -134,6 +136,9 @@ function PostMedia({post,locked,model,readOnly=false,onOpen}:{post:Post;locked:b
   const alt=`${creator?.name||'크리에이터'}의 ${post.title}`;
   const media=post.media&&post.media.length>0?post.media:post.image?[{type:'image' as const,url:post.image}]:[];
   if(!media.length)return null;
+  // 2026-12-08 user decision (회원 게시물 가입 유도): a signed-out visitor sees the server-blurred first preview (photos and videos
+  // alike), the author's name and a signup button; the post id is remembered so the console shows which post brought the member in.
+  if(post.signupGate){const path=`${model.basePath}/post/${post.id}`;return <div className={s.mediaWrap}><div className={s.signupGate}><img className={s.postImage} src={media[0].url} alt="" aria-hidden="true"/><div className={s.signupGateCover}><strong>{`'${creator?.name||'크리에이터'}'님의 게시글`}</strong><Link className={s.subscribe} href={signupHref(model.basePath,path)} onClick={()=>rememberSignupPost(post.id)}>회원가입하고 보기</Link></div></div><MediaSummary media={media}/></div>;}
   // 2026-11-24: another creator's membership-only media stays an empty box in session replays (lib/analytics/posthog.ts).
   return <div className={s.mediaWrap} data-ph-paid={replayBlocksPost(post,model)||undefined}>{post.media&&post.media.length>0?<PostGallery media={post.media} alt={alt} position={post.position} onOpen={onOpen} readOnly={readOnly}/>:<Zoomable onOpen={onOpen?()=>onOpen(0):undefined} label={`${alt} 크게 보기`}><img className={s.postImage} src={post.image} alt={alt} style={{objectPosition:post.position}}/></Zoomable>}<MediaSummary media={media}/></div>;
 }

@@ -25,6 +25,14 @@ export function rememberEntrySource(entry?:Partial<EntrySource>):EntrySource{
  try{window.sessionStorage.setItem(ENTRY,JSON.stringify(source));}catch{}
  return source;
 }
+// 2026-12-08 user decision (회원 게시물 가입 유도): the member post whose "회원가입하고 보기" was pressed last in this tab goes with the
+// signup so the console shows which post brought the member in. The server checks the id and drops an unknown one.
+const SIGNUP_POST='crefans-signup-post';
+export function rememberSignupPost(id:string){try{window.sessionStorage.setItem(SIGNUP_POST,id);}catch{}}
+export function signupSource():EntrySource&{signupPostId?:string}{
+ let signupPostId:string|null=null;try{signupPostId=window.sessionStorage.getItem(SIGNUP_POST);}catch{}
+ return {...rememberEntrySource(),...(signupPostId?{signupPostId}:{})};
+}
 export function reportFunnelStep(step:FunnelViewStep){
  rememberEntrySource();
  try{if(window.sessionStorage.getItem(FLAG+step)==='1')return;window.sessionStorage.setItem(FLAG+step,'1');}catch{}
