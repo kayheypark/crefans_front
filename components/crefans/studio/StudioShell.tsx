@@ -12,7 +12,7 @@ import s from './studio.module.css';
 export const studioNavGroups=[
  {id:'content',label:'콘텐츠',icon:'pencil',items:[{label:'게시물',path:'content'},{label:'댓글',path:'comments'}]},
  {id:'membership',label:'멤버십',icon:'membership',items:[{label:'멤버십',path:'memberships'}]},
- {id:'community',label:'구독자 관리',icon:'user',items:[{label:'구독자',path:'subscribers'},{label:'메시지',path:'messages'},{label:'익명 질문',path:'questions'}]},
+ {id:'community',label:'구독자 관리',icon:'user',items:[{label:'구독자',path:'subscribers'},{label:'메시지',path:'messages'},{label:'익명 채팅',path:'questions'}]},
  {id:'reports',label:'리포트',icon:'chart',items:[{label:'통계 요약',path:'analytics'},{label:'순수익 리포트',path:'reports/revenue'},{label:'구독자 리포트',path:'reports/subscribers'},{label:'팔로워 리포트',path:'reports/followers'}]},
  {id:'finance',label:'수익,정산,출금 관리',icon:'coin',items:[{label:'콩 후원·출금',path:'beans'},{label:'수익 현황',path:'earnings'},{label:'정산 내역',path:'settlements'},{label:'출금 신청',path:'withdraw'},{label:'출금 내역',path:'withdrawals'}]},
  {id:'shop',label:'상점',icon:'chart',items:[{label:'상점',path:'shop'}]},
