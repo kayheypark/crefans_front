@@ -2,10 +2,10 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {platformRequest} from '@/lib/api/platform';
 export type ChatMessage={id:string;body:string;nickname:string;isCreator:boolean;createdAt:string};
-type Room={items:ChatMessage[];nextCursor:string|null;name:string;isOwner:boolean;nickname:string;creatorId?:string};
+type Room={items:ChatMessage[];nextCursor:string|null;name:string;isOwner:boolean;nickname:string;creatorId?:string;enabled:boolean};
 export function useCreatorChat(creatorId?:string){
  const path=creatorId?`/creators/${encodeURIComponent(creatorId)}/chat`:'/studio/chat';
- const [room,setRoom]=useState<Room|null>(null),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[error,setError]=useState('');
+ const [room,setRoom]=useState<Room|null>(null),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[error,setError]=useState(''),[saving,setSaving]=useState(false);
  const version=useRef(0),mounted=useRef(false),writing=useRef(false),reading=useRef(false);
  const load=useCallback(async(before?:string)=>{
   if(reading.current)return;reading.current=true;const v=version.current;
@@ -27,14 +27,23 @@ export function useCreatorChat(creatorId?:string){
   return()=>{mounted.current=false;version.current++;clearInterval(timer);document.removeEventListener('visibilitychange',refresh);};
  },[load]);
  async function send(body:string){
-  if(writing.current||!room)return false;version.current++;reading.current=false;writing.current=true;setSending(true);setError('');const v=version.current;
+  if(writing.current||!room||room.enabled===false)return false;version.current++;reading.current=false;writing.current=true;setSending(true);setError('');const v=version.current;
   try{const id=creatorId||room.creatorId;if(!id)return false;
    const r=await platformRequest<ChatMessage>(`/creators/${encodeURIComponent(id)}/chat`,{body});
    if(!mounted.current||v!==version.current)return false;
-   if(!r.success){setError(r.errorMessage||'메시지를 보내지 못했어요.');return false;}
+   if(!r.success){if(r.errorCode==='CHAT_DISABLED')setRoom(prev=>prev?{...prev,enabled:false}:prev);setError(r.errorMessage||'메시지를 보내지 못했어요.');return false;}
    setRoom(prev=>prev?{...prev,items:prev.items.some(m=>m.id===r.data.id)?prev.items:[...prev.items,r.data]}:prev);return true;
   }finally{writing.current=false;if(mounted.current&&v===version.current)setSending(false);}
  }
  async function remove(id:string){const r=await platformRequest<{ok:boolean}>(`/studio/chat/${encodeURIComponent(id)}`,undefined,'DELETE');if(!mounted.current)return false;if(!r.success){setError(r.errorMessage||'삭제하지 못했어요.');return false;}setRoom(prev=>prev?{...prev,items:prev.items.filter(m=>m.id!==id)}:prev);return true;}
- return{room,loading,sending,error,send,remove,load};
+ async function setEnabled(enabled:boolean){
+  if(writing.current||!room?.isOwner)return false;
+  version.current++;reading.current=false;writing.current=true;setSaving(true);setError('');const v=version.current;
+  try{const r=await platformRequest<{enabled:boolean}>('/studio/chat/settings',{enabled},'PUT');
+   if(!mounted.current||v!==version.current)return false;
+   if(!r.success){setError(r.errorMessage||'사용 여부를 저장하지 못했어요.');return false;}
+   setRoom(prev=>prev?{...prev,enabled:r.data.enabled}:prev);return true;
+  }finally{writing.current=false;if(mounted.current&&v===version.current)setSaving(false);}
+ }
+ return{room,loading,sending,saving,error,send,remove,load,setEnabled};
 }
