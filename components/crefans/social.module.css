@@ -37,7 +37,10 @@
 .subscribe:disabled{opacity:.45;cursor:not-allowed}
 /* 2026-12-08 user decision (회원 게시물 가입 유도): the server already blurred and darkened the preview; the cover only centres the text. */
 .signupGate{position:relative;overflow:hidden;border-radius:8px;background:#111}.signupGate .postImage{display:block;width:100%;object-fit:cover}
-.signupGateCover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:22px;text-align:center;color:#fff}.signupGateCover strong{font-size:17px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.signupGateCover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;text-align:center;color:#fff;background:radial-gradient(ellipse at center,rgba(0,0,0,.12),rgba(0,0,0,.5))}.signupGateCover strong{font-size:18px;text-shadow:0 1px 6px rgba(0,0,0,.45)}.signupGateCover p{margin:0 0 6px;font-size:max(13px,var(--cf-mobile-font-min,0px));opacity:.88;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.signupGateLock{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px)}
+.signupGateAuthor{display:inline-flex;align-items:center;gap:9px}.signupGateAuthor>:first-child{flex:none;box-shadow:0 0 0 2px #fff}
+.signupGateCover .subscribe{min-height:46px;padding:0 24px;border-radius:999px;font-weight:700;font-size:15px;box-shadow:0 6px 18px color-mix(in srgb,var(--cf-service-brand) 40%,transparent)}
 .membershipOffers{display:grid;gap:12px;text-align:left}
 .membershipOffer{min-width:0;border:1px solid var(--cf-landing-line);border-radius:12px;padding:16px;color:var(--cf-color-text)}
 .membershipOfferHeading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.membershipOfferHeading h3{margin:0;font-size:17px;overflow-wrap:anywhere}.membershipOfferHeading p{margin:0;white-space:nowrap}.membershipOfferHeading strong{font-size:19px;color:var(--cf-color-text)}.membershipOfferHeading p>span{font-size:13px;margin-left:4px}
