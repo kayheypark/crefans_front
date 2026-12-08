@@ -213,9 +213,23 @@ function scrubError(value:unknown):unknown{
  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,scrubError(item)]));
  return value;
 }
+// 2026-12-08 이탈 분석: two exception reports carry no usable information and are not from our code — the browser's opaque
+// cross-origin "Script error." (no stack) and the Android in-app webview bridge's "Java object is gone". Exact matches only.
+const NOISE_EXCEPTIONS=new Set(['Script error.','Error invoking postMessage: Java object is gone']);
+function noiseException(event:CaptureResult){
+ if(event.event!=='$exception')return false;
+ const list=(event.properties as {$exception_list?:unknown}|undefined)?.$exception_list;
+ if(!Array.isArray(list)||list.length===0)return false;
+ return list.every(item=>{
+  const entry=item as {value?:unknown;stacktrace?:{frames?:unknown[]}}|null;
+  if(!entry||typeof entry.value!=='string'||!NOISE_EXCEPTIONS.has(entry.value))return false;
+  return entry.value!=='Script error.'||!entry.stacktrace?.frames?.length; // a "Script error." with frames is kept
+ });
+}
 /** before_send: every absolute URL in properties/$set/$set_once loses its query and hash ($current_url, $referrer, $session_entry_url…). */
 export function beforeSend(event:CaptureResult|null):CaptureResult|null{
  if(!event||event.event==='$snapshot')return event; // replay URLs are cleaned by maskCapturedNetworkRequestFn below
+ if(noiseException(event))return null;
  const properties=event.event==='$exception'?scrubError(scrub(event.properties)):scrub(event.properties);
  return{...event,properties:properties as CaptureResult['properties'],...(event.$set?{$set:scrub(event.$set) as CaptureResult['$set']}:{}),...(event.$set_once?{$set_once:scrub(event.$set_once) as CaptureResult['$set_once']}:{})};
 }

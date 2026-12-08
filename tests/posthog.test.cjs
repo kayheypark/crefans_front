@@ -112,6 +112,21 @@ test('exception events are scrubbed: URL query/hash, e-mails and long digit runs
  const normal=mod.beforeSend({event:'landing_view',properties:{note:'call 01012345678'}});assert.equal(normal.properties.note,'call 01012345678','only exception events get the text scrub');
 });
 
+// 2026-12-08 이탈 분석: opaque cross-origin "Script error." and the Android webview bridge's "Java object is gone" are dropped;
+// only exact matches, a "Script error." that has frames, and every other exception are still sent.
+test('exception noise (stackless Script error., webview Java object is gone) is dropped; real errors are kept',()=>{
+ const {mod}=load('phc_test_only');
+ const ex=(value,frames)=>({event:'$exception',properties:{$exception_list:[{type:'Error',value,...(frames?{stacktrace:{frames}}:{})}]}});
+ assert.equal(mod.beforeSend(ex('Script error.')),null);
+ assert.equal(mod.beforeSend(ex('Script error.',[])),null);
+ assert.equal(mod.beforeSend(ex('Error invoking postMessage: Java object is gone')),null);
+ assert.notEqual(mod.beforeSend(ex('Script error.',[{filename:'https://crefans.com/_next/static/chunks/app.js',lineno:1}])),null,'with a stack it is kept');
+ assert.notEqual(mod.beforeSend(ex('Script error. in render')),null,'not an exact match');
+ assert.notEqual(mod.beforeSend(ex('TypeError: x is undefined')),null);
+ const mixed={event:'$exception',properties:{$exception_list:[{value:'Script error.'},{value:'RangeError: boom'}]}};assert.notEqual(mod.beforeSend(mixed),null,'kept when any entry is real');
+ assert.notEqual(mod.beforeSend({event:'landing_view',properties:{value:'Script error.'}}),null,'non-exception events untouched');
+});
+
 // 2026-11-19 이탈 분석: guest publish/caption failures were not measured (only successes were sent). A failure now sends only the
 // error code; title/body text, server messages and ids never leave the browser.
 test('guest publish and caption failures send post_publish_failed / caption_failed with the error code only',async()=>{

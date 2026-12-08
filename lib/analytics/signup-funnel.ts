@@ -10,6 +10,10 @@ function errorCategory(code?:string|null){
  if(code==='SIGNUP_INVITE_REQUIRED')return 'invite_required';
  if(code==='EMAIL_ALREADY_EXISTS')return 'account_exists';
  if(code==='INVALID_CODE'||code==='CODE_EXPIRED')return 'verification_rejected';
+ // 2026-12-08 이탈 분석: identity (PASS) failures were all 'request_failed', so popup blocks and abandoned popups were indistinguishable.
+ if(code==='POPUP_BLOCKED')return 'popup_blocked';
+ if(code==='IDENTITY_INCOMPLETE')return 'identity_incomplete';
+ if(code==='IDENTITY_FAILED'||code==='IDENTITY_PROVIDER_UNAVAILABLE')return 'identity_failed';
  return 'request_failed';
 }
 export function createSignupFunnel(enabled:boolean,send:(name:AnalyticsEvent,props:AnalyticsProps)=>void=captureEvent,now=()=>Date.now()){

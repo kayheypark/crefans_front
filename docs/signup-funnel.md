@@ -14,7 +14,7 @@
 | signup_operation_succeeded | 요청의 성공 응답 | operation, duration_bucket |
 | signup_operation_failed | 실패 응답/예외 | operation, duration_bucket, reason(고정 범주) |
 
-모든 신규 이벤트에 `flow_version=signup_v1`. operation은 email_send/email_verify/identity_verify/create_account. 시간은 under_1s/1_5s/5_15s/over_15s 구간. 임의 오류코드/메시지는 보내지 않고 rate_limited/invite_required/account_exists/verification_rejected/request_failed/transport_or_unexpected로 제한한다. 알려지지 않은 오류는 request_failed로 모으며 서버 로그와 별도 조사한다. 오류코드 목록을 늘릴 때도 고정 허용값만 추가한다.
+모든 신규 이벤트에 `flow_version=signup_v1`. operation은 email_send/email_verify/identity_verify/create_account. 시간은 under_1s/1_5s/5_15s/over_15s 구간. 임의 오류코드/메시지는 보내지 않고 rate_limited/invite_required/account_exists/verification_rejected/popup_blocked/identity_incomplete/identity_failed/request_failed/transport_or_unexpected로 제한한다. 본인인증은 2026-12-08부터 POPUP_BLOCKED→popup_blocked, IDENTITY_INCOMPLETE→identity_incomplete(팝업 닫힘·시간 초과·시작 불가), IDENTITY_FAILED·IDENTITY_PROVIDER_UNAVAILABLE→identity_failed로 구분한다(인증 흐름 자체는 바꾸지 않음). 알려지지 않은 오류는 request_failed로 모으며 서버 로그와 별도 조사한다. 오류코드 목록을 늘릴 때도 고정 허용값만 추가한다.
 
 blockers는 이메일/전화 미확인, 비밀번호 최소 길이 미충족/확인 불일치, 닉네임 미입력, 정책 준비 안 됨, 필수 약관/개인정보 동의 누락, 본인인증/연령 확인/추천인 고지 누락이다. **입력값·길이·이메일 도메인·실제 오류 원문은 보내지 않는다.** 빈 blockers는 당시 단계 진행 가능을 뜻하며 약관 동의 단계만 준비됐다고 전체 가입 성공을 뜻하지 않는다. 조건 조합은 마운트당 한 번만 기록하므로 키 입력 빈도나 체류시간으로 해석하지 않는다. StrictMode의 동일 단계 중복 효과는 억제하고 뒤로 가기/재진입은 유지한다.
 
