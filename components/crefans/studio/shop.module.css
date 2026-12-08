@@ -29,3 +29,8 @@
 .historyActions button,.historyActions a{min-width:0;white-space:nowrap;padding:0 12px;border:1px solid var(--cf-color-border);border-radius:8px;color:var(--cf-color-text);background:var(--cf-color-surface);text-decoration:none}
 
 .purchaseRules{margin-top:16px;padding-top:14px;border-top:1px solid var(--cf-color-border)}.purchaseRules h4{margin:0 0 10px;font-size:14px}.detail .purchaseRules dl{gap:10px}.detail .purchaseRules dl>div{display:grid;grid-template-columns:96px 1fr;gap:8px}.detail .purchaseRules dt{font-size:13px;font-weight:600;color:var(--cf-color-text)}.detail .purchaseRules dd{text-align:left;font-size:13px;line-height:1.6;color:var(--cf-color-textSecondary)}
+
+/* 2026-12-08 첫구매 특가 상품: highlighted card above the 개별 구매 list (one purchase per member). */
+.firstPack{max-width:760px;border:2px solid var(--cf-color-accent);border-radius:16px;padding:16px;display:grid;gap:4px}.firstPack .productRow,.firstPack>div{border-top:0;padding:8px 0}.firstPack>button{width:100%;min-height:48px}
+.firstBadge{justify-self:start;font-size:12px;font-weight:700;color:var(--cf-color-accent);background:var(--cf-color-accentSoft);border-radius:6px;padding:4px 8px}
+.firstSummary dd{font-weight:600}
