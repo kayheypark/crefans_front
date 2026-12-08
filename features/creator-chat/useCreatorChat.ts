@@ -35,7 +35,15 @@ export function useCreatorChat(creatorId?:string){
    setRoom(prev=>prev?{...prev,items:prev.items.some(m=>m.id===r.data.id)?prev.items:[...prev.items,r.data]}:prev);return true;
   }finally{writing.current=false;if(mounted.current&&v===version.current)setSending(false);}
  }
- async function remove(id:string){const r=await platformRequest<{ok:boolean}>(`/studio/chat/${encodeURIComponent(id)}`,undefined,'DELETE');if(!mounted.current)return false;if(!r.success){setError(r.errorMessage||'삭제하지 못했어요.');return false;}setRoom(prev=>prev?{...prev,items:prev.items.filter(m=>m.id!==id)}:prev);return true;}
+ async function remove(id:string){const r=await platformRequest<{ok:boolean}>(`/creators/${encodeURIComponent(creatorId||room?.creatorId||'')}/chat/${encodeURIComponent(id)}`,undefined,'DELETE');if(!mounted.current)return false;if(!r.success){setError(r.errorMessage||'삭제하지 못했어요.');return false;}setRoom(prev=>prev?{...prev,items:prev.items.filter(m=>m.id!==id)}:prev);return true;}
+ async function edit(id:string,body:string){
+  if(writing.current||!room)return false;version.current++;reading.current=false;writing.current=true;setSaving(true);setError('');const v=version.current;
+  try{const r=await platformRequest<ChatMessage>(`/creators/${encodeURIComponent(creatorId||room.creatorId||'')}/chat/${encodeURIComponent(id)}`,{body},'PUT');
+   if(!mounted.current||v!==version.current)return false;
+   if(!r.success){setError(r.errorMessage||'수정하지 못했어요.');return false;}
+   setRoom(prev=>prev?{...prev,items:prev.items.map(m=>m.id===id?r.data:m)}:prev);return true;
+  }finally{writing.current=false;if(mounted.current&&v===version.current)setSaving(false);}
+ }
  async function setEnabled(enabled:boolean){
   if(writing.current||!room?.isOwner)return false;
   version.current++;reading.current=false;writing.current=true;setSaving(true);setError('');const v=version.current;
@@ -45,5 +53,5 @@ export function useCreatorChat(creatorId?:string){
    setRoom(prev=>prev?{...prev,enabled:r.data.enabled}:prev);return true;
   }finally{writing.current=false;if(mounted.current&&v===version.current)setSaving(false);}
  }
- return{room,loading,sending,saving,error,send,remove,load,setEnabled};
+ return{room,loading,sending,saving,error,send,remove,edit,load,setEnabled};
 }

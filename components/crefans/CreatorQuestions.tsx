@@ -13,6 +13,7 @@ import s from './creator-questions.module.css';
 export const QUESTION_MAX=300,ANSWER_MAX=300;
 function CreatorRoom({creatorId,name}:{creatorId?:string;name?:string}){
  const chat=useCreatorChat(creatorId),[body,setBody]=useState(''),[deleting,setDeleting]=useState<string|null>(null),[deletingBusy,setDeletingBusy]=useState(false);
+ const [editing,setEditing]=useState<string|null>(null),[editBody,setEditBody]=useState('');
  const thread=useRef<HTMLDivElement>(null),bottom=useRef(true),initial=useRef(true),input=useRef<HTMLTextAreaElement>(null);
  const delayed=useDelayedLoading(chat.loading),room=chat.room;
  useEffect(()=>{if(thread.current&&(bottom.current||initial.current)){thread.current.scrollTop=thread.current.scrollHeight;initial.current=false;}},[room?.items]);
@@ -26,13 +27,14 @@ function CreatorRoom({creatorId,name}:{creatorId?:string;name?:string}){
    {delayed&&<LoadingSpinner/>}
    {!chat.loading&&room&&!room.items.length&&<p className={s.empty}>첫 이야기를 남겨 보세요.</p>}
    {room?.items.map((item,i)=>{
+    const own=room.isOwner?item.isCreator:!item.isCreator&&item.nickname===room.nickname;
     const right=room.isOwner?item.isCreator:!item.isCreator;
     const date=new Date(item.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric'});
     const prev=room.items[i-1],previous=prev?new Date(prev.createdAt).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric'}):null;
     return <div key={item.id}>{date!==previous&&<p className={s.date}>{date}</p>}<article className={`${s.message} ${right?s.right:''}`}>
      <div className={s.sender}>{item.isCreator?(name||room.name):item.nickname}{item.isCreator&&<span className={s.badge}>크리에이터</span>}{!item.isCreator&&item.nickname===room.nickname&&<span className={s.me}>나</span>}</div>
-     <p className={`${s.bubble} ph-mask`}>{item.body}</p>
-     <div className={s.meta}><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'})}</time>{room.isOwner&&<button aria-label={`${item.nickname||'크리에이터'} 메시지 삭제`} onClick={()=>setDeleting(item.id)}>삭제</button>}</div>
+     {editing===item.id?<form className={s.editForm} onSubmit={async e=>{e.preventDefault();if(editBody.trim()&&await chat.edit(item.id,editBody.trim()))setEditing(null);}}><textarea aria-label="메시지 수정" className="ph-mask" maxLength={QUESTION_MAX} value={editBody} onChange={e=>setEditBody(e.target.value)} disabled={chat.saving}/><div><button type="button" disabled={chat.saving} onClick={()=>setEditing(null)}>취소</button><button type="submit" disabled={chat.saving||!editBody.trim()}>저장</button></div></form>:<p className={`${s.bubble} ph-mask`}>{item.body}</p>}
+     <div className={s.meta}><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit'})}</time>{(own||room.isOwner)&&<details className={s.more}><summary aria-label="메시지 더보기">···</summary><div className={s.moreMenu}>{own&&<button type="button" onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');setEditing(item.id);setEditBody(item.body);}}>수정</button>}<button type="button" onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');setDeleting(item.id);}}>삭제</button></div></details>}</div>
     </article></div>;
    })}
   </div>

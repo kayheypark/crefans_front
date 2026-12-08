@@ -10,3 +10,17 @@ test('failed send keeps the draft',async()=>{isOwner=false;chat.send=async()=>fa
 
 test('switch is studio-owner only and requests the desired value',async()=>{isOwner=true;enabled=true;let r;await act(async()=>{r=create(el(StudioQuestionsPage,{basePath:'/studio'}));});try{const toggle=r.root.find(n=>n.type==='input'&&n.props.role==='switch');assert.equal(toggle.props.checked,true);await act(async()=>toggle.props.onChange({target:{checked:false}}));assert.equal(settings.at(-1),false);}finally{await act(async()=>r.unmount());}});
 test('disabled room keeps history, disables composer, and has no switch for visitors',async()=>{isOwner=false;enabled=false;let r;await act(async()=>{r=create(el(ProfileQuestions,{creatorId:'c',name:'밍손'}));});try{assert.equal(r.root.findByType('textarea').props.disabled,true);assert.equal(r.root.findAll(n=>n.props.role==='switch').length,0);assert.equal(r.root.findAllByType('article').length,2);assert.match(flatten(r.toJSON()),/익명 채팅이 꺼져 있어요/);}finally{enabled=true;await act(async()=>r.unmount());}});
+
+test('more menu offers edit only for own messages and save/cancel preserve text correctly',async()=>{
+ isOwner=false;enabled=true;const edits=[];chat.edit=async(id,body)=>{edits.push({id,body});return true;};let r;
+ await act(async()=>{r=create(el(ProfileQuestions,{creatorId:'c',name:'밍손'}));});
+ try{assert.equal(r.root.findAllByType('summary').length,1);assert.equal(r.root.findAll(n=>n.type==='button'&&flatten(n)==='수정').length,1);
+ const edit=()=>r.root.find(n=>n.type==='button'&&flatten(n)==='수정');
+ await act(async()=>edit().props.onClick({currentTarget:{closest:()=>null}}));
+ let area=r.root.find(n=>n.type==='textarea'&&n.props['aria-label']==='메시지 수정');assert.equal(area.props.value,'익명 메시지');
+ await act(async()=>area.props.onChange({target:{value:'고친 메시지'}}));
+ await act(async()=>r.root.find(n=>n.type==='form'&&n.props.className==='editForm').props.onSubmit({preventDefault(){}}));
+ assert.deepEqual(edits,[{id:'1',body:'고친 메시지'}]);assert.equal(r.root.findAll(n=>n.type==='textarea'&&n.props['aria-label']==='메시지 수정').length,0);
+ await act(async()=>edit().props.onClick({currentTarget:{closest:()=>null}}));await act(async()=>r.root.find(n=>n.type==='button'&&flatten(n)==='취소').props.onClick());assert.equal(edits.length,1);
+ }finally{await act(async()=>r.unmount());}
+});
