@@ -11,7 +11,7 @@ import {BackButton} from './BackButton';
 import Icon from './Icon';
 import s from './creator-questions.module.css';
 export const QUESTION_MAX=300,ANSWER_MAX=300;
-function CreatorRoom({creatorId,name}:{creatorId?:string;name?:string}){
+function CreatorRoom({creatorId,name,settingsOpen=false,onSettingsClose}:{creatorId?:string;name?:string;settingsOpen?:boolean;onSettingsClose?:()=>void}){
  const chat=useCreatorChat(creatorId),[body,setBody]=useState(''),[deleting,setDeleting]=useState<string|null>(null),[deletingBusy,setDeletingBusy]=useState(false);
  const [editing,setEditing]=useState<string|null>(null),[editBody,setEditBody]=useState('');
  const thread=useRef<HTMLDivElement>(null),bottom=useRef(true),initial=useRef(true),input=useRef<HTMLTextAreaElement>(null);
@@ -21,8 +21,6 @@ function CreatorRoom({creatorId,name}:{creatorId?:string;name?:string}){
  async function remove(){if(!deleting||deletingBusy)return;setDeletingBusy(true);try{if(await chat.remove(deleting))setDeleting(null);}finally{setDeletingBusy(false);}}
  if(creatorId&&room?.enabled===false)return null;
  return <section className={s.room} aria-label={`${name||room?.name||'크리에이터'} 익명 채팅`}>
-  <header className={s.header}><span className={s.avatar} aria-hidden="true"><Icon name="user"/></span><strong>{name||room?.name||'채팅'}</strong></header>
-  {!creatorId&&room?.isOwner&&<div className={s.settings}><Toggle label="익명 채팅 사용" description="팬 화면에 채팅 탭을 표시해요." checked={room.enabled!==false} disabled={chat.saving} onChange={value=>void chat.setEnabled(value)}/><Toggle label="익명 채팅 활성화" description="메시지를 주고받을 수 있어요." checked={room.active!==false} disabled={chat.saving||room.enabled===false} onChange={value=>void chat.setActive(value)}/></div>}
   <p className={s.notice}>{(room?.enabled===false||room?.active===false)?room?.enabled===false?'익명 채팅이 팬 화면에 표시되지 않아요.':'지금은 대화만 볼 수 있어요. 메시지 전송은 쉬고 있어요.':'이 방에 보낸 메시지는 모두에게 공개돼요.'}</p>
   <div className={s.thread} ref={thread} onScroll={()=>{const el=thread.current;if(el)bottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<60;}}>
    {room?.nextCursor&&<button className={s.older} onClick={()=>void chat.load(room.nextCursor!)}>이전 대화 보기</button>}
@@ -46,8 +44,9 @@ function CreatorRoom({creatorId,name}:{creatorId?:string;name?:string}){
    <textarea className="ph-mask" ref={input} aria-label="메시지" placeholder="메시지 보내기" rows={1} maxLength={QUESTION_MAX} value={body} onChange={e=>setBody(e.target.value)} disabled={!room||(room.enabled===false||room.active===false)||chat.sending||chat.saving} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form?.requestSubmit();}}}/>
    <button type="submit" className={s.send} aria-label="메시지 보내기" disabled={!room||(room.enabled===false||room.active===false)||chat.sending||chat.saving||!body.trim()}><Icon name="arrowUp"/></button>
   </form>
+  {!creatorId&&room?.isOwner&&<Dialog open={settingsOpen} onClose={()=>{if(!chat.saving)onSettingsClose?.();}} title="익명 채팅 설정"><div className={s.settings}><Toggle label="익명 채팅 사용" description="팬 화면에 채팅 탭을 표시해요." checked={room.enabled!==false} disabled={chat.saving} onChange={value=>void chat.setEnabled(value)}/><Toggle label="익명 채팅 활성화" description="메시지를 주고받을 수 있어요." checked={room.active!==false} disabled={chat.saving||room.enabled===false} onChange={value=>void chat.setActive(value)}/></div>{chat.error&&<p className={s.error} role="alert">{chat.error}</p>}<DialogActions><Action disabled={chat.saving} onClick={()=>onSettingsClose?.()}>완료</Action></DialogActions></Dialog>}
   <Dialog open={!!deleting} onClose={()=>{if(!deletingBusy)setDeleting(null);}} title="메시지를 삭제할까요?"><p>삭제한 메시지는 대화방에서 사라지고 되돌릴 수 없어요.</p><DialogActions><Action variant="secondary" disabled={deletingBusy} onClick={()=>setDeleting(null)}>취소</Action><Action variant="danger" disabled={deletingBusy} onClick={()=>void remove()}>삭제</Action></DialogActions></Dialog>
  </section>;
 }
 export function ProfileQuestions({creatorId,name}:{creatorId:string;name:string}){return <CreatorRoom creatorId={creatorId} name={name}/>;}
-export function StudioQuestionsPage({basePath}:{basePath:string}){return <section className={s.page}><PageTitle back={<BackButton href={basePath} label="대시보드로 돌아가기"/>}>익명 채팅</PageTitle><CreatorRoom/></section>;}
+export function StudioQuestionsPage({basePath}:{basePath:string}){const [settingsOpen,setSettingsOpen]=useState(false);return <section className={s.page}><PageTitle back={<BackButton href={basePath} label="대시보드로 돌아가기"/>} action={<button type="button" className={s.settingsButton} aria-label="익명 채팅 설정" onClick={()=>setSettingsOpen(true)}><Icon name="settings"/>설정</button>}>익명 채팅</PageTitle><CreatorRoom settingsOpen={settingsOpen} onSettingsClose={()=>setSettingsOpen(false)}/></section>;}

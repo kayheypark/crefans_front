@@ -1,10 +1,8 @@
 .page{max-width:800px;padding-bottom:24px}
 .room{display:flex;flex-direction:column;height:min(720px,calc(100dvh - 170px));min-height:380px;margin-top:16px;overflow:hidden;background:var(--cf-color-surface);border:1px solid var(--cf-color-border);border-radius:16px;color:var(--cf-color-text)}
-.header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--cf-color-border)}
-.header>strong{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.5}
 .avatar{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--cf-color-accentSoft);color:var(--cf-color-textSecondary)}
 .avatar svg{width:20px;height:20px}
-.settings{flex:none;display:grid;gap:12px;padding:16px 20px;border-bottom:1px solid var(--cf-color-border)}
+.settings{display:grid;gap:20px;padding:0}
 .settings label{padding:0;min-height:44px}
 .settings label strong{font-size:13px}
 .settings label small{font-size:12px;line-height:1.5}
@@ -51,8 +49,8 @@
 @media(max-width:767px){
  .room{width:100vw;max-width:none;height:calc(100dvh - 190px);margin-top:8px;margin-inline:calc(50% - 50vw);border-radius:0;border-inline:0}
  .header{padding-inline:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
- .settings{padding-inline:16px;gap:12px}
  .thread{padding-inline:16px}
  .composer{gap:8px;padding-inline:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
  .composer .avatar{width:32px;height:32px}
 }
+.settingsButton{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;min-height:44px;padding:8px 12px;border:1px solid var(--cf-color-border);border-radius:12px;background:var(--cf-color-surface);color:var(--cf-color-textSecondary);font:inherit;font-size:13px;cursor:pointer}.settingsButton svg{width:18px;height:18px}.settingsButton:hover{background:var(--cf-color-surfaceSubtle)}.settingsButton:focus-visible{outline:2px solid var(--cf-color-focus);outline-offset:2px}
