@@ -24,3 +24,13 @@ test('more menu offers edit only for own messages and save/cancel preserve text 
  await act(async()=>edit().props.onClick({currentTarget:{closest:()=>null}}));await act(async()=>r.root.find(n=>n.type==='button'&&flatten(n)==='취소').props.onClick());assert.equal(edits.length,1);
  }finally{await act(async()=>r.unmount());}
 });
+
+
+test('owner more menu can hide and restore a message; visitors cannot moderate',async()=>{
+ isOwner=true;enabled=true;const changed=[];chat.setPrivate=async(id,value)=>{changed.push({id,value});return true;};let r;
+ await act(async()=>{r=create(el(StudioQuestionsPage,{basePath:'/studio'}));});
+ try{let button=r.root.findAll(n=>n.type==='button'&&flatten(n)==='나만 보기')[0];await act(async()=>button.props.onClick({currentTarget:{closest:()=>null}}));assert.deepEqual(changed,[{id:'1',value:true}]);
+ items[0].isPrivate=true;await act(async()=>r.update(el(StudioQuestionsPage,{basePath:'/studio'})));button=r.root.find(n=>n.type==='button'&&flatten(n)==='다시 공개');await act(async()=>button.props.onClick({currentTarget:{closest:()=>null}}));assert.deepEqual(changed.at(-1),{id:'1',value:false});
+ }finally{delete items[0].isPrivate;await act(async()=>r.unmount());}
+ isOwner=false;await act(async()=>{r=create(el(ProfileQuestions,{creatorId:'c',name:'밍손'}));});try{assert.equal(r.root.findAll(n=>n.type==='button'&&['나만 보기','다시 공개'].includes(flatten(n))).length,0);}finally{await act(async()=>r.unmount());}
+});

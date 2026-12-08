@@ -1,28 +1,34 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
+import type {ApiResult} from '@/types/crefans';
 import {platformRequest} from '@/lib/api/platform';
-export type ChatMessage={id:string;body:string;nickname:string;isCreator:boolean;createdAt:string};
+export type ChatMessage={id:string;body:string;nickname:string;isCreator:boolean;createdAt:string;isPrivate?:boolean};
 type Room={items:ChatMessage[];nextCursor:string|null;name:string;isOwner:boolean;nickname:string;creatorId?:string;enabled:boolean};
 export function useCreatorChat(creatorId?:string){
  const path=creatorId?`/creators/${encodeURIComponent(creatorId)}/chat`:'/studio/chat';
  const [room,setRoom]=useState<Room|null>(null),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[error,setError]=useState(''),[saving,setSaving]=useState(false);
+ const depth=useRef(1);
  const version=useRef(0),mounted=useRef(false),writing=useRef(false),reading=useRef(false);
  const load=useCallback(async(before?:string)=>{
   if(reading.current)return;reading.current=true;const v=version.current;
-  try{const r=await platformRequest<Room>(path+(before?`?before=${encodeURIComponent(before)}`:''));if(!mounted.current||v!==version.current)return;
+  try{let r=await platformRequest<Room>(path+(before?`?before=${encodeURIComponent(before)}`:''));if(!mounted.current||v!==version.current)return;
    if(!r.success){setError(r.errorMessage||'대화를 불러오지 못했어요.');return;}
+   if(!before){for(let page=1;page<depth.current&&r.data.nextCursor;page++){
+    const older:ApiResult<Room>=await platformRequest<Room>(path+`?before=${encodeURIComponent(r.data.nextCursor)}`);
+    if(!mounted.current||v!==version.current)return;
+    if(!older.success){setError(older.errorMessage||'대화를 불러오지 못했어요.');return;}
+    r={...r,data:{...r.data,items:[...older.data.items,...r.data.items],nextCursor:older.data.nextCursor}};
+   }}else depth.current++;
    setError('');setRoom(prev=>{
     const page=r.data;
     if(!prev)return page;
     if(before){const ids=new Set(prev.items.map(m=>m.id));return{...page,items:[...page.items.filter(m=>!ids.has(m.id)),...prev.items]};}
-    // Keep previously loaded history; replace the current window so deleted messages disappear.
-    const first=page.items[0],ids=new Set(page.items.map(m=>m.id));
-    const history=first?prev.items.filter(m=>!ids.has(m.id)&&(m.createdAt<first.createdAt||(m.createdAt===first.createdAt&&m.id<first.id))):[];
-    return{...page,items:[...history,...page.items],nextCursor:history.length?prev.nextCursor:page.nextCursor};
+    // Re-fetch loaded pages so privately hidden older messages cannot survive in cached history.
+    return page;
    });
   }finally{if(v===version.current){reading.current=false;setLoading(false);}}
  },[path]);
- useEffect(()=>{mounted.current=true;version.current++;reading.current=false;setRoom(null);setLoading(true);setError('');void load();
+ useEffect(()=>{mounted.current=true;depth.current=1;version.current++;reading.current=false;setRoom(null);setLoading(true);setError('');void load();
   const refresh=()=>{if(!document.hidden&&!writing.current)void load();};const timer=setInterval(refresh,5000);document.addEventListener('visibilitychange',refresh);
   return()=>{mounted.current=false;version.current++;clearInterval(timer);document.removeEventListener('visibilitychange',refresh);};
  },[load]);
@@ -44,6 +50,14 @@ export function useCreatorChat(creatorId?:string){
    setRoom(prev=>prev?{...prev,items:prev.items.map(m=>m.id===id?r.data:m)}:prev);return true;
   }finally{writing.current=false;if(mounted.current&&v===version.current)setSaving(false);}
  }
+ async function setPrivate(id:string,isPrivate:boolean){
+  if(writing.current||!room?.isOwner)return false;version.current++;reading.current=false;writing.current=true;setSaving(true);setError('');const v=version.current;
+  try{const r=await platformRequest<{isPrivate:boolean}>(`/studio/chat/${encodeURIComponent(id)}/visibility`,{isPrivate},'PUT');
+   if(!mounted.current||v!==version.current)return false;
+   if(!r.success){setError(r.errorMessage||'공개 여부를 저장하지 못했어요.');return false;}
+   setRoom(prev=>prev?{...prev,items:prev.items.map(m=>m.id===id?{...m,isPrivate:r.data.isPrivate}:m)}:prev);return true;
+  }finally{writing.current=false;if(mounted.current&&v===version.current)setSaving(false);}
+ }
  async function setEnabled(enabled:boolean){
   if(writing.current||!room?.isOwner)return false;
   version.current++;reading.current=false;writing.current=true;setSaving(true);setError('');const v=version.current;
@@ -53,5 +67,5 @@ export function useCreatorChat(creatorId?:string){
    setRoom(prev=>prev?{...prev,enabled:r.data.enabled}:prev);return true;
   }finally{writing.current=false;if(mounted.current&&v===version.current)setSaving(false);}
  }
- return{room,loading,sending,saving,error,send,remove,edit,load,setEnabled};
+ return{room,loading,sending,saving,error,send,remove,edit,load,setEnabled,setPrivate};
 }
