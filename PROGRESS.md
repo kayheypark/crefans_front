@@ -8012,4 +8012,5 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - npm run check:docs 종료 1: 문서 검토 소스 누락·생성 계약 오래됨 항목 등 남음. 이번 기능 런타임/채팅 검사 통과와 별개이며 문서 전체 통과로 보고하지 않음.
 ## 2026-12-08 크리에이터 설정 완료 화면 톤 통일
 - 사용자 첨부 개발 화면의 좌측 초록 체크·큰 제목·작은 버튼을 회원가입 완료와 같게 요청. OverviewPages CreatorStartPage 완료 분기에 가입완료와 동일한 GuardPage 사용: 파란 체크, 중앙 정렬, '크리에이터 설정이 완료됐어요', 환영 안내 2줄, 전체 너비 '스튜디오 시작하기'. 기존 성공 판정·스튜디오 이동 경로 유지. 변경으로 미사용된 Link import 제거.
-- 검증: 기존 creator-guard 8통과/1실패(self 미정의) — 수정 전 소스에서도 동일. 로컬 tsc 기존 posthog·portone 패키지 누락6건·변경 파일 오류0. 개발 빌드·모바일/데스크톱 화면 확인은 배포 후 기록.
+- 검증: 기존 creator-guard 일반 실행은 브라우저 전역 self 미정의로 실패(기준 소스 실행도 해당 테스트 부근에서 러너 실패). self=globalThis 브라우저 대역 전역을 제공하면 전체 9/9 통과, 공통 Guard·가입완료 관련 선별 3/3 통과. 로컬 tsc 기존 posthog·portone 패키지 누락6건·변경 파일 오류0. 개발 빌드·모바일/데스크톱 화면 확인은 배포 후 기록.
+- 개발 반영 완료(dev7572ff1d, 2026-12-08 23:50~23:52 KST deploy-dev.sh front 실패0·종료0). devbox Next 빌드·타입 검사 통과. www-dev의 실제 배포 컴포넌트를 /preview/studio/start에서 기본정보→동의→설정완료로 진행(모델 대역, 실제 회원 전환/DB 쓰기 없음). Mac Chrome 390px·1280px 각각 가입완료와 비교해 동일 title/button CSS 클래스, 제목 중앙정렬·22px/27px, 체크88px, 스튜디오 CTA 경로 유지 확인. 캡처·JSON·로그 .local/qa-creator-complete-20261208. 운영 미배포.
