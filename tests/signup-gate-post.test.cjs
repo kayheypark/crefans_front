@@ -28,3 +28,11 @@ test('the gated card shows the author line and signup button, keeps no zoom, and
  assert.ok(page.indexOf('if(locked)return')<page.indexOf('if(post.signupGate)'),'membership lock still wins');
  assert.match(fs.readFileSync('features/service/useServiceModel.ts','utf8'),/source:signupSource\(\)\}\);/);
 });
+
+// 2026-12-08 user request: the gated media has square corners; the signup button has a light-streak sweep that stops for reduced motion.
+test('gated media corners are square and the signup button shines unless reduced motion',()=>{
+ const css=fs.readFileSync('components/crefans/social.module.css','utf8');
+ assert.match(css,/\.signupGate\{[^}]*border-radius:0[;}]/);assert.match(css,/\.signupGate \.postImage\{[^}]*border-radius:0[;}]/);
+ assert.match(css,/\.signupGateCover \.subscribe::after\{[^}]*animation:signupShine 2\.8s/);assert.match(css,/@keyframes signupShine\{/);
+ assert.match(css,/@media \(prefers-reduced-motion:reduce\)\{\.signupGateCover \.subscribe::after\{animation:none/);
+});
