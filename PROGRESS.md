@@ -2,6 +2,7 @@
 - 결정(사용자 선택): 블러 B(20px 상당, 서버 sharp blur 19·밝기 0.6·360px JPEG), 비로그인 전체(체험 방문자 포함), 공식 계정·체험 게시물 제외, 사진·영상만(제목·본문 노출). 문구 "'{작성자}'님의 게시글" + 버튼 "회원가입하고 보기".
 - 프론트: `PostMedia`에서 `post.signupGate`면 서버 블러 첫 미리보기+문구+버튼(전체화면 보기 없음), 누른 게시물 id를 sessionStorage에 두고 가입 `source.signupPostId`로 전송(`signupSource`).
 - 검증: tests/signup-gate-post 2/2(대조: 버튼 문구 변경 시 실패), funnel 7/7(기존에 깨져 있던 `api<…>(` 정규식도 수정), feed-photo-letterbox 3/3, signup-funnel 5/5. tsc는 기존 모듈 누락 오류만.
+- 운영 배포(사용자 "운영 배포", 2026-12-08): prod server 0cc9747 · front 7f56a144 · admin 1479c63, 태그 signup-gate-1208b(api→front→admin). 마이그레이션 member_signup_post 적용(배포 전 DB 덤프 72s). 1차 시도(signup-gate-1208)는 운영 docker 여유 부족으로 사전검사 중단(운영 무영향) → 사용자 결정으로 사전검사를 "운영 이미지와 공유하지 않는 층"만 계산하도록 수정(.local/release-tools/devbox/lib/common.sh·registry.py, bak-newlayers-20261208, 운영 이미지 ID=레지스트리 최상위 digest 일치 시에만 적용). 운영 확인: 비로그인 피드 회원 게시물 9건 signupGate·미리보기 200 jpeg·원본 403 SIGNUP_REQUIRED, 집계 경로 401(로그인 필요), 컬럼 존재·집계 0건. 콘솔 화면은 운영자 로그인이 필요해 미확인.
 
 ## 2026-12-08 피드 세로 긴 사진 레터박스 (사용자 요청)
 - 증상: 18:05 비회원 게시물 4fb311f2(사진 1496×3547)가 모바일 피드에서 얼굴이 잘림. 피드 사진 상자는 세로를 폭의 16/9까지만 보이고 가운데 기준으로 잘라 이 사진은 25%(위 12.5%)가 잘렸다.
