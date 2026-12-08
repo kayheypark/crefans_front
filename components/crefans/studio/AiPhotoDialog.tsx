@@ -81,6 +81,8 @@ const buildPrompt=(presets:AiPhotoPromptPart[],custom:string,gender:'original'|'
 // Temporarily hidden at user request; keep the mask editor for later reactivation.
 const OUTFIT_DETAIL_ENABLED=false;
 
+// 'HH:00' in KST of the next o'clock, when the guests' hourly trial window opens again (server windows are KST o'clock).
+const nextKstHour=(now=Date.now())=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date((Math.floor(now/3600000)+1)*3600000)).replace(/\D/g,'').padStart(2,'0')+':00';
 export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTools,preferSourceId,onUploadBackground,library,onCrop,onHeartGame,onReview,open,onClose,images,quota,room,onEdit,onAdd,onUseTicket,onShareReport,onTrack,shop,shopBasePath='/service/studio',noHearts=false,publishReward,shareReward,shopReward}:Props){
  const lowSuccessBackgrounds=useLowSuccessBackgroundIds();
  useAiPhotoNewExpiry();
@@ -210,7 +212,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
   if(location.posture)setPosePosture(location.posture);if(location.backgroundCategory)setBackgroundCategory(location.backgroundCategory);}
  const [strokes,setStrokes]=useState<MaskStroke[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState('');
  // 2026-11-17: when the image server refuses the result (try not used up), the notice offers to try again.
- const [closureOffer,setClosureOffer]=useState('');
+ const [closureOffer,setClosureOffer]=useState(''),[closureHour,setClosureHour]=useState('');
  const [retryable,setRetryable]=useState(false),[signupOffer,setSignupOffer]=useState(false);
  // 2026-11-27 이탈 분석 수정안 3: the same request refused by the image server twice in a row (OUTPUT_MATERIAL_BLOCKED 5연속,
  // PROVIDER_OUTPUT_BLOCKED 4연속 sessions) stops offering 네(같은 요청 다시) and asks to change the options instead.
@@ -359,7 +361,7 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
    const blockRun=outputBlocked?(outputBlockRun.current?.key===requestKey?outputBlockRun.current.count+1:1):0;
    outputBlockRun.current=outputBlocked?{key:requestKey,count:blockRun}:null;
    if(!result.success&&outputBlocked&&blockRun>=2){setRetryable(false);setInputBlocked('');setOutputBlockedAgain(true);setError(`${(result.errorMessage||'').replace(/\s*다시 시도해 볼까요\?\s*$/,'')} 같은 조합으로 연속해서 막혔어요. 의상이나 요청을 바꿔 보세요.`.trim());setStage(results.length?'results':'edit');return;}
-   if(!result.success){if(noHearts&&result.errorCode==='GUEST_CLOSURE_SIGNUP_BONUS'){setClosureOffer(result.errorMessage || '가입 후 보상이 지급돼요.');setStage(results.length?'results':'edit');return;}if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". *//* 2026-12-07: signed-out edits are Korea-only (GUEST_REGION_BLOCKED); members may use a VPN, so offer sign-up. */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'||result.errorCode==='GUEST_REGION_BLOCKED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
+   if(!result.success){if(noHearts&&(result.errorCode==='GUEST_CLOSURE_SIGNUP_BONUS'||result.errorCode==='GUEST_HOURLY_SIGNUP_BONUS')){/* 2026-12-08: the hourly close offers the same signup bonus; the editor draft carries over through signup. */setClosureHour(result.errorCode==='GUEST_HOURLY_SIGNUP_BONUS'?nextKstHour():'');setClosureOffer(result.errorMessage || '가입 후 보상이 지급돼요.');setStage(results.length?'results':'edit');return;}if(noHearts&&result.errorCode==='MEMBER_ONLY_PRESET'){setMemberPreset(true);setStage('edit');return;}if(publishReward&&result.errorCode==='GUEST_AI_LIMIT'){publishOfferShown.current=true;setPublishOffer(true);}else if((result.errorCode==='DAILY_LIMIT'||result.errorCode==='GUEST_AI_LIMIT')&&tickets<=0){refillShown.current=true;setRefillNotice(true);}else if(result.errorCode==='DAILY_LIMIT'&&shop){setShopOpen(true);void shop.refresh();}else{{/* 2026-11-23 이탈 분석: the network (GUEST_IP_LIMIT) and all-guest daily (GUEST_DAILY_CLOSED) limits also say "sign up to continue". *//* 2026-12-07: signed-out edits are Korea-only (GUEST_REGION_BLOCKED); members may use a VPN, so offer sign-up. */if(noHearts&&(result.errorCode==='GUEST_AI_LIMIT'||result.errorCode==='GUEST_IP_LIMIT'||result.errorCode==='GUEST_DAILY_CLOSED'||result.errorCode==='GUEST_HOURLY_CLOSED'||result.errorCode==='GUEST_IP_HOURLY_LIMIT'||result.errorCode==='GUEST_REGION_BLOCKED'))setSignupOffer(true);setRetryable(result.errorCode==='OUTPUT_MATERIAL_BLOCKED'||result.errorCode==='PROVIDER_OUTPUT_BLOCKED');setInputBlocked(result.errorCode==='PROVIDER_INPUT_BLOCKED'?'returned':result.errorCode==='INPUT_BLOCKED_LIMIT'?'used':result.errorCode==='UNSAFE_INPUT'?'unsafe':'');setError(result.errorMessage);}}setStage(results.length?'results':'edit');return;}
    const sharePresets=inheritedSharePresets(resultSharePresets.current.get(source.id)||source.aiSharePresets||[],selectedPresets);
    const made=result.data.images.map(item=>({...item,aiGenerated:true,aiSharePresets:sharePresets}));for(const item of made){sourceOrigins.current.set(item.id,sourceOrigins.current.get(source.id)||source.id);resultPresets.current.set(item.id,selectedPresets);resultSharePresets.current.set(item.id,sharePresets);}
    setShopLink(costumeShopLink(selectedPresets.filter(item=>item.kind==='outfit').map(item=>item.prompt),targetGender));
@@ -662,8 +664,8 @@ export function AiPhotoDialog({resumeEdit,videoDraftOwner,onAttachVideo,promptTo
  <Dialog open={open&&!!closureOffer} onClose={()=>setClosureOffer('')} title="비회원 체험 마감" className={s.closureOffer} persistent>
   <div className={s.closureArt}><Image src="/brand/ai-photo/share-ticket-v1.webp" width={112} height={112} alt=""/></div>
   <div className={s.closureBody}>
-   <h3>오늘 무료 체험이 마감됐어요</h3>
-   <p>무료 체험은 <strong>오전 9시</strong>에 다시 열려요.<br/>지금 가입하면 이 사진으로 바로 이어갈 수 있어요.</p>
+   <h3>{closureHour?'이번 시간 무료 체험이 마감됐어요':'오늘 무료 체험이 마감됐어요'}</h3>
+   <p>무료 체험은 <strong>{closureHour||'오전 9시'}</strong>에 다시 열려요.<br/>지금 가입하면 이 사진으로 바로 이어갈 수 있어요.</p>
    <div className={s.closureReward}><span>지금 당신에게만 보이는 혜택</span><strong>{closureOffer}</strong></div>
    <ActionLink href={signupLink}>10초 가입하고 이어서 만들기</ActionLink>
   </div>
