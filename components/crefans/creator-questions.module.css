@@ -1,0 +1,19 @@
+/* 2026-12-08 익명 질문함: profile question box + studio inbox. */
+.profile{display:grid;gap:16px;padding:16px 0 32px}
+.ask{display:grid;gap:10px;padding:18px;border:1px solid var(--cf-color-border);border-radius:14px;background:var(--cf-color-surface)}
+.ask h2{margin:0;font-size:16px}
+.ask>button{justify-self:end}
+.hint{margin:0;font-size:13px;color:var(--cf-color-textSecondary)}
+.sent{margin:0;font-size:14px;color:var(--cf-color-accent)}
+.error{margin:0;font-size:14px;color:var(--cf-color-danger)}
+.list{display:grid;gap:12px}
+.card{display:grid;gap:10px;padding:16px;border:1px solid var(--cf-color-border);border-radius:14px}
+.question{margin:0;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer{margin:0;padding:10px 12px;border-radius:10px;background:var(--cf-color-accentSoft);white-space:pre-wrap;overflow-wrap:anywhere}
+.time{font-size:12px;color:var(--cf-color-textSecondary)}
+.actions{display:flex;justify-content:flex-end;gap:8px}
+.page{max-width:800px;padding:0 0 32px;display:grid;gap:16px}
+.description{margin:-10px 0 0;font-size:14px;line-height:1.8;color:var(--cf-color-textSecondary)}
+.tabs{display:flex;gap:6px}
+.tabs button{padding:6px 12px;border:0;border-radius:5px;background:none;color:var(--cf-color-textSecondary);font:inherit;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--cf-color-accentSoft);color:var(--cf-color-accent);font-weight:600}
