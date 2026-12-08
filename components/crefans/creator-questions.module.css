@@ -7,9 +7,9 @@
 .switch{margin-left:auto;flex:none}
 .switch label{min-height:44px;padding:0;gap:8px}
 .header .switch strong{font-size:13px;line-height:1.5;white-space:nowrap}
-.notice{margin:16px 20px 0;color:var(--cf-color-textSecondary);font-size:12px;line-height:1.6;text-align:center;word-break:keep-all}
+.room .notice{margin:16px 20px 0;color:var(--cf-color-textSecondary);font-size:12px;line-height:1.6;text-align:center;word-break:keep-all}
 .thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px}
-.date{margin:24px 0;color:var(--cf-color-textMuted);font-size:12px;line-height:1.5;text-align:center}
+.room .date{margin:24px 0;color:var(--cf-color-textMuted);font-size:12px;line-height:1.5;text-align:center}
 .message{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin:20px 0}
 .right{align-items:flex-end}
 .sender{display:flex;align-items:center;gap:6px;margin-bottom:8px;color:var(--cf-color-textSecondary);font-size:13px;font-weight:500;line-height:1.5}
