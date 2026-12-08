@@ -4,9 +4,10 @@
 .header>strong{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:600;line-height:1.5}
 .avatar{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--cf-color-accentSoft);color:var(--cf-color-textSecondary)}
 .avatar svg{width:20px;height:20px}
-.switch{margin-left:auto;flex:none}
-.switch label{min-height:44px;padding:0;gap:8px}
-.header .switch strong{font-size:13px;line-height:1.5;white-space:nowrap}
+.settings{flex:none;display:grid;gap:12px;padding:16px 20px;border-bottom:1px solid var(--cf-color-border)}
+.settings label{padding:0;min-height:44px}
+.settings label strong{font-size:13px}
+.settings label small{font-size:12px;line-height:1.5}
 .room .notice{margin:16px 20px 0;color:var(--cf-color-textSecondary);font-size:12px;line-height:1.6;text-align:center;word-break:keep-all}
 .thread{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px}
 .room .date{margin:24px 0;color:var(--cf-color-textMuted);font-size:12px;line-height:1.5;text-align:center}
@@ -50,6 +51,7 @@
 @media(max-width:767px){
  .room{width:100vw;max-width:none;height:calc(100dvh - 190px);margin-top:8px;margin-inline:calc(50% - 50vw);border-radius:0;border-inline:0}
  .header{padding-inline:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+ .settings{padding-inline:16px;gap:12px}
  .thread{padding-inline:16px}
  .composer{gap:8px;padding-inline:16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
  .composer .avatar{width:32px;height:32px}
