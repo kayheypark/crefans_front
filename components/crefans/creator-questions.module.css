@@ -24,6 +24,7 @@
 .more summary:hover,.more[open] summary{background:var(--cf-color-surfaceSubtle)}
 .moreMenu{position:absolute;left:0;bottom:calc(100% + 6px);z-index:2;min-width:144px;padding:6px;border:1px solid var(--cf-color-border);border-radius:12px;background:var(--cf-color-surface);box-shadow:var(--cf-shadow-popover)}
 .right .moreMenu{left:auto;right:0}
+.more[data-down] .moreMenu{bottom:auto;top:calc(100% + 6px)}
 .moreMenu button{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--cf-color-text);font:inherit;font-size:14px;line-height:1.5;text-align:left;white-space:nowrap;cursor:pointer}
 .moreMenu button:hover{background:var(--cf-color-surfaceSubtle)}
 .moreMenu .delete{color:var(--cf-color-danger)}

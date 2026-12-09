@@ -25,6 +25,19 @@ function CreatorRoom({creatorId,name,settingsOpen=false,onSettingsClose,onSettin
  // 2026-12-09 user request: in the studio, until both switches are on the room is covered by a layer that says which ones to turn on.
  const setupNeeded=!creatorId&&!!room?.isOwner&&(room.enabled===false||room.active===false);
  useEffect(()=>{onSetupChange?.(setupNeeded);},[setupNeeded]);// eslint-disable-line react-hooks/exhaustive-deps
+ // 2026-12-10 user report (screenshot): two ··· menus stayed open at once and the top one was cut off by the thread's scroll edge.
+ // One menu at a time, closed by an outside tap or Escape, and it opens downward when there is no room above inside the thread.
+ useEffect(()=>{
+  const menus=()=>Array.from(document.querySelectorAll<HTMLDetailsElement>(`details.${s.more}[open]`));
+  const onToggle=(e:Event)=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains(s.more)||!d.open)return;
+   menus().forEach(other=>{if(other!==d)other.open=false;});
+   const menu=d.querySelector<HTMLElement>(`.${s.moreMenu}`),box=thread.current?.getBoundingClientRect(),top=d.getBoundingClientRect().top;
+   if(menu&&box)d.toggleAttribute('data-down',top-box.top<menu.offsetHeight+6);};
+  const onDown=(e:Event)=>{const t=e.target as Node|null;menus().forEach(d=>{if(!t||!d.contains(t))d.open=false;});};
+  const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')menus().forEach(d=>{d.open=false;});};
+  document.addEventListener('toggle',onToggle,true);document.addEventListener('pointerdown',onDown);document.addEventListener('keydown',onKey);
+  return()=>{document.removeEventListener('toggle',onToggle,true);document.removeEventListener('pointerdown',onDown);document.removeEventListener('keydown',onKey);};
+ },[]);
  useEffect(()=>{if(thread.current&&(bottom.current||initial.current)){thread.current.scrollTop=thread.current.scrollHeight;initial.current=false;}},[room?.items]);
  async function send(e:FormEvent){e.preventDefault();const value=body.trim();if(!value||chat.sending||chat.saving||(room?.enabled===false||room?.active===false))return;bottom.current=true;if(await chat.send(value)){setBody('');input.current?.focus();}}
  async function remove(){if(!deleting||deletingBusy)return;setDeletingBusy(true);try{if(await chat.remove(deleting))setDeleting(null);}finally{setDeletingBusy(false);}}
