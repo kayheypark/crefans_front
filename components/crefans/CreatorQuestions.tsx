@@ -13,7 +13,7 @@ import s from './creator-questions.module.css';
 export const QUESTION_MAX=300,ANSWER_MAX=300;
 // 2026-12-09: report reasons shared with the server (user_reports.reason).
 export const CHAT_REPORT_REASONS:[string,string][]=[['SPAM','스팸·광고'],['HARASSMENT','욕설·괴롭힘'],['INAPPROPRIATE','음란·부적절한 내용'],['PRIVACY','개인정보 노출'],['COPYRIGHT','명예훼손·권리 침해'],['OTHER','기타']];
-function CreatorRoom({creatorId,name,settingsOpen=false,onSettingsClose}:{creatorId?:string;name?:string;settingsOpen?:boolean;onSettingsClose?:()=>void}){
+function CreatorRoom({creatorId,name,settingsOpen=false,onSettingsClose,onSettingsOpen,onSetupChange}:{creatorId?:string;name?:string;settingsOpen?:boolean;onSettingsClose?:()=>void;onSettingsOpen?:()=>void;onSetupChange?:(needed:boolean)=>void}){
  const chat=useCreatorChat(creatorId),[body,setBody]=useState(''),[deleting,setDeleting]=useState<string|null>(null),[deletingBusy,setDeletingBusy]=useState(false);
  const [editing,setEditing]=useState<string|null>(null),[editBody,setEditBody]=useState('');
  const [reporting,setReporting]=useState<string|null>(null),[reason,setReason]=useState(''),[reported,setReported]=useState(false),[blocking,setBlocking]=useState<{id:string;nickname:string}|null>(null),[busy,setBusy]=useState(false),[blockList,setBlockList]=useState<ChatBlock[]|null>(null);
@@ -22,11 +22,15 @@ function CreatorRoom({creatorId,name,settingsOpen=false,onSettingsClose}:{creato
  const thread=useRef<HTMLDivElement>(null),bottom=useRef(true),initial=useRef(true),input=useRef<HTMLTextAreaElement>(null);
  const delayed=useDelayedLoading(chat.loading),room=chat.room;
  useEffect(()=>{if(settingsOpen&&!creatorId&&room?.isOwner)void chat.blocks().then(setBlockList);},[settingsOpen,creatorId,room?.isOwner]);// eslint-disable-line react-hooks/exhaustive-deps
+ // 2026-12-09 user request: in the studio, until both switches are on the room is covered by a layer that says which ones to turn on.
+ const setupNeeded=!creatorId&&!!room?.isOwner&&(room.enabled===false||room.active===false);
+ useEffect(()=>{onSetupChange?.(setupNeeded);},[setupNeeded]);// eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{if(thread.current&&(bottom.current||initial.current)){thread.current.scrollTop=thread.current.scrollHeight;initial.current=false;}},[room?.items]);
  async function send(e:FormEvent){e.preventDefault();const value=body.trim();if(!value||chat.sending||chat.saving||(room?.enabled===false||room?.active===false))return;bottom.current=true;if(await chat.send(value)){setBody('');input.current?.focus();}}
  async function remove(){if(!deleting||deletingBusy)return;setDeletingBusy(true);try{if(await chat.remove(deleting))setDeleting(null);}finally{setDeletingBusy(false);}}
  if(creatorId&&room?.enabled===false)return null;
  return <section className={s.room} aria-label={`${name||room?.name||'크리에이터'} 익명 채팅`}>
+  {setupNeeded&&<div className={s.setupLayer} role="note" aria-label="익명 채팅 사용 설정 안내"><div className={s.setupCard}><strong>익명 채팅을 쓰려면 설정을 켜 주세요</strong><ul>{([['익명 채팅 사용',room!.enabled!==false],['익명 채팅 활성화',room!.active!==false]] as [string,boolean][]).map(([label,on])=><li key={label} data-on={on||undefined}><span>설정 &gt; {label}</span><em>{on?'켜짐':'꺼짐'}</em></li>)}</ul><p>두 가지를 모두 켜면 팬이 채팅 탭에서 메시지를 보낼 수 있어요.</p>{onSettingsOpen&&<Action onClick={onSettingsOpen}>설정 열기</Action>}</div></div>}
   <p className={s.notice}>{room?.blocked?'크리에이터가 이 방에서 메시지를 보낼 수 없게 했어요.':(room?.enabled===false||room?.active===false)?room?.enabled===false?'익명 채팅이 팬 화면에 표시되지 않아요.':'지금은 대화만 볼 수 있어요. 메시지 전송은 쉬고 있어요.':'이 방에 보낸 메시지는 모두에게 공개돼요.'}</p>
   <div className={s.thread} ref={thread} onScroll={()=>{const el=thread.current;if(el)bottom.current=el.scrollHeight-el.scrollTop-el.clientHeight<60;}}>
    {room?.nextCursor&&<button className={s.older} onClick={()=>void chat.load(room.nextCursor!)}>이전 대화 보기</button>}
@@ -57,4 +61,4 @@ function CreatorRoom({creatorId,name,settingsOpen=false,onSettingsClose}:{creato
  </section>;
 }
 export function ProfileQuestions({creatorId,name}:{creatorId:string;name:string}){return <CreatorRoom creatorId={creatorId} name={name}/>;}
-export function StudioQuestionsPage({basePath}:{basePath:string}){const [settingsOpen,setSettingsOpen]=useState(false);return <section className={s.page}><PageTitle back={<BackButton href={basePath} label="대시보드로 돌아가기"/>} action={<button type="button" className={s.settingsButton} aria-label="익명 채팅 설정" onClick={()=>setSettingsOpen(true)}><Icon name="settings"/>설정</button>}>익명 채팅</PageTitle><CreatorRoom settingsOpen={settingsOpen} onSettingsClose={()=>setSettingsOpen(false)}/></section>;}
+export function StudioQuestionsPage({basePath}:{basePath:string}){const [settingsOpen,setSettingsOpen]=useState(false),[setupNeeded,setSetupNeeded]=useState(false);return <section className={s.page}><PageTitle back={<BackButton href={basePath} label="대시보드로 돌아가기"/>} action={<span className={s.settingsAnchor}><button type="button" className={s.settingsButton} aria-label="익명 채팅 설정" onClick={()=>setSettingsOpen(true)}><Icon name="settings"/>설정</button>{setupNeeded&&!settingsOpen&&<span className={s.settingsHint} role="status">여기서 사용설정을 켜세요</span>}</span>}>익명 채팅</PageTitle><CreatorRoom settingsOpen={settingsOpen} onSettingsOpen={()=>setSettingsOpen(true)} onSettingsClose={()=>setSettingsOpen(false)} onSetupChange={setSetupNeeded}/></section>;}

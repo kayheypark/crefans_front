@@ -69,3 +69,23 @@ test('blocked visitor reads the room but the composer is disabled with a notice'
  isOwner=false;enabled=true;active=true;blocked_=true;let r;await act(async()=>{r=create(el(ProfileQuestions,{creatorId:'c',name:'밍손'}));});
  try{assert.equal(r.root.findByType('textarea').props.disabled,true);assert.match(flatten(r.toJSON()),/메시지를 보낼 수 없게 했어요/);assert.equal(r.root.findAll(n=>n.type==='article').length,2);}finally{blocked_=false;await act(async()=>r.unmount());}
 });
+
+// 2026-12-09 user request: in the studio, until 익명 채팅 사용 and 익명 채팅 활성화 are both on, a layer covers the room naming both
+// switches, and a black bouncing bubble under 설정 says "여기서 사용설정을 켜세요". The bubble hides while the settings modal is open.
+test('studio setup layer and settings bubble until both switches are on',async()=>{
+ const layer=r=>r.root.findAll(n=>n.type==='div'&&n.props.className==='setupLayer'),hint=r=>r.root.findAll(n=>n.type==='span'&&n.props.className==='settingsHint');
+ for(const [en,ac,shown] of [[false,false,true],[true,false,true],[true,true,false]]){
+  isOwner=true;enabled=en;active=ac;let r;await act(async()=>{r=create(el(StudioQuestionsPage,{basePath:'/studio'}));});
+  try{
+   assert.equal(layer(r).length,shown?1:0,`layer ${en}/${ac}`);assert.equal(hint(r).length,shown?1:0,`hint ${en}/${ac}`);
+   if(shown){
+    const text=flatten(layer(r)[0]);assert.match(text,/설정 > 익명 채팅 사용/);assert.match(text,/설정 > 익명 채팅 활성화/);
+    assert.deepEqual(layer(r)[0].findAllByType('em').map(flatten),[en?'켜짐':'꺼짐',ac?'켜짐':'꺼짐']);assert.equal(flatten(hint(r)[0]),'여기서 사용설정을 켜세요');
+    await act(async()=>layer(r)[0].findAll(n=>n.type==='button'&&flatten(n)==='설정 열기')[0].props.onClick());
+    assert.ok(r.root.findAll(n=>n.type==='dialog'&&n.props['aria-label']==='익명 채팅 설정').length,'설정 열기 opens the modal');assert.equal(hint(r).length,0,'bubble hides while modal is open');
+   }
+  }finally{await act(async()=>r.unmount());}
+ }
+ isOwner=false;enabled=false;active=false;let v;await act(async()=>{v=create(el(ProfileQuestions,{creatorId:'c',name:'밍손'}));});try{assert.equal(layer(v).length,0,'visitors never see the setup layer');}finally{await act(async()=>v.unmount());}
+ enabled=true;active=true;
+});
