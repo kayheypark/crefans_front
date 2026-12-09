@@ -8115,3 +8115,8 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자 요청: "비회원도 좋아요 누를 수 있어요"를 피드 게시물 좋아요 위에 말풍선으로.
 - 구현(SocialPages PostActions, social.module.css .likeHint): signedIn===false·읽기 전용 아님·아직 좋아요 안 누른 글에서 하트 위에 검정 말풍선(아래 꼬리, 위아래 흔들림, 동작 줄이기 시 정지, 클릭 통과). 누르면 사라짐. 회원·signedIn 미정(스튜디오 미리보기 등)에는 없음. 버튼 aria-label 이 이름이라 말풍선은 aria-hidden.
 - 검증: crefans-social 신규 1건(비회원 표시, 좋아요 후 없음, 회원·미정 없음) 통과, 원래 코드로 되돌리면 그 1건만 실패. 같은 파일 기존 실패 10건은 수정 전에도 동일. 실제 PostCard+모듈 CSS 정적 렌더 390 캡처 확인(실화면 미확인). 개발 배포 front.
+
+### 2026-12-10 운영 배포 profile-chat-likehint-1210 (내 프로필 채팅 탭·비회원 좋아요 말풍선)
+- 사용자 지시 "올려". check 통과 후 dev→prod --no-ff 병합(트리=dev): front baefea9a, server 54788c7(문서만, api 재배포 안 함).
+- devbox-release.sh front exit 0. 운영 frontend 새 이미지 Up, 번들에 말풍선 문구·likeHint CSS 포함, /service/feed 200.
+- 미확인: 운영 실화면(로그아웃 피드 말풍선, 크리에이터 내 프로필 채팅 탭) 직접 확인 안 함.
