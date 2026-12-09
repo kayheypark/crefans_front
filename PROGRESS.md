@@ -8110,3 +8110,8 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자 제보: "익명채팅 기능 켰는데 왜 프로필에서 탭 안늘어나?" 운영 설정은 켜짐/켜짐으로 저장돼 있었고 공개 API(/creators/:id/chat/settings)도 enabled true. 원인: 공개 크리에이터 프로필(CreatorProfilePage)만 채팅 탭을 붙이고, 본인이 보는 내 프로필(/service/me, AccountPages MyProfileContent)은 탭이 피드·미디어·소개로 고정.
 - 수정: MyProfileContent 도 useChatAvailability(본인 크리에이터 id)로 채팅 탭 추가·ProfileQuestions 렌더, 꺼지면 피드로 복귀. 크리에이터가 아닌 회원은 탭 없음.
 - 검증: tests/my-profile-chat-tab.test.cjs 1/1(켜짐 탭·방 렌더, 꺼짐 복귀, 비크리에이터 없음), 고정 탭으로 되돌리면 실패. creator-chat 13/13. 개발 배포 front. 운영은 사용자 지시 후.
+
+### 2026-12-09 피드 비회원 좋아요 말풍선
+- 사용자 요청: "비회원도 좋아요 누를 수 있어요"를 피드 게시물 좋아요 위에 말풍선으로.
+- 구현(SocialPages PostActions, social.module.css .likeHint): signedIn===false·읽기 전용 아님·아직 좋아요 안 누른 글에서 하트 위에 검정 말풍선(아래 꼬리, 위아래 흔들림, 동작 줄이기 시 정지, 클릭 통과). 누르면 사라짐. 회원·signedIn 미정(스튜디오 미리보기 등)에는 없음. 버튼 aria-label 이 이름이라 말풍선은 aria-hidden.
+- 검증: crefans-social 신규 1건(비회원 표시, 좋아요 후 없음, 회원·미정 없음) 통과, 원래 코드로 되돌리면 그 1건만 실패. 같은 파일 기존 실패 10건은 수정 전에도 동일. 실제 PostCard+모듈 CSS 정적 렌더 390 캡처 확인(실화면 미확인). 개발 배포 front.

@@ -939,3 +939,11 @@ test('review-hours notice: shown under the heading only when the server marks th
   const plain=mount(PostCard,{post:{...post,id:'rh2'},model:model()});
   try{assert.doesNotMatch(JSON.stringify(plain.toJSON()),/PG 심사/);}finally{act(()=>plain.unmount());}
 });
+// 2026-12-09 user request: "비회원도 좋아요 누를 수 있어요" bubble above the feed like button for signed-out viewers only.
+test('signed-out viewers see the guest like bubble until they like; members never do',()=>{
+  const open={...post,requiredRank:0};
+  const hint=tree=>tree.root.findAll(n=>n.props.className==='likeHint').length;
+  const cases=[[{signedIn:false},1],[{signedIn:false,liked:[open.id]},0],[{signedIn:true},0],[{},0]];
+  for(const [over,want] of cases){let tree;act(()=>{tree=create(element(PostCard,{post:open,model:model({data,...over})}));});
+    try{assert.equal(hint(tree),want,JSON.stringify(over));if(want)assert.match(JSON.stringify(tree.toJSON()),/비회원도 좋아요 누를 수 있어요/);}finally{act(()=>tree.unmount());}}
+});
