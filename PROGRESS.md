@@ -8072,3 +8072,4 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 ### 2026-12-09 스튜디오 홈 익명 채팅 NEW 배지
 - 사용자 요청: 스튜디오 홈 바로가기 '익명 채팅' 라벨 오른쪽에 빨간 NEW 배지. `DashboardPage.tsx` + `dashboard.module.css .newBadge`(#dc2626, 흰 글자). 상시 표시(조건·만료 없음) — 내릴 때 해당 span 삭제.
 - 검증: `tests/dashboard-links.test.cjs` 3/3, 배지 제거 대조 시 1건 실패. 커밋 ad8c10a0 dev push, `deploy-dev.sh front` 실패 0, 개발 컨테이너 번들에 `newBadge`/`NEW`·CSS `#dc2626` 존재 확인. 로그인 화면 육안 확인은 미실시.
+- 2026-12-09 후속: 좁은 카드에서 '익명 채' / '팅'처럼 글자 단위로 깨짐(사용자 제보). 원인: 라벨 `strong`이 배지 옆에서 줄어들며 `overflow-wrap:anywhere`로 글자마다 끊김. 수정: 라벨+배지를 `.shortcutLabel`(flex-wrap)로 묶고 `word-break:keep-all` — 폭이 모자라면 배지가 아래 줄로, 라벨은 단어 단위로만 줄바꿈. 헤드리스 Chrome 목업(카드 폭 115~200px)에서 이전 증상 재현·수정 후 단어 유지 확인. 테스트 3/3.

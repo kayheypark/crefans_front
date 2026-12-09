@@ -55,3 +55,6 @@ a.activity:hover,.performanceRow:hover{background:var(--cf-color-accentSoft)}
 
 /* 2026-12-09 user request: red NEW badge right of the 익명 채팅 shortcut label. */
 .newBadge{flex:none;padding:1px 6px;border-radius:5px;background:#dc2626;color:#fff;font-size:max(10px,var(--cf-mobile-font-min,0px));font-weight:700;line-height:16px;letter-spacing:.02em}
+/* Keep Korean words whole; the badge drops to the next line instead of splitting the label per character. */
+.shortcutLabel{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.shortcutLabel strong{word-break:keep-all}

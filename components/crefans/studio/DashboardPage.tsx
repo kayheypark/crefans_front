@@ -29,7 +29,7 @@ export function DashboardPage({model,basePath}:{model:StudioOverviewModel;basePa
   <div className={s.overview}>
    <section className={s.actions} aria-label="빠른 작업">
     <ActionLink href={`${basePath}/content/new`} className={s.compose}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>새 게시물 작성</ActionLink>
-    <nav className={s.shortcuts} aria-label="빠른 작업 바로가기">{shortcuts.map(shortcut=><Link className={s.shortcut} data-highlight={shortcut.path==='questions'||undefined} href={`${basePath}/${shortcut.path}`} key={shortcut.path}><span className={s.shortcutIcon}><NavIcon name={shortcut.icon}/></span><strong>{shortcut.label}</strong>{shortcut.path==='questions'&&<span className={s.newBadge}>NEW</span>}<Chevron/></Link>)}</nav>
+    <nav className={s.shortcuts} aria-label="빠른 작업 바로가기">{shortcuts.map(shortcut=><Link className={s.shortcut} data-highlight={shortcut.path==='questions'||undefined} href={`${basePath}/${shortcut.path}`} key={shortcut.path}><span className={s.shortcutIcon}><NavIcon name={shortcut.icon}/></span><span className={s.shortcutLabel}><strong>{shortcut.label}</strong>{shortcut.path==='questions'&&<span className={s.newBadge}>NEW</span>}</span><Chevron/></Link>)}</nav>
     {draft&&<Link className={s.draft} href={`${basePath}/${draft.path}`}><span>{draft.title}</span><Chevron/></Link>}
     {tasks.map(task=><Link className={s.task} key={task.id} href={`${basePath}/${task.path}`}><span><strong>{task.title}</strong>{task.description&&<small>{task.description}</small>}</span><Chevron/></Link>)}
    </section>
