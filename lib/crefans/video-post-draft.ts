@@ -3,7 +3,7 @@ import type {StudioMedia} from '@/types/crefans-studio-management';
 export const videoJobId=(id:string)=>/^video-[0-9a-f]{64}$/.test(id);
 const key=(id:string)=>'crefans.video-post.'+id;
 const editorPath=/^\/service\/studio\/content\/(?:new|[\w-]+\/edit)$/;
-export type VideoPostDraft={owner:string;path:string;media:StudioMedia[];title:string;body:string;category?:string;access:string;commentsEnabled:boolean;tipsEnabled:boolean;scheduleEnabled:boolean;scheduledAt:string;savedId?:string};
+export type VideoPostDraft={owner:string;path:string;media:StudioMedia[];title:string;body:string;category?:string;access:string;commentsEnabled:boolean;tipsEnabled:boolean;guestVisible?:boolean;scheduleEnabled:boolean;scheduledAt:string;savedId?:string};
 export function storeVideoPost(job:string,draft:VideoPostDraft){
  if(!videoJobId(job)||!editorPath.test(draft.path))return false;
  try{localStorage.setItem(key(job),JSON.stringify({...draft,media:draft.media.map(({preview,...item})=>item),at:Date.now()}));return true;}catch{return false;}
