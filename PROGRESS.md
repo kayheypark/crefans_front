@@ -8073,3 +8073,10 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자 요청: 스튜디오 홈 바로가기 '익명 채팅' 라벨 오른쪽에 빨간 NEW 배지. `DashboardPage.tsx` + `dashboard.module.css .newBadge`(#dc2626, 흰 글자). 상시 표시(조건·만료 없음) — 내릴 때 해당 span 삭제.
 - 검증: `tests/dashboard-links.test.cjs` 3/3, 배지 제거 대조 시 1건 실패. 커밋 ad8c10a0 dev push, `deploy-dev.sh front` 실패 0, 개발 컨테이너 번들에 `newBadge`/`NEW`·CSS `#dc2626` 존재 확인. 로그인 화면 육안 확인은 미실시.
 - 2026-12-09 후속: 좁은 카드에서 '익명 채' / '팅'처럼 글자 단위로 깨짐(사용자 제보). 원인: 라벨 `strong`이 배지 옆에서 줄어들며 `overflow-wrap:anywhere`로 글자마다 끊김. 수정: 라벨+배지를 `.shortcutLabel`(flex-wrap)로 묶고 `word-break:keep-all` — 폭이 모자라면 배지가 아래 줄로, 라벨은 단어 단위로만 줄바꿈. 헤드리스 Chrome 목업(카드 폭 115~200px)에서 이전 증상 재현·수정 후 단어 유지 확인. 테스트 3/3.
+
+### 2026-12-09 익명 채팅 운영 출시 (anon-chat-1209)
+- 사용자 지시 "익명채팅 기능 운영에 배포해" → 범위 선택 "같이 올리기"(dev 전체: 익명 질문·채팅 일체 + 새 게시물 알림 활동명 + 크리에이터 설정 완료 화면).
+- prod 승격: 세 저장소 origin/dev 를 origin/prod 에 --no-ff 병합, 병합 트리 = dev 확인(git diff 없음). prod server 54b4978 / front 689ba80f / admin ac8d7ae. 승격 전 devbox-release.sh check 3개 통과.
+- 배포: devbox-release.sh all anon-chat-1209 → api=0 front=0 admin=0(410s). 새 마이그레이션 4개(creator_questions, creator_chat, creator_chat_private, creator_chat_moderation) 적용 전 DB 전체 덤프.
+- 운영 확인(읽기 전용): 4개 마이그레이션 finished, 실패/롤백 0. user_reports.target_type 에 CHAT_MESSAGE, blocked_at·is_private 컬럼 존재. creator_chat 설정 행 0개(= 모든 크리에이터 기본 꺼짐), 메시지·별칭 0. 컨테이너 api/worker/front/admin 모두 anon-chat-1209, api healthy. 비로그인 admin/chat-messages·studio/chat·studio/chat/blocks 401, 없는 크리에이터 채팅 404. 운영 번들에 NEW 배지·CHAT_BLOCKED·알림 활동명, 관리자 번들에 "메시지 삭제하고 처리 완료" 포함.
+- 미확인: 로그인한 운영 화면 클릭, 실제 크리에이터가 켠 상태의 송수신(운영 데이터 변경이라 하지 않음). 약관 삭제·임시조치 절차, 처리방침 채팅 쿠키 반영은 사용자 결정 대기.
