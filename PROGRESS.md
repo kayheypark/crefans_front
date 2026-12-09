@@ -1,3 +1,9 @@
+## 2026-12-09 익명 채팅 신고·작성자 차단·차단 목록 (개발 반영·운영 미배포)
+- 결정(2026-12-09 사용자 "네, 만들어"): 운영 출시 전 보완 4가지 — ① 익명 채팅 기본 꺼짐(설정 행 없는 크리에이터는 enabled/active false, 기존 설정 행은 그대로) ② 누구나 메시지 신고(기존 user_reports, target_type CHAT_MESSAGE, 익명 신고자는 `chat-alias:<별칭 id>`, 대기 중 중복 무시, IP 해시 시간당 10건) ③ 크리에이터가 익명 작성자(방별 별칭) 차단·해제(`creator_chat_aliases.blocked_at`) ④ 관리자 신고 처리 시 메시지 삭제, 콘텐츠 화면 '익명 채팅' 조회·삭제(사유 필수, moderation_actions `chat.removed`·감사 로그).
+- 한계: 차단은 쿠키 별칭 기준이라 쿠키를 지우면 새 별칭으로 우회 가능. 메시지에 IP·회원 ID는 저장하지 않음. 약관(삭제·임시조치 절차)·처리방침(채팅 쿠키 식별자) 반영 여부는 사용자 확인 사항(직접 수정하지 않음). 운영 미배포.
+- 코드: `components/crefans/CreatorQuestions.tsx`(모든 메시지 더보기: 남의 메시지 '신고'(사유 선택 필수), 주인은 익명 메시지 '작성자 차단'(확인 대화상자), 차단된 방문자 입력 잠금·안내, 설정 대화상자 '차단한 작성자' 목록·해제), `features/creator-chat/useCreatorChat.ts`(report/block/blocks/unblock, CHAT_BLOCKED 처리), `creator-questions.module.css`.
+- 검증: `node --test tests/creator-chat.test.cjs tests/creator-chat-history.test.cjs tests/creator-questions.test.cjs` 14/14(신규 3, 방문자 더보기 개수 1→2 갱신). 대조: 신고 버튼·차단 입력 잠금 제거 시 2건 실패 후 원복. tsc 해당 파일 오류 없음. 개발 배포 4d9786d4(실패 0). 실제 화면 클릭 확인은 안 함.
+
 ## 2026-12-09 새 게시물 알림에 활동명 표시 (사용자 요청, 개발 반영·운영 미배포)
 - 알림센터 '새 게시물' 알림 문구를 `{활동명}님이 새 게시물을 발행했어요.`로 보여 준다(`components/crefans/SocialPages.tsx`). 화면에서 붙이므로 이미 쌓인 알림에도 적용되고, 서버 저장 문구(`새 게시물이 발행되었습니다.`)와 다른 알림은 그대로다. 게시자 정보를 못 찾으면 저장 문구로 표시한다.
 - 검증: `node --test tests/notification-actor-name.test.cjs` 통과 1/1, 변경 전 줄로 되돌린 대조 검사 실패 1(원복함). `tsc --noEmit`에서 SocialPages 오류 없음. 개발 배포 f226ee38(실패 0), 개발 프론트 번들에 새 문구 포함 확인. 로그인 화면에서 실제 알림을 눈으로 확인하지는 않음.
