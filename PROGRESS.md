@@ -8105,3 +8105,8 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - devbox-release.sh api/front guest-open-like-1209 둘 다 exit 0. 새 마이그레이션 1개(posting_guest_visible) 적용 전 DB 전체 덤프.
 - 운영 확인(읽기 전용): 마이그레이션 finished·실패 0, guest_visible 켠 글 0(기본 꺼짐). api/worker/front 새 이미지, api healthy, health 200. 비로그인 PUT 없는 글 like → 403 POST_ACCESS_DENIED(= 비로그인 좋아요 경로가 열림, 인증 401 아님), 비로그인 save 401 유지. 운영 번들에 "비회원에게도 공개"·"여기서 사용설정을 켜세요" 포함.
 - 미확인: 운영 화면 클릭, 실제 게시물 비회원 좋아요(운영 데이터 변경이라 하지 않음). 처리방침의 cf_visitor·IP 해시 반영은 사용자 결정 대기.
+
+### 2026-12-09 내 프로필 채팅 탭
+- 사용자 제보: "익명채팅 기능 켰는데 왜 프로필에서 탭 안늘어나?" 운영 설정은 켜짐/켜짐으로 저장돼 있었고 공개 API(/creators/:id/chat/settings)도 enabled true. 원인: 공개 크리에이터 프로필(CreatorProfilePage)만 채팅 탭을 붙이고, 본인이 보는 내 프로필(/service/me, AccountPages MyProfileContent)은 탭이 피드·미디어·소개로 고정.
+- 수정: MyProfileContent 도 useChatAvailability(본인 크리에이터 id)로 채팅 탭 추가·ProfileQuestions 렌더, 꺼지면 피드로 복귀. 크리에이터가 아닌 회원은 탭 없음.
+- 검증: tests/my-profile-chat-tab.test.cjs 1/1(켜짐 탭·방 렌더, 꺼짐 복귀, 비크리에이터 없음), 고정 탭으로 되돌리면 실패. creator-chat 13/13. 개발 배포 front. 운영은 사용자 지시 후.
