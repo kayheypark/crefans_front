@@ -160,7 +160,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
   const videoDraftOwner=guest?(guest.authorId?'guest.'+guest.authorId:undefined):(draftOwner?'member.'+draftOwner:undefined);
   const [chosenCategory,setCategory]=useState<string>();
   const category=chosenCategory??content?.category??(!content&&previewModel?.data.categories?.includes('코스프레')?'코스프레':'');
-  const [previewOpen,setPreviewOpen]=useState(false),[savedId,setSavedId]=useState(content?.id),[title,setTitle]=useState(content?.title||''),[body,setBody]=useState(content?.body||''),[media,setMedia]=useState<StudioMedia[]>(content?.media||[]),[tipsEnabled,setTipsEnabled]=useState(content?.tipsEnabled??true),[commentsEnabled,setCommentsEnabled]=useState(content?.commentsEnabled??true),[access,setAccess]=useState(content?.accessLevel?`level:${content.accessLevel}`:content?.accessPlanId||''),[scheduledAt,setScheduledAt]=useState(localDateInput(content?.scheduledAt||null)),[scheduleEnabled,setScheduleEnabled]=useState(content?.status==='scheduled'),[error,setError]=useState('');
+  const [previewOpen,setPreviewOpen]=useState(false),[savedId,setSavedId]=useState(content?.id),[title,setTitle]=useState(content?.title||''),[body,setBody]=useState(content?.body||''),[media,setMedia]=useState<StudioMedia[]>(content?.media||[]),[tipsEnabled,setTipsEnabled]=useState(content?.tipsEnabled??true),[guestVisible,setGuestVisible]=useState(content?.guestVisible??false),[commentsEnabled,setCommentsEnabled]=useState(content?.commentsEnabled??true),[access,setAccess]=useState(content?.accessLevel?`level:${content.accessLevel}`:content?.accessPlanId||''),[scheduledAt,setScheduledAt]=useState(localDateInput(content?.scheduledAt||null)),[scheduleEnabled,setScheduleEnabled]=useState(content?.status==='scheduled'),[error,setError]=useState('');
   // 2026-11-20 user request: while the share reward is still available, a floating ticket (bottom right) reopens the share-reward guide.
   const [shareGuideOpen,setShareGuideOpen]=useState(false);
   // 2026-11-20 user decision (시안 B): posting a real-face photo can feel like too much, so the trial editor offers sharing the AI result
@@ -271,7 +271,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     setMedia(items=>items.some(item=>item.id===draft.sourceId)?items:[editMedia(draft.sourceId),...items]);
     setResumeEdit(draft);setAiOpen(true);
   },[draftOwner,guest,content]);
-  const postSnapshot={owner:draftOwner||'',path:basePath+'/content/'+(content?content.id+'/edit':'new'),media,title,body,category:chosenCategory,access,commentsEnabled,tipsEnabled,scheduleEnabled,scheduledAt,savedId};
+  const postSnapshot={owner:draftOwner||'',path:basePath+'/content/'+(content?content.id+'/edit':'new'),media,title,body,category:chosenCategory,access,commentsEnabled,tipsEnabled,guestVisible,scheduleEnabled,scheduledAt,savedId};
   const snapshotRef=useRef(postSnapshot);
   snapshotRef.current=postSnapshot;
   useEffect(()=>{
@@ -296,7 +296,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
       if(restored.current!==resumeJob){
         const d=getVideoPost(resumeJob);
         if(d&&d.owner===draftOwner&&d.path===location.pathname){
-          setMedia(d.media);setTitle(d.title);setBody(d.body);setCategory(d.category);setAccess(d.access);setCommentsEnabled(d.commentsEnabled);setTipsEnabled(d.tipsEnabled);setScheduleEnabled(d.scheduleEnabled);setScheduledAt(d.scheduledAt);setSavedId(d.savedId);
+          setMedia(d.media);setTitle(d.title);setBody(d.body);setCategory(d.category);setAccess(d.access);setCommentsEnabled(d.commentsEnabled);setTipsEnabled(d.tipsEnabled);setGuestVisible(d.guestVisible??false);setScheduleEnabled(d.scheduleEnabled);setScheduledAt(d.scheduledAt);setSavedId(d.savedId);
         }
         restored.current=resumeJob;
       }
@@ -317,7 +317,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     for(const job of Array.from(videoJobs.current)){
       if(storeVideoPost(job,snapshotRef.current))draftMedia.current=draftMedia.current.filter(url=>!media.some(item=>item.url===url));
     }
-  },[media,title,body,chosenCategory,access,commentsEnabled,tipsEnabled,scheduleEnabled,scheduledAt,savedId]);
+  },[media,title,body,chosenCategory,access,commentsEnabled,tipsEnabled,guestVisible,scheduleEnabled,scheduledAt,savedId]);
   useEffect(()=>{const samples=guest?.samplePhotos;if(!samples?.length||content||sampleTried.current)return;sampleTried.current=true;
     void (async()=>{try{const files:File[]=[];for(const sample of samples){const blob=await fetchImageBlob(sample.url).catch(()=>null);if(blob)files.push(new File([blob],sample.name,{type:blob.type||'image/webp'}));}if(!files.length)return;const added=await upload(files);if(added.length){setSampleIds(added.map(item=>item.id));setSampleNotice('샘플 원본을 등록해드렸어요.');}}catch{/* the visitor can still upload a photo */}})();
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once when the trial editor opens
@@ -395,7 +395,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     if(media.some(item=>item.failed)){setError('변환에 실패한 동영상을 지우고 다시 올려 주세요.');return;}if(nextStatus!=='draft'&&!body.trim()){setError('게시할 내용을 입력해주세요.');return;}
     const scheduled=scheduleEnabled&&scheduledAt?new Date(scheduledAt):null;
     if(nextStatus==='scheduled'&&(!scheduled||!Number.isFinite(scheduled.getTime())||scheduled.getTime()<=Date.parse(model.now))){setError('예약 시각을 현재보다 미래로 선택해주세요.');return;}
-    void task.run(()=>model.actions.saveContent({id:savedId,...(chosenCategory?{category:chosenCategory}:{}),title,body,media:publishableMedia.map(({id,type,url,aiGenerated,thumbnailUrl})=>({id,type,url,...(aiGenerated?{aiGenerated}:{}),...(thumbnailUrl?{thumbnailUrl}:{})})),commentsEnabled,tipsEnabled:memberMode?false:tipsEnabled,accessPlanId:accessPlanId||null,accessLevel,status:nextStatus,scheduledAt:nextStatus==='scheduled'?scheduled!.toISOString():null}),data=>{if(data.id)setSavedId(data.id);if(nextStatus!=='draft'){for(const job of Array.from(videoJobs.current))clearVideoPost(job);videoJobs.current.clear();}else if(data.id){for(const job of Array.from(videoJobs.current))storeVideoPost(job,{...snapshotRef.current,savedId:data.id});}if(memberDraft.current){memberDraft.current=false;clearGuestTrialDraft();}
+    void task.run(()=>model.actions.saveContent({id:savedId,...(chosenCategory?{category:chosenCategory}:{}),title,body,media:publishableMedia.map(({id,type,url,aiGenerated,thumbnailUrl})=>({id,type,url,...(aiGenerated?{aiGenerated}:{}),...(thumbnailUrl?{thumbnailUrl}:{})})),commentsEnabled,tipsEnabled:memberMode?false:tipsEnabled,...(memberMode?{}:{guestVisible:guestVisible&&!accessPlanId&&accessLevel==null}),accessPlanId:accessPlanId||null,accessLevel,status:nextStatus,scheduledAt:nextStatus==='scheduled'?scheduled!.toISOString():null}),data=>{if(data.id)setSavedId(data.id);if(nextStatus!=='draft'){for(const job of Array.from(videoJobs.current))clearVideoPost(job);videoJobs.current.clear();}else if(data.id){for(const job of Array.from(videoJobs.current))storeVideoPost(job,{...snapshotRef.current,savedId:data.id});}if(memberDraft.current){memberDraft.current=false;clearGuestTrialDraft();}
       // Publishing, scheduling or saving a published post returns to the list; a draft save keeps editing (2026-11-01).
       if(nextStatus!=='draft'){if(guest)clearGuestTrialDraft();router.push(guest?guest.doneHref:`${basePath}/content`);return;}
       setScheduleEnabled(false);setScheduledAt('');});
@@ -411,7 +411,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
     <span className={ai.aiActionCopy}><span>AI 동영상 편집</span><small id={aiDescriptionId+'-video'}>사진에 인물 동작과 카메라 움직임을 더해요</small></span>
     <Icon name="chevron" width={18} height={18}/>
   </button>;
-  const draft:StudioContent={id:savedId||'',title,body,media:publishableMedia.filter(item=>!item.failed),commercialRestricted:franchise,commentsEnabled,tipsEnabled,accessPlanId:accessPlanId||null,accessLevel,status,scheduledAt:null,updatedAt:model.now};
+  const draft:StudioContent={id:savedId||'',title,body,media:publishableMedia.filter(item=>!item.failed),commercialRestricted:franchise,commentsEnabled,tipsEnabled,guestVisible,accessPlanId:accessPlanId||null,accessLevel,status,scheduledAt:null,updatedAt:model.now};
   return <section className={s.page}><PageTitle back={<BackButton href={guest?guest.backHref:`${basePath}/content`} onLeave={guest?.onBack} label={guest?'피드로 돌아가기':'콘텐츠 목록으로'}/>}>{guest?'AI 사진 체험':savedId?'게시물 수정':'게시물 작성'}</PageTitle>{guest&&<Notice>{guest.notice}</Notice>}
     {videoAllowed&&videoOpen&&<Dialog open fullscreenOnMobile title="사진을 동영상으로" onClose={()=>setVideoOpen(false)}>
       {!videoPhoto&&<PromptLayout variant="dialog" icon="/brand/featured-creators-v1.png" title="영상으로 만들 사진을 먼저 올려 주세요" description={mediaRoom<=0?'첨부 파일 하나를 빼면 시작 사진을 추가할 수 있어요.':'사진 한 장을 고르면 인물 동작과 카메라 움직임을 더할 수 있어요.'} actions={<>
@@ -457,6 +457,7 @@ function ContentEditor({model,basePath,content,previewModel,previewCreatorId,com
       <PostCategoryField data={previewModel?.data} value={category} onChange={setCategory} disabled={task.busy}/>
       {!memberMode&&<div className={s.editorOptions}><SelectField marquee label="공개 범위" value={shownAccess} onChange={setAccess} disabled={franchise} hint={franchise?'게임·애니메이션 의상 사진이 있어 전체 공개로만 올릴 수 있어요.':undefined} options={[{value:'',label:'전체 공개'},...levels.map(rank=>({value:`level:${rank}`,label:`레벨 ${rank} 이상`})),...model.memberships.map(plan=>({value:plan.id,label:`${plan.name} 전용${!plan.active?' · 신규 가입 중단':''}`}))]} searchable/>{status!=='published'&&<section className={s.scheduleBox} aria-label="예약 게시 설정"><Toggle label="예약 사용" checked={scheduleEnabled} disabled={task.busy} onChange={enabled=>{setScheduleEnabled(enabled);if(!enabled)setScheduledAt('');setError('');}}/><Field label="예약 게시 시각" type="datetime-local" value={scheduledAt} min={localDateInput(model.now)} disabled={!scheduleEnabled||task.busy} clearable onClear={()=>{setScheduledAt('');setError('');}} onChange={e=>{setScheduledAt(e.target.value);setError('');}} hint="현재 기기의 시간대를 기준으로 선택해주세요."/></section>}</div>}
       {!memberMode&&<div className={s.commentOption}><Checkbox label="이 게시물에서 후원 받기" description={franchise?'게임·애니메이션 의상 사진이 있는 게시물은 저작권 문제로 후원을 받을 수 없어요.':'전체공개 게시물에서도 후원을 받을 수 있습니다.'} checked={tipsEnabled&&!franchise} disabled={task.busy||franchise} onChange={setTipsEnabled}/></div>}
+      {!memberMode&&<div className={s.commentOption}><Checkbox label="비회원에게도 공개" description={accessPlanId||accessLevel!=null?'전체 공개 게시물만 비회원에게 보여 줄 수 있어요.':'로그인하지 않은 방문자도 사진과 영상을 흐림 없이 볼 수 있어요.'} checked={guestVisible&&!accessPlanId&&accessLevel==null} disabled={task.busy||!!accessPlanId||accessLevel!=null} onChange={setGuestVisible}/></div>}
       {!guest&&<div className={s.commentOption}><Toggle label="댓글 허용" description={commentsGloballyEnabled?'끄면 이 게시물에서만 댓글을 닫습니다.':'스튜디오 설정에서 댓글 기능이 꺼져 있어 모든 게시물의 댓글이 닫힙니다. 크리에이터 설정에서 먼저 켜 주세요.'} checked={commentsEnabled} disabled={task.busy||!commentsGloballyEnabled} onChange={setCommentsEnabled}/></div>}
       {(error||task.error)&&<p className={s.error} role="alert">{error||task.error}</p>}<Toast message={task.message} onClose={task.clearMessage}/><Toast message={sampleNotice} onClose={()=>setSampleNotice('')}/>
       {/* Narrow screens (one column): the fan preview opens in its own dialog instead of sitting below the form (2026-11-01). */}

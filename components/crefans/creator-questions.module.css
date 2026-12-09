@@ -63,3 +63,19 @@
 .blocks li button{min-height:32px;padding:0 12px;border:1px solid var(--cf-color-border,#e5e5e5);border-radius:8px;background:transparent;font-size:12px;cursor:pointer}
 .reasons{display:grid;gap:4px}
 .reasons label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px;cursor:pointer}
+
+/* 2026-12-09 user request: studio room is covered until 익명 채팅 사용 and 익명 채팅 활성화 are both on; a black bouncing bubble points at 설정. */
+.room{position:relative}
+.setupLayer{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;padding:20px;background:color-mix(in srgb,var(--cf-color-surface) 82%,transparent);backdrop-filter:blur(3px)}
+.setupCard{display:grid;gap:14px;width:min(360px,100%);padding:24px 20px;border:1px solid var(--cf-color-border);border-radius:16px;background:var(--cf-color-surface);box-shadow:0 8px 28px rgba(15,23,42,.08);text-align:center;word-break:keep-all}
+.setupCard strong{font-size:16px;font-weight:700;line-height:1.5}
+.setupCard ul{display:grid;gap:8px;margin:0;padding:0;list-style:none;text-align:left}
+.setupCard li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:10px 14px;border-radius:12px;background:var(--cf-color-surfaceSubtle);font-size:14px}
+.setupCard li em{flex:none;font-style:normal;font-size:12px;font-weight:700;color:var(--cf-color-danger)}
+.setupCard li[data-on] em{color:var(--cf-color-accent)}
+.setupCard p{margin:0;color:var(--cf-color-textSecondary);font-size:13px;line-height:1.6}
+.settingsAnchor{position:relative;display:inline-flex}
+.settingsHint{position:absolute;top:calc(100% + 10px);right:0;z-index:3;padding:8px 12px;border-radius:10px;background:#111;color:#fff;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;animation:settingsHintBounce 1.4s ease-in-out infinite}
+.settingsHint::before{content:"";position:absolute;bottom:100%;right:18px;border:6px solid transparent;border-bottom-color:#111}
+@keyframes settingsHintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.settingsHint{animation:none}}

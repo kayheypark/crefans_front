@@ -8073,3 +8073,29 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자 요청: 스튜디오 홈 바로가기 '익명 채팅' 라벨 오른쪽에 빨간 NEW 배지. `DashboardPage.tsx` + `dashboard.module.css .newBadge`(#dc2626, 흰 글자). 상시 표시(조건·만료 없음) — 내릴 때 해당 span 삭제.
 - 검증: `tests/dashboard-links.test.cjs` 3/3, 배지 제거 대조 시 1건 실패. 커밋 ad8c10a0 dev push, `deploy-dev.sh front` 실패 0, 개발 컨테이너 번들에 `newBadge`/`NEW`·CSS `#dc2626` 존재 확인. 로그인 화면 육안 확인은 미실시.
 - 2026-12-09 후속: 좁은 카드에서 '익명 채' / '팅'처럼 글자 단위로 깨짐(사용자 제보). 원인: 라벨 `strong`이 배지 옆에서 줄어들며 `overflow-wrap:anywhere`로 글자마다 끊김. 수정: 라벨+배지를 `.shortcutLabel`(flex-wrap)로 묶고 `word-break:keep-all` — 폭이 모자라면 배지가 아래 줄로, 라벨은 단어 단위로만 줄바꿈. 헤드리스 Chrome 목업(카드 폭 115~200px)에서 이전 증상 재현·수정 후 단어 유지 확인. 테스트 3/3.
+
+### 2026-12-09 익명 채팅 운영 출시 (anon-chat-1209)
+- 사용자 지시 "익명채팅 기능 운영에 배포해" → 범위 선택 "같이 올리기"(dev 전체: 익명 질문·채팅 일체 + 새 게시물 알림 활동명 + 크리에이터 설정 완료 화면).
+- prod 승격: 세 저장소 origin/dev 를 origin/prod 에 --no-ff 병합, 병합 트리 = dev 확인(git diff 없음). prod server 54b4978 / front 689ba80f / admin ac8d7ae. 승격 전 devbox-release.sh check 3개 통과.
+- 배포: devbox-release.sh all anon-chat-1209 → api=0 front=0 admin=0(410s). 새 마이그레이션 4개(creator_questions, creator_chat, creator_chat_private, creator_chat_moderation) 적용 전 DB 전체 덤프.
+- 운영 확인(읽기 전용): 4개 마이그레이션 finished, 실패/롤백 0. user_reports.target_type 에 CHAT_MESSAGE, blocked_at·is_private 컬럼 존재. creator_chat 설정 행 0개(= 모든 크리에이터 기본 꺼짐), 메시지·별칭 0. 컨테이너 api/worker/front/admin 모두 anon-chat-1209, api healthy. 비로그인 admin/chat-messages·studio/chat·studio/chat/blocks 401, 없는 크리에이터 채팅 404. 운영 번들에 NEW 배지·CHAT_BLOCKED·알림 활동명, 관리자 번들에 "메시지 삭제하고 처리 완료" 포함.
+- 미확인: 로그인한 운영 화면 클릭, 실제 크리에이터가 켠 상태의 송수신(운영 데이터 변경이라 하지 않음). 약관 삭제·임시조치 절차, 처리방침 채팅 쿠키 반영은 사용자 결정 대기.
+
+### 2026-12-09 게시물 설정 "비회원에게도 공개"
+- 사용자 요청: 크리에이터 글은 비회원에게 흐림(가입 유도) 처리되므로, 게시물 설정에 비회원도 보이게 하는 체크박스를 기존 톤으로.
+- 서버: postings.guest_visible(기본 false, 마이그레이션 20261209180000). 저장은 크리에이터 + 전체 공개(플랜·레벨 없음)일 때만 유지, 생략 시 기존 값 유지, 비불리언 400. service.post·media.controller 의 가입 유도 블러를 이 글만 건너뜀. OpenAPI StudioContent·studio/content 에 guestVisible.
+- 프론트: 편집기 "이 게시물에서 후원 받기" 아래 같은 Checkbox·commentOption 으로 "비회원에게도 공개". 플랜/레벨 전용이면 해제·비활성 + "전체 공개 게시물만…" 안내. 일반 회원 편집기(memberMode)에는 없음.
+- 검증: 서버 tests/posting-guest-visible.test.cjs(격리 e2e DB) 3/3, 두 가드 제거 대조 시 2건 실패. openapi 테스트 실패 7건은 기존과 동일. 프론트 studio-management 신규 테스트 통과, payload 제거 대조 시 실패. 이 파일은 dev 에서 이미 useSearchParams 목 누락으로 20건 실패하던 상태라 목에 useSearchParams 추가(31통과/8실패로 개선, 남은 8건은 체험·AI 관련 기존 실패). 개발 배포 all 실패 0·마이그레이션 적용, 개발 API 임시 글로 켬=/file·signupGate 없음, 끔=signup-preview·signupGate true(임시 데이터 삭제). 실제 화면 클릭 미확인, 운영 미배포.
+
+### 2026-12-09 비회원 좋아요
+- 사용자 요청: 비회원도 좋아요, 비회원 체험과 같은 방식(브라우저 난수·세션, 네트워크)으로 사람·네트워크 판별.
+- 서버(guest-like.ts): 체험 쿠키(cf_guest)가 있으면 그 체험 id 로, 없으면 첫 좋아요 때 cf_visitor(32바이트 난수, httpOnly·Lax·180일, DB 에는 sha256 해시 id "visitor:…") 발급. 좋아요로 체험 동의가 생기지 않음. 네트워크(IP HMAC, 체험과 같은 guestIpHash): 시간당 60회 변경, 한 게시물에 하루 새 좋아요 5개까지(쿠키 지워 부풀리기 방지). 접근은 비로그인 열람 권한과 동일(멤버십 글 403). PUT posts/:id/like 를 선택 인증으로, bootstrap 이 비로그인 방문자의 liked 목록을 돌려줌. 저장·팔로우는 그대로 로그인 필요.
+- 프론트: useServiceModel toggle 이 비로그인일 때 /like 만 서버로 보냄.
+- 검증: 서버 tests/guest-like.test.cjs(격리 e2e DB) 3/3, 게시물별 네트워크 제한 제거·bootstrap 비회원 조회 제거 대조 각각 1건 실패. 프론트 tests/guest-like.test.cjs 1/1, toggle 변경 되돌리면 실패. my-profile-posts 3건 실패는 dev 에서도 동일(funnel window 목 누락). 개발 배포 all 실패 0. 개발 API(Origin www-dev) 임시 글: 비로그인 PUT like 200·cf_visitor httpOnly Lax 발급·like_count 1, 같은 쿠키 bootstrap liked 포함·다른 브라우저 미포함, 취소 후 0, 비로그인 저장 401(임시 데이터 삭제). 실제 화면 클릭 미확인, 운영 미배포.
+- 사용자 확인 필요: 처리방침에 비회원 좋아요용 쿠키(cf_visitor)·IP 해시 이용 반영 여부(현재 17항은 AI 체험 기준). 직접 수정하지 않음.
+
+### 2026-12-09 스튜디오 익명 채팅 설정 안내 레이어·말풍선
+- 사용자 요청: 익명 채팅 페이지에서 [설정 > 익명 채팅 사용]·[설정 > 익명 채팅 활성화] 둘 다 켜라는 레이어를 채팅 위에, 설정 버튼에는 검정 움직이는 말풍선 "여기서 사용설정을 켜세요".
+- 구현(CreatorQuestions.tsx, creator-questions.module.css): 스튜디오(소유자)에서 enabled·active 중 하나라도 꺼져 있으면 채팅 위에 반투명+흐림 레이어와 카드(두 항목별 켜짐/꺼짐, '설정 열기' 버튼). 설정 버튼 아래에 검정 말풍선(위쪽 꼬리, 위아래 흔들림, 동작 줄이기 설정 시 정지), 설정 창이 열려 있으면 숨김. 둘 다 켜지면 레이어·말풍선 모두 사라짐. 팬 화면에는 없음.
+- 말풍선 위치: 설정 버튼이 화면 맨 위라 버튼 위쪽에 두면 상단에 가려질 수 있어 버튼 바로 아래에서 위를 가리키게 함(사용자 문구 '위에'는 버튼에 겹쳐 띄우는 뜻으로 해석).
+- 검증: tests/creator-chat.test.cjs 13/13(신규 1: 꺼짐/꺼짐·켜짐/꺼짐·켜짐/켜짐, 설정 열기 시 말풍선 숨김, 방문자 레이어 없음). 대조: 조건을 '사용'만 보게 바꾸면 1건 실패. 실제 컴포넌트+모듈 CSS+디자인 토큰으로 390·1280 정적 렌더 캡처 확인(로그인 실화면 미확인). 개발 배포 front.

@@ -23,7 +23,7 @@ const {ContentManagementPage,ContentEditorPage,MembershipManagementPage,Subscrib
   './social.module.css':styles,'./chip-row.module.css':styles,'./content-post-preview.module.css':styles,'./phone-frame.module.css':styles,
   './management.module.css':styles,'./ai-photo.module.css':{__esModule:true,default:styles},'./benefits-field.module.css':styles,'./data-table.module.css':styles,'./pagination.module.css':styles,'./media-upload.module.css':styles,'./toggle.module.css':styles,'./dialog-actions.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./text-link.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./optional-image.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./image-upload.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./toggle.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./service.module.css':styles,'./ui.module.css':styles,'./avatar.module.css':styles,'./select.module.css':styles,'./field.module.css':styles,
   'next/link':({href,children,...props})=>React.createElement('a',{href,...props},children),
-  'next/navigation':{useRouter:()=>({push:url=>pushed.push(url)})},
+  'next/navigation':{useRouter:()=>({push:url=>pushed.push(url)}),useSearchParams:()=>new URLSearchParams()},
   '@/components/ui/Primitives':{
     ...loadTypeScript('components/ui/Primitives.tsx',{'./ui.module.css':styles,'./field.module.css':styles,'./select.module.css':styles,'./choice.module.css':styles}),
     Dialog:({open,title,children})=>open?React.createElement('section',{'data-dialog':title},children):null,
@@ -463,6 +463,25 @@ test('2026-11-18: a game/anime costume photo locks visibility to 전체 공개 a
    else{assert.equal(field.props.value,'plan1');assert.equal(field.props.disabled,false);assert.equal(field.props.hint,undefined);assert.equal(tips.props.disabled,false);}
    await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
    assert.equal(calls[0].accessPlanId,franchise?null:'plan1');assert.equal(calls[0].accessLevel,null);
+  }finally{act(()=>tree.unmount());probe.close();}
+ }
+});
+
+// 2026-12-09 user request: the creator editor offers "비회원에게도 공개" under the tips checkbox; it is sent only for 전체 공개 and
+// is locked (unchecked) for plan/level-only posts. Members (memberMode) never see it.
+test('2026-12-09: 비회원에게도 공개 checkbox saves guestVisible for public posts only',async()=>{
+ for(const plan of ['', 'plan1']){
+  const probe=fixtureHook(),calls=[];
+  const content={...initialContent,accessPlanId:plan||null,guestVisible:false,media:[{id:'m1',type:'image',url:'/m1.webp'}]};
+  const model={...probe.model,contents:[content],actions:{...probe.model.actions,saveContent:async input=>{calls.push(input);return {success:true,data:{message:'Saved',id:input.id}};}}};
+  const tree=mount(ContentEditorPage,model,'draft1');
+  try{
+   const box=()=>tree.root.findAll(node=>node.type?.name==='Checkbox'&&node.props.label==='비회원에게도 공개')[0];
+   assert.ok(box(),'checkbox shown to creators');assert.equal(box().props.checked,false);
+   if(plan){assert.equal(box().props.disabled,true);assert.match(box().props.description,/전체 공개 게시물만/);}
+   else{assert.equal(box().props.disabled,false);await act(async()=>box().props.onChange(true));assert.equal(box().props.checked,true);}
+   await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
+   assert.equal(calls[0].guestVisible,!plan);
   }finally{act(()=>tree.unmount());probe.close();}
  }
 });
