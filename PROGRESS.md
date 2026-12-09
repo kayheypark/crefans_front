@@ -8120,3 +8120,10 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자 지시 "올려". check 통과 후 dev→prod --no-ff 병합(트리=dev): front baefea9a, server 54788c7(문서만, api 재배포 안 함).
 - devbox-release.sh front exit 0. 운영 frontend 새 이미지 Up, 번들에 말풍선 문구·likeHint CSS 포함, /service/feed 200.
 - 미확인: 운영 실화면(로그아웃 피드 말풍선, 크리에이터 내 프로필 채팅 탭) 직접 확인 안 함.
+
+### 2026-12-10 익명 채팅 메시지 더보기 메뉴
+- 사용자 제보(모바일 캡처, 문장 잘림 "더보기 버튼을 눌렀을"): ··· 메뉴가 두 개 동시에 열려 있고 위쪽 메뉴가 채팅 스크롤 영역 위 끝에 잘림.
+- 원인: 메뉴가 네이티브 <details>라 각자 열리고, 바깥 탭·Esc로 닫히지 않으며, 항상 위로 열려 .thread(overflow auto) 위에서 잘림.
+- 수정(CreatorQuestions CreatorRoom 효과, module css .more[data-down]): 하나 열면 나머지 닫기, 바깥 pointerdown·Escape로 닫기, 스레드 안 위쪽 공간이 메뉴 높이보다 작으면 아래로 열기.
+- 실수 기록: 첫 커밋 af04df70 은 테스트 환경(document 없음)에서 13건 실패한 채 dev 에 푸시됨. document 존재 확인을 넣어 14/14 로 복구(다음 커밋).
+- 검증(Playwright, iPhone 13, 비로그인 공개 프로필 채팅): 개발 → 두 번째 메뉴 열면 열린 수 1, 바깥 탭 0, Esc 0. 대조로 운영(수정 전) → 2, 2, 1. 메뉴를 400px로 키워 강제하면 data-down 켜지고 잘림 없음. 크리에이터 본인 화면은 로그인 필요해 직접 확인 안 함(같은 컴포넌트).

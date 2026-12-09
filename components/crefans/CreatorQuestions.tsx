@@ -28,6 +28,7 @@ function CreatorRoom({creatorId,name,settingsOpen=false,onSettingsClose,onSettin
  // 2026-12-10 user report (screenshot): two ··· menus stayed open at once and the top one was cut off by the thread's scroll edge.
  // One menu at a time, closed by an outside tap or Escape, and it opens downward when there is no room above inside the thread.
  useEffect(()=>{
+  if(typeof document==='undefined')return;
   const menus=()=>Array.from(document.querySelectorAll<HTMLDetailsElement>(`details.${s.more}[open]`));
   const onToggle=(e:Event)=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.classList.contains(s.more)||!d.open)return;
    menus().forEach(other=>{if(other!==d)other.open=false;});
