@@ -3,7 +3,8 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import type {ApiResult} from '@/types/crefans';
 import {platformRequest} from '@/lib/api/platform';
 export type ChatMessage={id:string;body:string;nickname:string;isCreator:boolean;createdAt:string;isPrivate?:boolean};
-type Room={items:ChatMessage[];nextCursor:string|null;name:string;isOwner:boolean;nickname:string;creatorId?:string;enabled:boolean;active:boolean};
+type Room={items:ChatMessage[];nextCursor:string|null;name:string;isOwner:boolean;nickname:string;creatorId?:string;enabled:boolean;active:boolean;blocked?:boolean};
+export type ChatBlock={id:string;nickname:string;blockedAt:string};
 export function useCreatorChat(creatorId?:string){
  const path=creatorId?`/creators/${encodeURIComponent(creatorId)}/chat`:'/studio/chat';
  const [room,setRoom]=useState<Room|null>(null),[loading,setLoading]=useState(true),[sending,setSending]=useState(false),[error,setError]=useState(''),[saving,setSaving]=useState(false);
@@ -37,7 +38,7 @@ export function useCreatorChat(creatorId?:string){
   try{const id=creatorId||room.creatorId;if(!id)return false;
    const r=await platformRequest<ChatMessage>(`/creators/${encodeURIComponent(id)}/chat`,{body});
    if(!mounted.current||v!==version.current)return false;
-   if(!r.success){if(r.errorCode==='CHAT_DISABLED')setRoom(prev=>prev?{...prev,active:false}:prev);setError(r.errorMessage||'메시지를 보내지 못했어요.');return false;}
+   if(!r.success){if(r.errorCode==='CHAT_DISABLED')setRoom(prev=>prev?{...prev,active:false}:prev);if(r.errorCode==='CHAT_BLOCKED')setRoom(prev=>prev?{...prev,blocked:true}:prev);setError(r.errorMessage||'메시지를 보내지 못했어요.');return false;}
    setRoom(prev=>prev?{...prev,items:prev.items.some(m=>m.id===r.data.id)?prev.items:[...prev.items,r.data]}:prev);return true;
   }finally{writing.current=false;if(mounted.current&&v===version.current)setSending(false);}
  }
@@ -67,7 +68,11 @@ export function useCreatorChat(creatorId?:string){
    setRoom(prev=>prev?{...prev,...r.data}:prev);return true;
   }finally{writing.current=false;if(mounted.current&&v===version.current)setSaving(false);}
  }
- return{room,loading,sending,saving,error,send,remove,edit,load,setEnabled:(enabled:boolean)=>setSettings({enabled}),setActive:(active:boolean)=>setSettings({active}),setPrivate};
+ async function report(id:string,reason:string){const r=await platformRequest<{message:string}>(`/creators/${encodeURIComponent(creatorId||room?.creatorId||'')}/chat/${encodeURIComponent(id)}/report`,{reason});if(!mounted.current)return false;if(!r.success){setError(r.errorMessage||'신고하지 못했어요.');return false;}return true;}
+ async function block(id:string){if(!room?.isOwner)return false;const r=await platformRequest<{nickname:string}>(`/studio/chat/${encodeURIComponent(id)}/block`,{});if(!mounted.current)return false;if(!r.success){setError(r.errorMessage||'차단하지 못했어요.');return false;}return true;}
+ async function blocks(){const r=await platformRequest<{items:ChatBlock[]}>('/studio/chat/blocks');return r.success?r.data.items:null;}
+ async function unblock(aliasId:string){const r=await platformRequest<{ok:boolean}>(`/studio/chat/blocks/${encodeURIComponent(aliasId)}`,undefined,'DELETE');if(!r.success){setError(r.errorMessage||'차단을 해제하지 못했어요.');return false;}return true;}
+ return{room,loading,sending,saving,error,send,remove,edit,load,report,block,blocks,unblock,setEnabled:(enabled:boolean)=>setSettings({enabled}),setActive:(active:boolean)=>setSettings({active}),setPrivate};
 }
 
 export function useChatAvailability(creatorId?:string){
