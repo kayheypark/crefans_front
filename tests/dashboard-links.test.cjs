@@ -31,6 +31,9 @@ test('dashboard row links use injected destinations and activity without a desti
   assert.equal(anchors.find(item=>item.props.className==='activity').props.href,'/custom/studio/comments?post=provided');
   assert.equal(anchors.find(item=>item.props.className==='performanceRow').props.href,'/custom/studio/content/provided-post/edit');
   assert.ok(anchors.some(item=>item.props.className==='shortcut'&&item.props.href==='/custom/studio/settings'));
+  const badges=tree.root.findAll(node=>node.props.className==='newBadge');
+  assert.equal(badges.length,1);assert.equal(badges[0].children[0],'NEW');
+  assert.equal(anchors.find(item=>item.findAll(node=>node.props.className==='newBadge').length).props.href,'/custom/studio/questions');
   const staticActivity=tree.root.findAllByType('article').find(item=>item.props.className==='activity');
   assert.equal(staticActivity.findByType('strong').children[0],'이동 없는 활동');
   assert.equal(staticActivity.props.tabIndex,undefined);assert.equal(staticActivity.props.onClick,undefined);

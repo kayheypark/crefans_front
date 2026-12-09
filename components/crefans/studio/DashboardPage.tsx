@@ -22,14 +22,14 @@ function ActivityRow({activity,basePath}:{activity:StudioOverviewModel['activiti
 
 export function DashboardPage({model,basePath}:{model:StudioOverviewModel;basePath:string}){
  const draft=model.tasks.find(task=>task.id==='draft'),tasks=model.tasks.filter(task=>task.id!=='draft'&&task.path!=='withdraw');
- const shortcuts=[{label:'게시물',path:'content',icon:'grid' as const},{label:'댓글',path:'comments',icon:'message' as const},{label:'상점',path:'shop',icon:'chart' as const},{label:'출금 신청',path:'withdraw',icon:'membership' as const},{label:'콩 후원·출금',path:'beans',icon:'coin' as const},{label:'크리에이터 설정',path:'settings',icon:'settings' as const}];
+ const shortcuts=[{label:'게시물',path:'content',icon:'grid' as const},{label:'댓글',path:'comments',icon:'message' as const},{label:'익명 채팅',path:'questions',icon:'message' as const},{label:'출금 신청',path:'withdraw',icon:'membership' as const},{label:'콩 후원·출금',path:'beans',icon:'coin' as const},{label:'크리에이터 설정',path:'settings',icon:'settings' as const}];
  return <div className={s.dashboard}>
   <PageTitle>대시보드</PageTitle>
   <h2 className={s.greeting}><Avatar creator={{name:model.profile.name,image:model.profile.avatar,position:model.profile.avatarPosition}} size={48}/><MarqueeText text={`${model.profile.name}님, 반가워요`}/></h2>
   <div className={s.overview}>
    <section className={s.actions} aria-label="빠른 작업">
     <ActionLink href={`${basePath}/content/new`} className={s.compose}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>새 게시물 작성</ActionLink>
-    <nav className={s.shortcuts} aria-label="빠른 작업 바로가기">{shortcuts.map(shortcut=><Link className={s.shortcut} href={`${basePath}/${shortcut.path}`} key={shortcut.path}><span className={s.shortcutIcon}><NavIcon name={shortcut.icon}/></span><strong>{shortcut.label}</strong><Chevron/></Link>)}</nav>
+    <nav className={s.shortcuts} aria-label="빠른 작업 바로가기">{shortcuts.map(shortcut=><Link className={s.shortcut} data-highlight={shortcut.path==='questions'||undefined} href={`${basePath}/${shortcut.path}`} key={shortcut.path}><span className={s.shortcutIcon}><NavIcon name={shortcut.icon}/></span><span className={s.shortcutLabel}><strong>{shortcut.label}</strong>{shortcut.path==='questions'&&<span className={s.newBadge}>NEW</span>}</span><Chevron/></Link>)}</nav>
     {draft&&<Link className={s.draft} href={`${basePath}/${draft.path}`}><span>{draft.title}</span><Chevron/></Link>}
     {tasks.map(task=><Link className={s.task} key={task.id} href={`${basePath}/${task.path}`}><span><strong>{task.title}</strong>{task.description&&<small>{task.description}</small>}</span><Chevron/></Link>)}
    </section>

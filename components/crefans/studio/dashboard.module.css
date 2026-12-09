@@ -44,3 +44,17 @@ a.activity:hover,.performanceRow:hover{background:var(--cf-color-accentSoft)}
 @media(max-width:767px){.greeting{font-size:20px;margin-bottom:20px}.overview{gap:20px}.shortcuts{gap:10px}.shortcut{gap:10px;padding:14px 12px;min-height:76px}.shortcutIcon svg{width:24px;height:24px}.shortcut>svg{width:14px}.summary{padding:20px}.metricValue{font-size:26px}.metric[data-wide] .metricValue{font-size:32px}.details{gap:26px;margin-top:28px}.activityList,.performanceList{padding:0 12px}.activityDestination{font-size:12px}.activityText p{font-size:13px}.postText small{font-size:12px}}
 @media(max-width:359px){.shortcut{gap:8px;padding:12px 10px}.shortcut>svg{display:none}.summary{padding:16px}.metricValue{font-size:24px}.metric[data-wide] .metricValue{font-size:30px}.activityDestination{font-size:0;gap:0}.activity{gap:10px}}
 @media(prefers-reduced-motion:reduce){.shortcut,.activity,.performanceRow{transition:none}}
+
+.shortcut[data-highlight]{background:var(--cf-color-accentSoft);border-color:var(--cf-color-accent)}
+.shortcut[data-highlight] strong{color:var(--cf-color-accent);font-weight:700}
+.shortcut[data-highlight]:hover{border-color:var(--cf-color-accentHover)}
+.shortcut[data-highlight]{position:relative;overflow:hidden;isolation:isolate}
+.shortcut[data-highlight]::after{content:"";position:absolute;inset:0 auto 0 -60%;width:45%;z-index:-1;background:linear-gradient(105deg,transparent,rgba(255,255,255,.9),transparent);transform:skewX(-20deg);animation:dashboardChatShine 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes dashboardChatShine{0%{left:-60%}55%,100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.shortcut[data-highlight]::after{animation:none;display:none}}
+
+/* 2026-12-09 user request: red NEW badge right of the 익명 채팅 shortcut label. */
+.newBadge{flex:none;padding:1px 6px;border-radius:5px;background:#dc2626;color:#fff;font-size:max(10px,var(--cf-mobile-font-min,0px));font-weight:700;line-height:16px;letter-spacing:.02em}
+/* Keep Korean words whole; the badge drops to the next line instead of splitting the label per character. */
+.shortcutLabel{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.shortcutLabel strong{word-break:keep-all}
