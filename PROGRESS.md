@@ -8099,3 +8099,19 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 구현(CreatorQuestions.tsx, creator-questions.module.css): 스튜디오(소유자)에서 enabled·active 중 하나라도 꺼져 있으면 채팅 위에 반투명+흐림 레이어와 카드(두 항목별 켜짐/꺼짐, '설정 열기' 버튼). 설정 버튼 아래에 검정 말풍선(위쪽 꼬리, 위아래 흔들림, 동작 줄이기 설정 시 정지), 설정 창이 열려 있으면 숨김. 둘 다 켜지면 레이어·말풍선 모두 사라짐. 팬 화면에는 없음.
 - 말풍선 위치: 설정 버튼이 화면 맨 위라 버튼 위쪽에 두면 상단에 가려질 수 있어 버튼 바로 아래에서 위를 가리키게 함(사용자 문구 '위에'는 버튼에 겹쳐 띄우는 뜻으로 해석).
 - 검증: tests/creator-chat.test.cjs 13/13(신규 1: 꺼짐/꺼짐·켜짐/꺼짐·켜짐/켜짐, 설정 열기 시 말풍선 숨김, 방문자 레이어 없음). 대조: 조건을 '사용'만 보게 바꾸면 1건 실패. 실제 컴포넌트+모듈 CSS+디자인 토큰으로 390·1280 정적 렌더 캡처 확인(로그인 실화면 미확인). 개발 배포 front.
+
+### 2026-12-09 운영 배포 guest-open-like-1209 (비회원 공개·비회원 좋아요·채팅 설정 안내)
+- 사용자 지시 "다되면 모두 운영 배포". dev→prod --no-ff 병합(트리=dev): server 0fd4950, front 3225e4c9, admin 42b52f2(문서만, 재배포 안 함). 승격 전 check 3개 통과, prod 에 이번 세션 외 변경 없음.
+- devbox-release.sh api/front guest-open-like-1209 둘 다 exit 0. 새 마이그레이션 1개(posting_guest_visible) 적용 전 DB 전체 덤프.
+- 운영 확인(읽기 전용): 마이그레이션 finished·실패 0, guest_visible 켠 글 0(기본 꺼짐). api/worker/front 새 이미지, api healthy, health 200. 비로그인 PUT 없는 글 like → 403 POST_ACCESS_DENIED(= 비로그인 좋아요 경로가 열림, 인증 401 아님), 비로그인 save 401 유지. 운영 번들에 "비회원에게도 공개"·"여기서 사용설정을 켜세요" 포함.
+- 미확인: 운영 화면 클릭, 실제 게시물 비회원 좋아요(운영 데이터 변경이라 하지 않음). 처리방침의 cf_visitor·IP 해시 반영은 사용자 결정 대기.
+
+### 2026-12-09 내 프로필 채팅 탭
+- 사용자 제보: "익명채팅 기능 켰는데 왜 프로필에서 탭 안늘어나?" 운영 설정은 켜짐/켜짐으로 저장돼 있었고 공개 API(/creators/:id/chat/settings)도 enabled true. 원인: 공개 크리에이터 프로필(CreatorProfilePage)만 채팅 탭을 붙이고, 본인이 보는 내 프로필(/service/me, AccountPages MyProfileContent)은 탭이 피드·미디어·소개로 고정.
+- 수정: MyProfileContent 도 useChatAvailability(본인 크리에이터 id)로 채팅 탭 추가·ProfileQuestions 렌더, 꺼지면 피드로 복귀. 크리에이터가 아닌 회원은 탭 없음.
+- 검증: tests/my-profile-chat-tab.test.cjs 1/1(켜짐 탭·방 렌더, 꺼짐 복귀, 비크리에이터 없음), 고정 탭으로 되돌리면 실패. creator-chat 13/13. 개발 배포 front. 운영은 사용자 지시 후.
+
+### 2026-12-09 피드 비회원 좋아요 말풍선
+- 사용자 요청: "비회원도 좋아요 누를 수 있어요"를 피드 게시물 좋아요 위에 말풍선으로.
+- 구현(SocialPages PostActions, social.module.css .likeHint): signedIn===false·읽기 전용 아님·아직 좋아요 안 누른 글에서 하트 위에 검정 말풍선(아래 꼬리, 위아래 흔들림, 동작 줄이기 시 정지, 클릭 통과). 누르면 사라짐. 회원·signedIn 미정(스튜디오 미리보기 등)에는 없음. 버튼 aria-label 이 이름이라 말풍선은 aria-hidden.
+- 검증: crefans-social 신규 1건(비회원 표시, 좋아요 후 없음, 회원·미정 없음) 통과, 원래 코드로 되돌리면 그 1건만 실패. 같은 파일 기존 실패 10건은 수정 전에도 동일. 실제 PostCard+모듈 CSS 정적 렌더 390 캡처 확인(실화면 미확인). 개발 배포 front.

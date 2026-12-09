@@ -338,3 +338,8 @@ dialog.roomDialog>header{align-items:flex-start;gap:14px;text-align:left;margin-
 
 /* 2026-12-06: PG review-hours notice under the post heading (author and official account only). */
 .reviewHoursNotice{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--cf-color-warningSoft);color:var(--cf-color-textSecondary);font-size:13px;line-height:1.6}
+.postActions .likeHintHost{position:relative}
+.likeHint{position:absolute;bottom:calc(100% + 6px);left:-6px;z-index:2;padding:7px 11px;border-radius:10px;background:#111;color:#fff;font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.18);pointer-events:none;animation:likeHintBounce 1.4s ease-in-out infinite}
+.likeHint::after{content:"";position:absolute;top:100%;left:16px;border:6px solid transparent;border-top-color:#111}
+@keyframes likeHintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){.likeHint{animation:none}}

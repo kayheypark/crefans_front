@@ -44,6 +44,8 @@ import {SocialLinks} from './SocialLinks';
 import {PostMediaTile} from './PostMediaTile';
 import {getPostMedia} from '@/lib/crefans/post-media';
 import {ProfilePhotoDialog} from './ProfilePhotoDialog';
+import {ProfileQuestions} from './CreatorQuestions';
+import {useChatAvailability} from '@/features/creator-chat/useCreatorChat';
 import {FeedEnd,PostCard} from './SocialPages';
 import {DelayedInlineSpinner} from '@/components/ui/DelayedSpinner';
 import c from './creator.module.css';
@@ -253,6 +255,9 @@ function MyProfileContent({model}:{model:ServiceViewModel}){
   const [photos,setPhotos]=useState(false),updatePhotos=model.accountActions.updatePhotos;
   const [libraryOpen,setLibraryOpen]=useState(false);
   useEffect(()=>{if(model.photoLibrary&&typeof window!=='undefined'&&window.location?.hash==='#library')setLibraryOpen(true);},[model.photoLibrary]);
+  // 2026-12-09 user report: 내 프로필 had fixed tabs, so turning anonymous chat on only added 채팅 on the public profile. Same rule here.
+  const chatAvailable=useChatAvailability(model.mode==='mock'?undefined:model.ownCreatorIds?.[0]);
+  useEffect(()=>{if(!chatAvailable)setTab(current=>current==='채팅'?'피드':current);},[chatAvailable]);
   if(collection!==null)return <section className={s.profile}><PageTitle back={<BackButton href={`${basePath}/me`} label="내 프로필로 돌아가기"/>}>{mode==='saved'?'저장한 게시물':'좋아요한 게시물'}</PageTitle>{collectionPosts.length?<div className={s.savedGrid}>{collectionPosts.map(post=><Link href={`${basePath}/post/${post.id}`} key={post.id}>{model.canAccess(post.creatorId,post.requiredRank,post.requiredPlanId)?(post.media?.[0]?.sensitivePhoto?<img src={post.media[0].url} alt="민감 사진" style={{filter:'blur(20px)'}}/>:post.image?<img src={post.image} alt={post.title} style={{objectPosition:post.position}}/>:<div className={s.collectionLocked}><Icon name="card"/><small>텍스트 게시물</small></div>):<div className={s.collectionLocked}><Icon name="lock"/><small>멤버십 전용</small></div>}<span>{post.title}</span></Link>)}</div>:<Empty title={mode==='saved'?'저장한 게시물이 없어요':'좋아요한 게시물이 없어요'} description="피드에서 마음에 드는 게시물을 담아보세요."/>}</section>;
   const ownCreatorId=model.ownCreatorIds?.[0];
   const ownCreator=ownCreatorId?data.creators.find(item=>item.id===ownCreatorId):undefined;
@@ -260,14 +265,14 @@ function MyProfileContent({model}:{model:ServiceViewModel}){
   const ownPosts=data.posts.filter(post=>model.ownCreatorIds?.includes(post.creatorId)||(!!model.viewerId&&post.creatorId===model.viewerId));
   const mediaPosts=ownPosts.filter(post=>getPostMedia(post).length>0);
   const privateFollowing=account.preferences.showFollowing===false;
-  const tabs:[string,number|null][]=[['피드',ownPosts.length],['미디어',mediaPosts.length],['소개',null]];
+  const tabs:[string,number|null][]=[['피드',ownPosts.length],['미디어',mediaPosts.length],...(chatAvailable?[['채팅',null] as [string,null]]:[]),['소개',null]];
   return <div className={c.profile}>
     {updatePhotos&&<ProfilePhotoDialog open={photos} onClose={()=>setPhotos(false)} image={viewer.image} cover={viewer.cover} onSave={updatePhotos}/>}
     {model.photoLibrary&&libraryOpen&&<ProfileLibrary model={model.photoLibrary} onClose={()=>setLibraryOpen(false)}/>}
     <ProfileHeader cover={viewer.cover} onOpenLibrary={model.photoLibrary?()=>setLibraryOpen(true):undefined} onEditPhotos={updatePhotos?()=>setPhotos(true):undefined} person={viewer} handle={viewer.handle} bio={viewer.bio} counts={[{label:'게시물',value:account.stats.posts},{label:'팔로워',private:account.preferences.showFollowers===false,value:account.stats.followers,href:`${basePath}/followers`},{label:'팔로잉',private:privateFollowing,href:`${basePath}/following`,value:<>{following.length}{privateFollowing&&<Icon name="lock" width="12" height="12" aria-label="비공개"/>}</>}]} action={<>{model.tipsVisible===true&&<BeanWalletLink basePath={basePath} className={`${c.coverControl} ${c.coverWallet}`}/>}<ProfileTickets key={model.viewerId} basePath={basePath} live={model.mode==='live'}/>{/* 2026-11-15: a member who is not a creator gets 글쓰기 (public posts, no tips/memberships) instead of the studio dashboard. */}{ownCreatorId?<Link href={`${basePath}/studio`} className={`${c.coverControl} ${c.coverStudio}`}>스튜디오</Link>:<Link href={`${basePath}/studio/content/new`} className={`${c.coverControl} ${c.coverStudio}`}>글쓰기</Link>}<Link href={`${basePath}/settings`} className={`${c.coverControl} ${c.coverSettings}`} aria-label="설정"><Icon name="menu" width="18" height="18" aria-hidden="true"/></Link></>}/>
     {ownCreatorId&&<section className={c.profilePlans} aria-labelledby="my-profile-plans"><h2 id="my-profile-plans">멤버십</h2>{onSale.length?<div className={c.planList}>{onSale.map(plan=><MembershipPlanCard key={plan.id} plan={plan} creator={viewer} compact actionLabel="멤버십 관리" onSelect={()=>router.push(`${basePath}/studio/memberships`)}/>)}</div>:<Empty title="판매 중인 멤버십이 없어요."/>}</section>}
     <div className={c.tabs} aria-label="프로필 내용">{tabs.map(([item,count])=><button key={item} type="button" aria-pressed={tab===item} onClick={()=>setTab(item)}>{item}{count!==null&&<span className={c.tabCount}>{count}</span>}</button>)}</div>
-    {tab==='소개'?<section className={c.about}>{(ownCreator?.about||viewer.bio)?<p>{ownCreator?.about||viewer.bio}</p>:<Empty title="아직 등록된 소개가 없습니다."/>}<SocialLinks links={ownCreator?.links}/></section>:<>
+    {tab==='채팅'&&chatAvailable&&ownCreatorId?<ProfileQuestions creatorId={ownCreatorId} name={viewer.name}/>:tab==='소개'?<section className={c.about}>{(ownCreator?.about||viewer.bio)?<p>{ownCreator?.about||viewer.bio}</p>:<Empty title="아직 등록된 소개가 없습니다."/>}<SocialLinks links={ownCreator?.links}/></section>:<>
       {tab==='피드'?(ownPosts.length?<div className={c.profileFeed}>{ownPosts.map(post=><PostCard key={post.id} post={post} model={model} context={ownPosts}/>)}{!model.feedPaging?.hasMore&&<FeedEnd/>}</div>:<Empty title="아직 게시물이 없어요" description="첫 게시물을 올리면 이곳에 모여요."/>):mediaPosts.length?<div className={c.postGrid}>{mediaPosts.map(post=><PostMediaTile key={post.id} post={post} model={model}/>)}</div>:<Empty title={model.feedPaging?.hasMore?'불러온 게시물에 미디어가 없어요':'아직 미디어가 없어요'} description={model.feedPaging?.hasMore?'더 보기를 눌러 이전 게시물을 확인하세요.':'사진이나 동영상이 담긴 게시물이 올라오면 여기에 모여요.'}/>}
       {model.feedPaging?.hasMore&&<div className={c.profileFeed}><Action variant="secondary" disabled={model.feedPaging.loading} onClick={()=>void model.feedPaging?.loadMore()}>더 보기<DelayedInlineSpinner loading={model.feedPaging.loading}/></Action></div>}
     </>}
