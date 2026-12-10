@@ -62,7 +62,7 @@ export default function ServiceRouter({segments,fallback,visibleIds=[]}:{segment
   case 'post':return <PostDetailPage model={model} id={id} forceLocked={query.get('locked')==='1'}/>;
   // 2026-12-10 user decision: 상점 is a bottom-menu tab (signed-out visitors browse, buying asks to sign in) and
   // 메시지 opens from the notification center, so the message list leads back there.
-  case 'shop':return model.signedIn?<ShopContainer/>:<PublicShop/>;
+  case 'shop':return model.signedIn?<ShopContainer tab/>:<PublicShop/>;
   case 'messages':return <MessagesPage model={model} startWith={query.get('to')||undefined} back={<BackButton href={`${basePath}/notifications`} label="알림으로 돌아가기"/>}/>;
   case 'notifications':return <NotificationsPage model={model}/>;
   case 'me':return <MyProfilePage model={model}/>;
