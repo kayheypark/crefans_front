@@ -3,7 +3,7 @@ import Image from 'next/image';
 import {Avatar} from '@/components/ui/Avatar';
 import s from './navigation-icon.module.css';
 
-export type NavigationIconName='home'|'explore'|'message'|'bell'|'user';
+export type NavigationIconName='home'|'explore'|'message'|'bell'|'user'|'shop';
 
 export function NavigationIcon({name,active=false,size=28}:{name:NavigationIconName;active?:boolean;size?:number}){
   return <Image className={s.icon} data-navigation-icon={name} data-active={active} src={`/brand/navigation/${name}-round-flat-v1.png`} alt="" aria-hidden="true" width={size} height={size} sizes={`${size}px`} loading="eager" draggable={false}/>;

@@ -8,17 +8,25 @@ test('unread badge hides zero and caps only its visible count above99',()=>{
   const node=tree.toJSON();if(text===null)assert.equal(node,null);else{assert.equal(node.children.join(''),text);assert.equal(node.props['aria-hidden'],'true');}act(()=>tree.unmount());
  }
 });
-test('navigation counts incoming unread messages across conversations and unread notifications; updates after read and logout',()=>{
+test('menus show 상점 instead of 메시지; the notification badge counts unread notifications plus incoming messages; updates after read and logout',()=>{
  const previous=global.window;global.window={matchMedia:()=>({matches:false})};
  const Shell=loadShell();
  let tree;const model={signedIn:true,read:['read'],viewer:{name:'팬'},basePath:'/preview',data:{notifications:[{id:'read'},{id:'new'}]},account:{route:{}},accountActions:{logout:async()=>({success:true,data:{message:''}})},messagesByCreator:{a:[{mine:false,unread:true},{mine:true,unread:true},{mine:false,unread:false}],b:[{mine:false,unread:true}]}};
- const render=()=>React.createElement(Shell,{model,active:'feed'},null);
+ const render=(active='feed')=>React.createElement(Shell,{model,active},null);
  const links=path=>tree.root.findAllByType('a').filter(x=>x.props.href===`/preview/${path}`);
+ const menu=name=>tree.root.findByProps({'aria-label':name}).findAllByType('a').map(a=>a.props.href);
  try{
-  act(()=>{tree=create(render());});assert.equal(links('messages').length,2);for(const n of links('messages'))assert.equal(n.props['aria-label'],'메시지, 읽지 않은 2개');for(const n of links('notifications'))assert.equal(n.props['aria-label'],'알림, 읽지 않은 1개');
-  model.messagesByCreator={a:Array.from({length:125},()=>({mine:false,unread:true}))};act(()=>tree.update(render()));for(const n of links('messages')){assert.equal(n.props['aria-label'],'메시지, 읽지 않은 125개');assert.equal(n.findByProps({'aria-hidden':'true'}).children.join(''),'99+');}
-  model.read=['read','new'];model.messagesByCreator={a:[{mine:false,unread:false}]};act(()=>tree.update(render()));for(const n of [...links('messages'),...links('notifications')])assert.equal(n.findAllByProps({'aria-hidden':'true'}).length,0);
-  model.signedIn=false;model.read=[];model.messagesByCreator={a:[{mine:false,unread:true}]};act(()=>tree.update(render()));for(const n of [...links('messages'),...links('notifications')])assert.equal(n.findAllByProps({'aria-hidden':'true'}).length,0);
+  act(()=>{tree=create(render());});
+  for(const name of ['사이드 메뉴','하단 메뉴'])assert.deepEqual(menu(name),['/preview/feed','/preview/explore','/preview/shop','/preview/notifications','/preview/me'],name);
+  assert.equal(links('messages').length,0,'no menu entry opens messages');
+  for(const n of links('shop'))assert.equal(n.props['aria-label'],'상점');
+  assert.equal(links('notifications').length,3,'header bell + two menus');for(const n of links('notifications'))assert.equal(n.props['aria-label'],'알림, 읽지 않은 3개');
+  model.messagesByCreator={a:Array.from({length:125},()=>({mine:false,unread:true}))};act(()=>tree.update(render()));for(const n of links('notifications')){assert.equal(n.props['aria-label'],'알림, 읽지 않은 126개');assert.equal(n.findByProps({'aria-hidden':'true'}).children.join(''),'99+');}
+  model.read=['read','new'];model.messagesByCreator={a:[{mine:false,unread:false}]};act(()=>tree.update(render()));for(const n of links('notifications'))assert.equal(n.findAllByProps({'aria-hidden':'true'}).length,0);
+  // The message screen belongs to the notification center: 알림 stays the current menu there; 상점 is current on the shop.
+  act(()=>tree.update(render('messages')));for(const n of links('notifications').slice(1))assert.equal(n.props['aria-current'],'page');
+  act(()=>tree.update(render('shop')));for(const n of links('shop'))assert.equal(n.props['aria-current'],'page');for(const n of links('notifications'))assert.equal(n.props['aria-current'],undefined);
+  model.signedIn=false;model.read=[];model.messagesByCreator={a:[{mine:false,unread:true}]};act(()=>tree.update(render()));for(const n of links('notifications'))assert.equal(n.findAllByProps({'aria-hidden':'true'}).length,0);
  }finally{if(tree)act(()=>tree.unmount());global.window=previous;}
 });
 test('home reselect scrolls the active mobile or desktop viewport and other screens keep their home link',()=>{

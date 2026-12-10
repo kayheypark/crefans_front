@@ -1,5 +1,8 @@
 'use client';
 import {GuestClaimDialog} from './GuestClaimDialog';
+import {ShopContainer} from './ShopContainer';
+import {PublicShop} from './PublicShop';
+import {BackButton} from '@/components/crefans/BackButton';
 import {FoundingBadgeSettings} from '@/components/service/FoundingBadgeSettings';
 import {FoundingBadgeEventDetail} from '@/components/service/FoundingBadgeEventDetail';
 import {PromotionEventDetail} from '@/components/service/PromotionEventDetail';
@@ -57,7 +60,10 @@ export default function ServiceRouter({segments,fallback,visibleIds=[]}:{segment
   case 'feed':return <FeedPage model={model} latestNotice={common?.bannerNotice??undefined} creatorNotice={common?.creatorHomeBanner??undefined}/>;
   case 'try':return <GuestTrialPage model={model} done={id==='done'} showPromotion={visibleIds.includes('promotion-beans')}/>;
   case 'post':return <PostDetailPage model={model} id={id} forceLocked={query.get('locked')==='1'}/>;
-  case 'messages':return <MessagesPage model={model} startWith={query.get('to')||undefined}/>;
+  // 2026-12-10 user decision: 상점 is a bottom-menu tab (signed-out visitors browse, buying asks to sign in) and
+  // 메시지 opens from the notification center, so the message list leads back there.
+  case 'shop':return model.signedIn?<ShopContainer/>:<PublicShop/>;
+  case 'messages':return <MessagesPage model={model} startWith={query.get('to')||undefined} back={<BackButton href={`${basePath}/notifications`} label="알림으로 돌아가기"/>}/>;
   case 'notifications':return <NotificationsPage model={model}/>;
   case 'me':return <MyProfilePage model={model}/>;
   case 'subscriptions':return <SubscriptionsPage model={model}/>;

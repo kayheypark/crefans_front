@@ -1,5 +1,7 @@
 'use client';
 import {PreviewMembershipCheckout} from './PreviewMembershipCheckout';
+import {ShopCatalog} from '@/components/design-system/ShopCatalog';
+import {BackButton} from '@/components/crefans/BackButton';
 import {FoundingBadgeSettings} from '@/components/service/FoundingBadgeSettings';
 import {FoundingBadgeEventDetail} from '@/components/service/FoundingBadgeEventDetail';
 import {PromotionEventDetail} from '@/components/service/PromotionEventDetail';
@@ -40,7 +42,8 @@ export default function ServiceRouter({segments}:{segments:string[]}){
   case 'beans':return id==='referral'?<BeanReferralPage/>:id==='referral-history'?<ReferralHistoryPage/>:id==='withdraw'?<BeanWithdrawPage finance={finance} basePath={basePath}/>:id==='charges'||id==='history'||id==='tips'?<BeanHistoryPage key={id} kind={id}/>:id==='charge'?<BeanChargePage/>:id?<PreviewBeanPaymentResult success={id==='success'}/>:<BeanWalletPage/>;
   case 'feed':return <FeedPage model={model}/>;
   case 'post':return <PostDetailPage model={model} id={id} forceLocked={query.get('locked')==='1'}/>;
-  case 'messages':return <MessagesPage model={model}/>;
+  case 'shop':return <ShopCatalog/>;
+  case 'messages':return <MessagesPage model={model} back={<BackButton href={`${model.basePath}/notifications`} label="알림으로 돌아가기"/>}/>;
   case 'notifications':return <NotificationsPage model={model}/>;
   case 'me':return <MyProfilePage model={model}/>;
   case 'subscriptions':return <SubscriptionsPage model={model}/>;
