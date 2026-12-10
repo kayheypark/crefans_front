@@ -14,6 +14,7 @@ const ui={
 const {FeedPage,PostDetailPage,PostCard,MessagesPage,NotificationsPage}=loadTypeScript('components/crefans/SocialPages.tsx',{
   './social.module.css':{__esModule:true,default:styles},'./chip-row.module.css':styles,'./dialog-actions.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./text-link.module.css':new Proxy({},{get:(_,key)=>String(key)}),'./ServiceUI':ui,'./Icon':props=>element('svg',{'data-icon':props.name}),
   'next/link':({children,...props})=>element('a',props,children),
+  './NavigationIcon':{NavigationIcon:props=>element('img',{'data-navigation-icon':props.name,alt:''})},
   '@/components/ui/Primitives':{Chip:({selected,children,onClick})=>element('button',{type:'button','aria-pressed':selected,onClick},children),TextAreaField:loadTypeScript('components/ui/Field.tsx',{'./field.module.css':new Proxy({},{get:(_,key)=>String(key)})}).TextAreaField,Dialog:({open,children})=>open?element('dialog',null,children):null},
 });
 const ok={success:true,data:{message:'서버 확인'},errorMessage:null,errorCode:null};
@@ -946,4 +947,25 @@ test('signed-out viewers see the guest like bubble until they like; members neve
   const cases=[[{signedIn:false},1],[{signedIn:false,liked:[open.id]},0],[{signedIn:true},0],[{},0]];
   for(const [over,want] of cases){let tree;act(()=>{tree=create(element(PostCard,{post:open,model:model({data,...over})}));});
     try{assert.equal(hint(tree),want,JSON.stringify(over));if(want)assert.match(JSON.stringify(tree.toJSON()),/비회원도 좋아요 누를 수 있어요/);}finally{act(()=>tree.unmount());}}
+});
+
+test('notification center opens 메시지 (moved out of the menus 2026-12-10) and shows its incoming unread count',()=>{
+  const messagesByCreator={a:[{mine:false,unread:true},{mine:true,unread:true}],b:[{mine:false,unread:true},{mine:false,unread:false}]};
+  const tree=mount(NotificationsPage,{model:model({messagesByCreator})});
+  try{
+    const entry=tree.root.findAll(node=>node.type==='a'&&node.props.href==='/actual-service/messages');
+    assert.equal(entry.length,1);
+    assert.equal(entry[0].props['aria-label'],'메시지, 읽지 않은 2개');
+    assert.equal(entry[0].findAll(node=>node.props['data-navigation-icon']==='message').length,1);
+    assert.equal(entry[0].findByProps({'aria-hidden':'true'}).children.join(''),'2');
+  }finally{close(tree);}
+  const quiet=mount(NotificationsPage,{model:model({messagesByCreator:{a:[{mine:false,unread:false}]}})});
+  try{
+    const entry=quiet.root.findAll(node=>node.type==='a'&&node.props.href==='/actual-service/messages')[0];
+    assert.equal(entry.props['aria-label'],'메시지');assert.equal(entry.findAllByProps({'aria-hidden':'true'}).length,0);
+  }finally{close(quiet);}
+});
+test('message list opened from the notification center carries the given back button',()=>{
+  const tree=mount(MessagesPage,{model:model(),back:element('a',{href:'/actual-service/notifications','aria-label':'알림으로 돌아가기'})});
+  try{assert.equal(tree.root.findAll(node=>node.type==='a'&&node.props.href==='/actual-service/notifications').length,1);}finally{close(tree);}
 });

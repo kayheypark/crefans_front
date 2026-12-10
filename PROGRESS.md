@@ -8127,3 +8127,13 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 수정(CreatorQuestions CreatorRoom 효과, module css .more[data-down]): 하나 열면 나머지 닫기, 바깥 pointerdown·Escape로 닫기, 스레드 안 위쪽 공간이 메뉴 높이보다 작으면 아래로 열기.
 - 실수 기록: 첫 커밋 af04df70 은 테스트 환경(document 없음)에서 13건 실패한 채 dev 에 푸시됨. document 존재 확인을 넣어 14/14 로 복구(다음 커밋).
 - 검증(Playwright, iPhone 13, 비로그인 공개 프로필 채팅): 개발 → 두 번째 메뉴 열면 열린 수 1, 바깥 탭 0, Esc 0. 대조로 운영(수정 전) → 2, 2, 1. 메뉴를 400px로 키워 강제하면 data-down 켜지고 잘림 없음. 크리에이터 본인 화면은 로그인 필요해 직접 확인 안 함(같은 컴포넌트).
+
+## 2026-12-10 하단 메뉴 메시지→상점, 메시지는 알림센터 안으로
+- 사용자 지시: 하단 네비에서 메시지 대신 상점, 기존 메시지 진입은 알림센터 안으로(QA 부서장 수준).
+- 결정·구현:
+  - 팬 사이드바·하단 메뉴 공통 menu(ServiceShell): 홈·탐색하기·상점·알림·내 프로필. 상점 아이콘은 기존 둥근 플랫 계열 색(#1F62F2/#AB96FA)으로 만든 `public/brand/navigation/shop-round-flat-v1.png`(1254px, 쇼핑백).
+  - 새 경로 `/service/shop`(ServiceShell 안, 하단 메뉴 유지): 로그인=ShopContainer, 비로그인=PublicShop(둘러보기, 구매 시 로그인). 기존 `/service/studio/shop`(스튜디오·결제 복귀)은 그대로. 회원용 진입(프로필 커버 이용권, 피드 상점 배너)은 `/service/shop`으로.
+  - 알림 화면 제목 오른쪽에 메시지 버튼(미읽음 배지, aria "메시지, 읽지 않은 N개"). 메시지 목록 제목 옆 "알림으로 돌아가기". 메시지 화면에서는 알림 메뉴가 현재 위치.
+  - 메뉴에서 메시지가 빠져 미읽음이 안 보이는 문제 방지: 알림 배지(헤더 종·메뉴) = 읽지 않은 알림 + 받은 메시지 미읽음.
+  - 목업 `/preview/shop`(ShopCatalog)·화면 카탈로그·preview-pages.md 반영. service-hierarchy.md는 사용자 원문 해시 고정이라 변경하지 않음.
+  - 상점은 녹화 허용 목록 밖(그대로 미녹화), 당겨서 새로고침 대상 아님(결제 입력 보호).

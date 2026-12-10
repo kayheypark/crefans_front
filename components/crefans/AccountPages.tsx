@@ -242,7 +242,7 @@ function ProfileTickets({basePath,live}:{basePath:string;live:boolean}){
     return ()=>{request++;window.removeEventListener('focus',refresh);};
   },[live]);
   const label=count===null?'이용권':count.toLocaleString('ko-KR')+'장';
-  return <Link href={basePath+'/studio/shop'} className={c.coverControl+' '+c.coverWallet+' '+c.coverTickets} aria-label={count===null?'내 AI 이용권':'내 AI 이용권 '+label}>
+  return <Link href={basePath+'/shop'} className={c.coverControl+' '+c.coverWallet+' '+c.coverTickets} aria-label={count===null?'내 AI 이용권':'내 AI 이용권 '+label}>
     <img src="/brand/ai-photo/review/ticket.webp" width={20} height={20} alt=""/><span>{label}</span>
   </Link>;
 }

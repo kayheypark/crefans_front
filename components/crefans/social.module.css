@@ -128,6 +128,7 @@
 .reportReasons{display:grid;gap:8px;margin:0;padding:0;border:0}.reportReasons legend{margin-bottom:8px;font-size:13px;font-weight:600;color:var(--cf-color-textPrimary)}
 
 .notifications{width:100%;max-width:720px;margin:0}
+.notificationActions{display:flex;align-items:center;gap:14px}.messageEntry{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 14px 6px 10px;border:1px solid var(--cf-landing-line);border-radius:999px;color:var(--cf-color-text);font-size:max(13px,var(--cf-mobile-font-min,0px));font-weight:600;background:var(--cf-color-surface)}.messageEntry:hover{background:var(--cf-service-brand-soft)}.messageEntryIcon{position:relative;display:inline-flex}
 .markAll{background:none;border:0;font:inherit;font-size:max(12px,var(--cf-mobile-font-min,0px));color:var(--cf-color-textMuted);padding:8px 0;cursor:pointer}
 .markAll:disabled{color:var(--cf-color-textMuted);cursor:default}
 .notificationFilters{padding-block:4px 20px}
