@@ -7,7 +7,7 @@ import {GuestCosplayBanner} from './GuestCosplayBanner';
 import {usePostExposure} from '@/features/post-views/usePostExposure';
 import {displayTime,displayRelativeTime} from '@/lib/crefans/display-time';
 import {fitFeedPhoto} from '@/lib/crefans/post-media';
-import {rememberSignupPost} from '@/lib/api/funnel';
+import {rememberSignupPost,reportHomeVisit} from '@/lib/api/funnel';
 import {signupHref} from '@/lib/crefans/login-return';
 import {Toast} from '@/components/ui/Toast';
 import {useSnackbarMessage} from '@/components/ui/SnackbarProvider';
@@ -280,6 +280,7 @@ export function FeedEnd(){return <p className={s.feedEnd} role="status">모두 �
 export function FeedPage({model,latestNotice,creatorNotice}:{model:ServiceViewModel;latestNotice?:ServiceNotice;creatorNotice?:ServiceNotice}){
   const {data,basePath}=model;
   const member=model.mode==='live'&&model.signedIn;
+  useEffect(()=>{if(model.mode==='live')reportHomeVisit();},[model.mode]);
   const [localCategory,setLocalCategory]=useState('전체');
   const category=model.feedCategory?.value??localCategory,selectCategory=model.feedCategory?.select??setLocalCategory;
   const [askConsent,setAskConsent]=useState(false),[agreed,setAgreed]=useState(false);

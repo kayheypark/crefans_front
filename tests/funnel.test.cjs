@@ -59,3 +59,13 @@ test('entry source: first page of the tab is remembered and reused; only host, u
 test('signup sends the tab first entry as source',()=>{
  assert.match(fs.readFileSync('features/service/useServiceModel.ts','utf8'),/api(<[^>]*>)?\('\/auth\/signup',\{\.\.\.input,.*referralCode:storedReferral\(\),source:signupSource\(\)\}\)/);// 2026-12-08: signupSource = the tab's first entry + the last pressed member post.
 });
+// 2026-12-10 user request (홈 방문 알림): home_view goes once when the tab's first page is the home feed, with the source fields.
+test('home_view: first page /service/feed sends once with referrer host and utm; a tab that started elsewhere sends nothing',async()=>{
+ const home=load(memory(),{pathname:'/service/feed',referrer:'https://chatgpt.com/c/abc',search:'?utm_source=chatgpt&utm_medium=cpc'});
+ home.reportHomeVisit();home.reportHomeVisit();await new Promise(r=>setImmediate(r));
+ assert.equal(home.calls.length,1);assert.deepEqual(JSON.parse(home.calls[0].options.body),{step:'home_view',referrerHost:'chatgpt.com',utmSource:'chatgpt',utmMedium:'cpc'});
+ const storage=memory(),landing=load(storage,{pathname:'/service/landing-ai-image-generation'});landing.reportFunnelStep('landing_view');
+ const later=load(storage,{pathname:'/service/feed'});later.reportHomeVisit();await new Promise(r=>setImmediate(r));
+ assert.equal(later.calls.length,0,'moving to the feed inside a tab that began on the landing is not a home visit');
+ assert.match(fs.readFileSync('components/crefans/SocialPages.tsx','utf8'),/useEffect\(\(\)=>\{if\(model\.mode==='live'\)reportHomeVisit\(\);\},\[model\.mode\]\);/);
+});
