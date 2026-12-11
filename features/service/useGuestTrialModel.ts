@@ -28,7 +28,7 @@ const reportedReplays=new Set<string>();
 async function reportReplaySession(){const id=await replaySessionId();if(!id||reportedReplays.has(id))return;reportedReplays.add(id);const distinctId=await replayVisitorId();const r=await api<{recorded:boolean}>('/guest/replay-session',{sessionId:id,...(distinctId?{distinctId}:{})});if(!r.success)reportedReplays.delete(id);}
 function markGuestTrial(){try{window.localStorage.setItem(TRIAL_FLAG,'1');}catch{}}
 export type GuestCaption={title:string;body:string;source:'ai'|'template'};
-export type GuestSession={active:boolean;authorId?:string;consentVersion:string;limit:number;postHours:number|null;remaining:number;postRewardClaimed?:boolean;shareRewardClaimed?:boolean;shopRewardClaimed?:boolean;shopReward?:number;heartReward?:number;heartRewardMax?:number;postReward?:number;replayConsentVersion?:string;replayConsented?:boolean};
+export type GuestSession={active:boolean;authorId?:string;consentVersion:string;limit:number;postHours:number|null;remaining:number;postRewardClaimed?:boolean;shareRewardClaimed?:boolean;shopRewardClaimed?:boolean;shopReward?:number;coupangRewardClaimed?:boolean;coupangReward?:number;heartReward?:number;heartRewardMax?:number;postReward?:number;replayConsentVersion?:string;replayConsented?:boolean};
 // 2026-11-23 user decision: guest results always carry the watermark (the server also ignores watermark=false from a guest).
 export function guestAiPhotoEditBody(input:AiPhotoEditInput){const body=aiPhotoEditBody(input);body.append('watermark','true');return body;}
 export function useGuestTrialModel(enabled:boolean){
@@ -59,11 +59,13 @@ export function useGuestTrialModel(enabled:boolean){
  // 2026-11-26 이탈 분석 수정안 E: the trial editor's back button (to the feed) is a step, to check whether visitors leave there.
  const backClick=()=>captureEvent('guest_editor_back',{actor:'guest'});
  // 2026-11-20 user decision: the share reward is paid when the result is shared (share sheet finished or link copied).
+ // 2026-12-11 user decision: the +1 guide's Coupang link pays one credit a day, separate from the costume link.
+ const coupangClick=async()=>{const r=await api<{granted:boolean}>('/guest/ai-photo/coupang-click',{});if(r.success)await refresh();return r.success&&r.data.granted;};
  const shopClick=async()=>{const r=await api<{granted:boolean}>('/guest/ai-photo/shop-click',{});if(r.success)await refresh();return r.success&&r.data.granted;};
  const createResultLink=async(mediaId:string)=>{const r=await api<{code:string}>('/media/result-shares',{mediaId,campaign:rememberEntrySource().utmCampaign});if(!r.success)throw new Error(r.errorMessage||'공유 링크를 만들지 못했어요.');return new URL('/r/'+r.data.code,window.location.origin).href;};
  // 2026-11-21: the server-verified waiting game for visitors (30 hearts → 0.5 credit, 3 a day per browser and network).
  const heartGame=async(input:AiHeartInput)=>{const r=await api<AiHeartResult>('/guest/ai-photo/hearts',input);if(input.action==='finish'&&r.success)await refresh();return r;};
  // 2026-11-21: review instead of the game once a day after a first success (0.5 credit, same daily limit as the game).
  const review={status:()=>api<AiReviewStatus>('/guest/ai-photo/review'),submit:async(input:AiReviewInput)=>{const r=await api<AiReviewResult>('/guest/ai-photo/review',input);if(r.success)await refresh();return r;}};
- return{promptTools:guestPromptTools,session,error,errorCode,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,createResultLink,shopClick,heartGame,review};
+ return{promptTools:guestPromptTools,session,error,errorCode,start,upload,save,aiEdit,refresh,caption,share:reportShare,track,backClick,createResultLink,shopClick,coupangClick,heartGame,review};
 }
