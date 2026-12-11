@@ -1,3 +1,11 @@
+## 2026-12-11 보안점검 잔여 조치 (사용자 "다 진행하라니까", sec-rest 세션)
+- 보고서 8장: /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md, 증거 evidence/rest_*_1211.txt
+- 의존성 886ec7ad: package.json overrides dompurify 3.5.1·postcss 8.5.34·sharp 0.35.6. `npm audit --omit=dev` High 4·Moderate 1 → 0. 테스트 파일별 실패 44개는 변경 전과 같은 목록.
+- **주의:** posthog-js 1.445.1 배포본(dist/module.mjs 등)이 DOMPurify 3.4.13 을 미리 묶고 있어 overrides 로는 화면 번들이 안 바뀐다. posthog-js 1.458.x(3.5.0 내장)로 올려야 해결(PostHog 세션에 요청). PostHog sanitize 설정은 SAFE_FOR_TEMPLATES 미사용.
+- id_token 89ba49c4: 서버가 HttpOnly 로 발급하므로 레거시 useAuthSession 의 토큰 파싱 폴백 제거(서버 실패 시 로그아웃 상태). 레거시 경로는 next.config 리디렉트로 모두 /service 이동, middleware 는 서버에서 쿠키 존재만 확인. 개발 로그인 확인: document.cookie 에 id_token 없음, 로그인 상태 유지.
+- CSP: 강제 안 함. PortOne 런타임 SDK(cdn.portone.io/v2/browser-sdk.js)가 checkout-service·payment-bridge·coretelemetry(*.iamport.co)·service.iamport.kr 를 써서 Report-Only 에 추가(서버 Caddyfile). 결제·본인인증 창 위반 확인 전.
+- 맥 검증용 next build 통과(운영 이미지 아님). devbox 빌드는 SIGSEGV 반복(하드웨어 의심, 공유노트 devbox-instability-1211.md).
+
 ## 2026-12-11 보안점검 조치 운영 배포 (사용자 "배포해")
 - crefans-front:security-1211 (prod c7f818f1) 운영 교체 완료. 교체 후 검사: Node v22.24.0, .next/static 에 www-dev 0건, X-Powered-By 없음, feed·explore·login·beans 200.
 - 같은 날 운영 Caddyfile(재시도·Permissions-Policy·Via/X-Powered-By 제거·CSP Report-Only) 적용, Caddy 2.11.9 교체.
