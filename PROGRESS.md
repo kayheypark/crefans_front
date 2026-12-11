@@ -8156,6 +8156,8 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 ## 2026-12-11 16:9 비율 예시 모델 중앙 정렬
 - 사용자 첨부: 16:9 예시 모델이 왼쪽. 기존 래스터를 built-in image_gen으로 편집, 동일 흰 의상/라일락 배경/피치 원형조명 유지·모델/조명을 중앙에 배치. 768×432 WebP v2로 저장, 공용 AiPhotoRatioPresets에서16:9만 버전경로로 교체(캐시갱신). 나머지비율/크롭계산/선택동작 유지.
 - macOS Mac Chrome390px 실제 컴포넌트 SSR 렌더·5이미지 디코딩·6카드/선택16:9/contain/정확비율 검증 종료0, 캡처육안 중앙확인. 증거 .local/qa-ratio-center/verification.json·mobile390.png, SHA256 6a1cf9cd5569b774c001fd0b234418a262e5b97b2d63ba6e7532582a1aa71a7a. 생성기록 public/brand/ai-photo/ratios/16-9-centered-v2.generation.json. 개발반영 예정, 운영미배포.
+
+- 개발배포 8c51c324(원본31614e27), 2026-12-11 11:49~11:53 KST deploy-dev.sh front 종료0·실패0·빌드/타입검사통과. www-dev 새이미지200·로컬SHA256일치, 실행번들 새경로확인. 실제컴포넌트390px 로컬렌더 및 디코딩/6카드/contain/선택상태 검증통과, 중앙배치캡처육안확인. 로그인운영화면검증/운영배포미실행. 증거 .local/qa-ratio-center.
 - 2026-12-11 기존 회원 본인인증(사용자 "시안대로 개발", 운영 미배포): 설정 › 계정 설정에 '본인인증' 줄(미완료/완료 배지, `account.identityVerified`가 있을 때만), 로그인 후 브라우저 세션당 한 번 안내 모달(`MemberIdentityPrompt`, '나중에'=sessionStorage, 설정·가입·로그인·결제 화면에서는 안 띄움). 공통 `components/crefans/MemberIdentityDialog.tsx`, 인증은 가입과 같은 PASS 창 `verifyIdentity('member-verify')` → 성공 시 bootstrap 새로고침. 서버 서버 PROGRESS 참고. 유예 기한·기한 후 기능 제한은 미결정이라 구현 안 함.
 - 2026-12-11 기존 회원 본인인증 dev 확인: 피드의 '커뮤니티 운영 안내' 모달과 겹쳐 뜨는 문제를 발견해, 다른 dialog가 열려 있으면 닫힐 때까지 기다리도록 수정. 실제 dev(Chrome, 미인증 회원)에서 ①안내 모달 단독 표시 ②'나중에' 후 같은 세션 재방문 시 안 뜸 ③설정 본인인증 '미완료' 배지·같은 모달 열림 확인. 미확인: 실제 PASS 완료 후 '완료' 배지 전환(인증창을 누르지 않음). 관련 테스트 실패(creator-guard 1, crefans-account 4, crefans-events 1, my-profile-posts 3, service-access-state 6, seo-metadata 1, studio-loading 4)는 변경 전 코드에서도 동일, my-profile-actions·loading-rule·profile-media-tab은 전후 모두 200초 안에 끝나지 않음.
 
@@ -8163,3 +8165,7 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자: 다른 세션의 본인인증 안내 모달 헤더 전체를 이미지로. origin/dev788895bd의 MemberIdentityDialog를 독립 작업본 ../crefans_front-identity-header에서 디자인만 보완, 다른 세션 작업본 미수정. 기존 ResultVideoStudio authDialog/result-video.module.css의 꽉찬 이미지·그라데이션·흰 제목·떠있는 닫기 패턴 재사용. 공통Dialog/인증함수/나중에·대기/완료·자동노출조건 유지, 완료모달은 기존형태 유지.
 - 추천/적용 이미지: 연한블루·라벤더 배경, 흰휴대폰+파란체크방패(얼굴촬영/PASS상표/개인정보문서 없음). built-in image_gen 제작,1200×480 WebP·생성기록 public/brand/member-identity-header-v1.*. 안내 모달만 별도CSS로 헤더 전체이미지·흰제목·흰닫기44px·본문20~24px 적용.
 - 검증 macOS/Mac Chrome 실제컴포넌트 SSR 320×568/390×844/1280×900: 헤더/이미지폭=모달폭288/358/420px, 가로넘침없음·모달높이뷰포트내·제목과2CTA확인, 캡처육안확인. 렌더 대역은 next/image→img, CSS Modules는 PostCSS로 파일별이름분리, Dialog SSR에open만 추가. 초기하네스의 CSS Module이름누락/충돌을 수정 후 최종검사 통과(제품문제 아님). 실제 Next빌드/실공급자PASS/배포는 미실행. React 대역4검사(대기닫기차단·오류표시·나중에·성공완료전환)통과. 로컬tsc는 기존PortOne/PostHog누락6건만, 변경파일오류0. diff --check0. 증거 .local/qa-identity-header/{verification.json,preview-*.png,behavior.log,tsc.log}.
+
+## 2026-12-11 이미지 본인인증 안내 운영 승격 준비
+- 사용자 "이거 운영에 배포해": 운영기준78fb3619 위에 기존회원 안내c5751bfd/모달겹침방지0a9ab4fb/이미지디자인c76ac1be만 cherry-pick. 타 dev 기능(OpenAI 픽셀 등) 제외. 필수 서버 member-verify 연결 배포 뒤 프론트 배포. 기존16:9 중앙이미지 유지.
+- 개발실화면320/390/1280 검증 디자인과 이미지파일 일치, 원래 인증기능/나중에/자동노출조건 보존. 운영승격 작업본 React대역4검사 통과. 실제PASS호출0, 공급사실인증완료 미검증. 서버 격리DB·PortOne대역 인증/가입검사2/2 통과. 증거 .local/qa-identity-release/behavior.log와 개발디자인 작업본 .local/qa-identity-header. 운영 api→front 순차배포 예정.
