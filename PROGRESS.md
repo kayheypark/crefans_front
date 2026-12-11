@@ -1,9 +1,8 @@
-## 2026-12-11 보안점검 조치 1·6·9·10번 (사용자 "모두 일괄 진행", 개발 반영·운영 미배포)
-- 보고서: /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md
-- 커밋 34e9c524: axios ^1.22.0(잠금 1.22.0), Dockerfile node:22.24.0-bookworm-slim 고정, next.config poweredByHeader:false, 개발 주소 비교 3곳(identity/inicis, CardMaintenance, ResultVideoStudio)을 NEXT_PUBLIC_DEV_HOST 로 이동. 운영 빌드 변수(~/.crefans/frontend-build.env)에는 넣지 않음 = 운영 번들에서 개발 주소 빠짐. dev compose 에 NEXT_PUBLIC_DEV_HOST=www-dev.crefans.com 추가(백업 compose.yml.bak-devhost-20261211).
-- 남은 개발 주소 2곳(app/r/[code]/page.tsx, app/api/ai-photo-catalog/route.ts)은 서버 전용이라 공개 JS에 안 나감.
-- 검증: tsc 통과. 전체 194개 테스트 파일 중 43개 실패, 변경 전 코드(axios 1.9.0)로 같은 43개를 돌려도 똑같이 실패(기존 실패, 대부분 소스 패턴 검사). dev 컨테이너 Node v22.24.0, X-Powered-By 없음, www-dev 문자열은 변경한 3개 청크에만 있음.
-- PostHog 외부 스크립트(8번): posthog-js/dist/module.full.no-external + disable_external_dependency_loading 로 바꿀 수 있으나 dev 빌드에 PostHog 키가 없어 녹화 동작을 검증할 수 없어 보류.
+## 2026-12-11 보안점검 남은 8번: PostHog 외부 스크립트 제거 (dev 반영·운영 미배포, 사용자 "다 진행")
+
+- 변경(e7028b34 = prod, dev 5c3dd7cd): `lib/analytics/posthog.ts` 가 `posthog-js/full/no-external`(녹화·dead click·exception 확장 내장, 외부 스크립트 로더 없음)을 불러오고 `disable_external_dependency_loading:true`. dist 경로 import 는 PostHog 타입이 달라 tsc 실패 → 패키지가 제공하는 하위 경로(dist/module.d.ts 타입) 사용. 근거 https://posthog.com/docs/libraries/js (확인 2026-12-11).
+- 검증: tests/posthog.test.cjs 21/24(실패 #9·#19·#21 은 변경 전과 동일, 새 기대값은 변경 전 코드에서 8건 실패), tsc 0. 가짜 키 next build → 로컬 브라우저: posthog <script> 0건, 원격 설정은 us-assets …/array/<key>/config JSON fetch(스크립트 아님), rrweb 내장, 외부 로더 정의 0. dev 배포 스모크 0실패(dev 는 키 없어 녹화 미확인).
+- 운영 미배포: devbox 빌드 데이터 손상 반복(server PROGRESS 같은 날짜 항목). 운영 배포 후 확인할 것: us-assets 스크립트 요청 0, us.i.posthog.com /s/·/e/ 녹화 전송 지속, 끊기면 `devbox-release.sh rollback front`.
 ## 2026-12-11 보안점검 조치 운영 배포 (사용자 "배포해")
 - crefans-front:security-1211 (prod c7f818f1) 운영 교체 완료. 교체 후 검사: Node v22.24.0, .next/static 에 www-dev 0건, X-Powered-By 없음, feed·explore·login·beans 200.
 - 같은 날 운영 Caddyfile(재시도·Permissions-Policy·Via/X-Powered-By 제거·CSP Report-Only) 적용, Caddy 2.11.9 교체.
