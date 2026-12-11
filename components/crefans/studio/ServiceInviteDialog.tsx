@@ -26,7 +26,7 @@ export function ServiceInviteDialog({share=true,coupang,onClose,onConfirmed}:{sh
    if(!r.success)throw Error(r.errorMessage);
    setIntent(r.data.intent);
    timer=setTimeout(()=>setRetry(n=>n+1),Math.max(0,r.data.expires-Date.now()));
-  }).catch(()=>{if(active)setMessage('카카오톡 연결을 준비하지 못했어요. 다시 시도해 주세요.');});
+  }).catch(()=>{if(active)setMessage('카카오톡 연결 실패. 다시 시도해 주세요.');});
   return()=>{active=false;clearTimeout(timer);};
  },[retry,share]);
  useEffect(()=>{
