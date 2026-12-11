@@ -17,7 +17,7 @@ ARG NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 ENV NEXT_PUBLIC_POSTHOG_HOST=$NEXT_PUBLIC_POSTHOG_HOST
 ARG NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY=false
 ENV NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY=$NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY
-RUN npm run build
+RUN RAYON_NUM_THREADS=1 TOKIO_WORKER_THREADS=1 npm run build
 # The trace copied the build platform's sharp binaries; fetch the target's lockfile version instead (download only, no emulation).
 ARG TARGETARCH
 RUN cpu=$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "$TARGETARCH") \
