@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-11",
+  "tool": "built-in image_gen",
+  "purpose": "Existing member identity prompt, full-bleed modal header",
+  "promptSummary": "Wide powder blue/lavender matte 3D smartphone and cobalt shield with check, right-center composition, quiet lower/left area for code-rendered title, no lettering or provider branding.",
+  "dimensions": [
+    1200,
+    480
+  ],
+  "sha256": "a63ba811e773c8304d4a8d21e9b97d62327ac278287497afd792f68ec9637d6a"
+}

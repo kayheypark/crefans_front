@@ -2,11 +2,13 @@
 // 2026-12-11 user request (기존 회원 실명인증, 시안대로): members who joined before PASS became required (2026-12-03) verify once.
 // Opened from 설정 › 본인인증 and, once per browser session, after sign-in (MemberIdentityPrompt). Same PASS window as signup.
 import {useEffect,useState} from 'react';
+import Image from 'next/image';
 import {Dialog} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import {Action} from './ServiceUI';
 import type {AccountActionResult} from '@/types/crefans-account';
 import s from './account.module.css';
+import hero from './member-identity-dialog.module.css';
 
 export function MemberIdentityDialog({open,onClose,verified,verify,laterLabel='닫기'}:{open:boolean;onClose:()=>void;verified:boolean;verify:()=>Promise<AccountActionResult>;laterLabel?:string}){
  const [pending,setPending]=useState(false),[error,setError]=useState(''),[done,setDone]=useState(false);
@@ -15,7 +17,7 @@ export function MemberIdentityDialog({open,onClose,verified,verify,laterLabel='�
  if(verified||done)return <Dialog open={open} onClose={close} title="본인인증 완료"><div className={s.dialogBody}>
   <div role="status" className={`${s.identityControl} ${s.identityDone}`}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg>휴대폰 본인인증을 마친 계정이에요</div>
   <DialogActions><Action type="button" onClick={close}>확인</Action></DialogActions></div></Dialog>;
- return <Dialog open={open} onClose={close} title="본인인증을 완료해 주세요"><div className={s.dialogBody}>
+ return <Dialog open={open} onClose={close} title="본인인증을 완료해 주세요" className={hero.identityDialog} illustration={<Image src="/brand/member-identity-header-v1.webp" alt="" width={1200} height={480}/>}><div className={`${s.dialogBody} ${hero.body}`}>
   <p>12월 3일부터 모든 회원이 휴대폰 본인인증을 하고 있어요. 그 전에 가입하셨다면 한 번만 인증해 주세요.</p>
   <ul className={s.identityPoints}><li>만 19세 이상인지 확인해요</li><li>한 사람이 여러 계정을 만들지 않도록 확인해요</li><li>새 창에서 통신사와 인증 방법을 고르면 1분 안에 끝나요</li></ul>
   {error&&<p className={s.error} role="alert">{error}</p>}
