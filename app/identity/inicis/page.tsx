@@ -22,7 +22,7 @@ export default function InicisIdentityPage() {
 
   useEffect(() => {
     const saved = sessionStorage.getItem(identityRequestKey);
-    if (!saved && location.hostname==='www-dev.crefans.com' && !location.search){setDevStart(true);return;}
+    if (!saved && location.hostname===process.env.NEXT_PUBLIC_DEV_HOST && !location.search){setDevStart(true);return;}
     if (!saved) { setMessage('원래 화면에서 본인확인을 다시 시작해 주세요.'); return; }
     const data: IdentityRequest = JSON.parse(saved);
     const query = new URLSearchParams(location.search);
