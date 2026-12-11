@@ -3,7 +3,7 @@ import type {ApiResult} from '@/types/crefans';
 export type IdentityRequest = {storeId:string; channelKey:string; identityVerificationId:string};
 export const identityRequestKey = 'crefans-inicis-request';
 export const identityResultKey = (id:string) => 'crefans-inicis-result:' + id;
-export async function verifyIdentity(purpose:'signup'|'withdrawal-pin'):Promise<ApiResult<{message:string;proof:string;verifiedName?:string;verifiedPhone?:string}>>{
+export async function verifyIdentity(purpose:'signup'|'withdrawal-pin'|'member-verify'):Promise<ApiResult<{message:string;proof:string;verifiedName?:string;verifiedPhone?:string}>>{
  const popup=window.open('about:blank','crefans-pass','width=480,height=720');
  const start=await api<{attemptId:string;state:string;redirectUrl?:string;portOne?:IdentityRequest}>('/identity/start',{purpose});
  if(!start.success){popup?.close();return start;}

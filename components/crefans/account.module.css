@@ -88,3 +88,7 @@
 .stepActions{display:flex;gap:8px;margin-top:8px}
 .stepActions button{flex:1}
 .stepActions button[type=submit]{flex:2}
+/* 2026-12-11 설정 › 본인인증 상태 표시와 기존 회원 본인인증 안내 */
+.identityBadge,.identityBadgeDone{flex:none;font-style:normal;font-size:max(11px,var(--cf-mobile-font-min,0px));line-height:1;padding:5px 8px;border-radius:999px;background:#fff4e0;color:#8a5a00}
+.identityBadgeDone{background:#eff8f3;color:#26674f}
+.identityPoints{margin:0;padding:12px 14px 12px 30px;border-radius:12px;background:var(--cf-landing-soft);display:flex;flex-direction:column;gap:6px;font-size:max(13px,var(--cf-mobile-font-min,0px));line-height:1.5;color:var(--cf-color-textSecondary)}
