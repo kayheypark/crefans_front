@@ -21,15 +21,13 @@ export function BeanExchangeDialog({open,onClose,onGuest,onNotice}:{open:boolean
  useEffect(()=>{if(!open)return;setError('');key.current=crypto.randomUUID();if(signedIn)void load();},[open,signedIn]);// eslint-disable-line react-hooks/exhaustive-deps
  async function exchange(){if(pending)return;setPending(true);setError('');const r=await api<Exchange>('/beans/exchange',{requestId:key.current});setPending(false);if(!r.success){setError(r.errorMessage||'교환을 신청하지 못했어요.');return;}await load();void model?.refresh();onNotice('교환을 신청했어요. 쿠폰이 준비되면 알림으로 알려 드릴게요.');}
  const need=data?.quantity??13,point=data?.pointWon??1000,enough=!!data&&data.promotionBeans>=need;
- return <Dialog open={open} onClose={()=>{if(!pending)onClose();}} title="네이버페이 포인트 교환">
+ return <Dialog open={open} onClose={()=>{if(!pending)onClose();}} title="포인트 교환" className={s.exchangeDialog}>
   <div className={s.exchange}>
-   <div className={s.exchangeHero} aria-hidden="true">
-    <img src="/brand/beans/soft3d-v6/30.png" width={88} height={88} alt=""/>
-    <span className={s.exchangeArrow}>→</span>
-    <span className={s.exchangePoint}><b>P</b><small>네이버페이<br/>포인트</small></span>
+   <div className={s.exchangeHero}>
+    <img src="/brand/beans/npay-1000.jpg" width={104} height={104} alt=""/>
+    <div><small>네이버페이 포인트</small><strong>{won(point)}권</strong></div>
    </div>
    <div className={s.exchangeBalance}><span>보유 이벤트 콩</span><strong>{!signedIn?'로그인 후 확인':data?`${data.promotionBeans.toLocaleString('ko-KR')}콩`:'확인 중…'}</strong></div>
-   <div className={s.exchangeOptions}><div className={s.exchangeOption} aria-label={`이벤트 콩 ${need}콩으로 네이버페이 포인트 ${won(point)} 교환`}><strong>{won(point)}</strong><span><img src="/brand/beans/soft3d-v2/10.png" width={16} height={16} alt=""/>{need}콩</span></div></div>
    {signedIn&&!data&&!error&&<LoadingSpinner/>}
    {data&&data.exchanges.length>0&&<section className={s.exchangeHistory} aria-label="내 교환 내역"><h4>내 교환 내역</h4><ul>{data.exchanges.map(x=><li key={x.id}>
     <div><span data-state={x.status}>{STATUS[x.status]}</span><time dateTime={x.createdAt}>{day(x.createdAt)}</time></div>
@@ -37,15 +35,10 @@ export function BeanExchangeDialog({open,onClose,onGuest,onNotice}:{open:boolean
     {x.couponCode&&<div className={s.exchangeCoupon}><code>{x.couponCode}</code><button type="button" onClick={()=>{void navigator.clipboard?.writeText(x.couponCode!);onNotice('쿠폰번호를 복사했어요.');}}>복사</button></div>}
     {x.status==='rejected'&&x.rejectReason&&<p className={s.exchangeReject}>반려 사유: {x.rejectReason} · 콩은 돌려드렸어요.</p>}
    </li>)}</ul></section>}
-   <ul className={s.exchangeNotes}>
-    <li>이벤트로 받은 콩만 교환할 수 있고, 충전한 콩은 쓰이지 않아요.</li>
-    <li>1인 1회만 교환할 수 있어요. 쿠폰이 준비되면 알림으로 알려 드려요.</li>
-    <li>쿠폰번호는 네이버페이에서 등록해 사용하세요.</li>
-   </ul>
+   <p className={s.exchangeNotes}>이벤트 콩으로 한 번만 교환할 수 있어요.<br/>쿠폰이 준비되면 알림으로 알려드려요.</p>
    {error&&<p role="alert">{error}</p>}
    <DialogActions>
-    <Action variant="secondary" disabled={pending} onClick={onClose}>닫기</Action>
-    {!signedIn?<Action onClick={()=>{onClose();onGuest?.();}}>로그인하고 교환하기</Action>:data?.used?<Action disabled>교환 완료</Action>:<Action disabled={!enough||pending} onClick={()=>void exchange()}>{pending?'신청 중…':enough?`${need}콩 교환하기`:'이벤트 콩이 부족해요'}</Action>}
+    {!signedIn?<Action onClick={()=>{onClose();onGuest?.();}}>로그인하고 교환하기</Action>:data?.used?<Action disabled>교환 완료</Action>:<Action disabled={!enough||pending} onClick={()=>void exchange()}>{pending?'신청 중…':enough?`${need}콩으로 교환 신청`:'이벤트 콩이 부족해요'}</Action>}
    </DialogActions>
   </div>
  </Dialog>;

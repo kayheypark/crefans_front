@@ -36,28 +36,10 @@
 .firstSummary dd{font-weight:600}
 
 /* 2026-12-11 깜짝 이벤트 배너 */
-.eventBanner{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:#03c75a;color:#fff}
-.eventBanner strong{font-size:15px;font-weight:700}
-.eventBadge{flex:none;padding:3px 8px;border-radius:999px;background:#fff;color:#03c75a;font-size:12px;font-weight:700}
-.eventBanner{cursor:pointer;width:100%;border:0;text-align:left;font:inherit}
-.eventBanner:hover{filter:brightness(.96)}
-.eventBanner .eventGo{margin-left:auto;font-size:13px;font-weight:700;opacity:.9}
 .exchange{display:grid;gap:16px}
-.exchangeHero{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#eafaf1,#f4f7ff)}
-.exchangeArrow{font-size:22px;color:#03c75a;font-weight:700}
-.exchangePoint{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:#03c75a;color:#fff;box-shadow:0 6px 16px rgba(3,199,90,.25)}
-.exchangePoint b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#03c75a;font-size:18px}
-.exchangePoint small{font-size:12px;font-weight:700;line-height:1.3}
 .exchangeBalance{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#f5f6f8}
 .exchangeBalance span{font-size:13px;color:#666}
 .exchangeBalance strong{font-size:17px}
-.exchangeOptions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.exchangeOption{display:grid;gap:6px;justify-items:center;padding:14px 8px;border:1.5px solid #e3e5e8;border-radius:12px;background:#fff;font:inherit;cursor:pointer}
-.exchangeOption[aria-checked=true]{border-color:#03c75a;background:#f0fbf5}
-.exchangeOption strong{font-size:15px}
-.exchangeOption span{display:flex;align-items:center;gap:4px;font-size:13px;color:#555}
-.exchangeNotes{margin:0;padding-left:18px;font-size:12px;color:#777;display:grid;gap:4px}
-.exchangeOptions:has(> :only-child){grid-template-columns:1fr}
 .exchangeHistory h4{margin:0 0 8px;font-size:14px}
 .exchangeHistory ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .exchangeHistory li{padding:12px;border:1px solid #e3e5e8;border-radius:12px;display:grid;gap:6px;font-size:13px}
@@ -70,3 +52,17 @@
 .exchangeCoupon code{flex:1;font-size:14px;font-weight:700;letter-spacing:.04em;word-break:break-all}
 .exchangeCoupon button{border:0;border-radius:6px;padding:6px 10px;background:#03c75a;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .exchangeReject{color:#d33}
+
+.eventBanner{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px;border:1px solid #dce5f6;border-radius:16px;background:#f5f8ff;color:#202432;text-align:left;font:inherit;cursor:pointer}
+.eventBanner img{width:64px;height:64px;border-radius:9px;object-fit:contain}
+.eventBanner strong,.eventBanner small,.exchangeHero strong{display:block}
+.eventBanner strong{font-size:17px;line-height:1.4}
+.eventBanner small{margin-top:4px;font-size:13px;color:#566274}
+.eventBanner .eventGo{margin-left:auto;padding-right:4px;color:#63799d;font-size:22px}
+.eventBanner:hover{border-color:#afc4ee}
+dialog.exchangeDialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box}
+.exchangeHero{display:flex;align-items:center;gap:16px}
+.exchangeHero img{width:min(104px,32%);height:auto}
+.exchangeHero small{color:#606977;font-size:14px}
+.exchangeHero strong{margin-top:4px;font-size:28px;line-height:1.2}
+.exchangeNotes{margin:0;color:#626c7a;font-size:13px;line-height:1.55}
