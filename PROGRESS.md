@@ -4,6 +4,10 @@
 - 남은 개발 주소 2곳(app/r/[code]/page.tsx, app/api/ai-photo-catalog/route.ts)은 서버 전용이라 공개 JS에 안 나감.
 - 검증: tsc 통과. 전체 194개 테스트 파일 중 43개 실패, 변경 전 코드(axios 1.9.0)로 같은 43개를 돌려도 똑같이 실패(기존 실패, 대부분 소스 패턴 검사). dev 컨테이너 Node v22.24.0, X-Powered-By 없음, www-dev 문자열은 변경한 3개 청크에만 있음.
 - PostHog 외부 스크립트(8번): posthog-js/dist/module.full.no-external + disable_external_dependency_loading 로 바꿀 수 있으나 dev 빌드에 PostHog 키가 없어 녹화 동작을 검증할 수 없어 보류.
+## 2026-12-11 보안점검 조치 운영 배포 (사용자 "배포해")
+- crefans-front:security-1211 (prod c7f818f1) 운영 교체 완료. 교체 후 검사: Node v22.24.0, .next/static 에 www-dev 0건, X-Powered-By 없음, feed·explore·login·beans 200.
+- 같은 날 운영 Caddyfile(재시도·Permissions-Policy·Via/X-Powered-By 제거·CSP Report-Only) 적용, Caddy 2.11.9 교체.
+- api·콘솔은 devbox docker 디스크 부족으로 빌드 전에 중단, 미반영.
 
 ## 2026-12-09 익명 채팅 신고·작성자 차단·차단 목록 (개발 반영·운영 미배포)
 - 결정(2026-12-09 사용자 "네, 만들어"): 운영 출시 전 보완 4가지 — ① 익명 채팅 기본 꺼짐(설정 행 없는 크리에이터는 enabled/active false, 기존 설정 행은 그대로) ② 누구나 메시지 신고(기존 user_reports, target_type CHAT_MESSAGE, 익명 신고자는 `chat-alias:<별칭 id>`, 대기 중 중복 무시, IP 해시 시간당 10건) ③ 크리에이터가 익명 작성자(방별 별칭) 차단·해제(`creator_chat_aliases.blocked_at`) ④ 관리자 신고 처리 시 메시지 삭제, 콘텐츠 화면 '익명 채팅' 조회·삭제(사유 필수, moderation_actions `chat.removed`·감사 로그).
