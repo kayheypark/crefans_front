@@ -12,6 +12,7 @@ const load=()=>loadTypeScript('components/crefans/studio/ServiceInviteDialog.tsx
 });
 const text=node=>node.children.map(c=>typeof c==='string'?c:text(c)).join('');
 test('Coupang guide link opens a sponsored Partners link with the notice and claims one credit once',async()=>{
+ const sent=[];global.fetch=async(u,o)=>{sent.push(JSON.parse(o.body).where);return{ok:true};};
  const {ServiceInviteDialog}=load();let claims=0;let tree;
  act(()=>{tree=create(h(ServiceInviteDialog,{share:false,coupang:{claim:async()=>{claims++;return true;}},onClose(){},onConfirmed(){}}));});
  const link=tree.root.findByProps({'data-testid':'coupang-guide-link'});
@@ -23,6 +24,7 @@ test('Coupang guide link opens a sponsored Partners link with the notice and cla
  assert.match(text(tree.root.findByType('section')),/이용권 1장을 받았어요!/);
  await act(async()=>{tree.root.findByProps({'data-testid':'coupang-guide-link'}).props.onClick();});
  assert.equal(claims,1,'a second click does not claim again');
+ assert.deepEqual(sent,['guide','guide'],'every click is reported');
 });
 test('without the Coupang reward the dialog keeps only the Kakao share',()=>{
  const {ServiceInviteDialog}=load();let tree;

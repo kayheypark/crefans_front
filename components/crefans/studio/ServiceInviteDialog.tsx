@@ -5,6 +5,7 @@ import {prepareKakaoShare,shareServiceToKakao} from '@/lib/browser/post-share';
 import {Dialog} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import {Action} from '../ServiceUI';
+import {reportCoupangClick} from '@/lib/api/coupang-click';
 import {COSTUME_SHOP_LINKS,COSTUME_SHOP_NOTICE} from '@/lib/crefans/costume-shop-links';
 import s from './ai-photo.module.css';
 
@@ -53,6 +54,7 @@ export function ServiceInviteDialog({share=true,coupang,onClose,onConfirmed}:{sh
   try{await shareServiceToKakao(intent);setWaiting(true);}catch{setMessage('카카오톡을 열지 못했어요. 다시 시도해 주세요.');}
  }
  function openCoupang(){
+  reportCoupangClick('guide');
   if(!coupang||coupangState==='granted')return;
   void coupang.claim().then(paid=>setCoupangState(paid?'granted':'failed'),()=>setCoupangState('failed'));
  }
