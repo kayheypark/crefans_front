@@ -26,7 +26,7 @@ type Props={open:boolean;onClose:()=>void;onGuest?:()=>void;onNotice:(message:st
 export function BeanExchangeDialog(props:Props){
  return props.open?<ExchangeForm {...props}/>:null;
 }
-function ExchangeForm({onClose,onGuest}:Props){
+function ExchangeForm({onClose,onGuest,onNotice}:Props){
  const model=useBeans(),signedIn=!!model?.signedIn;
  const [data,setData]=useState<ExchangeStatus|null>(null),[point,setPoint]=useState(1000);
  const [step,setStep]=useState<'list'|'confirm'|'done'>('list'),[receipt,setReceipt]=useState<Exchange|null>(null);
