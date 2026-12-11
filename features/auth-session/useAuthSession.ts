@@ -8,52 +8,6 @@ import {
 } from "@/utils/auth";
 import { useEffect, useRef, useState } from "react";
 
-// id_token에서 사용자 정보를 파싱하는 함수
-const parseIdToken = (): User | null => {
-  try {
-    const cookies = document.cookie.split(";");
-    const idTokenCookie = cookies.find((cookie) =>
-      cookie.trim().startsWith("id_token="),
-    );
-
-    if (!idTokenCookie) return null;
-
-    const idToken = idTokenCookie.split("=")[1];
-    const base64Url = idToken.split(".")[1];
-    const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-    const jsonPayload = decodeURIComponent(
-      atob(base64)
-        .split("")
-        .map((c) => {
-          return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
-        })
-        .join(""),
-    );
-
-    const tokenData = JSON.parse(jsonPayload);
-
-    return {
-      username: tokenData.preferred_username,
-      attributes: {
-        email: tokenData.email || "",
-        email_verified: tokenData.email_verified || false,
-        preferred_username: tokenData.preferred_username || "",
-        name: tokenData.name || "",
-        sub: tokenData.sub || "",
-        picture: tokenData.picture || undefined,
-        nickname: tokenData.nickname || "",
-        phone_number: tokenData.phone_number || "",
-      },
-      points: 0,
-      isCreator: false,
-      profile: undefined,
-    };
-  } catch (error) {
-    console.error("Error parsing idToken:", error);
-    return null;
-  }
-};
-
 export function useAuthSession() {
   // null: 로그아웃, User: 로그인, undefined: 아직 파싱 전(로딩)
   const [user, setUser] = useState<User | null | undefined>(undefined);
@@ -99,9 +53,8 @@ export function useAuthSession() {
         );
       }
 
-      // 서버 요청 실패 시 토큰에서 파싱
-      const userData = parseIdToken();
-      setUser(userData);
+      // 서버 요청 실패 시 로그아웃 상태로 둔다. id_token 은 HttpOnly 라 화면에서 읽지 않는다(2026-12-11 보안점검 5번).
+      setUser(null);
     };
 
     initializeUser();
@@ -256,9 +209,8 @@ export function useAuthSession() {
       console.log("========================");
     } catch (error) {
       console.error("Failed to refresh user info:", error);
-      // 실패하면 토큰에서 파싱
-      const userData = parseIdToken();
-      setUser(userData);
+      // 실패하면 로그아웃 상태로 둔다(id_token 은 HttpOnly).
+      setUser(null);
     }
   };
 
