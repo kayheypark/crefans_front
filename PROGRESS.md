@@ -8130,3 +8130,7 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 2026-12-11 +1 안내 창 정리(사용자 "텍스트가 너무 많아"): 쿠팡 버튼에 쿠팡 아이콘(coupang-app-icon-v1, 22px). 제목 '이용권 1장 받기'(공유만이면 '친구에게 공유하기', 390px 잘림 해소), 티켓 72px, 문구 압축(카톡 친구 1명에게 보내면 하루 1장 / 나에게·그룹·오픈채팅 제외 / 쿠팡 둘러보면 하루 1장), 파트너스 고지 10px. 개발 배포·390px 캡처 확인. 카카오 연결 실패 문구는 이 캡처 환경에서도 떴고 원인 미확인(기존).
 - 2026-12-11 운영 배포: 쿠팡 +1 안내 5커밋 cherry-pick → front coupang-guide-1211 exit 0(서버 api coupang-guide-1211 먼저).
 - 2026-12-11 쿠팡 클릭 텔레그램 보고 `lib/api/coupang-click.ts`: +1 안내 버튼 guide(매 클릭), CostumeShopCard result(편집 결과·공유 결과 페이지 모두), CoupangFeedBanner banner(교차 출처 위젯이라 창 blur 시 activeElement가 위젯 iframe이면 클릭으로 봄 — 피드·대기 화면·공유 결과 배너 공통). 검증 `tests/coupang-click-report.test.cjs` 2/2, guide 보고 포함 `coupang-guide-reward` 2/2(변경 전 실패). `share-report` 3건 실패는 기존. 개발만.
+
+## 2026-12-11 16:9 비율 예시 모델 중앙 정렬
+- 사용자 첨부: 16:9 예시 모델이 왼쪽. 기존 래스터를 built-in image_gen으로 편집, 동일 흰 의상/라일락 배경/피치 원형조명 유지·모델/조명을 중앙에 배치. 768×432 WebP v2로 저장, 공용 AiPhotoRatioPresets에서16:9만 버전경로로 교체(캐시갱신). 나머지비율/크롭계산/선택동작 유지.
+- macOS Mac Chrome390px 실제 컴포넌트 SSR 렌더·5이미지 디코딩·6카드/선택16:9/contain/정확비율 검증 종료0, 캡처육안 중앙확인. 증거 .local/qa-ratio-center/verification.json·mobile390.png, SHA256 6a1cf9cd5569b774c001fd0b234418a262e5b97b2d63ba6e7532582a1aa71a7a. 생성기록 public/brand/ai-photo/ratios/16-9-centered-v2.generation.json. 개발반영 예정, 운영미배포.

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-11",
+  "tool": "built-in image_gen",
+  "source": "16-9.webp",
+  "prompt": "Keep the same woman, white outfit and lavender studio. Recompose the full-body woman and peach circular light at horizontal center on a 16:9 canvas, balanced side whitespace, no text.",
+  "output": "16-9-centered-v2.webp",
+  "dimensions": [
+    768,
+    432
+  ],
+  "sha256": "6a1cf9cd5569b774c001fd0b234418a262e5b97b2d63ba6e7532582a1aa71a7a"
+}
