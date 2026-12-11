@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Build on the builder's native platform (no emulation for npm ci / next build), run on the target (e.g. linux/amd64).
-FROM --platform=$BUILDPLATFORM node:22-bookworm-slim AS build
+FROM --platform=$BUILDPLATFORM node:22.24.0-bookworm-slim AS build
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package*.json ./
@@ -9,6 +9,8 @@ COPY . .
 ARG NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY=
 ENV NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY=$NEXT_PUBLIC_KAKAO_JAVASCRIPT_KEY
 # PostHog (2026-11-18): an empty key keeps PostHog out of the build output entirely (lib/analytics/posthog.ts).
+ARG NEXT_PUBLIC_DEV_HOST=
+ENV NEXT_PUBLIC_DEV_HOST=$NEXT_PUBLIC_DEV_HOST
 ARG NEXT_PUBLIC_POSTHOG_KEY=
 ENV NEXT_PUBLIC_POSTHOG_KEY=$NEXT_PUBLIC_POSTHOG_KEY
 ARG NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
@@ -25,7 +27,7 @@ RUN cpu=$([ "$TARGETARCH" = amd64 ] && echo x64 || echo "$TARGETARCH") \
  && rm -rf /app/.next/standalone/node_modules/sharp /app/.next/standalone/node_modules/@img \
  && cp -a node_modules/sharp node_modules/@img /app/.next/standalone/node_modules/
 
-FROM node:22-bookworm-slim
+FROM node:22.24.0-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3010
 COPY --from=build --chown=node:node /app/.next/standalone ./

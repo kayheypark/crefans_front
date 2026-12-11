@@ -26,7 +26,8 @@ import {designVariables} from '@/lib/design/tokens';
 import photo from './ai-photo.module.css';
 import s from './result-video.module.css';
 // 2026-12-08: verified-portrait (BytePlus) callback hosts; access itself is the server's ai_video_grants check.
-const PORTRAIT_HOSTS=['crefans.com','www-dev.crefans.com'];
+// Dev host comes from the build (NEXT_PUBLIC_DEV_HOST) so production bundles do not name it (보안점검 2026-12-11 10번).
+const PORTRAIT_HOSTS=['crefans.com',process.env.NEXT_PUBLIC_DEV_HOST];
 
 const presetCards=[{id:null,name:'원본 유지',category:'인물 동작',image:null} as const,...motions];
 

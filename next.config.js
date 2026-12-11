@@ -15,6 +15,8 @@ const legacyRedirects = [
 const nextConfig = {
   // 개발 환경에서 Strict Mode 비활성화 (HTTP 중복 요청 방지)
   reactStrictMode: false,
+  // 보안점검 2026-12-11 6번: no X-Powered-By: Next.js
+  poweredByHeader: false,
   distDir: process.env.CREFANS_E2E === 'true' ? '.next-e2e' : '.next',
   // Runtime images copy only traced files (.next/standalone) plus public and .next/static (infra/platform/Dockerfile).
   output: 'standalone',
