@@ -21,7 +21,7 @@ const publicRoutes = [
   "/email-verification",
 ];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Reject missing, unknown or repeated card identities before streaming begins.
