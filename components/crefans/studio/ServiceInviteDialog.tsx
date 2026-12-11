@@ -64,7 +64,7 @@ export function ServiceInviteDialog({share=true,coupang,onClose,onConfirmed}:{sh
   <p role="status">{waiting?'친구에게 전송됐는지 확인하고 있어요…':message}</p></>}
   {coupang&&<div className={s.coupangGuide}>
    <p>쿠팡 링크를 열어 둘러보면 하루 한 번 AI 이용권 1장을 드려요.</p>
-   <a className={s.coupangGuideLink} href={COUPANG_GUIDE_LINK} target="_blank" rel="sponsored noopener noreferrer" data-testid="coupang-guide-link" onClick={openCoupang}>쿠팡 링크 보고 이용권 1장 받기</a>
+   <a className={s.coupangGuideLink} href={COUPANG_GUIDE_LINK} target="_blank" rel="sponsored noopener noreferrer" data-testid="coupang-guide-link" onClick={openCoupang}>{/* eslint-disable-next-line @next/next/no-img-element -- small brand icon, same asset as the costume card */}<img src="/brand/coupang-app-icon-v1.jpg" alt="" width={22} height={22}/>쿠팡 링크 보고 이용권 1장 받기</a>
    <p role="status">{coupangState==='granted'?'이용권 1장을 받았어요!':coupangState==='failed'?'오늘은 이미 받았거나 지급하지 못했어요.':''}</p>
    <small>{COSTUME_SHOP_NOTICE}</small>
   </div>}
