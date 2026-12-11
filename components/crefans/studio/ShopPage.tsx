@@ -64,8 +64,8 @@ export function ShopPage({model,basePath,advertising,initialCategory='ai',onGues
  useEffect(()=>{if(beansOn&&new URLSearchParams(window.location.search).get('exchange')==='1')setExchange(true);},[beansOn]);
  return <section className={s.page}><PageTitle back={onGuest||menuTab?undefined:<BackButton href={basePath} label="스튜디오로 돌아가기"/>} action={onGuest?undefined:<button type="button" className={s.historyButton} aria-pressed={tab==='orders'} onClick={()=>setTab(tab==='orders'?'products':'orders')}>구매 내역</button>}>상점</PageTitle><div className={s.tabs}><div className={s.categories} role="group" aria-label="상품 종류"><Chip selected={category==='ai'} onClick={()=>setCategory('ai')}>AI 이용권</Chip>{advertising&&<Chip selected={category==='ads'} onClick={()=>setCategory('ads')}>광고상품</Chip>}</div></div>
  {tab==='products'&&beansOn&&<button type="button" className={s.eventBanner} onClick={()=>setExchange(true)}>
-  <img src="/brand/beans/npay-1000.jpg" width={64} height={64} alt=""/>
-  <span><strong>네이버페이 포인트 교환 신청</strong><small>1000원권 / 13콩</small></span>
+  <img src="/brand/beans/sendbee-1000.jpg" width={64} height={64} alt=""/>
+  <span><strong>네이버페이 포인트 교환 신청</strong><small>1,000원권 / 13콩부터</small></span>
   <span className={s.eventGo} aria-hidden="true">›</span>
  </button>}
  {category==='ads'&&advertising?<AdvertisingPage embedded model={advertising} basePath={basePath} view={tab} onView={setTab}/>:<>
