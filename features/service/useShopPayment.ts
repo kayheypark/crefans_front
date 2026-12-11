@@ -6,6 +6,7 @@ import type {PortOneCardWindow} from '@/lib/api/portone-card-payment';
 import type {ShopOrder} from '@/types/crefans-shop';
 import type {BankTransfer} from '@/types/crefans-payments';
 import {getBankTransfer} from '@/lib/api/payments';
+import {openaiPurchase} from '@/lib/analytics/openai-pixel';
 import {xEvent,xPurchase} from '@/lib/analytics/x-pixel';
 import {usePaymentMethods} from './usePaymentMethods';
 export function useShopPayment(){const query=useSearchParams(),id=query.get('id')||'',paymentKey=query.get('paymentKey'),orderId=query.get('orderId'),amount=query.get('amount'),result=query.get('code')?'fail':query.get('result');const [order,setOrder]=useState<ShopOrder|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[transfer,setTransfer]=useState<BankTransfer|null>(null),running=useRef(false),{methods}=usePaymentMethods();
@@ -24,7 +25,7 @@ export function useShopPayment(){const query=useSearchParams(),id=query.get('id'
  }
  // 2026-11-16: a bank-transfer order has no payment window; its deposit instructions are shown instead.
  if(r.data.method==='bank_transfer'){const t=await getBankTransfer('ai-shop',id);if(t.success)setTransfer(t.data);else setError(t.errorMessage);}},[id]);
- const confirm=useCallback(async()=>{if(running.current||!id||!paymentKey||!orderId||!amount)return;running.current=true;setBusy(true);setError('');try{const r=await api<ShopOrder>(`/studio/shop/orders/${encodeURIComponent(id)}/confirm`,{paymentKey,orderId,amount:Number(amount)});if(r.success){setOrder(r.data);history.replaceState(null,'',`?id=${encodeURIComponent(id)}`);if(r.data.status==='paid')xPurchase(r.data.amount,'shop-'+id);}else setError(r.errorMessage);}catch{setError('결제 결과를 확인 중이에요. 같은 주문으로 다시 확인해 주세요.');}finally{running.current=false;setBusy(false);}},[id,paymentKey,orderId,amount]);
+ const confirm=useCallback(async()=>{if(running.current||!id||!paymentKey||!orderId||!amount)return;running.current=true;setBusy(true);setError('');try{const r=await api<ShopOrder>(`/studio/shop/orders/${encodeURIComponent(id)}/confirm`,{paymentKey,orderId,amount:Number(amount)});if(r.success){setOrder(r.data);history.replaceState(null,'',`?id=${encodeURIComponent(id)}`);if(r.data.status==='paid'){xPurchase(r.data.amount,'shop-'+id);openaiPurchase(r.data.amount,'shop-'+id);}}else setError(r.errorMessage);}catch{setError('결제 결과를 확인 중이에요. 같은 주문으로 다시 확인해 주세요.');}finally{running.current=false;setBusy(false);}},[id,paymentKey,orderId,amount]);
  useEffect(()=>{if(result==='success')void confirm();else void load();},[confirm,load,result]);
  async function pay(){if(running.current)return;running.current=true;xEvent('checkout_start');setBusy(true);setError('');try{if(order?.environment==='portone'){
    if(!cardWindow||!canPay)return;

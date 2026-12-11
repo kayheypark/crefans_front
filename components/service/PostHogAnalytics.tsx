@@ -2,6 +2,7 @@
 import {useEffect,useLayoutEffect} from 'react';
 import {usePathname} from 'next/navigation';
 import {xEvent} from '@/lib/analytics/x-pixel';
+import {openaiEvent} from '@/lib/analytics/openai-pixel';
 import {POSTHOG_KEY,loadPostHog,replayAllowed,replayBlocksPost,replaySessionId,replayVisitorId,setMemberReplay,setReplayRestrictedMedia,syncReplay} from '@/lib/analytics/posthog';
 import {platformRequest} from '@/lib/api/platform';
 import {useOptionalService} from './ServiceProvider';
@@ -27,6 +28,6 @@ export function PostHogAnalytics(){
  const posts=model?.data.posts,ownCreatorIds=model?.ownCreatorIds,viewerId=model?.viewerId;
  useEffect(()=>{if(!member||!posts)return;setReplayRestrictedMedia(posts.filter(post=>replayBlocksPost(post,{ownCreatorIds,viewerId})).flatMap(post=>[...(post.media||[]).map(item=>item.url),post.image].filter(Boolean)));},[member,posts,ownCreatorIds,viewerId]);
  // 2026-11-22: X pixel page views for client-side navigation too (the base code in app/layout.tsx only sees the first load).
- useEffect(()=>{xEvent('page_view');},[pathname]);
+ useEffect(()=>{xEvent('page_view');openaiEvent('page_viewed');},[pathname]);
  return null;
 }

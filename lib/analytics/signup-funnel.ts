@@ -1,4 +1,5 @@
 import {captureEvent,type AnalyticsEvent,type AnalyticsProps} from './posthog';
+import {openaiEvent} from './openai-pixel';
 
 export type SignupOperation='email_send'|'email_verify'|'identity_verify'|'create_account';
 export type SignupBlocker='email_unverified'|'phone_unverified'|'password_short'|'password_mismatch'|'name_missing'|'nickname_missing'|'policies_unavailable'|'terms_missing'|'privacy_missing'|'identity_unverified'|'age_unconfirmed'|'referral_disclosure_missing';
@@ -32,7 +33,7 @@ export function createSignupFunnel(enabled:boolean,send:(name:AnalyticsEvent,pro
    if(!operations.includes(operation))return request();
    const start=now();emit('signup_operation_started',{operation});
    const elapsed=()=>{const ms=Math.max(0,now()-start);return ms<1000?'under_1s':ms<5000?'1_5s':ms<15000?'5_15s':'over_15s';};
-   try{const result=await request();emit(result.success?'signup_operation_succeeded':'signup_operation_failed',{operation,duration_bucket:elapsed(),...(!result.success?{reason:errorCategory(result.errorCode)}:{})});return result;}
+   try{const result=await request();if(result.success&&operation==='create_account')openaiEvent('registration_completed');emit(result.success?'signup_operation_succeeded':'signup_operation_failed',{operation,duration_bucket:elapsed(),...(!result.success?{reason:errorCategory(result.errorCode)}:{})});return result;}
    catch(error){emit('signup_operation_failed',{operation,duration_bucket:elapsed(),reason:'transport_or_unexpected'});throw error;}
   },
  };

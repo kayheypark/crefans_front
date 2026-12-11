@@ -11,7 +11,7 @@ test('xEvent sends only the event id through twq, and is a no-op without the pix
 });
 test('funnel points fire the X events',()=>{
  const read=p=>fs.readFileSync(p,'utf8');
- assert.match(read('components/service/PostHogAnalytics.tsx'),/useEffect\(\(\)=>\{xEvent\('page_view'\);\},\[pathname\]\);/);
+ assert.match(read('components/service/PostHogAnalytics.tsx'),/useEffect\(\(\)=>\{xEvent\('page_view'\);openaiEvent\('page_viewed'\);\},\[pathname\]\);/);
  const guest=read('features/service/useGuestTrialModel.ts');
  assert.match(guest,/captureEvent\('guest_consent_agreed',\{actor:'guest'\}\);xEvent\('trial_start'\);/);assert.match(guest,/captureEvent\('ai_generation_started',props\);xEvent\('ai_photo'\);/);
  assert.match(read('features/service/useStudioModel.ts'),/captureEvent\('ai_generation_started',props\);xEvent\('ai_photo'\);/);
@@ -56,8 +56,8 @@ test('Purchase sends value, KRW and the internal order id only, to the 이용권
 test('Purchase fires only on the approved branch of each payment return',()=>{
  const read=p=>fs.readFileSync(p,'utf8'),count=(s)=>(s.match(/xPurchase\(/g)||[]).length;
  const one=read('features/service/useOneTimePayment.ts'),bean=read('features/service/useBeanPaymentResult.ts'),shop=read('features/service/useShopPayment.ts');
- assert.match(one,/const response=await api<\{message:string\}>\(`\/checkout\/\$\{id\}\/confirm`,body\);if\(response\.success\)\{done\.current=true;input\.current\.paymentKey='';xPurchase\(body\.amount,'checkout-'\+id\);\}/);assert.equal(count(one),1);
- assert.match(bean,/if\(charge\.status==='paid'\)\{\n    done\.current=true;input\.current\.paymentKey='';\n.*\n    if\(success&&body\.paymentKey\)xPurchase\(charge\.amount,'bean-'\+id\);/);assert.equal(count(bean),1);
- assert.match(shop,/if\(r\.success\)\{setOrder\(r\.data\);history\.replaceState\(null,'',`\?id=\$\{encodeURIComponent\(id\)\}`\);if\(r\.data\.status==='paid'\)xPurchase\(r\.data\.amount,'shop-'\+id\);\}else setError/);assert.equal(count(shop),1);
+ assert.match(one,/const response=await api<\{message:string\}>\(`\/checkout\/\$\{id\}\/confirm`,body\);if\(response\.success\)\{done\.current=true;input\.current\.paymentKey='';xPurchase\(body\.amount,'checkout-'\+id\);openaiPurchase\(body\.amount,'checkout-'\+id\);\}/);assert.equal(count(one),1);
+ assert.match(bean,/if\(charge\.status==='paid'\)\{\n    done\.current=true;input\.current\.paymentKey='';\n.*\n    if\(success&&body\.paymentKey\)\{xPurchase\(charge\.amount,'bean-'\+id\);openaiPurchase\(charge\.amount,'bean-'\+id\);\}/);assert.equal(count(bean),1);
+ assert.match(shop,/if\(r\.success\)\{setOrder\(r\.data\);history\.replaceState\(null,'',`\?id=\$\{encodeURIComponent\(id\)\}`\);if\(r\.data\.status==='paid'\)\{xPurchase\(r\.data\.amount,'shop-'\+id\);openaiPurchase\(r\.data\.amount,'shop-'\+id\);\}\}else setError/);assert.equal(count(shop),1);
  assert.match(read('app/layout.tsx'),/<Script id="x-pixel" strategy="afterInteractive">\s*\{X_PIXEL_BASE_CODE\}\s*<\/Script>/);
 });

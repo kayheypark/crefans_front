@@ -9,6 +9,7 @@ import { DelayedSpinner } from "@/components/ui/DelayedSpinner";
 import "antd/dist/reset.css";
 import "./globals.css";
 import { X_PIXEL_BASE_CODE } from "@/lib/analytics/x-pixel";
+import { OPENAI_PIXEL_BASE_CODE } from "@/lib/analytics/openai-pixel";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/seo/site";
 
 // Site-wide search and share defaults (lib/seo/site.ts); public service pages refine them, private ones opt out.
@@ -93,6 +94,12 @@ export default function RootLayout({
         {(
           <Script id="x-pixel" strategy="afterInteractive">
             {X_PIXEL_BASE_CODE}
+          </Script>
+        )}
+        {/* OpenAI Ads measurement pixel (2026-12-11). Empty until OPENAI_PIXEL_ID is set (lib/analytics/openai-pixel.ts). */}
+        {OPENAI_PIXEL_BASE_CODE && (
+          <Script id="openai-pixel" strategy="afterInteractive">
+            {OPENAI_PIXEL_BASE_CODE}
           </Script>
         )}
       </head>
