@@ -247,6 +247,8 @@ export function posthogConfig(pathname:string):Partial<PostHogConfig>{
   // policy's PostHog item; text/attributes stay masked. 2026-11-19 posthog.2: exceptions on too (screen error information, scrubbed below).
   capture_dead_clicks:true,capture_heatmaps:false,capture_exceptions:true,capture_performance:false,disable_surveys:true,
   enable_recording_console_log:false,
+  // Belt and braces with the no-external bundle: never inject a <script> from PostHog's CDN (toolbar/site apps stay off).
+  disable_external_dependency_loading:true,
   disable_session_recording:!replayAllowed(pathname),
   session_recording:{
    maskAllInputs:true,
@@ -261,11 +263,16 @@ export function posthogConfig(pathname:string):Partial<PostHogConfig>{
  };
 }
 
+// 2026-12-11 보안점검 8번: the default build fetched posthog-recorder.js, dead-clicks-autocapture.js, exception-autocapture.js and
+// array/<key>/config.js from us-assets.i.posthog.com at runtime, without SRI. posthog-js/full/no-external (dist/module.full.no-external,
+// typed by dist/module.d.ts so PostHog stays the same type) inlines those extensions
+// (replay, dead clicks, exceptions) into our own bundle and ships no script loader; remote config then comes as JSON (fetch, not a
+// script). https://posthog.com/docs/libraries/js "No external loading, with extensions pre-bundled" (확인일 2026-12-11).
 let client:PostHog|null=null,loading:Promise<PostHog|null>|null=null;
 const pending:[string,Record<string,unknown>][]=[];
 export function loadPostHog(){
  if(!POSTHOG_KEY||typeof window==='undefined')return Promise.resolve(null);
- loading??=import('posthog-js').then(({default:posthog})=>{posthog.init(POSTHOG_KEY,posthogConfig(window.location.pathname));client=posthog;for(const [name,props] of pending.splice(0))posthog.capture(name,props);return posthog;}).catch(()=>null);
+ loading??=import('posthog-js/full/no-external').then(({default:posthog})=>{posthog.init(POSTHOG_KEY,posthogConfig(window.location.pathname));client=posthog;for(const [name,props] of pending.splice(0))posthog.capture(name,props);return posthog;}).catch(()=>null);
  return loading;
 }
 /** The PostHog session (replay) ID of this tab, or null without PostHog (no key, e.g. the dev server). 2026-11-20: the console
