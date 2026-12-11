@@ -1,3 +1,8 @@
+## 2026-12-11 posthog-js 1.445.1 → 1.458.8 (보안점검 1번 잔여, PostHog 세션이 sec-rest 에 넘김)
+- 이유: 1.445.1 배포본이 DOMPurify 3.4.13 을 미리 묶어 overrides 로 안 바뀜. 1.458.8 의 posthog-js/full/no-external(dist/module.full.no-external.js) 안 DOMPurify version="3.5.0".
+- 검증(맥): npm ci 후 tests/posthog.test.cjs 21/24 — 실패 #9·#19·#21 은 1.445.1 에서도 같은 3건(대조). tsc --noEmit 0, npm audit --omit=dev 0, next build 0, .next/static/chunks 의 DOMPurify 버전 문자열 3.5.0 1건뿐·1.445.1/3.4.13 흔적 0.
+- 운영 미배포: devbox 비트 반전 실증으로 운영 배포 보류 중. 운영에 올릴 때 이미지 node_modules·.next 를 맥 원본과 해시 대조, dpkg -V 깨끗, PostHog 녹화 계속 수집 확인 필요.
+
 ## 2026-12-11 보안점검 잔여 조치 (사용자 "다 진행하라니까", sec-rest 세션)
 - 보고서 8장: /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md, 증거 evidence/rest_*_1211.txt
 - 의존성 886ec7ad: package.json overrides dompurify 3.5.1·postcss 8.5.34·sharp 0.35.6. `npm audit --omit=dev` High 4·Moderate 1 → 0. 테스트 파일별 실패 44개는 변경 전과 같은 목록.
