@@ -8,7 +8,7 @@ function load(key,libraryReplay=false){
  if(libraryReplay)process.env.NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY='true';else delete process.env.NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY;
  const calls={required:0,init:[],capture:[],start:0,stop:0},state={started:false};
  const fake={init:(k,config)=>calls.init.push({k,config}),capture:(name,props)=>calls.capture.push([name,props]),sessionRecordingStarted:()=>state.started,startSessionRecording:()=>{calls.start++;state.started=true;},stopSessionRecording:()=>{calls.stop++;state.started=false;}};
- const mocks={get 'posthog-js'(){calls.required++;return{__esModule:true,default:fake};}};
+ const mocks={get 'posthog-js/full/no-external'(){calls.required++;return{__esModule:true,default:fake};}};
  const mod=loadTypeScript('lib/analytics/posthog.ts',mocks);
  if(previous===undefined)delete process.env.NEXT_PUBLIC_POSTHOG_KEY;else process.env.NEXT_PUBLIC_POSTHOG_KEY=previous;
  if(priorLibrary===undefined)delete process.env.NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY;else process.env.NEXT_PUBLIC_POSTHOG_MEMBER_LIBRARY_REPLAY=priorLibrary;
@@ -26,9 +26,10 @@ test('without NEXT_PUBLIC_POSTHOG_KEY posthog-js is never imported and events ar
 test('posthog-js is imported only dynamically by lib/analytics and mounted only in the /service layout',()=>{
  const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
  const sources=['app','components','features','lib','hooks','contexts'].flatMap(walk).filter(f=>/\.(t|j)sx?$/.test(f));
- const users=sources.filter(f=>/['"]posthog-js['"]/.test(fs.readFileSync(f,'utf8'))),mounts=sources.filter(f=>/<PostHogAnalytics\/>/.test(fs.readFileSync(f,'utf8')));
+ const users=sources.filter(f=>/['"]posthog-js(\/[^'"]*)?['"]/.test(fs.readFileSync(f,'utf8'))),mounts=sources.filter(f=>/<PostHogAnalytics\/>/.test(fs.readFileSync(f,'utf8')));
  assert.deepEqual(users,['lib/analytics/posthog.ts']);assert.deepEqual(mounts,['app/service/layout.tsx']);
- const lib=fs.readFileSync('lib/analytics/posthog.ts','utf8');assert.match(lib,/import type \{[^}]*\} from 'posthog-js'/);assert.match(lib,/import\('posthog-js'\)/);
+ const lib=fs.readFileSync('lib/analytics/posthog.ts','utf8');assert.match(lib,/import type \{[^}]*\} from 'posthog-js'/);// 2026-12-11 보안점검 8번: the full bundle with every extension inlined and no external script loader (no us-assets scripts without SRI).
+ assert.match(lib,/import\('posthog-js\/full\/no-external'\)/);assert.doesNotMatch(lib,/import\('posthog-js'\)/);
  assert.doesNotMatch(lib,/phc_/);
 });
 test('service pages render inside a persistent wrapper so Safari replays keep client-navigated pages',()=>{
@@ -47,6 +48,7 @@ test('with a key it initialises once with the hardened config and flushes queued
  assert.equal(c.session_recording.recordBody,false);assert.equal(c.capture_performance,false);assert.equal(c.enable_recording_console_log,false);
  // 2026-11-19: dead clicks on (clicks, masked); exceptions on after privacy posthog.2 named screen error information; console logs off.
  assert.equal(c.capture_dead_clicks,true);assert.equal(c.capture_exceptions,true);
+ assert.equal(c.disable_external_dependency_loading,true);
  assert.deepEqual(c.autocapture,{dom_event_allowlist:['click'],element_allowlist:['a','button']});assert.equal(c.mask_all_text,true);assert.equal(c.mask_all_element_attributes,true);
  assert.deepEqual(calls.capture,[['landing_view',{}],['ai_generation_started',{actor:'guest',mode:'cosplay',kind:'combined',preset_kinds:['background','pose']}]]);
 });
