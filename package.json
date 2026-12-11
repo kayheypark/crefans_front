@@ -44,5 +44,10 @@
     "@types/react-dom": "19.1.11",
     "react-test-renderer": "19.1.10",
     "typescript": "^5.3.3"
+  },
+  "overrides": {
+    "dompurify": "3.5.1",
+    "postcss": "8.5.34",
+    "sharp": "0.35.6"
   }
 }
