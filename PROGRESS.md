@@ -8143,3 +8143,7 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - 사용자: 다른 세션의 본인인증 안내 모달 헤더 전체를 이미지로. origin/dev788895bd의 MemberIdentityDialog를 독립 작업본 ../crefans_front-identity-header에서 디자인만 보완, 다른 세션 작업본 미수정. 기존 ResultVideoStudio authDialog/result-video.module.css의 꽉찬 이미지·그라데이션·흰 제목·떠있는 닫기 패턴 재사용. 공통Dialog/인증함수/나중에·대기/완료·자동노출조건 유지, 완료모달은 기존형태 유지.
 - 추천/적용 이미지: 연한블루·라벤더 배경, 흰휴대폰+파란체크방패(얼굴촬영/PASS상표/개인정보문서 없음). built-in image_gen 제작,1200×480 WebP·생성기록 public/brand/member-identity-header-v1.*. 안내 모달만 별도CSS로 헤더 전체이미지·흰제목·흰닫기44px·본문20~24px 적용.
 - 검증 macOS/Mac Chrome 실제컴포넌트 SSR 320×568/390×844/1280×900: 헤더/이미지폭=모달폭288/358/420px, 가로넘침없음·모달높이뷰포트내·제목과2CTA확인, 캡처육안확인. 렌더 대역은 next/image→img, CSS Modules는 PostCSS로 파일별이름분리, Dialog SSR에open만 추가. 초기하네스의 CSS Module이름누락/충돌을 수정 후 최종검사 통과(제품문제 아님). 실제 Next빌드/실공급자PASS/배포는 미실행. React 대역4검사(대기닫기차단·오류표시·나중에·성공완료전환)통과. 로컬tsc는 기존PortOne/PostHog누락6건만, 변경파일오류0. diff --check0. 증거 .local/qa-identity-header/{verification.json,preview-*.png,behavior.log,tsc.log}.
+
+## 2026-12-11 이미지 본인인증 안내 운영 승격 준비
+- 사용자 "이거 운영에 배포해": 운영기준78fb3619 위에 기존회원 안내c5751bfd/모달겹침방지0a9ab4fb/이미지디자인c76ac1be만 cherry-pick. 타 dev 기능(OpenAI 픽셀 등) 제외. 필수 서버 member-verify 연결 배포 뒤 프론트 배포. 기존16:9 중앙이미지 유지.
+- 개발실화면320/390/1280 검증 디자인과 이미지파일 일치, 원래 인증기능/나중에/자동노출조건 보존. 운영승격 작업본 React대역4검사 통과. 실제PASS호출0, 공급사실인증완료 미검증. 서버 격리DB·PortOne대역 인증/가입검사2/2 통과. 증거 .local/qa-identity-release/behavior.log와 개발디자인 작업본 .local/qa-identity-header. 운영 api→front 순차배포 예정.
