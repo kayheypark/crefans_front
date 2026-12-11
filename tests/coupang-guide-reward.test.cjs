@@ -15,7 +15,7 @@ test('Coupang guide link opens a sponsored Partners link with the notice and cla
  const {ServiceInviteDialog}=load();let claims=0;let tree;
  act(()=>{tree=create(h(ServiceInviteDialog,{share:false,coupang:{claim:async()=>{claims++;return true;}},onClose(){},onConfirmed(){}}));});
  const link=tree.root.findByProps({'data-testid':'coupang-guide-link'});
- assert.match(link.props.href,/^https:\/\/link\.coupang\.com\/a\//);assert.equal(link.props.target,'_blank');assert.match(link.props.rel,/sponsored/);
+ assert.match(link.props.href,/^https:\/\/link\.coupang\.com\/a\//);assert.equal(link.props.target,'_blank');assert.equal(link.findByType('img').props.src,'/brand/coupang-app-icon-v1.jpg');assert.match(link.props.rel,/sponsored/);
  assert.match(text(tree.root.findByType('section')),/쿠팡 파트너스 활동의 일환/);
  assert.equal(tree.root.findByType('section').props['aria-label'],'쿠팡 보고 이용권 받기');
  assert.equal(tree.root.findAllByType('button').filter(b=>text(b).includes('카카오톡')).length,0,'no Kakao share when the share reward is used');
