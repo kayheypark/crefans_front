@@ -1,5 +1,5 @@
 'use client';
-// 2026-12-11 user decision: 프로모션콩 13개 → 네이버페이 포인트 1,000원, 1인 1회. 운영자가 쿠폰번호를 콘솔에 수기 입력하면
+// 2026-12-11 user decision: 프로모션콩 13개 → 네이버페이 포인트 1,000원. 운영자가 쿠폰번호를 콘솔에 수기 입력하면
 // 여기 '내 교환 내역'에 쿠폰번호가 보인다(서버 GET/POST /beans/exchange).
 import {useEffect,useRef,useState} from 'react';
 import {Dialog} from '@/components/ui/Primitives';
@@ -14,7 +14,7 @@ import {useBeans} from '../BeanContext';
 import s from './shop.module.css';
 
 type Exchange={availableAt:string|null;id:string;quantity:number;pointWon:number;status:'requested'|'fulfilled'|'rejected';couponCode:string|null;rejectReason:string|null;createdAt:string};
-type ExchangeStatus={recipient:{name:string;verified:boolean;phone:string|null};estimatedAvailableAt?:string|null;quantity:number;pointWon:number;promotionBeans:number;used:boolean;exchanges:Exchange[]};
+type ExchangeStatus={recipient:{name:string;verified:boolean;phone:string|null};estimatedAvailableAt?:string|null;quantity:number;pointWon:number;promotionBeans:number;exchanges:Exchange[]};
 const won=(n:number)=>`${n.toLocaleString('ko-KR')}원`,day=(d:string)=>new Date(d).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
 const deliveryTime=(at:string)=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(at));
 const STATUS={requested:'신청 접수 · 쿠폰 준비 중',fulfilled:'지급 완료',rejected:'반려'} as const;
@@ -64,7 +64,7 @@ function ExchangeForm({onClose,onGuest,onNotice}:Props){
   {wallet&&<BeanBalanceSummary key={step} wallet={wallet} loading={!!model?.loading} detailsOpen={step==='confirm'} compact/>}
  </section>;
  const enough=!!data&&data.promotionBeans>=cost(point);
- const label=!signedIn?'로그인하고 신청하기':data?.used?'신청 내역 확인':!data?'확인 중…':!enough?'프로모션콩이 부족해요':step==='list'?'선택한 금액권으로 계속':!data.recipient.verified?'본인인증하고 계속':!data.recipient.phone?'휴대폰 번호 확인':'교환 신청';
+ const label=!signedIn?'로그인하고 신청하기':!data?'확인 중…':!enough?'프로모션콩이 부족해요':step==='list'?'선택한 금액권으로 계속':!data.recipient.verified?'본인인증하고 계속':!data.recipient.phone?'휴대폰 번호 확인':'교환 신청';
  const date=step==='done'?receipt?.availableAt:data?.estimatedAvailableAt;
  const title=step==='list'?'포인트 교환 신청':step==='confirm'?'교환 신청 확인':'교환 신청을 접수했어요';
  return <><Dialog open={!phoneOpen} onClose={()=>{if(!busy)onClose();}} title={title} className={s.exchangeDialog+' '+REPLAY_BLOCK_CLASS+(step==='done'?' '+s.exchangeDone:'')}>
@@ -84,9 +84,9 @@ function ExchangeForm({onClose,onGuest,onNotice}:Props){
     {data?.recipient.verified?<>{date&&<div className={s.exchangeSchedule}><small>쿠폰 발송 예정일</small><strong>{deliveryTime(date)} 이후</strong><p>쿠폰은 카카오톡 또는 문자메시지로 보내드려요.</p></div>}<p className={s.exchangeNotes}>신청하면 프로모션콩 {cost(point)}개가 차감돼요.</p></>:<p className={s.exchangeNotes}>교환 신청을 위해 휴대폰 본인인증이 필요해요.</p>}
    </>}
    {step==='done'&&<div className={s.exchangeReceipt}><span aria-hidden="true">✓</span><h3>{title}</h3><p>쿠폰 발송 예정일: <b>{date?day(date):'확인 중'}</b><br/>카카오톡 또는 문자메시지로 보내드려요.</p></div>}
-   {step==='list'&&<p className={s.exchangeNotes}>프로모션콩 전용 · 1인 1회 · 1영업일 후 발송 가능</p>}
+   {step==='list'&&<p className={s.exchangeNotes}>프로모션콩 전용 · 1영업일 후 발송 가능</p>}
    {error&&<p role="alert">{error}</p>}
-   {step==='done'||data?.used?<Action onClick={onClose}>확인</Action>:error&&!data?<Action onClick={()=>void load()}>다시 확인하기</Action>:<Action disabled={busy||(signedIn&&!enough)} onClick={()=>void proceed()}>{busy?'처리 중…':label}</Action>}
+   {step==='done'?<Action onClick={onClose}>확인</Action>:error&&!data?<Action onClick={()=>void load()}>다시 확인하기</Action>:<Action disabled={busy||(signedIn&&!enough)} onClick={()=>void proceed()}>{busy?'처리 중…':label}</Action>}
    {step==='confirm'&&<button type="button" className={s.changeValue} disabled={busy} onClick={()=>setStep('list')}>금액권 다시 선택</button>}
   </div>
  </Dialog>{phoneOpen&&model?.phoneCheck&&<PhoneCheckDialog open check={model.phoneCheck} onClose={()=>setPhoneOpen(false)} onVerified={()=>void load()} intro="쿠폰을 받을 휴대폰 번호를 확인해 주세요."/>}</>;
