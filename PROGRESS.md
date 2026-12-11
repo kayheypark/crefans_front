@@ -8134,3 +8134,5 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 ## 2026-12-11 16:9 비율 예시 모델 중앙 정렬
 - 사용자 첨부: 16:9 예시 모델이 왼쪽. 기존 래스터를 built-in image_gen으로 편집, 동일 흰 의상/라일락 배경/피치 원형조명 유지·모델/조명을 중앙에 배치. 768×432 WebP v2로 저장, 공용 AiPhotoRatioPresets에서16:9만 버전경로로 교체(캐시갱신). 나머지비율/크롭계산/선택동작 유지.
 - macOS Mac Chrome390px 실제 컴포넌트 SSR 렌더·5이미지 디코딩·6카드/선택16:9/contain/정확비율 검증 종료0, 캡처육안 중앙확인. 증거 .local/qa-ratio-center/verification.json·mobile390.png, SHA256 6a1cf9cd5569b774c001fd0b234418a262e5b97b2d63ba6e7532582a1aa71a7a. 생성기록 public/brand/ai-photo/ratios/16-9-centered-v2.generation.json. 개발반영 예정, 운영미배포.
+
+- 개발배포 8c51c324(원본31614e27), 2026-12-11 11:49~11:53 KST deploy-dev.sh front 종료0·실패0·빌드/타입검사통과. www-dev 새이미지200·로컬SHA256일치, 실행번들 새경로확인. 실제컴포넌트390px 로컬렌더 및 디코딩/6카드/contain/선택상태 검증통과, 중앙배치캡처육안확인. 로그인운영화면검증/운영배포미실행. 증거 .local/qa-ratio-center.
