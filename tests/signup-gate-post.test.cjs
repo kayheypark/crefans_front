@@ -25,7 +25,7 @@ test('the gated card shows the author line and signup button, keeps no zoom, and
  const page=fs.readFileSync('components/crefans/SocialPages.tsx','utf8');
  const gate=page.slice(page.indexOf('function SignupGateCover('),page.indexOf('/** My message receipt:'));
  const card=page.slice(page.indexOf('if(post.signupGate)'),page.indexOf('// 2026-11-24: another creator'));
- assert.ok(gate.includes("creator?.name?`${creator.name}님의 게시글`:'회원 게시글'"));
+ assert.ok(gate.includes("creator?.name||'크리에이터'"));
  assert.match(gate,/>회원가입하고 보기<\/Link>/);
  // 2026-12-08 design (시안 A + 왼쪽 아바타, 고정 문구): lock, author avatar left of the name, fixed hint.
  assert.match(gate,/<Icon name="lock"/);assert.match(gate,/<span className=\{s\.signupGateAuthor\}><Avatar creator=\{creator\} size=\{30\}\/><strong>/);
