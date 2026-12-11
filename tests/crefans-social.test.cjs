@@ -767,6 +767,17 @@ test('membership notices show the membership square with the creator badge; othe
   close(none);
 });
 
+test('promotion bean notice shows the full member-facing reason and opens the wallet',()=>{
+  const text='운영자가 프로모션콩 13개를 보냈어요.\n지급 사유: '+'가'.repeat(499)+'끝';
+  const notifications=[{id:'grant',creatorId:null,type:'콩',text,time:'2030-01-01T00:00:00Z',href:'/service/beans'}];
+  const tree=mount(NotificationsPage,{model:model({data:{...data,notifications}})});
+  try{
+    const link=tree.root.findAllByType('a').find(a=>a.props.href==='/service/beans');
+    assert.ok(link.findAllByType('span').some(span=>span.props.children===text));
+    assert.equal(link.findByType('img').props.width,43);
+  }finally{close(tree);}
+});
+
 test('operator-sent AI photo 이용권 notice (2026-11-24): ticket image, its own filter chip, opens the AI photo editor',()=>{
   const notifications=[{id:'g1',creatorId:null,type:'AI 이용권',text:'운영자가 AI 사진 이용권 2.5장을 보냈어요. “이벤트 당첨을 축하해요”',time:'2030-01-01T00:00:00Z',href:'/service/studio/content/new'},{id:'s1',creatorId:null,type:'정산',text:'정산 안내',time:'2030-01-01T00:00:00Z',href:'/service/studio/settlements'}];
   const tree=mount(NotificationsPage,{model:model({data:{...data,notifications}})});
