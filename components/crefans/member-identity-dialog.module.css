@@ -1,0 +1,14 @@
+/* Same image-cover header layout as the video studio's authDialog. */
+dialog.identityDialog{width:min(420px,calc(100vw - 32px));padding:0;border-radius:24px;background:var(--cf-color-surface);overflow:auto}
+dialog.identityDialog>header{position:relative;display:block;isolation:isolate;margin:0;text-align:left}
+dialog.identityDialog>header>div{display:block;width:100%}
+dialog.identityDialog>header img{display:block;width:100%;height:clamp(136px,24dvh,176px);object-fit:cover}
+dialog.identityDialog>header::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(20,35,69,.88),rgba(20,35,69,.12) 66%,transparent);pointer-events:none}
+dialog.identityDialog>header>h2{position:absolute;z-index:1;inset:auto 20px 18px;margin:0;width:auto;max-width:none;color:#fff;font-size:22px;font-weight:700;line-height:1.4;letter-spacing:-.04em;word-break:keep-all}
+dialog.identityDialog>header>h2 [data-marquee]{overflow:visible}
+dialog.identityDialog>header>h2 [data-marquee]>span{width:auto;max-width:100%;white-space:normal;overflow-wrap:normal}
+dialog.identityDialog>header>h2 [data-marquee][data-overflow]>span{animation:none;transform:none}
+dialog.identityDialog>header>button{z-index:2;top:12px;right:12px;width:44px;height:44px;min-height:44px;border-radius:50%;background:rgba(255,255,255,.94);color:var(--cf-color-text)}
+.identityDialog .body{padding:20px 24px 24px}
+.identityDialog .body>p:first-child{margin:0 0 16px;font-size:14px;line-height:1.7;word-break:keep-all}
+@media(max-width:360px){.identityDialog .body{padding:20px}dialog.identityDialog>header>h2{font-size:21px}}
