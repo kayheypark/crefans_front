@@ -43,7 +43,7 @@ test('unknown or missing identity is not replaced with another persons card',asy
 test('card middleware returns real 404 for unknown, missing or repeated identity',()=>{
  const next={next:()=>({status:200}),redirect:()=>({status:302})};
  function Response(body,options){this.body=body;this.status=options.status;}Object.assign(Response,next);
- const {middleware}=loadTypeScript('middleware.ts',{'next/server':{NextResponse:Response}});
+ const {proxy:middleware}=loadTypeScript('proxy.ts',{'next/server':{NextResponse:Response}});
  for(const query of ['','?who=unknown','?who=khpark&who=khpark','?who=khpark&who=unknown'])assert.equal(middleware({nextUrl:new URL('https://business.crefans.com/card'+query)}).status,404);
  assert.equal(middleware({nextUrl:new URL('https://business.crefans.com/card?who=khpark')} ).status,200);
 });

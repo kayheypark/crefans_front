@@ -13,7 +13,7 @@ const scenes = [
   { title: "전용 콘텐츠", headline: "멤버에게 전하는 전용 게시물.", description: "멤버십 전용 콘텐츠로 한 걸음 더 가까워지세요. 공개 게시글과 같은 편안한 화면에서 멤버를 위한 이야기를 이어갑니다." },
 ];
 const noop = () => {};
-const router = { push: noop, replace: noop, refresh: noop, back: noop, forward: noop, prefetch: async () => {} };
+const router = { push: noop, replace: noop, refresh: noop, back: noop, forward: noop, prefetch: async () => {}, bfcacheId: "showcase" };
 
 export default function ServiceShowcase() {
   const [scene, setScene] = useState(0);

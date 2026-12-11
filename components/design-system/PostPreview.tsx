@@ -45,6 +45,7 @@ export default function PostPreview() {
     back: notify,
     forward: notify,
     prefetch: async () => {},
+    bfcacheId: "preview",
   };
   return (
     <Space direction="vertical" size={18} style={{ width: "100%" }}>
