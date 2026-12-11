@@ -23,7 +23,7 @@ export function BeanBalanceSummary({wallet,loading=false,withdrawableBeans,actio
       <div><dt>출금 가능한 콩</dt><dd>{amount(withdrawable)}</dd></div>
     </dl>{slow&&<LoadingSpinner overlay/>}</div>}
     {action}
-    <div className={s.balanceDetails}><AccordionItem title="콩 세부 내역" defaultOpen={detailsOpen}>
+    <div className={s.balanceDetails} data-compact={compact||undefined}><AccordionItem title="콩 세부 내역" defaultOpen={detailsOpen}>
       <ul className={s.balanceTree}>
         <li><div><strong>사용 가능한 콩</strong><span>{amount(available)}</span></div><ul>
           <li><div><span>일반콩</span><span>{amount(purchased)}</span></div></li>
