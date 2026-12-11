@@ -1,7 +1,7 @@
 'use client';
 // 2026-12-11 user request (기존 회원 실명인증, 시안대로): members who joined before PASS became required (2026-12-03) verify once.
 // Opened from 설정 › 본인인증 and, once per browser session, after sign-in (MemberIdentityPrompt). Same PASS window as signup.
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Dialog} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import {Action} from './ServiceUI';
@@ -25,8 +25,16 @@ export function MemberIdentityDialog({open,onClose,verified,verify,laterLabel='�
 
 const PROMPT_KEY='crefans-member-identity-later';
 /** After sign-in, once per browser session, for an account without PASS. Not on pages where a popup would interrupt a flow. */
+// It waits until no other dialog is open (the feed's 커뮤니티 운영 안내 opens first), so two modals never stack.
+const SKIP_SCREENS=['settings','signup','login','reset-password','checkout','payment','billing'];
 export function MemberIdentityPrompt({verified,verify,screen}:{verified:boolean|undefined;verify?:()=>Promise<AccountActionResult>;screen:string}){
- const [open,setOpen]=useState(()=>{try{return typeof window!=='undefined'&&!sessionStorage.getItem(PROMPT_KEY);}catch{return true;}});
- if(verified!==false||!verify||['settings','signup','login','reset-password','checkout','payment','billing'].includes(screen))return null;
+ const [open,setOpen]=useState(false),wanted=verified===false&&!!verify&&!SKIP_SCREENS.includes(screen);
+ useEffect(()=>{
+  if(!wanted||open)return;
+  try{if(sessionStorage.getItem(PROMPT_KEY))return;}catch{}
+  const timer=window.setInterval(()=>{if(!document.querySelector('dialog[open]')){window.clearInterval(timer);setOpen(true);}},700);
+  return()=>window.clearInterval(timer);
+ },[wanted,open]);
+ if(!wanted||!verify)return null;
  return <MemberIdentityDialog open={open} verified={false} verify={verify} laterLabel="나중에" onClose={()=>{try{sessionStorage.setItem(PROMPT_KEY,'1');}catch{}setOpen(false);}}/>;
 }
