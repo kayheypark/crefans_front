@@ -17,7 +17,7 @@ test('Coupang guide link opens a sponsored Partners link with the notice and cla
  const link=tree.root.findByProps({'data-testid':'coupang-guide-link'});
  assert.match(link.props.href,/^https:\/\/link\.coupang\.com\/a\//);assert.equal(link.props.target,'_blank');assert.equal(link.findByType('img').props.src,'/brand/coupang-app-icon-v1.jpg');assert.match(link.props.rel,/sponsored/);
  assert.match(text(tree.root.findByType('section')),/쿠팡 파트너스 활동의 일환/);
- assert.equal(tree.root.findByType('section').props['aria-label'],'쿠팡 보고 이용권 받기');
+ assert.equal(tree.root.findByType('section').props['aria-label'],'이용권 1장 받기');
  assert.equal(tree.root.findAllByType('button').filter(b=>text(b).includes('카카오톡')).length,0,'no Kakao share when the share reward is used');
  await act(async()=>{link.props.onClick();});
  assert.match(text(tree.root.findByType('section')),/이용권 1장을 받았어요!/);
@@ -28,5 +28,5 @@ test('without the Coupang reward the dialog keeps only the Kakao share',()=>{
  const {ServiceInviteDialog}=load();let tree;
  act(()=>{tree=create(h(ServiceInviteDialog,{onClose(){},onConfirmed(){}}));});
  assert.equal(tree.root.findAllByProps({'data-testid':'coupang-guide-link'}).length,0);
- assert.equal(tree.root.findByType('section').props['aria-label'],'이 서비스 친구에게 공유하기');
+ assert.equal(tree.root.findByType('section').props['aria-label'],'친구에게 공유하기');
 });

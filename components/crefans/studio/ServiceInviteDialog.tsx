@@ -56,17 +56,17 @@ export function ServiceInviteDialog({share=true,coupang,onClose,onConfirmed}:{sh
   if(!coupang||coupangState==='granted')return;
   void coupang.claim().then(paid=>setCoupangState(paid?'granted':'failed'),()=>setCoupangState('failed'));
  }
- return <Dialog open onClose={onClose} title={share?'이 서비스 친구에게 공유하기':'쿠팡 보고 이용권 받기'}><div className={s.shareRewardDone}>
+ return <Dialog open onClose={onClose} title={share&&!coupang?'친구에게 공유하기':'이용권 1장 받기'}><div className={`${s.shareRewardDone} ${s.inviteCompact}`}>
   {/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}
-  <img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/>
-  {share&&<><p>카카오톡으로 친구 한 명에게 크레팬스를 보내세요. 1:1 전송이 확인되면 하루 한 번 AI 이용권 1장을 드려요.</p>
-  <small>나에게 보내기·그룹 채팅·오픈채팅은 제외돼요.</small>
+  <img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={72} height={72}/>
+  {share&&<><p>카톡 친구 1명에게 보내면 하루 1장</p>
+  <small>나에게·그룹·오픈채팅 제외</small>
   <p role="status">{waiting?'친구에게 전송됐는지 확인하고 있어요…':message}</p></>}
   {coupang&&<div className={s.coupangGuide}>
-   <p>쿠팡 링크를 열어 둘러보면 하루 한 번 AI 이용권 1장을 드려요.</p>
+   <p>쿠팡 둘러보면 하루 1장</p>
    <a className={s.coupangGuideLink} href={COUPANG_GUIDE_LINK} target="_blank" rel="sponsored noopener noreferrer" data-testid="coupang-guide-link" onClick={openCoupang}>{/* eslint-disable-next-line @next/next/no-img-element -- small brand icon, same asset as the costume card */}<img src="/brand/coupang-app-icon-v1.jpg" alt="" width={22} height={22}/>쿠팡 링크 보고 이용권 1장 받기</a>
-   <p role="status">{coupangState==='granted'?'이용권 1장을 받았어요!':coupangState==='failed'?'오늘은 이미 받았거나 지급하지 못했어요.':''}</p>
-   <small>{COSTUME_SHOP_NOTICE}</small>
+   <p role="status">{coupangState==='granted'?'이용권 1장을 받았어요!':coupangState==='failed'?'오늘은 이미 받았어요.':''}</p>
+   <small className={s.coupangNotice}>{COSTUME_SHOP_NOTICE}</small>
   </div>}
  </div><DialogActions><Action type="button" variant="secondary" onClick={onClose}>닫기</Action>
  {!share?null:message&&!intent?<Action type="button" onClick={()=>setRetry(n=>n+1)}>다시 연결하기</Action>:<Action type="button" disabled={!intent||waiting} onClick={()=>void send()}>카카오톡으로 친구에게 보내기</Action>}
