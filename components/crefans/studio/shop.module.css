@@ -34,3 +34,8 @@
 .firstPack{max-width:760px;border:2px solid var(--cf-color-accent);border-radius:16px;padding:16px;display:grid;gap:4px}.firstPack .productRow,.firstPack>div{border-top:0;padding:8px 0}.firstPack>button{width:100%;min-height:48px}
 .firstBadge{justify-self:start;font-size:12px;font-weight:700;color:var(--cf-color-accent);background:var(--cf-color-accentSoft);border-radius:6px;padding:4px 8px}
 .firstSummary dd{font-weight:600}
+
+/* 2026-12-11 깜짝 이벤트 배너 */
+.eventBanner{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:#03c75a;color:#fff}
+.eventBanner strong{font-size:15px;font-weight:700}
+.eventBadge{flex:none;padding:3px 8px;border-radius:999px;background:#fff;color:#03c75a;font-size:12px;font-weight:700}
