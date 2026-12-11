@@ -14,15 +14,15 @@ type Exchange={availableAt:string|null;id:string;quantity:number;pointWon:number
 type ExchangeStatus={estimatedAvailableAt?:string|null;quantity:number;pointWon:number;promotionBeans:number;used:boolean;exchanges:Exchange[]};
 const won=(n:number)=>`${n.toLocaleString('ko-KR')}원`,day=(d:string)=>new Date(d).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'});
 const deliveryTime=(at:string)=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(at));
-const STATUS={requested:'쿠폰 준비 중',fulfilled:'지급 완료',rejected:'반려'} as const;
+const STATUS={requested:'신청 접수 · 쿠폰 준비 중',fulfilled:'지급 완료',rejected:'반려'} as const;
 
 export function BeanExchangeDialog({open,onClose,onGuest,onNotice}:{open:boolean;onClose:()=>void;onGuest?:()=>void;onNotice:(message:string)=>void}){
  const model=useBeans(),signedIn=!!model?.signedIn,[data,setData]=useState<ExchangeStatus|null>(null),[error,setError]=useState(''),[pending,setPending]=useState(false),key=useRef('');
  async function load(){const r=await api<ExchangeStatus>('/beans/exchange');if(r.success)setData(r.data);else setError(r.errorMessage||'교환 정보를 불러오지 못했어요.');}
  useEffect(()=>{if(!open)return;setError('');key.current=crypto.randomUUID();if(signedIn)void load();},[open,signedIn]);// eslint-disable-line react-hooks/exhaustive-deps
- async function exchange(){if(pending)return;setPending(true);setError('');const r=await api<Exchange>('/beans/exchange',{requestId:key.current});setPending(false);if(!r.success){setError(r.errorMessage||'교환을 신청하지 못했어요.');return;}await load();void model?.refresh();onNotice('교환을 신청했어요. 쿠폰이 준비되면 알림으로 알려 드릴게요.');}
+ async function exchange(){if(pending)return;setPending(true);setError('');const r=await api<Exchange>('/beans/exchange',{requestId:key.current});if(!r.success){setPending(false);setError(r.errorMessage||'교환을 신청하지 못했어요.');return;}await load();setPending(false);void model?.refresh();onNotice('교환을 신청했어요. 쿠폰이 준비되면 알림으로 알려 드릴게요.');}
  const need=data?.quantity??13,point=data?.pointWon??1000,enough=!!data&&data.promotionBeans>=need;
- return <Dialog open={open} onClose={()=>{if(!pending)onClose();}} title="포인트 교환" className={s.exchangeDialog}>
+ return <Dialog open={open} onClose={()=>{if(!pending)onClose();}} title="포인트 교환 신청" className={s.exchangeDialog}>
   <div className={s.exchange}>
    <div className={s.exchangeHero}>
     <img src="/brand/beans/npay-1000.jpg" width={104} height={104} alt=""/>
@@ -40,7 +40,7 @@ export function BeanExchangeDialog({open,onClose,onGuest,onNotice}:{open:boolean
    <p className={s.exchangeNotes}>이벤트 콩으로 한 번만 교환할 수 있어요.<br/>쿠폰은 신청 후 1영업일이 지난 뒤 지급해요. 주말·공휴일은 제외해요.{signedIn&&!data?.used&&data?.estimatedAvailableAt&&<><br/>예상 지급 가능 시각 · {deliveryTime(data.estimatedAvailableAt)} (조회 기준, 한국 시간)</>}</p>
    {error&&<p role="alert">{error}</p>}
    <DialogActions>
-    {!signedIn?<Action onClick={()=>{onClose();onGuest?.();}}>로그인하고 교환하기</Action>:data?.used?<Action disabled>교환 완료</Action>:<Action disabled={!enough||pending} onClick={()=>void exchange()}>{pending?'신청 중…':enough?`${need}콩으로 교환 신청`:'이벤트 콩이 부족해요'}</Action>}
+    {!signedIn?<Action onClick={()=>{onClose();onGuest?.();}}>로그인하고 신청하기</Action>:data?.used?<Action disabled>{data.exchanges.some(x=>x.status==='fulfilled')?'쿠폰 지급 완료':'교환 신청 접수됨'}</Action>:<Action disabled={!enough||pending} onClick={()=>void exchange()}>{pending?'신청 중…':enough?`${need}콩으로 교환 신청`:'이벤트 콩이 부족해요'}</Action>}
    </DialogActions>
   </div>
  </Dialog>;

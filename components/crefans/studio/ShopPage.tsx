@@ -65,7 +65,7 @@ export function ShopPage({model,basePath,advertising,initialCategory='ai',onGues
  return <section className={s.page}><PageTitle back={onGuest||menuTab?undefined:<BackButton href={basePath} label="스튜디오로 돌아가기"/>} action={onGuest?undefined:<button type="button" className={s.historyButton} aria-pressed={tab==='orders'} onClick={()=>setTab(tab==='orders'?'products':'orders')}>구매 내역</button>}>상점</PageTitle><div className={s.tabs}><div className={s.categories} role="group" aria-label="상품 종류"><Chip selected={category==='ai'} onClick={()=>setCategory('ai')}>AI 이용권</Chip>{advertising&&<Chip selected={category==='ads'} onClick={()=>setCategory('ads')}>광고상품</Chip>}</div></div>
  {tab==='products'&&beansOn&&<button type="button" className={s.eventBanner} onClick={()=>setExchange(true)}>
   <img src="/brand/beans/npay-1000.jpg" width={64} height={64} alt=""/>
-  <span><strong>네이버페이 포인트 교환</strong><small>이벤트 13콩으로 1,000원권 받기</small></span>
+  <span><strong>네이버페이 포인트 교환 신청</strong><small>이벤트 13콩으로 1,000원권 받기</small></span>
   <span className={s.eventGo} aria-hidden="true">›</span>
  </button>}
  {category==='ads'&&advertising?<AdvertisingPage embedded model={advertising} basePath={basePath} view={tab} onView={setTab}/>:<>
