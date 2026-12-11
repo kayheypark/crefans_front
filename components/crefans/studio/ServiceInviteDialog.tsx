@@ -5,13 +5,20 @@ import {prepareKakaoShare,shareServiceToKakao} from '@/lib/browser/post-share';
 import {Dialog} from '@/components/ui/Primitives';
 import {DialogActions} from '@/components/ui/DialogActions';
 import {Action} from '../ServiceUI';
+import {COSTUME_SHOP_LINKS,COSTUME_SHOP_NOTICE} from '@/lib/crefans/costume-shop-links';
 import s from './ai-photo.module.css';
 
-export function ServiceInviteDialog({onClose,onConfirmed}:{onClose:()=>void;onConfirmed:(paid:boolean)=>void}){
+// 2026-12-11 user decision: the +1 guide also offers "쿠팡 링크 보고 이용권 1장" (once a day, separate from the costume link reward).
+// No general Partners link exists yet, so it reuses the 세일러 코스튬 Partners link.
+const COUPANG_GUIDE_LINK=COSTUME_SHOP_LINKS['80974e'];
+
+export function ServiceInviteDialog({share=true,coupang,onClose,onConfirmed}:{share?:boolean;coupang?:{claim:()=>Promise<boolean>};onClose:()=>void;onConfirmed:(paid:boolean)=>void}){
+ const [coupangState,setCoupangState]=useState<''|'granted'|'failed'>('');
  const [intent,setIntent]=useState(''),[waiting,setWaiting]=useState(false),[retry,setRetry]=useState(0),[message,setMessage]=useState('');
  const confirmed=useRef(onConfirmed);
  confirmed.current=onConfirmed;
  useEffect(()=>{
+  if(!share)return;
   let active=true,timer:ReturnType<typeof setTimeout>;
   setIntent('');setWaiting(false);setMessage('');
   Promise.all([prepareKakaoShare(),platformRequest<{intent:string;expires:number}>('/media/friend-share/intent',{purpose:'service-invite'})]).then(([,r])=>{
@@ -21,7 +28,7 @@ export function ServiceInviteDialog({onClose,onConfirmed}:{onClose:()=>void;onCo
    timer=setTimeout(()=>setRetry(n=>n+1),Math.max(0,r.data.expires-Date.now()));
   }).catch(()=>{if(active)setMessage('카카오톡 연결을 준비하지 못했어요. 다시 시도해 주세요.');});
   return()=>{active=false;clearTimeout(timer);};
- },[retry]);
+ },[retry,share]);
  useEffect(()=>{
   if(!waiting)return;
   let active=true,busy=false,checks=0;
@@ -45,13 +52,23 @@ export function ServiceInviteDialog({onClose,onConfirmed}:{onClose:()=>void;onCo
   setMessage('');
   try{await shareServiceToKakao(intent);setWaiting(true);}catch{setMessage('카카오톡을 열지 못했어요. 다시 시도해 주세요.');}
  }
- return <Dialog open onClose={onClose} title="이 서비스 친구에게 공유하기"><div className={s.shareRewardDone}>
+ function openCoupang(){
+  if(!coupang||coupangState==='granted')return;
+  void coupang.claim().then(paid=>setCoupangState(paid?'granted':'failed'),()=>setCoupangState('failed'));
+ }
+ return <Dialog open onClose={onClose} title={share?'이 서비스 친구에게 공유하기':'쿠팡 보고 이용권 받기'}><div className={s.shareRewardDone}>
   {/* eslint-disable-next-line @next/next/no-img-element -- decorative ticket */}
   <img src="/brand/ai-photo/share-ticket-v1.webp" alt="" width={120} height={120}/>
-  <p>카카오톡으로 친구 한 명에게 크레팬스를 보내세요. 1:1 전송이 확인되면 하루 한 번 AI 이용권 1장을 드려요.</p>
+  {share&&<><p>카카오톡으로 친구 한 명에게 크레팬스를 보내세요. 1:1 전송이 확인되면 하루 한 번 AI 이용권 1장을 드려요.</p>
   <small>나에게 보내기·그룹 채팅·오픈채팅은 제외돼요.</small>
-  <p role="status">{waiting?'친구에게 전송됐는지 확인하고 있어요…':message}</p>
+  <p role="status">{waiting?'친구에게 전송됐는지 확인하고 있어요…':message}</p></>}
+  {coupang&&<div className={s.coupangGuide}>
+   <p>쿠팡 링크를 열어 둘러보면 하루 한 번 AI 이용권 1장을 드려요.</p>
+   <a className={s.coupangGuideLink} href={COUPANG_GUIDE_LINK} target="_blank" rel="sponsored noopener noreferrer" data-testid="coupang-guide-link" onClick={openCoupang}>쿠팡 링크 보고 이용권 1장 받기</a>
+   <p role="status">{coupangState==='granted'?'이용권 1장을 받았어요!':coupangState==='failed'?'오늘은 이미 받았거나 지급하지 못했어요.':''}</p>
+   <small>{COSTUME_SHOP_NOTICE}</small>
+  </div>}
  </div><DialogActions><Action type="button" variant="secondary" onClick={onClose}>닫기</Action>
- {message&&!intent?<Action type="button" onClick={()=>setRetry(n=>n+1)}>다시 연결하기</Action>:<Action type="button" disabled={!intent||waiting} onClick={()=>void send()}>카카오톡으로 친구에게 보내기</Action>}
+ {!share?null:message&&!intent?<Action type="button" onClick={()=>setRetry(n=>n+1)}>다시 연결하기</Action>:<Action type="button" disabled={!intent||waiting} onClick={()=>void send()}>카카오톡으로 친구에게 보내기</Action>}
  </DialogActions></Dialog>;
 }
