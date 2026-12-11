@@ -345,3 +345,7 @@ dialog.roomDialog>header{align-items:flex-start;gap:14px;text-align:left;margin-
 .likeHint::after{content:"";position:absolute;top:100%;left:16px;border:6px solid transparent;border-top-color:#111}
 @keyframes likeHintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media(prefers-reduced-motion:reduce){.likeHint{animation:none}}
+
+.giftPostThumb{position:relative;flex:0 0 43px;width:43px;height:43px}
+.giftPostThumb img:first-child{display:block;object-fit:cover;border-radius:8px}
+.giftPostThumb img:last-child{position:absolute;right:-2px;bottom:-2px;background:white;border-radius:50%;box-shadow:0 0 0 1px white}

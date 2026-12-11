@@ -29,8 +29,11 @@ export function rememberEntrySource(entry?:Partial<EntrySource>):EntrySource{
 // signup so the console shows which post brought the member in. The server checks the id and drops an unknown one.
 const SIGNUP_POST='crefans-signup-post';
 export function rememberSignupPost(id:string){try{window.sessionStorage.setItem(SIGNUP_POST,id);}catch{}}
-export function signupSource():EntrySource&{signupPostId?:string}{
+export function signupSource():EntrySource&{signupPostId?:string;postGiftProof?:string}{
  let signupPostId:string|null=null;try{signupPostId=window.sessionStorage.getItem(SIGNUP_POST);}catch{}
+ const query=new URLSearchParams(window.location.search);
+ const gift=query.get('gift'),post=query.get('next')?.match(/^\/[^/]+\/post\/([0-9a-f-]{36})$/)?.[1];
+ if(post&&gift&&/^[a-f0-9]{64}$/.test(gift))return {...rememberEntrySource(),signupPostId:post,postGiftProof:gift};
  return {...rememberEntrySource(),...(signupPostId?{signupPostId}:{})};
 }
 export function reportFunnelStep(step:FunnelViewStep){
