@@ -8166,3 +8166,7 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 ## 2026-12-11 이미지 본인인증 안내 운영 승격 준비
 - 사용자 "이거 운영에 배포해": 운영기준78fb3619 위에 기존회원 안내c5751bfd/모달겹침방지0a9ab4fb/이미지디자인c76ac1be만 cherry-pick. 타 dev 기능(OpenAI 픽셀 등) 제외. 필수 서버 member-verify 연결 배포 뒤 프론트 배포. 기존16:9 중앙이미지 유지.
 - 개발실화면320/390/1280 검증 디자인과 이미지파일 일치, 원래 인증기능/나중에/자동노출조건 보존. 운영승격 작업본 React대역4검사 통과. 실제PASS호출0, 공급사실인증완료 미검증. 서버 격리DB·PortOne대역 인증/가입검사2/2 통과. 증거 .local/qa-identity-release/behavior.log와 개발디자인 작업본 .local/qa-identity-header. 운영 api→front 순차배포 예정.
+
+## 2026-12-11 회원 게시글 경유 가입 선물
+- feat/post-signup-gift. 피드·갤러리 공통 가입 버튼에서 선물이 활성화된 게시물에만 양쪽 1개 지급 안내. 새 탭에서도 게시물과 서명을 가입 요청으로 전달. 일반 가입에서 과거 클릭한 글로 콩을 청구하지 않음.
+- npm ci 이후 tsc --noEmit --incremental false 통과, node --test tests/signup-gate-post.test.cjs 4/4. 브라우저 실가입·개발/운영 배포 미실행.

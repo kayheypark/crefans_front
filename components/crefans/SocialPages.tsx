@@ -148,7 +148,8 @@ function PostMedia({post,locked,model,readOnly=false,onOpen}:{post:Post;locked:b
 /** 2026-12-08 user decisions (회원 게시물 가입 유도, 시안 A + 왼쪽 아바타, 고정 문구): the cover over a server-blurred preview, shared by the
  * feed card and the full-screen viewer ("갤러리 오버레이에서도 그 디자인"). */
 function SignupGateCover({post,creator,basePath}:{post:Post;creator?:{name:string;image?:string;position?:string};basePath:string}){
-  return <div className={s.signupGateCover}><span className={s.signupGateLock} aria-hidden="true"><Icon name="lock" width={20} height={20}/></span><span className={s.signupGateAuthor}><Avatar creator={creator} size={30}/><strong>{`'${creator?.name||'크리에이터'}'님의 게시글`}</strong></span><p>회원가입하면 사진과 영상을 바로 볼 수 있어요</p><Link className={s.subscribe} href={signupHref(basePath,`${basePath}/post/${post.id}`)} onClick={()=>rememberSignupPost(post.id)}>회원가입하고 보기</Link></div>;
+  const signup=signupHref(basePath,`${basePath}/post/${post.id}`);
+  return <div className={s.signupGateCover}><span className={s.signupGateLock} aria-hidden="true"><Icon name="lock" width={20} height={20}/></span><span className={s.signupGateAuthor}><Avatar creator={creator} size={30}/><strong>{creator?.name?`${creator.name}님의 게시글`:'회원 게시글'}</strong></span>{post.postGiftProof?<p>가입하면 {creator?.name?creator.name+'님':'작성자'}에게 프로모션콩 1개를 선물하고<br/>나도 1개를 받아요.</p>:<p>회원가입하면 사진과 영상을 바로 볼 수 있어요</p>}<Link className={s.subscribe} href={post.postGiftProof?signup+'&gift='+encodeURIComponent(post.postGiftProof):signup} onClick={()=>rememberSignupPost(post.id)}>회원가입하고 보기</Link></div>;
 }
 
 /** My message receipt: one check when sent, two checks with '읽음' once the other side has opened it (2026-11-01). */
