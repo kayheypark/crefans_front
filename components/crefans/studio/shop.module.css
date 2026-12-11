@@ -57,3 +57,16 @@
 .exchangeOption strong{font-size:15px}
 .exchangeOption span{display:flex;align-items:center;gap:4px;font-size:13px;color:#555}
 .exchangeNotes{margin:0;padding-left:18px;font-size:12px;color:#777;display:grid;gap:4px}
+.exchangeOptions:has(> :only-child){grid-template-columns:1fr}
+.exchangeHistory h4{margin:0 0 8px;font-size:14px}
+.exchangeHistory ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.exchangeHistory li{padding:12px;border:1px solid #e3e5e8;border-radius:12px;display:grid;gap:6px;font-size:13px}
+.exchangeHistory li>div{display:flex;justify-content:space-between;color:#777}
+.exchangeHistory li p{margin:0}
+.exchangeHistory span[data-state]{font-weight:700;color:#555}
+.exchangeHistory span[data-state=fulfilled]{color:#03c75a}
+.exchangeHistory span[data-state=rejected]{color:#d33}
+.exchangeCoupon{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#f0fbf5}
+.exchangeCoupon code{flex:1;font-size:14px;font-weight:700;letter-spacing:.04em;word-break:break-all}
+.exchangeCoupon button{border:0;border-radius:6px;padding:6px 10px;background:#03c75a;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.exchangeReject{color:#d33}

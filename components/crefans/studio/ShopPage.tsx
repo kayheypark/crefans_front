@@ -1,5 +1,5 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import type {ShopModel,ShopProduct,ShopOrder,ShopSubscription} from '@/types/crefans-shop';
 import type {AdvertisingModel} from '@/types/crefans-advertising';
 import {AdvertisingPage} from './AdvertisingPage';
@@ -60,6 +60,8 @@ export function ShopPage({model,basePath,advertising,initialCategory='ai',onGues
   }
   if(bank&&result.data.order){const order=result.data.order,detail=await model.bankTransfer?.(order.id);if(detail?.success)setTransfer(detail.data);else{setSelected(null);setTab('orders');setNotice('주문을 접수했어요. 구매 내역에서 입금 안내를 확인해 주세요.');}}else{setNotice(result.data.message);setSelected(null);setTab('orders');await model.refresh();}}catch{setError('결제 결과를 확인하지 못했어요. 구매 내역에서 같은 주문을 확인해 주세요.');}finally{busy.current=false;setPending(false);}}
  const beansOn=!!useBeans()?.enabled,[exchange,setExchange]=useState(false);
+ // Member notices link to ?exchange=1 so the coupon is one tap away.
+ useEffect(()=>{if(beansOn&&new URLSearchParams(window.location.search).get('exchange')==='1')setExchange(true);},[beansOn]);
  return <section className={s.page}><PageTitle back={onGuest||menuTab?undefined:<BackButton href={basePath} label="스튜디오로 돌아가기"/>} action={onGuest?undefined:<button type="button" className={s.historyButton} aria-pressed={tab==='orders'} onClick={()=>setTab(tab==='orders'?'products':'orders')}>구매 내역</button>}>상점</PageTitle><div className={s.tabs}><div className={s.categories} role="group" aria-label="상품 종류"><Chip selected={category==='ai'} onClick={()=>setCategory('ai')}>AI 이용권</Chip>{advertising&&<Chip selected={category==='ads'} onClick={()=>setCategory('ads')}>광고상품</Chip>}</div></div>
  {/* 2026-12-11 user request: 콩 → 네이버페이 포인트 교환 배너(dev only, 콩 기능이 켜졌을 때만, 교환 기능은 아직 없음) */}{tab==='products'&&beansOn&&<button type="button" className={s.eventBanner} aria-label="깜짝 이벤트 · 콩을 네이버페이 포인트로 교환하기" onClick={()=>setExchange(true)}><span className={s.eventBadge}>깜짝 이벤트</span><strong>콩을 네이버페이 포인트로 교환하세요</strong><span className={s.eventGo}>교환하기 ›</span></button>}
  {category==='ads'&&advertising?<AdvertisingPage embedded model={advertising} basePath={basePath} view={tab} onView={setTab}/>:<>
