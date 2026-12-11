@@ -53,13 +53,13 @@
 .exchangeCoupon button{border:0;border-radius:6px;padding:6px 10px;background:#03c75a;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .exchangeReject{color:#d33}
 
-.eventBanner{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px;border:1px solid #dce5f6;border-radius:16px;background:#f5f8ff;color:#202432;text-align:left;font:inherit;cursor:pointer}
+.eventBanner{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px;border:2px solid #03c75a;border-radius:16px;background:#effff5;color:#202432;text-align:left;font:inherit;cursor:pointer}
 .eventBanner img{width:64px;height:64px;border-radius:9px;object-fit:contain}
-.eventBanner strong,.eventBanner small,.exchangeHero strong{display:block}
-.eventBanner strong{font-size:17px;line-height:1.4}
-.eventBanner small{margin-top:4px;font-size:13px;color:#566274}
-.eventBanner .eventGo{margin-left:auto;padding-right:4px;color:#63799d;font-size:22px}
-.eventBanner:hover{border-color:#afc4ee}
+.eventBanner strong,.exchangeHero strong{display:block}
+.eventBanner strong{font-size:20px;line-height:1.35;word-break:keep-all}
+.eventBanner .eventGo{margin-left:auto;padding-right:4px;color:#087638;font-size:22px}
+.eventBanner:hover{background:#deffeb}
+@media(max-width:360px){.eventBanner img{width:48px;height:48px}}
 dialog.exchangeDialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box}
 .exchangeHero{display:flex;align-items:center;gap:16px}
 .exchangeHero img{width:min(104px,32%);height:auto}
