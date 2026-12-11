@@ -41,3 +41,8 @@
 .sidebarSocial{padding:8px 6px 0}
 /* Trial consent owns the mobile bottom area; navigation returns after consent. */
 @media(max-width:767px){.root[data-mobile-shell]:has([data-guest-consent])>.bottomNav{display:none}.root[data-mobile-shell]>.body:has([data-guest-consent]){overflow:hidden}.root[data-mobile-shell] .main:has([data-guest-consent]){height:100%;min-height:0;padding:0}}
+
+.shopTab{position:relative}
+.shopBubble{position:absolute;bottom:calc(50% + 24px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:7px;background:#222a35;color:#fff;box-shadow:0 2px 6px #10192812;font-size:12px;line-height:16px;font-weight:750;letter-spacing:-.35px;white-space:nowrap}
+.shopBubble::after{content:'';position:absolute;bottom:-3px;left:50%;width:6px;height:6px;background:#222a35;transform:translateX(-50%) rotate(45deg)}
+.shopBubble b{width:16px;height:16px;border-radius:50%;background:#5cea92;color:#123e25;text-align:center;font:900 11px/16px Arial,sans-serif}
