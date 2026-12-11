@@ -474,12 +474,12 @@ test('2026-11-18 advertising-consent reward: one equal-choice reminder when left
  const fill=async tree=>{await signupEmail(tree,'reward@example.invalid');advanceSignup(tree);signupProfile(tree,'Beta-test-123!','혜택');advanceSignup(tree);
   for(const label of['이용약관 동의 (필수)','개인정보 처리방침 확인 (필수)','만 19세 이상입니다 (필수)'])act(()=>tree.root.findAll(node=>node.props.label===label&&typeof node.type!=='string')[0].props.onChange(true));};
  const submit=tree=>act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
- const dialog=tree=>tree.root.findAll(node=>node.props['data-dialog']==='프로모션 콩 10개를 바로 드려요');
+ const dialog=tree=>tree.root.findAll(node=>node.props['data-dialog']==='프로모션콩 10개를 바로 드려요');
  const marketingBox=tree=>tree.root.findAll(node=>node.props.label==='광고성 정보 수신 동의 (선택)'&&typeof node.type!=='string')[0];
  const offer={beans:10,validDays:30,eligible:true};
  // Unchecked: the reminder opens instead of signing up; declining signs up without consent.
  {const {data,calls}=setup(offer),tree=mount(pages.SignupPage,data);await fill(tree);
-  assert.equal(marketingBox(tree).props.checked,false,'never pre-checked');assert.equal(marketingBox(tree).props.description,'동의 시 프로모션 콩 10개');
+  assert.equal(marketingBox(tree).props.checked,false,'never pre-checked');assert.equal(marketingBox(tree).props.description,'동의 시 프로모션콩 10개');
   await submit(tree);assert.equal(calls.length,0);assert.equal(dialog(tree).length,1);
   const t=text(tree);for(const phrase of['광고성 정보 수신','30일','언제든 수신을 끌 수','받은 콩은 그대로','아무 제한이 없어요'])assert.match(t,new RegExp(phrase),phrase);
   const decline=button(tree,'동의 없이 가입'),accept=button(tree,'동의하고 10콩 받기');assert.ok(decline&&accept,'both choices are buttons in the same action row');
@@ -494,15 +494,15 @@ test('2026-11-18 advertising-consent reward: one equal-choice reminder when left
  // Checked: no reminder.
  {const {data,calls}=setup(offer),tree=mount(pages.SignupPage,data);await fill(tree);act(()=>marketingBox(tree).props.onChange(true));await submit(tree);assert.equal(dialog(tree).length,0);assert.equal(calls.length,1);assert.equal(calls[0].marketing,true);act(()=>tree.unmount());}
  // Beans off (bootstrap null): no hint, no reminder, nothing promised.
- {const {data,calls}=setup(null),tree=mount(pages.SignupPage,data);await fill(tree);assert.equal(marketingBox(tree).props.description,undefined);await submit(tree);assert.equal(dialog(tree).length,0);assert.equal(calls.length,1);assert.equal(calls[0].marketing,false);assert.doesNotMatch(text(tree),/프로모션 콩/);act(()=>tree.unmount());}
+ {const {data,calls}=setup(null),tree=mount(pages.SignupPage,data);await fill(tree);assert.equal(marketingBox(tree).props.description,undefined);await submit(tree);assert.equal(dialog(tree).length,0);assert.equal(calls.length,1);assert.equal(calls[0].marketing,false);assert.doesNotMatch(text(tree),/프로모션콩/);act(()=>tree.unmount());}
 });
 
 test('2026-11-18 settings: the advertising toggle is always offered; the first-consent bean hint only while the server says eligible',async()=>{
  const base=model(),saved=[];
- const page=(reward,marketingAlert=false)=>mount(pages.SettingsPage,{...base,marketingReward:reward,account:{...base.account,preferences:{...base.account.preferences,marketingAlert},route:{...base.account.route,settingsSection:'notifications'}},accountActions:{...base.accountActions,updateSettings:async input=>{saved.push(input);return success('설정을 저장했어요. 프로모션 콩 10개를 넣어드렸어요.');}}});
+ const page=(reward,marketingAlert=false)=>mount(pages.SettingsPage,{...base,marketingReward:reward,account:{...base.account,preferences:{...base.account.preferences,marketingAlert},route:{...base.account.route,settingsSection:'notifications'}},accountActions:{...base.accountActions,updateSettings:async input=>{saved.push(input);return success('설정을 저장했어요. 프로모션콩 10개를 넣어드렸어요.');}}});
  const toggle=tree=>tree.root.findAll(node=>node.props?.label==='광고성 정보 수신'&&typeof node.type!=='string')[0];
- let tree=page({beans:10,validDays:30,eligible:true});assert.ok(toggle(tree));assert.match(toggle(tree).props.description,/처음 켜면 프로모션 콩 10개를 드려요\(30일 사용\)/);
+ let tree=page({beans:10,validDays:30,eligible:true});assert.ok(toggle(tree));assert.match(toggle(tree).props.description,/처음 켜면 프로모션콩 10개를 드려요\(30일 사용\)/);
  act(()=>toggle(tree).props.onChange(true));await act(async()=>tree.root.findByType('form').props.onSubmit({preventDefault(){}}));
- assert.equal(saved[0].marketingAlert,true);assert.match(text(tree),/프로모션 콩 10개를 넣어드렸어요/,'the server message is shown as the toast');act(()=>tree.unmount());
- for(const [reward,on] of [[{beans:10,validDays:30,eligible:false},false],[null,false],[{beans:10,validDays:30,eligible:true},true]]){tree=page(reward,on);assert.ok(toggle(tree),'toggle always present');assert.doesNotMatch(toggle(tree).props.description,/프로모션 콩/);act(()=>tree.unmount());}
+ assert.equal(saved[0].marketingAlert,true);assert.match(text(tree),/프로모션콩 10개를 넣어드렸어요/,'the server message is shown as the toast');act(()=>tree.unmount());
+ for(const [reward,on] of [[{beans:10,validDays:30,eligible:false},false],[null,false],[{beans:10,validDays:30,eligible:true},true]]){tree=page(reward,on);assert.ok(toggle(tree),'toggle always present');assert.doesNotMatch(toggle(tree).props.description,/프로모션콩/);act(()=>tree.unmount());}
 });

@@ -36,6 +36,52 @@
 .firstSummary dd{font-weight:600}
 
 /* 2026-12-11 깜짝 이벤트 배너 */
-.eventBanner{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:14px 16px;border-radius:14px;background:#03c75a;color:#fff}
-.eventBanner strong{font-size:15px;font-weight:700}
-.eventBadge{flex:none;padding:3px 8px;border-radius:999px;background:#fff;color:#03c75a;font-size:12px;font-weight:700}
+.exchange{display:grid;gap:16px}
+.exchangeBalance{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:#f5f6f8}
+.exchangeBalance span{font-size:13px;color:#666}
+.exchangeBalance strong{font-size:17px}
+.exchangeHistory h4{margin:0 0 8px;font-size:14px}
+.exchangeHistory ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.exchangeHistory li{padding:12px;border:1px solid #e3e5e8;border-radius:12px;display:grid;gap:6px;font-size:13px}
+.exchangeHistory li>div{display:flex;justify-content:space-between;color:#777}
+.exchangeHistory li p{margin:0}
+.exchangeHistory span[data-state]{font-weight:700;color:#555}
+.exchangeHistory span[data-state=fulfilled]{color:#03c75a}
+.exchangeHistory span[data-state=rejected]{color:#d33}
+.exchangeCoupon{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;background:#f0fbf5}
+.exchangeCoupon code{flex:1;font-size:14px;font-weight:700;letter-spacing:.04em;word-break:break-all}
+.exchangeCoupon button{border:0;border-radius:6px;padding:6px 10px;background:#03c75a;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.exchangeReject{color:#d33}
+
+.eventBanner{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 4px;padding:12px;border:2px solid #03c75a;border-radius:16px;background:#effff5;color:#202432;text-align:left;font:inherit;cursor:pointer}
+.eventBanner img{width:64px;height:64px;border-radius:9px;object-fit:contain}
+.eventBanner strong,.exchangeHero strong{display:block}
+.eventBanner strong{font-size:20px;line-height:1.35;word-break:keep-all}
+.eventBanner .eventGo{margin-left:auto;padding-right:4px;color:#087638;font-size:22px}
+.eventBanner:hover{background:#deffeb}
+@media(max-width:360px){.eventBanner img{width:48px;height:48px}}
+dialog.exchangeDialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box}
+.exchangeHero{display:flex;align-items:center;gap:16px}
+.exchangeHero img{width:min(104px,32%);height:auto}
+.exchangeHero small{color:#606977;font-size:14px}
+.exchangeHero strong{margin-top:4px;font-size:clamp(18px,5.6vw,24px);line-height:1.2;word-break:keep-all}
+.exchangeNotes{margin:0;color:#626c7a;font-size:12px;line-height:1.5}
+.exchangeEstimate{display:block;margin-top:8px}
+.exchangeEstimate strong{display:block;color:#202432;font-size:16px;font-weight:700}
+.exchange>div:last-child>button{width:100%;min-height:50px}
+.exchangeWallet{background:#f7f8fa;padding:14px 14px 0;border-radius:12px}
+.exchangeWallet>div,.exchangeMember>div{display:flex;justify-content:space-between;gap:8px}
+.exchangeWallet>div+div{font-size:13px;color:#2256ad;margin-top:8px}
+.exchangeChoices{margin:0;padding:0;border:0;display:grid;gap:6px}
+.exchangeChoices label{display:flex;align-items:center;gap:8px;padding:4px 12px;border:1px solid #dce2eb;border-radius:10px;cursor:pointer}
+.exchangeChoices label:has(:checked){border-color:#406ce9;background:#eef3ff}
+.exchangeChoices small{margin-left:auto}.exchangeChoices img,.exchangeProduct img{object-fit:contain}
+.exchangeProduct{display:flex;align-items:center;gap:10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:12px}
+.exchangeProduct strong,.exchangeSchedule strong{display:block;margin-top:4px}.exchangeProduct strong{font-size:20px}
+.exchangeMember>div{margin-top:8px;font-size:14px}.exchangeSchedule{border:1px solid #cbd0d6;padding:12px;background:#fafbfc}
+.exchangeSchedule p,.exchangeReceipt p{font-size:13px;line-height:1.6}
+.exchange>button{width:100%}.changeValue{background:none;border:0;color:#43536c;cursor:pointer;font:inherit}
+.exchangeDone>header{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.exchangeDone>header button{display:none}.exchangeReceipt{text-align:center;padding:24px 0 0}
+.exchangeReceipt span{display:grid;place-items:center;width:88px;height:88px;margin:auto;color:white;border-radius:50%;font-size:50px;background:linear-gradient(145deg,#65a7ff,#2563eb)}
+.exchangeReceipt h3{font-size:22px;margin:24px 0 12px}.exchangeReceipt p{margin:0}

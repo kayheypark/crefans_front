@@ -6,5 +6,5 @@
 .panel{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows var(--cf-motion-normal) var(--cf-motion-easing),opacity var(--cf-motion-normal) var(--cf-motion-easing)}
 .item[data-open=true] .panel{grid-template-rows:1fr;opacity:1}
 .panelInner{min-height:0;overflow:hidden}
-.content{padding:0 4px 18px;color:var(--cf-color-textMuted);font-size:max(12px,var(--cf-mobile-font-min,0px));line-height:1.9}
+.content{padding:0 4px var(--accordion-content-bottom,18px);color:var(--cf-color-textMuted);font-size:max(12px,var(--cf-mobile-font-min,0px));line-height:1.9}
 @media(prefers-reduced-motion:reduce){.panel,.chevron,.trigger{transition:none}}
