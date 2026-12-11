@@ -66,3 +66,4 @@ dialog.exchangeDialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box}
 .exchangeHero small{color:#606977;font-size:14px}
 .exchangeHero strong{margin-top:4px;font-size:28px;line-height:1.2}
 .exchangeNotes{margin:0;color:#626c7a;font-size:13px;line-height:1.55}
+.exchange>div:last-child>button{width:100%;min-height:50px}
