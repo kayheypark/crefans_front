@@ -33,11 +33,11 @@ export function BeanExchangeDialog({open,onClose,onGuest,onNotice}:{open:boolean
    {data&&data.exchanges.length>0&&<section className={s.exchangeHistory} aria-label="내 교환 내역"><h4>내 교환 내역</h4><ul>{data.exchanges.map(x=><li key={x.id}>
     <div><span data-state={x.status}>{STATUS[x.status]}</span><time dateTime={x.createdAt}>{day(x.createdAt)}</time></div>
     <p>이벤트 콩 {x.quantity}콩 → 네이버페이 포인트 {won(x.pointWon)}</p>
-    {x.status==='requested'&&x.availableAt&&<p>지급 가능 시각 · {deliveryTime(x.availableAt)} (한국 시간)</p>}
+    {x.status==='requested'&&x.availableAt&&<p>지급 가능 시각 · <strong>{deliveryTime(x.availableAt)}</strong> (한국 시간)</p>}
     {x.couponCode&&<div className={s.exchangeCoupon}><code>{x.couponCode}</code><button type="button" onClick={()=>{void navigator.clipboard?.writeText(x.couponCode!);onNotice('쿠폰번호를 복사했어요.');}}>복사</button></div>}
     {x.status==='rejected'&&x.rejectReason&&<p className={s.exchangeReject}>반려 사유: {x.rejectReason} · 콩은 돌려드렸어요.</p>}
    </li>)}</ul></section>}
-   <p className={s.exchangeNotes}>이벤트 콩으로 한 번만 교환할 수 있어요.<br/>쿠폰은 신청 후 1영업일이 지난 뒤 지급해요. 주말·공휴일은 제외해요.{signedIn&&!data?.used&&data?.estimatedAvailableAt&&<><br/>예상 지급 가능 시각 · {deliveryTime(data.estimatedAvailableAt)} (조회 기준, 한국 시간)</>}</p>
+   <p className={s.exchangeNotes}>이벤트 콩 전용 · 1인 1회 · 1영업일 후 지급 가능{signedIn&&!data?.used&&data?.estimatedAvailableAt&&<span className={s.exchangeEstimate}>예상 지급 가능 시각 (한국 시간)<strong><time dateTime={data.estimatedAvailableAt}>{deliveryTime(data.estimatedAvailableAt)}</time></strong></span>}</p>
    {error&&<p role="alert">{error}</p>}
    <DialogActions>
     {!signedIn?<Action onClick={()=>{onClose();onGuest?.();}}>로그인하고 신청하기</Action>:data?.used?<Action disabled>{data.exchanges.some(x=>x.status==='fulfilled')?'쿠폰 지급 완료':'교환 신청 접수됨'}</Action>:<Action disabled={!enough||pending} onClick={()=>void exchange()}>{pending?'신청 중…':enough?`${need}콩으로 교환 신청`:'이벤트 콩이 부족해요'}</Action>}
