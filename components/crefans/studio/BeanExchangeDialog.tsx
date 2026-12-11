@@ -1,5 +1,5 @@
 'use client';
-// 2026-12-11 user decision: 이벤트 콩 13콩 → 네이버페이 포인트 1,000원, 1인 1회. 운영자가 쿠폰번호를 콘솔에 수기 입력하면
+// 2026-12-11 user decision: 프로모션콩 13개 → 네이버페이 포인트 1,000원, 1인 1회. 운영자가 쿠폰번호를 콘솔에 수기 입력하면
 // 여기 '내 교환 내역'에 쿠폰번호가 보인다(서버 GET/POST /beans/exchange).
 import {useEffect,useRef,useState} from 'react';
 import {Dialog} from '@/components/ui/Primitives';
@@ -28,19 +28,19 @@ export function BeanExchangeDialog({open,onClose,onGuest,onNotice}:{open:boolean
     <img src="/brand/beans/npay-1000.jpg" width={104} height={104} alt=""/>
     <div><small>네이버페이 포인트</small><strong>{won(point)}권</strong></div>
    </div>
-   <div className={s.exchangeBalance}><span>보유 이벤트 콩</span><strong>{!signedIn?'로그인 후 확인':data?`${data.promotionBeans.toLocaleString('ko-KR')}콩`:'확인 중…'}</strong></div>
+   <div className={s.exchangeBalance}><span>보유 프로모션콩</span><strong>{!signedIn?'로그인 후 확인':data?`${data.promotionBeans.toLocaleString('ko-KR')}콩`:'확인 중…'}</strong></div>
    {signedIn&&!data&&!error&&<LoadingSpinner/>}
    {data&&data.exchanges.length>0&&<section className={s.exchangeHistory} aria-label="내 교환 내역"><h4>내 교환 내역</h4><ul>{data.exchanges.map(x=><li key={x.id}>
     <div><span data-state={x.status}>{STATUS[x.status]}</span><time dateTime={x.createdAt}>{day(x.createdAt)}</time></div>
-    <p>이벤트 콩 {x.quantity}콩 → 네이버페이 포인트 {won(x.pointWon)}</p>
+    <p>프로모션콩 {x.quantity}콩 → 네이버페이 포인트 {won(x.pointWon)}</p>
     {x.status==='requested'&&x.availableAt&&<p>지급 가능 시각 · <strong>{deliveryTime(x.availableAt)}</strong> (한국 시간)</p>}
     {x.couponCode&&<div className={s.exchangeCoupon}><code>{x.couponCode}</code><button type="button" onClick={()=>{void navigator.clipboard?.writeText(x.couponCode!);onNotice('쿠폰번호를 복사했어요.');}}>복사</button></div>}
     {x.status==='rejected'&&x.rejectReason&&<p className={s.exchangeReject}>반려 사유: {x.rejectReason} · 콩은 돌려드렸어요.</p>}
    </li>)}</ul></section>}
-   <p className={s.exchangeNotes}>이벤트 콩 전용 · 1인 1회 · 1영업일 후 지급 가능{signedIn&&!data?.used&&data?.estimatedAvailableAt&&<span className={s.exchangeEstimate}>예상 지급 가능 시각 (한국 시간)<strong><time dateTime={data.estimatedAvailableAt}>{deliveryTime(data.estimatedAvailableAt)}</time></strong></span>}</p>
+   <p className={s.exchangeNotes}>프로모션콩 전용 · 1인 1회 · 1영업일 후 지급 가능{signedIn&&!data?.used&&data?.estimatedAvailableAt&&<span className={s.exchangeEstimate}>예상 지급 가능 시각 (한국 시간)<strong><time dateTime={data.estimatedAvailableAt}>{deliveryTime(data.estimatedAvailableAt)}</time></strong></span>}</p>
    {error&&<p role="alert">{error}</p>}
    <DialogActions>
-    {!signedIn?<Action onClick={()=>{onClose();onGuest?.();}}>로그인하고 신청하기</Action>:data?.used?<Action disabled>{data.exchanges.some(x=>x.status==='fulfilled')?'쿠폰 지급 완료':'교환 신청 접수됨'}</Action>:<Action disabled={!enough||pending} onClick={()=>void exchange()}>{pending?'신청 중…':enough?`${need}콩으로 교환 신청`:'이벤트 콩이 부족해요'}</Action>}
+    {!signedIn?<Action onClick={()=>{onClose();onGuest?.();}}>로그인하고 신청하기</Action>:data?.used?<Action disabled>{data.exchanges.some(x=>x.status==='fulfilled')?'쿠폰 지급 완료':'교환 신청 접수됨'}</Action>:<Action disabled={!enough||pending} onClick={()=>void exchange()}>{pending?'신청 중…':enough?`${need}콩으로 교환 신청`:'프로모션콩이 부족해요'}</Action>}
    </DialogActions>
   </div>
  </Dialog>;
