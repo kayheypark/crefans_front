@@ -64,7 +64,7 @@ dialog.exchangeDialog{width:min(420px,calc(100vw - 32px));box-sizing:border-box}
 .exchangeHero{display:flex;align-items:center;gap:16px}
 .exchangeHero img{width:min(104px,32%);height:auto}
 .exchangeHero small{color:#606977;font-size:14px}
-.exchangeHero strong{margin-top:4px;font-size:28px;line-height:1.2}
+.exchangeHero strong{margin-top:4px;font-size:clamp(18px,5.6vw,24px);line-height:1.2;word-break:keep-all}
 .exchangeNotes{margin:0;color:#626c7a;font-size:12px;line-height:1.5}
 .exchangeEstimate{display:block;margin-top:8px}
 .exchangeEstimate strong{display:block;color:#202432;font-size:16px;font-weight:700}

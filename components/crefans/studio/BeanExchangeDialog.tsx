@@ -26,7 +26,7 @@ export function BeanExchangeDialog({open,onClose,onGuest,onNotice}:{open:boolean
   <div className={s.exchange}>
    <div className={s.exchangeHero}>
     <img src="/brand/beans/npay-1000.jpg" width={104} height={104} alt=""/>
-    <div><small>네이버페이 포인트</small><strong>{won(point)}권</strong></div>
+    <div><small>네이버페이 포인트</small><strong>{point}원권 / {need}콩</strong></div>
    </div>
    <div className={s.exchangeBalance}><span>보유 프로모션콩</span><strong>{!signedIn?'로그인 후 확인':data?`${data.promotionBeans.toLocaleString('ko-KR')}콩`:'확인 중…'}</strong></div>
    {signedIn&&!data&&!error&&<LoadingSpinner/>}
