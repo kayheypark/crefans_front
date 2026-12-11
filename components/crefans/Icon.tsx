@@ -1,5 +1,5 @@
 import type {SVGProps} from 'react';
-export type LandingIconName='bell'|'heart'|'search'|'card'|'users'|'user'|'lock'|'shield'|'ban'|'mail'|'bookmark'|'folder'|'settings'|'menu'|'arrow'|'arrowUp'|'arrowLeft'|'refresh'|'chevron'|'plus'|'check'|'youtube'|'instagram'|'facebook'|'expand'|'shrink'|'close'|'copy'|'share'|'brush'|'undo'|'eraser'|'ticket'|'scissors';
+export type LandingIconName='phone'|'bell'|'heart'|'search'|'card'|'users'|'user'|'lock'|'shield'|'ban'|'mail'|'bookmark'|'folder'|'settings'|'menu'|'arrow'|'arrowUp'|'arrowLeft'|'refresh'|'chevron'|'plus'|'check'|'youtube'|'instagram'|'facebook'|'expand'|'shrink'|'close'|'copy'|'share'|'brush'|'undo'|'eraser'|'ticket'|'scissors';
 export default function LandingIcon({name,...props}:SVGProps<SVGSVGElement>&{name:LandingIconName}){
   const paths = {
     brush:<><path d="m13 14 7-9a2 2 0 0 0-3-3l-7 9m0 0 3 3"/><path d="M10 12c-3-1-5 1-5 4 0 2-2 3-3 3 5 3 10 0 9-4"/></>,
@@ -22,6 +22,7 @@ export default function LandingIcon({name,...props}:SVGProps<SVGSVGElement>&{nam
     refresh:<path d="M20 7v5h-5M20 12a8 8 0 1 0-2.34 5.66"/>,
     arrow:<path d="M4 12h16m-6-6 6 6-6 6"/>,chevron:<path d="m9 4 7 8-7 8"/>,plus:<path d="M12 5v14M5 12h14"/>,check:<path d="m5 12 4 4L19 6"/>,
     user:<><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
+    phone:<><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18h4"/></>,
     shield:<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/>,
     ban:<><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></>,
     mail:<><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></>,

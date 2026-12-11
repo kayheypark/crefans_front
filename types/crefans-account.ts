@@ -17,6 +17,8 @@ export type ProfilePhotoChange={avatar?:File|null;cover?:File|null};
 export type AccountModel={
   account:{
     email:string;
+    /** 2026-12-11: PASS result attached to the account. Present only for a signed-in live account. */
+    identityVerified?:boolean;
     stats:{posts:number;followers:number};
     preferences:AccountPreferences;
     blockedCreatorIds:string[];
@@ -39,6 +41,8 @@ export type AccountModel={
     signupPhone?:import('./crefans-events').PhoneCheckModel;
     /** PASS 본인인증. The mock resolves immediately; live wiring opens the PASS flow. */
     verifyIdentity:()=>Promise<ApiResult<{message:string;verifiedName?:string;verifiedPhone?:string}>>;
+    /** 2026-12-11: PASS for a member who joined before it was required; the result is attached to the signed-in account. */
+    verifyMemberIdentity?:()=>Promise<AccountActionResult>;
     login:(input:{email:string;password:string;remember:boolean})=>Promise<AccountActionResult>;
     /** handle: the one public user name (2026-10-31) — also the creator profile address. */
     updateProfile:(input:{name:string;bio:string;handle?:string})=>Promise<AccountActionResult>;

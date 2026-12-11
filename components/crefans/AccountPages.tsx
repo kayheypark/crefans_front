@@ -3,6 +3,7 @@ import {reportShareConversion} from '@/lib/api/share-ref';
 import {createSignupFunnel,type SignupBlocker} from '@/lib/analytics/signup-funnel';
 import {Toast} from '@/components/ui/Toast';
 import {PhoneCheckDialog} from './PhoneCheckDialog';
+import {MemberIdentityDialog} from './MemberIdentityDialog';
 import {useSnackbarMessage} from '@/components/ui/SnackbarProvider';
 import {platformRequest} from '@/lib/api/platform';
 import {BeanWalletLink} from './BeanPages';
@@ -279,14 +280,14 @@ function MyProfileContent({model}:{model:ServiceViewModel}){
   </div>;
 }
 
-type SettingsPanel='display'|'account'|'password'|'email'|'notifications'|'payment'|'privacy'|'blocked'|null;
+type SettingsPanel='identity'|'display'|'account'|'password'|'email'|'notifications'|'payment'|'privacy'|'blocked'|null;
 // 2026-11-07: the bell glyph reads small next to the others, so only 알림 설정 is 2px larger (22px).
-const settingsItems=[{key:'display',label:'표시 설정',icon:'settings'},{key:'account',label:'프로필 수정',icon:'user'},{key:'email',label:'이메일 설정',icon:'mail'},{key:'password',label:'비밀번호 변경',icon:'lock'},{key:'privacy',label:'개인정보 관리',icon:'shield'},{key:'notifications',label:'알림 설정',icon:'bell',iconSize:22},{key:'payment',label:'결제수단 관리',icon:'card'},{key:'blocked',label:'차단한 사용자',icon:'ban'}] as const;
+const settingsItems=[{key:'display',label:'표시 설정',icon:'settings'},{key:'account',label:'프로필 수정',icon:'user'},{key:'email',label:'이메일 설정',icon:'mail'},{key:'password',label:'비밀번호 변경',icon:'lock'},{key:'identity',label:'본인인증',icon:'phone'},{key:'privacy',label:'개인정보 관리',icon:'shield'},{key:'notifications',label:'알림 설정',icon:'bell',iconSize:22},{key:'payment',label:'결제수단 관리',icon:'card'},{key:'blocked',label:'차단한 사용자',icon:'ban'}] as const;
 type SettingsItem=(typeof settingsItems)[number];
 type SettingsLink=readonly [string,string,IconName?];
 /** Reached from the ⚙ 설정 button on my profile. Tiers: what I can change about me, what I collected, what others may see, then notifications/payments and account management. */
 const settingsGroups:{title:string;items?:SettingsItem['key'][];links?:SettingsLink[]}[]=[
-  {title:'계정 설정',items:['account','email','password','display']},
+  {title:'계정 설정',items:['account','email','password','identity','display']},
   {title:'항목 모아보기',links:[['저장한 게시물','me?tab=saved','bookmark'],['좋아요한 게시물','me?tab=liked','heart'],['팔로잉 목록','following','users'],['팔로워 목록','followers','users']]},
   {title:'공개 설정',items:['privacy']},
   {title:'알림과 결제',items:['notifications','payment'],links:[['내 구독','subscriptions','card']]},
@@ -314,7 +315,8 @@ export function SettingsPage({model,badgeSettings}:{model:ServiceViewModel;badge
   const [emailCode,setEmailCode]=useState(''),[emailSent,setEmailSent]=useState(false);
   const [preferences,setPreferences]=useState<AccountPreferences>({...account.preferences});
   const blockedCreators=data.creators.filter(creator=>account.blockedCreatorIds.includes(creator.id));
-  function open(value:SettingsPanel){resetHandleCheck();setError('');task.clearError();setNotice('');setCurrentPassword('');setNewPassword('');setConfirmPassword('');setName(viewer.name);setHandle(viewer.handle);setBio(viewer.bio);setEmail(account.email);setEmailCode('');setEmailSent(false);setPreferences({...account.preferences});setPanel(value);}
+  const [identityOpen,setIdentityOpen]=useState(false);
+  function open(value:SettingsPanel){if(value==='identity'){setIdentityOpen(true);return;}resetHandleCheck();setError('');task.clearError();setNotice('');setCurrentPassword('');setNewPassword('');setConfirmPassword('');setName(viewer.name);setHandle(viewer.handle);setBio(viewer.bio);setEmail(account.email);setEmailCode('');setEmailSent(false);setPreferences({...account.preferences});setPanel(value);}
   function save(event:FormEvent){event.preventDefault();setError('');
     if(panel==='account'&&!name.trim()){setError('사용자명을 입력해주세요.');return;}
     if(panel==='email'&&model.mode==='live'&&!emailSent){if(!currentPassword){setError('현재 비밀번호를 입력해주세요.');return;}if(accountActions.requestEmailChange)void task.run(()=>accountActions.requestEmailChange!(email,currentPassword),message=>{setEmailSent(true);setCurrentPassword('');setNotice(message);});return;}
@@ -338,7 +340,8 @@ export function SettingsPage({model,badgeSettings}:{model:ServiceViewModel;badge
       <Chip selected={category==='전체'} onClick={()=>setCategory('전체')}>전체</Chip>
       {settingsGroups.map(group=><span key={group.title}><Chip selected={category===group.title} onClick={()=>setCategory(group.title)}>{group.title}</Chip></span>)}
     </ChipRow>
-    {settingsGroups.filter(group=>group.title!=='서비스 안내'&&(category==='전체'||category===group.title)).map(group=><section className={s.menuGroup} key={group.title}><h3>{group.title}</h3><div className={s.menuList}>{group.items?.map(key=>{const item=settingsItems.find(entry=>entry.key===key)!;return <button key={item.key} type="button" onClick={()=>open(item.key)}><Icon name={item.icon} width={'iconSize' in item?item.iconSize:20} height={'iconSize' in item?item.iconSize:20}/><span>{item.label}</span><Chevron/></button>;})}{group.links?.map(([label,href,icon])=>/^https:/.test(href)?<a href={href} key={href} target="_blank" rel="noopener noreferrer"><span>{label} ↗</span><Chevron/></a>:<Link href={`${basePath}/${href}`} key={href}>{icon&&<Icon name={icon} width={20} height={20}/>}<span>{label}</span><Chevron/></Link>)}</div></section>)}
+    {settingsGroups.filter(group=>group.title!=='서비스 안내'&&(category==='전체'||category===group.title)).map(group=><section className={s.menuGroup} key={group.title}><h3>{group.title}</h3><div className={s.menuList}>{group.items?.filter(key=>key!=='identity'||(account.identityVerified!==undefined&&!!accountActions.verifyMemberIdentity)).map(key=>{const item=settingsItems.find(entry=>entry.key===key)!;return <button key={item.key} type="button" onClick={()=>open(item.key)}><Icon name={item.icon} width={'iconSize' in item?item.iconSize:20} height={'iconSize' in item?item.iconSize:20}/><span>{item.label}</span>{item.key==='identity'&&<em className={account.identityVerified?s.identityBadgeDone:s.identityBadge}>{account.identityVerified?'완료':'미완료'}</em>}<Chevron/></button>;})}{group.links?.map(([label,href,icon])=>/^https:/.test(href)?<a href={href} key={href} target="_blank" rel="noopener noreferrer"><span>{label} ↗</span><Chevron/></a>:<Link href={`${basePath}/${href}`} key={href}>{icon&&<Icon name={icon} width={20} height={20}/>}<span>{label}</span><Chevron/></Link>)}</div></section>)}
+    {accountActions.verifyMemberIdentity&&<MemberIdentityDialog open={identityOpen} onClose={()=>setIdentityOpen(false)} verified={!!account.identityVerified} verify={accountActions.verifyMemberIdentity}/>}
     <Toast message={notice} onClose={()=>setNotice('')}/>{task.error&&!panel&&<p className={s.error} role="alert">{task.error}</p>}
     <Dialog open={!!panel} title={title} onClose={()=>{resetHandleCheck();setPanel(null);}}><form className={s.dialogBody} noValidate onSubmit={save}>
       {panel==='display'&&<>{badgeSettings}<MarqueeMotionControl/><DialogActions><Action type="button" variant="secondary" onClick={()=>setPanel(null)}>닫기</Action></DialogActions></>}

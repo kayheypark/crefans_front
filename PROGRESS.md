@@ -8149,3 +8149,4 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 ## 2026-12-11 16:9 비율 예시 모델 중앙 정렬
 - 사용자 첨부: 16:9 예시 모델이 왼쪽. 기존 래스터를 built-in image_gen으로 편집, 동일 흰 의상/라일락 배경/피치 원형조명 유지·모델/조명을 중앙에 배치. 768×432 WebP v2로 저장, 공용 AiPhotoRatioPresets에서16:9만 버전경로로 교체(캐시갱신). 나머지비율/크롭계산/선택동작 유지.
 - macOS Mac Chrome390px 실제 컴포넌트 SSR 렌더·5이미지 디코딩·6카드/선택16:9/contain/정확비율 검증 종료0, 캡처육안 중앙확인. 증거 .local/qa-ratio-center/verification.json·mobile390.png, SHA256 6a1cf9cd5569b774c001fd0b234418a262e5b97b2d63ba6e7532582a1aa71a7a. 생성기록 public/brand/ai-photo/ratios/16-9-centered-v2.generation.json. 개발반영 예정, 운영미배포.
+- 2026-12-11 기존 회원 본인인증(사용자 "시안대로 개발", 운영 미배포): 설정 › 계정 설정에 '본인인증' 줄(미완료/완료 배지, `account.identityVerified`가 있을 때만), 로그인 후 브라우저 세션당 한 번 안내 모달(`MemberIdentityPrompt`, '나중에'=sessionStorage, 설정·가입·로그인·결제 화면에서는 안 띄움). 공통 `components/crefans/MemberIdentityDialog.tsx`, 인증은 가입과 같은 PASS 창 `verifyIdentity('member-verify')` → 성공 시 bootstrap 새로고침. 서버 서버 PROGRESS 참고. 유예 기한·기한 후 기능 제한은 미결정이라 구현 안 함.
