@@ -1,3 +1,10 @@
+## 2026-12-11 보안점검 조치 1·6·9·10번 (사용자 "모두 일괄 진행", 개발 반영·운영 미배포)
+- 보고서: /Users/ethan/repository/outputs/security-check-2026-12-11-crefans/README.md
+- 커밋 34e9c524: axios ^1.22.0(잠금 1.22.0), Dockerfile node:22.24.0-bookworm-slim 고정, next.config poweredByHeader:false, 개발 주소 비교 3곳(identity/inicis, CardMaintenance, ResultVideoStudio)을 NEXT_PUBLIC_DEV_HOST 로 이동. 운영 빌드 변수(~/.crefans/frontend-build.env)에는 넣지 않음 = 운영 번들에서 개발 주소 빠짐. dev compose 에 NEXT_PUBLIC_DEV_HOST=www-dev.crefans.com 추가(백업 compose.yml.bak-devhost-20261211).
+- 남은 개발 주소 2곳(app/r/[code]/page.tsx, app/api/ai-photo-catalog/route.ts)은 서버 전용이라 공개 JS에 안 나감.
+- 검증: tsc 통과. 전체 194개 테스트 파일 중 43개 실패, 변경 전 코드(axios 1.9.0)로 같은 43개를 돌려도 똑같이 실패(기존 실패, 대부분 소스 패턴 검사). dev 컨테이너 Node v22.24.0, X-Powered-By 없음, www-dev 문자열은 변경한 3개 청크에만 있음.
+- PostHog 외부 스크립트(8번): posthog-js/dist/module.full.no-external + disable_external_dependency_loading 로 바꿀 수 있으나 dev 빌드에 PostHog 키가 없어 녹화 동작을 검증할 수 없어 보류.
+
 ## 2026-12-09 익명 채팅 신고·작성자 차단·차단 목록 (개발 반영·운영 미배포)
 - 결정(2026-12-09 사용자 "네, 만들어"): 운영 출시 전 보완 4가지 — ① 익명 채팅 기본 꺼짐(설정 행 없는 크리에이터는 enabled/active false, 기존 설정 행은 그대로) ② 누구나 메시지 신고(기존 user_reports, target_type CHAT_MESSAGE, 익명 신고자는 `chat-alias:<별칭 id>`, 대기 중 중복 무시, IP 해시 시간당 10건) ③ 크리에이터가 익명 작성자(방별 별칭) 차단·해제(`creator_chat_aliases.blocked_at`) ④ 관리자 신고 처리 시 메시지 삭제, 콘텐츠 화면 '익명 채팅' 조회·삭제(사유 필수, moderation_actions `chat.removed`·감사 로그).
 - 한계: 차단은 쿠키 별칭 기준이라 쿠키를 지우면 새 별칭으로 우회 가능. 메시지에 IP·회원 ID는 저장하지 않음. 약관(삭제·임시조치 절차)·처리방침(채팅 쿠키 식별자) 반영 여부는 사용자 확인 사항(직접 수정하지 않음). 운영 미배포.
