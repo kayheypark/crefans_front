@@ -8171,3 +8171,9 @@ GuestPostNotice의 업로드 기준, 게시물 모니터링 및 신고 안내를
 - feat/post-signup-gift. 피드·갤러리 공통 가입 버튼에서 선물이 활성화된 게시물에만 양쪽 1개 지급 안내. 새 탭에서도 게시물과 서명을 가입 요청으로 전달. 일반 가입에서 과거 클릭한 글로 콩을 청구하지 않음.
 - npm ci 이후 tsc --noEmit --incremental false 통과, node --test tests/signup-gate-post.test.cjs 4/4. 브라우저 실가입·개발/운영 배포 미실행.
 - 2026-12-11 최종 사양: 피드·게시글 가입 버튼 기존 디자인 유지. 작성자 알림 문구는 “내 글을 보고 1명이 가입했어요. 프로모션콩 1개를 받았어요.” 게시글 썸네일에 콩 배지를 표시. 서버 가입 트랜잭션 테스트 및 프런트 타입 검사·가입 테스트 통과.
+
+## 2026-12-11 /go 단축 링크 utm 보존 + X 광고 직행 링크 교체
+- 원인: X 광고(캠페인 pqr9g·광고그룹 yc18r, 일 5,000원) 링크 crefans.com/go/xmas?utm_source=x…가 app/go/[code]/route.ts 고정 매핑으로 utm_source=instagram을 덮어씀 → 12/4~ X 유입(링크클릭 일 ~250, 픽셀 세션 일 90~140)이 PostHog에서 instagram으로 집계. 소급 보정 불가.
+- X: 같은 문구·이미지 새 카드 2131382298860003328 + 광고 게시물 2131382311304491514 → promoted b733x7(ACCEPTED, 최종 랜딩 /service/landing-ai-image-generation/christmas?utm_source=x&utm_medium=paid_social&utm_campaign=xmas_bob_bright_20261204 직행, 200 확인). 기존 b6xh5u 내림. Made with AI 미설정(본문에 AI 가상모델 고지 유지).
+- 코드: 들어온 링크에 utm_*가 있으면 기본 utm 묶음 전체를 대체, 그 밖의 파라미터(twclid 등)는 유지. prod b957f05f(origin·github), dev bde89eb2. tests/go-short-links.test.cjs 3/3, 수정 전 route로 1 fail(대조). tsc 해당 파일 오류 0.
+- 미완: dev 배포 2회 모두 devbox Turbopack 빌드 segfault(139, 6초 지점, 코드 무관·하드웨어 의심) → dev·운영 미반영. 운영은 prod 브랜치의 미배포 묶음(Next16 등)과 함께 나가므로 운영 배포 결정 대기.
